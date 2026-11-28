@@ -1018,7 +1018,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='28 Nov 2026 21:40';
+const VRAW='28 Nov 2026 22:36';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -47374,7 +47374,8 @@ const RULES={
   funnycoin:{p:-2,cap:2,r:o=>'Tried to pay with a foreign coin'},
   falsecall:{p:-4,cap:8,r:o=>'Made a false emergency call'},
   unpaid:{p:-4,cap:12,r:o=>'Did not pay back '+(o.pn||'a neighbour')},
-  /* --- good deeds --- */
+     /*mapevents*/wedding_rice:{p:2,cap:2,r:o=>'Threw rice at a very small wedding'},wedding_bump:{p:-2,cap:2,r:o=>'Walked through a very small wedding'},
+   /* --- good deeds --- */
   helped:{p:5,cap:40,r:o=>nm(o.t)==='lent Uncle Rusty cash'?'Lent Uncle Rusty some cash':'Helped someone out'},
   repaid:{p:6,cap:36,r:o=>o.t==='theft'?'Paid for the car you took':'Paid for a dented car'},
   repay:{p:3,cap:15,r:o=>'Paid back a loan'},
@@ -78130,7 +78131,7 @@ try{(()=>{
 const W=window,RV=W.__RANDEV;if(!RV||!RV.startAt||RV.pins)return;
 const hyp=Math.hypot;
 /* type -> [event id, trigger distance (m)]; each distance is inside the range at which that event gives up */
-const TYPE={r_sleigh:['sleigh_runaway',55],r_nisse:['nisse_lost',32],r_ambush:['snowman_ambush',20],r_parcel:['parcel_fall',28],r_moose:['moose_road',55],
+const TYPE={/*mapevents*/ev_walkingtree:['walkingtree',30],ev_risingsnow:['risingsnow',45],ev_nissewedding:['nissewedding',32],ev_torchwalkers:['torchwalkers',45],ev_mirrorstranger:['mirrorstranger',40],ev_runawayham:['runawayham',32],ev_winteric:['winteric',55],r_sleigh:['sleigh_runaway',55],r_nisse:['nisse_lost',32],r_ambush:['snowman_ambush',20],r_parcel:['parcel_fall',28],r_moose:['moose_road',55],
   r_pedlar:['pedlar',90],r_lights:['lights',55],r_troll:['troll',24],r_julebukk:['julebukk',32],r_summit:['summit',70]};
 /* the pin's own place rules replace these events' random-roaming ones (a troll may stand near houses if Marius pinned him there) */
 const ANYWHERE={troll:1,pedlar:1,moose_road:1};
@@ -78183,6 +78184,163 @@ load();
 setTimeout(hills,6000);/* patch 02's summit books are ready by then */
 })();}catch(e){window.__RANDEV_ERR=String(e&&e.stack||e);console.warn('randev_pins',e);}
 /* /randev_pins */
+/* mapevents */
+/* SEVEN MAP EVENTS + pad horn at the moose (job mapevents). Models are small merged boxes built on first use. __RANDEV_ERR on errors. */
+try{(()=>{
+const W=window,RV=W.__RANDEV,K=W.__BONKERS&&W.__BONKERS.K;
+if(!RV||!K||!K.geo||RV.defs.walkingtree)return;
+const PI=Math.PI,TAU=PI*2,rnd=Math.random,hyp=Math.hypot,GEO={};
+const gy=(x,z)=>K.gy(x,z),pd=(x,z)=>hyp(P.x-x,P.z-z),toP=(x,z)=>Math.atan2(P.x-x,P.z-z),walking=()=>!P.driving&&!P.fly;
+const hour=()=>W.__TOD?+W.__TOD.h:17;
+const clear=(x,z)=>!K.inBld(x,z)&&!K.isWater(x,z);
+function make(name){const I={G:new THREE.Group(),owned:[],lowc:null};I.G.name='randev-'+name;scene.add(I.G);
+  I.mesh=(key,parts,glow,par)=>{const m=new THREE.Mesh(GEO[key]||(GEO[key]=K.geo(parts)),glow?K.glowM():K.mat());m.castShadow=false;(par||I.G).add(m);return m;};
+  I.group=()=>{const g=new THREE.Group();I.G.add(g);return g;};
+  I.kill=()=>{const L=W.__DET&&W.__DET.LOWC;if(L&&I.lowc)for(const [k,v] of I.lowc){if(L.get(k)===v)L.delete(k);}I.lowc=null;scene.remove(I.G);for(const o of I.owned){try{o.dispose();}catch(_){}}I.owned.length=0;};
+  return I;}
+function tone(f0,f1,dur,vol,type,at){try{const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);}catch(_){}}
+const tune=(notes,step,vol,type)=>notes.forEach((f,i)=>{if(f)tone(f,f*.995,step*1.6,vol,type||'triangle',i*step);});
+const vol=(d,max,v)=>Math.max(0,1-d/max)*v;
+function breath(){try{const n=ac.sampleRate*1.3|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(rnd()*2-1)*Math.sin(PI*i/n);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=520;f.Q.value=1.2;g.gain.value=.35;s.connect(f);f.connect(g);g.connect(master);s.start();}catch(_){}tone(70,46,1.5,.18,'sine');}
+const nice=k=>{try{W.__NICELIST&&W.__NICELIST.award(k);}catch(_){}};
+/* walk straight on, stop at walls and water */
+function step(m,h,v,dt){const x=m.x+Math.sin(h)*v*dt,z=m.z+Math.cos(h)*v*dt;if(!clear(x+Math.sin(h),z+Math.cos(h)))return false;m.x=x;m.z=z;m.y+=(gy(x,z)-m.y)*Math.min(1,dt*10);return true;}
+/* the heading (of 12) with the longest free run */
+function openWay(x,z,want){let best=want,bs=-1;for(let i=0;i<12;i++){const h=want+(i%2?1:-1)*Math.ceil(i/2)*PI/6;let n=0;while(n<12&&clear(x+Math.sin(h)*(n+1)*2,z+Math.cos(h)*(n+1)*2))n++;if(n>bs){bs=n;best=h;}if(n>=12)break;}return best;}
+const figure=(c,hat)=>[[.2,.7,.25,-.14,0,0,0x14161c],[.2,.7,.25,.14,0,0,0x14161c],[.62,.85,.4,0,.65,0,c],[.4,.4,.4,0,1.5,0,hat],[.14,.6,.18,-.39,.82,0,c],[.14,.6,.18,.39,.82,0,c]];
+const reg=(d)=>RV.register(Object.assign({weight:1,cooldown:45,maxSecs:150,leash:130},d));
+/* ================= the tree that walks home ================= */
+const TREE=[[.3,.5,.3,0,0,0,0x5a3a20],[1.8,.6,1.8,0,.5,0,0x1f5a32],[1.35,.6,1.35,0,1.1,0,0x246a3a],[.9,.6,.9,0,1.7,0,0x2a7a44],[.45,.5,.45,0,2.3,0,0xe8f6ff]];
+const EYES=[[.12,.1,.04,-.18,1.35,.7,0xffd060],[.12,.1,.04,.18,1.35,.7,0xffd060]];
+reg({id:'walkingtree',name:'The Tree That Walks Home',col:'#c97b84',minDay:2,where:()=>walking(),
+ start(ctx){const s=ctx.spawn(10,18,{front:true,w:2,d:2});if(!s)return false;const I=make('tree'),g=I.group(),m={x:s.x,y:s.y,z:s.z},pos={x:s.x,z:s.z};
+  I.mesh('tree',TREE,false,g);I.mesh('treeeyes',EYES,true,g);let h=openWay(s.x,s.z,toP(s.x,s.z)+PI/2),st='walk',t=0,st_t=0,dist=0,hop=0;
+  ctx.say('','A fir tree is walking. It seems to be looking for something.');
+  const point=()=>{let best=null;for(let r=4;r<=60&&best===null;r+=3)for(let i=0;i<24;i++){const a=i*TAU/24;if(K.inBld(m.x+Math.sin(a)*r,m.z+Math.cos(a)*r)){best=a;break;}}
+    h=best===null?openWay(m.x,m.z,h):best;st='home';st_t=0;dist=0;tune([523,659,784],.12,.08);ctx.reward('walkingtree',{kr:30,spirit:1});ctx.say('','You point. It bows its top and waddles toward the nearest house.');};
+  const draw=mv=>{const j=mv?Math.abs(Math.sin(hop*5))*.35:0;g.position.set(m.x,m.y+j,m.z);g.rotation.z=mv?Math.sin(hop*5)*.08:0;pos.x=m.x;pos.z=m.z;};
+  draw(false);
+  return {pos,tick(dt){t+=dt;st_t+=dt;let mv=false;const d=pd(m.x,m.z),was=Math.sin(hop*5);
+     if(st==='walk'){if(d<8&&walking()){g.rotation.y=toP(m.x,m.z);ctx.prompt('Point the way',point);}else{g.rotation.y=h;mv=step(m,h,1.4,dt);if(mv)dist+=1.4*dt;else h=openWay(m.x,m.z,h+PI/2);if(dist>40){h+=PI;dist=0;}}if(t>60)return false;}
+     else if(st==='home'){g.rotation.y=h;mv=step(m,h,2,dt);if(mv)dist+=2*dt;if(!mv||dist>55||st_t>30){st='root';st_t=0;ctx.say('','It has found a spot by a house. It roots there, very pleased.');}}
+     else if(st_t>10)return false;
+     if(mv){hop+=dt;if(was*Math.sin(hop*5)<0&&d<25)tone(110,70,.1,vol(d,25,.12),'square');}draw(mv);return true;},
+   stop(){I.kill();},dbg:{state:()=>st,at:m,act:point}};}});
+/* ================= snow going up ================= */
+reg({id:'risingsnow',name:'Snow Going Up',col:'#b9c0cc',minDay:4,maxSecs:80,leash:120,where:()=>walking()&&(hour()>=15||hour()<2),
+ start(ctx){const s=ctx.spawn(ctx.at?1:24,ctx.at?2:34,{front:true,w:1,d:1});if(!s)return false;const I=make('risnow'),N=180,a=new Float32Array(N*3),v=[];
+  for(let i=0;i<N;i++){const r=Math.sqrt(rnd())*1.6,q=rnd()*TAU;a[i*3]=Math.sin(q)*r;a[i*3+1]=rnd()*14;a[i*3+2]=Math.cos(q)*r;v.push(.8+rnd()*1.6);}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(a,3));const mat=new THREE.PointsMaterial({color:0xffffff,size:.14});
+  const pts=new THREE.Points(geo,mat);pts.position.set(s.x,s.y,s.z);pts.frustumCulled=false;I.G.add(pts);I.owned.push(geo,mat);
+  let t=0,hum=0,got=false;ctx.say('','Over there, the snow is falling upwards.');
+  const look=()=>{got=true;t=Math.max(t,62);tune([880,1175,1568],.1,.07,'sine');ctx.reward('risingsnow',{kr:20,items:[['thermos',1]]});ctx.say('','A warm mitten-sized hole. Inside: a thermos of gløgg. Still hot.');};
+  return {pos:{x:s.x,z:s.z},tick(dt){t+=dt;hum-=dt;const d=pd(s.x,s.z);if(hum<=0){hum=2.4;if(d<40)tone(300,620,2.2,vol(d,40,.07),'sine');}
+     for(let i=0;i<N;i++){let y=a[i*3+1]+v[i]*dt;if(y>14)y-=14;a[i*3+1]=y;}geo.attributes.position.needsUpdate=true;
+     if(!got&&d<2.5&&walking())ctx.prompt('Look down',look);return t<70;},
+   stop(){I.kill();},dbg:{state:()=>got?'got':'rising',at:s,act:look}};}});
+/* ================= a very small wedding ================= */
+const TINY=(c,hat)=>[[.1,.2,.12,-.07,0,0,0x30241c],[.1,.2,.12,.07,0,0,0x30241c],[.3,.3,.22,0,.2,0,c],[.22,.2,.2,0,.5,0,0xf0c8a0],[.24,.12,.06,0,.46,.11,0xffffff],[.24,.1,.22,0,.7,0,hat],[.12,.16,.12,0,.8,0,hat]];
+reg({id:'nissewedding',name:'A Very Small Wedding',col:'#e8f6ff',minDay:3,where:()=>walking(),
+ start(ctx){const s=ctx.spawn(10,16,{front:true,w:1,d:1});if(!s)return false;const I=make('wedding'),look=[[0xffffff,0xffffff],[0x20242c,0xb01818],[0xb01818,0xb01818],[0x2f7a46,0xb01818],[0x2a4a8a,0xb01818],[0x8a2f6a,0xb01818]];
+  let h=openWay(s.x,s.z,toP(s.x,s.z)+PI/2),st='march',t=0,st_t=0,tn=0,still=0,lx=P.x,lz=P.z,turned=0;const lead={x:s.x,y:s.y,z:s.z},pos={x:s.x,z:s.z};
+  const n=look.map((c,i)=>{const m=I.mesh('tiny'+i,TINY(c[0],c[1]));return {m,x:s.x-Math.sin(h)*i*.7,z:s.z-Math.cos(h)*i*.7,a:h};});
+  ctx.say('','A very small wedding procession. Do not step on the bride.');
+  const rice=()=>{st='cheer';st_t=0;tune([523,659,784,1047],.11,.08);for(let i=0;i<8;i++)tone(3000+rnd()*2000,1800,.05,.03,'square',i*.05);ctx.reward('nissewedding',{kr:25});nice('wedding_rice');ctx.say('Groom','Tusen takk! Come to the porridge afterwards.',null);};
+  return {pos,tick(dt){t+=dt;st_t+=dt;tn-=dt;const d=pd(lead.x,lead.z),spd=hyp(P.x-lx,P.z-lz)/Math.max(dt,.001);lx=P.x;lz=P.z;still=spd<.3?still+dt:0;
+     if(tn<=0&&st!=='scatter'){tn=3.2;if(d<30)tune([784,880,988,784,1175,0,988,1175],.2,vol(d,30,.07),'square');}
+     const bow=st==='march'&&still>1&&d<6&&walking();
+     if(st==='march'&&!bow){if(!step(lead,h,.7,dt)){h=openWay(lead.x,lead.z,h+PI/2);turned++;}}
+     let hit=false;
+     for(let i=0;i<n.length;i++){const q=n[i];
+       if(st==='scatter'){q.x+=Math.sin(q.a)*3*dt;q.z+=Math.cos(q.a)*3*dt;}
+       else{const tx=i?n[i-1].x:lead.x,tz=i?n[i-1].z:lead.z,dx=tx-q.x,dz=tz-q.z,l=hyp(dx,dz),gap=i?.7:0;if(l>gap){q.x+=dx/l*(l-gap);q.z+=dz/l*(l-gap);}if(l>.05)q.a=Math.atan2(dx,dz);}
+       q.m.position.set(q.x,gy(q.x,q.z)+(st==='march'&&!bow?Math.abs(Math.sin(t*7+i))*.06:st==='cheer'?Math.abs(Math.sin(t*9+i))*.2:0),q.z);
+       q.m.rotation.set(bow?.7:0,bow?toP(q.x,q.z):q.a,0,'YXZ');if(walking()&&spd>3&&pd(q.x,q.z)<.8)hit=true;}
+     if(hit&&st==='march'){st='scatter';st_t=0;for(const q of n)q.a=toP(q.x,q.z)+PI+(rnd()-.5);tune([600,420,300],.09,.1,'sawtooth');nice('wedding_bump');ctx.say('','You ran through the wedding. Somebody will remember this.');}
+     if(st==='march'&&walking()&&d<6)ctx.prompt('Throw rice',rice);
+     pos.x=lead.x;pos.z=lead.z;if(st==='scatter')return st_t<5;if(st==='cheer')return st_t<6;return t<100;},
+   stop(){I.kill();},dbg:{state:()=>st,at:lead,act:rice}};}});
+/* ================= the silent torches ================= */
+const FLAME=[[.08,.9,.08,.5,.9,.15,0x4a3018],[.2,.28,.2,.5,1.8,.15,0xff8a20],[.1,.16,.1,.5,2.08,.15,0xffd060]];
+reg({id:'torchwalkers',name:'The Silent Torches',col:'#6fb7ff',minDay:6,maxSecs:160,where:()=>walking()&&(hour()>=22||hour()<4),
+ start(ctx){const s=ctx.spawn(18,26,{front:true,w:1,d:1});if(!s)return false;const I=make('torch');let h=openWay(s.x,s.z,toP(s.x,s.z)+PI/2),st='walk',t=0,st_t=0,follow=0,stared=false,star=0;
+  const n=[0,1,2,3,4].map(i=>{const g=I.group();I.mesh('hood',figure(0x1a1c24,0x101218),false,g);I.mesh('flame',FLAME,true,g);return {g,x:s.x-Math.sin(h)*i*2,z:s.z-Math.cos(h)*i*2};});
+  const lead={x:s.x,y:s.y,z:s.z},pos={x:s.x,z:s.z};let stash=null;
+  const open=()=>{I.G.remove(stash);tune([660,880],.14,.07,'sine');ctx.reward('torchwalkers',{items:[['flare',3]]});ctx.say('','Three flares, wrapped in black cloth. Nobody is here to thank.');st='done';st_t=0;};
+  const out=why=>{for(const q of n)q.g.visible=false;tone(180,40,.7,.2,'sine');ctx.say('',why);st=why?'gone':st;st_t=0;};
+  return {pos,tick(dt){t+=dt;st_t+=dt;
+     if(st==='walk'){const near=Math.min.apply(null,n.map(q=>pd(q.x,q.z)));
+       if(near<5){out('Every torch goes out. There is nobody there.');return true;}
+       if(!stared&&near<22){stared=true;star=3.5;}star-=dt;
+       if(!step(lead,h,.9,dt))h=openWay(lead.x,lead.z,h+PI/2);
+       for(let i=0;i<5;i++){const q=n[i],tx=i?n[i-1].x:lead.x,tz=i?n[i-1].z:lead.z,dx=tx-q.x,dz=tz-q.z,l=hyp(dx,dz),gap=i?2:0;
+         if(l>gap&&!(i===2&&star>0)){q.x+=dx/l*(l-gap);q.z+=dz/l*(l-gap);}
+         q.g.position.set(q.x,gy(q.x,q.z),q.z);q.g.rotation.y=i===2&&star>0?toP(q.x,q.z):Math.atan2(dx,dz);}
+       if(near<32){follow+=dt;if(follow>25){st='stash';st_t=0;for(const q of n)q.g.visible=false;stash=I.mesh('stash',[[.8,.45,.55,0,0,0,0x3a2616],[.84,.12,.59,0,.45,0,0x5a3a20],[.14,.14,.04,0,.3,.29,0xe8c23a]]);stash.position.set(lead.x,lead.y,lead.z);ctx.say('','The torches are gone. Something is left on the ground where they stood.');}}
+       pos.x=lead.x;pos.z=lead.z;return t<110;}
+     if(st==='stash'){if(pd(lead.x,lead.z)<2.5&&walking())ctx.prompt('Open the stash',open);return st_t<45;}
+     return st_t<4;},
+   stop(){I.kill();},dbg:{state:()=>st,at:lead,act:()=>stash&&open(),follow:v=>{follow=v;},n}};}});
+/* ================= the other you ================= */
+reg({id:'mirrorstranger',name:'The Other You',col:'#ff9a3c',minDay:8,maxSecs:90,leash:90,where:c=>walking()&&(hour()>=18||hour()<7)&&(!!c.at||c.townDist>150),
+ start(ctx){const s=ctx.spawn(ctx.at?20:28,ctx.at?30:34,ctx.at?{from:ctx.at,w:1,d:1}:{front:true,w:1,d:1});if(!s)return false;const I=make('mirror'),g=I.group(),m={x:s.x,y:s.y,z:s.z},pos={x:s.x,z:s.z};
+  I.mesh('other',figure(0x05060a,0x05060a),false,g);let st='mirror',t=0,st_t=0,lx=P.x,lz=P.z,moved=false;
+  const draw=()=>{g.position.set(m.x,m.y,m.z);g.rotation.y=toP(m.x,m.z);pos.x=m.x;pos.z=m.z;};draw();ctx.say('','Someone is standing over there. They stand the way you stand.');
+  const shift=(dx,dz)=>{const x=m.x+dx,z=m.z+dz;if(clear(x,z)){m.x=x;m.z=z;m.y=gy(x,z);}};
+  return {pos,tick(dt){t+=dt;st_t+=dt;if(st==='gone')return st_t<2;
+     const dx=P.x-lx,dz=P.z-lz;lx=P.x;lz=P.z;let ux=P.x-m.x,uz=P.z-m.z;const d=hyp(ux,uz)||1;ux/=d;uz/=d;const l=hyp(dx,dz);
+     if(l>.002&&l<3){const al=dx*ux+dz*uz;shift(dx-2*al*ux,dz-2*al*uz);moved=true;st_t=0;}else if(moved&&st_t>.9){moved=false;shift(ux*.8,uz*.8);tone(90,60,.18,.14,'sine');}
+     draw();if(pd(m.x,m.z)<4){st='gone';st_t=0;g.visible=false;breath();ctx.say('','Gone. Something breathes out, right behind you.');}return t<75;},
+   stop(){I.kill();},dbg:{state:()=>st,at:m}};}});
+/* ================= the runaway christmas ham ================= */
+const HAM=[[.8,.55,.55,0,-.28,0,0xa8482c],[.82,.2,.57,0,.1,0,0xd88a30],[.24,.2,.2,.5,-.1,0,0xf0e6d0],[.1,.1,.1,-.2,.31,0,0x4a2a10],[.1,.1,.1,.15,.31,.12,0x4a2a10]];
+reg({id:'runawayham',name:'Runaway Christmas Ham',col:'#7fe0d0',minDay:2,maxSecs:60,leash:140,where:()=>walking()&&hour()>=8&&hour()<18,
+ start(ctx){const s=ctx.spawn(7,13,{front:true,w:1,d:1});if(!s)return false;const I=make('ham'),ham=I.mesh('ham',HAM),cook=I.mesh('cook',figure(0xf4f4f0,0xffffff)),m={x:s.x,y:s.y,z:s.z},c={x:s.x,z:s.z},pos={x:s.x,z:s.z};
+  const down=()=>{let best=null,by=gy(m.x,m.z)-.05;for(let i=0;i<12;i++){const a=i*TAU/12,x=m.x+Math.sin(a)*3,z=m.z+Math.cos(a)*3;if(!clear(x,z))continue;const y=gy(x,z);if(y<by){by=y;best=a;}}return best;};
+  let h=down(),st='roll',t=0,st_t=0,probe=0,shout=1.5,roll=0,v=2.8;if(h===null)h=openWay(m.x,m.z,toP(m.x,m.z)+PI);c.x=m.x-Math.sin(h)*4;c.z=m.z-Math.cos(h)*4;
+  const LINES=['MY HAM!','Stop that ham!','It was GLAZED!','Not downhill! Anywhere but downhill!'];let li=0;
+  const head=o=>o.set(c.x,gy(c.x,c.z)+2.2,c.z);
+  const stopIt=()=>{st='caught';st_t=0;tune([392,523,659],.1,.09);ctx.reward('runawayham',{kr:40,items:[['pepperkake',2]]});ctx.say('Cook','You saved Christmas dinner. Take these.',head);};
+  return {pos,tick(dt){t+=dt;st_t+=dt;shout-=dt;
+     if(st==='roll'){probe-=dt;if(probe<=0){probe=.5;const q=down();if(q!==null){h=q;}else if(t>9){st='flat';st_t=0;ctx.say('Cook','It stopped by itself. Show-off.',head);}}
+       if(st==='roll'){if(!step(m,h,v,dt))h=openWay(m.x,m.z,h+PI/2);roll+=v*dt*2.4;if(shout<=0){shout=4;ctx.say('Cook',LINES[li++%LINES.length],head);const d=pd(m.x,m.z);if(d<30)tone(240,150,.16,vol(d,30,.12),'square');}
+         if(pd(m.x,m.z)<2.5&&walking())ctx.prompt('Stop the ham',stopIt);}}
+     else if(st_t>6)return false;
+     const dx=m.x-c.x,dz=m.z-c.z,l=hyp(dx,dz);if(l>(st==='roll'?4:1.2)){const k=Math.min(l,(st==='roll'?2.7:2)*dt);c.x+=dx/l*k;c.z+=dz/l*k;}
+     cook.position.set(c.x,gy(c.x,c.z),c.z);cook.rotation.y=Math.atan2(dx,dz);ham.position.set(m.x,m.y+.32,m.z);ham.rotation.set(roll,h,0,'YXZ');pos.x=m.x;pos.z=m.z;return t<50||st!=='roll';},
+   stop(){I.kill();},dbg:{state:()=>st,at:m,act:stopIt}};}});
+/* ================= the ice cream van, in december ================= */
+const VAN=[[2,1.5,3.1,0,.5,-.4,0xf6e8c8],[2,1,1.2,0,.5,1.75,0xd9a066],[1.7,.5,.1,0,1.5,2.35,0x2a3a58],[2.04,.2,3.14,0,1.15,-.4,0xb01818],[.1,.7,1.4,1.01,1.15,-.4,0x30221a],[.7,.1,1.5,1.3,1.9,-.4,0xb01818],
+  [.34,.7,.7,-.95,0,1.5,0x14161c],[.34,.7,.7,.95,0,1.5,0x14161c],[.34,.7,.7,-.95,0,-1.3,0x14161c],[.34,.7,.7,.95,0,-1.3,0x14161c],[.8,.5,.8,0,2,-.4,0xb8bcc4],[.9,.14,.9,0,2.5,-.4,0x8a9098]];
+reg({id:'winteric',name:'The Ice Cream Van, In December',col:'#d9a066',minDay:5,maxSecs:130,leash:150,where:c=>walking()&&hour()>=12&&hour()<20&&!!(RV.roadSpot&&RV.roadSpot(c.at)),
+ start(ctx){let s=RV.roadSpot&&RV.roadSpot(ctx.at);if(!s){const q=ctx.spawn(12,22,{front:true,w:3,d:4});if(!q)return false;s={x:q.x,y:q.y,z:q.z,dir:toP(q.x,q.z)+PI/2};}
+  const I=make('icevan'),g=I.group(),m={x:s.x,y:s.y,z:s.z};I.mesh('van',VAN,false,g);g.position.set(m.x,m.y,m.z);g.rotation.y=s.dir;
+  let st='idle',t=0,st_t=0,jg=0;if(pd(m.x,m.z)>4.5){K.solid(I,m.x,m.z,2.2,5,s.dir,m.y,2.4);}
+  const unsolid=()=>{const L=W.__DET&&W.__DET.LOWC;if(L&&I.lowc)for(const [k,v] of I.lowc){if(L.get(k)===v)L.delete(k);}I.lowc=null;};
+  const leave=why=>{st='leave';st_t=0;unsolid();ctx.say('',why);};
+  const order=()=>{const o=[['thermos','a thermos of tomato soup'],['risgrot','a bowl of rice porridge'],['pepperkake','one very warm pepperkake']][rnd()*3|0];tune([659,784,1047],.12,.08,'sine');ctx.reward('winteric',{items:[[o[0],1]]});leave('"We only do soup." You get '+o[1]+'.');};
+  ctx.say('','A jingle in the snow. An ice cream van. In December.');
+  return {pos:{x:m.x,z:m.z},tick(dt){t+=dt;st_t+=dt;jg-=dt;const d=pd(m.x,m.z);
+     if(jg<=0){jg=5;if(d<60)tune([1319,1047,1175,784,0,1047,1319,1568,1319],.24,vol(d,60,.08),'sine');}
+     if(st==='idle'){if(d<4.5&&walking())ctx.prompt('Order',order);if(t>90)leave('The van gives up on December and drives away.');}
+     else{const v=Math.min(7,st_t*2);if(pd(m.x+Math.sin(s.dir)*3,m.z+Math.cos(s.dir)*3)>2.5)step(m,s.dir,v,dt);g.position.set(m.x,m.y,m.z);this.pos.x=m.x;this.pos.z=m.z;return st_t<7;}
+     return true;},
+   stop(){I.kill();},dbg:{state:()=>st,at:m,act:order}};}});
+/* ---------- pad L3 = honk at the moose in the road (controllers have no horn button) ---------- */
+const moose=RV.defs.moose_road;
+if(moose&&moose.start){const os=moose.start;moose.start=function(ctx){const I=os.call(this,ctx);if(!I||!I.dbg||!I.dbg.honk)return I;const ot=I.tick;let was=true;
+  I.tick=function(dt){try{let down=false;const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l){if(g&&g.buttons&&g.buttons[10]&&g.buttons[10].pressed){down=true;break;}}
+      const q=I.dbg.m[0],near=I.dbg.state()==='stand'&&!P.fly&&pd(q.x,q.z)<40;
+      if(near&&down&&!was){let horn=false;try{horn=!!(W.__CARSFX&&W.__CARSFX.H&&W.__CARSFX.H.on);}catch(_){}if(!horn){tune([330,330],.2,.12,'sawtooth');tone(415,410,.42,.1,'sawtooth');I.dbg.honk();}}
+      was=down;
+      const B=W.__BTN;/* shown first: the moose's own pepperkake prompt wins when it is up */
+      if(near&&B&&B.dev()==='pad')ctx.prompt('Honk at the moose: press '+(B.capFor('run','pad')||'L3'),null);}catch(e){W.__RANDEV_ERR='mooseL3: '+(e&&e.stack||e);}
+    return ot.call(this,dt);};
+  return I;};}
+RV.mapEvents=['walkingtree','risingsnow','nissewedding','torchwalkers','mirrorstranger','runawayham','winteric'];
+})();}catch(e){window.__RANDEV_ERR=String(e&&e.stack||e);console.warn('mapevents',e);}
+/* /mapevents */
 /* hordes1 */
 /* PINNED HORDES. Only creatures near the player exist: hard cap 20 (8 on weak machines), one InstancedMesh per kind and body part,
    no lights, no per-frame allocation. Fighting goes through the shared creature hooks (__POP.targets/.hit/.scanT/.magicHit, the gun scan,
