@@ -1018,7 +1018,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='29 Nov 2026 06:45';
+const VRAW='29 Nov 2026 07:50';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -7933,13 +7933,13 @@ window.__CAROLS=CAROLS;
 /* /carolers */
 
 /* gamefeel_01 */
-try{const GF=window.__GF={holds:{},last:-1e9,graceUntil:0,gap:500,blocked:0,passed:0,why:{},sceneBusy:()=>{try{return window.__BUSY?window.__BUSY('scene,-cave'):'';}catch(e){return '';}}};
+try{const GF=window.__GF={holds:{},last:-1e9,graceUntil:0,gap:500,blocked:0,passed:0,why:{},sceneBusy:()=>{try{return window.__BUSY?window.__BUSY('scene,-cave,-hive'/*qa2_01*/):'';}catch(e){return '';}}};
 GF.hold=k=>{GF.holds[k]=Infinity;};GF.release=(k,delayMs)=>{GF.holds[k]=performance.now()+(delayMs||0);};
 GF.respawned=()=>{GF.graceUntil=performance.now()+1500;};GF.reset=()=>{GF.last=-1e9;GF.graceUntil=0;};
 GF.held=()=>{const t=performance.now();for(const k in GF.holds){if(GF.holds[k]>t)return k;}return '';};
 /* returns '' when the hit may land, else the reason it is ignored */
 GF.check=(n,src)=>{if(!(n>0)||src==='ice')return '';const t=performance.now();let w='';
-  if(GF.sceneBusy())w='scene';else if(GF.held())w='hold';else if(t<GF.graceUntil)w='respawn';
+  const sb=src==='cloak'?'':GF.sceneBusy();/*qa2_04*/if(sb&&sb!=='boss')w='scene';else if(GF.held())w='hold';else if(t<GF.graceUntil)w='respawn';
   else{try{const L=window.__GTARESPAWN&&window.__GTARESPAWN.last;if(L&&Date.now()-L.t<1500)w='respawn';}catch(e){}}
   if(!w&&t-GF.last<GF.gap)w='iframe';
   if(w){GF.blocked++;GF.why[w]=(GF.why[w]||0)+1;return w;}
@@ -79409,8 +79409,8 @@ M.register('hivehatch',{radius:90,name:'Old hatch',col:'#8a949c',glyph:'H',build
 /* ================================================================ THE BARN */
 let barnCtx=null,BR_=null;
 function buildBarn(pin,ctx){barnCtx=ctx;mats();const bx=pin.px,bz=pin.pz,y=ctx.groundY(bx,bz),g=new THREE.Group();g.position.set(bx,y,bz);
-  const lam=new THREE.MeshLambertMaterial({vertexColors:true}),glow=new THREE.MeshBasicMaterial({vertexColors:true});const B=DATA.barn;
-  const mk=(list,mat)=>{const m=new THREE.Mesh(merge(list,false),mat||lam);m.castShadow=true;return m;};
+  const lam=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true}),glow=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true});const B=DATA.barn;
+  const mk=(list,mat)=>{const m=new THREE.Mesh(merge(list,false),mat||lam);m.castShadow=true;m.renderOrder=3;return m;};
   g.add(mk(B.shell));const hinge=new THREE.Group();hinge.position.set(-.9,0,1.85);hinge.add(mk(B.door.map(b=>[b[0]+.9,b[1],b[2]-1.85,b[3],b[4],b[5],b[6],1])));g.add(hinge);
   const hay=mk(B.hay);g.add(hay);const lift=mk(B.lift.filter(b=>b[7]!==2));g.add(lift,mk(B.lift.filter(b=>b[7]===2),glow));
   const cell=(x,z,h)=>ctx.solid(bx+x+.1,y,bz+z+.1,bx+x+.9,y+(h||2.8),bz+z+.9);
@@ -79444,11 +79444,12 @@ function unlend(list){for(const [id,n] of list){try{const k=Math.min(n,countOf(i
 const bootLoan=setInterval(()=>{try{if(typeof started==='undefined'||!started)return;clearInterval(bootLoan);if(H.in)return;const l=JSON.parse(localStorage.getItem(LOAN)||'[]');if(l.length)unlend(l);}catch(_){}},4000);
 const has=re=>INV.slots.some(s=>s&&re.test(s.id));
 const mySolid=(ix,iy,iz)=>{if(!R)return false;const Z=R.Z;if(iy<Y0||iy>=Y0+Z.h)return true;const x=ix-R.Ox,z=iz-R.Oz;if(x<0||z<0||x>=Z.w||z>=Z.d)return true;return R.grid[z*Z.w+x]===1;};
+/*qa2_03*/const PGK=()=>'kv-hive-prog-'+String((typeof PLAYER_NAME!=='undefined'&&PLAYER_NAME)||'player').toLowerCase();const progKeep=()=>{try{if(R)localStorage.setItem(PGK(),JSON.stringify({d:dayN(),s:R.saved,c:R.card,p:R.power}));}catch(_){}};const progDrop=()=>{try{localStorage.removeItem(PGK());}catch(_){}};const progLoad=()=>{try{const q=JSON.parse(localStorage.getItem(PGK())||'null');if(!q||q.d!==dayN())return;R.saved=(q.s||[]).filter(k=>SURV[k]);R.card=!!q.c;R.power=!!q.p;if(R.saved.length||R.card||R.power)toast('Your progress is kept. Survivors with you: '+R.saved.length+' of 5.');}catch(_){}};
 function enter(){if(R||TCSOLID!==null||P.driving||dayN()===1||W.__BACKROOMS_IN||(M.backrooms&&M.backrooms.in)||W.__LASER_IN||W.__ARENA_IN||W.__INTRO_ON||W.__BOSS_ON)return false;
   mats();for(const n of SFX)load(n);for(const k in LINES)vload(k);hooks();
   R=H.run={Ox:Math.floor(BARN_AT[0]),Oz:Math.floor(BARN_AT[1]),zi:-1,Z:null,grid:null,t:0,last:performance.now(),loan:[],saved:[],kits:0,card:false,power:false,sworn:false,said:[],kills:0,bites:0,grace:0,red:0,count:0,en:[],items:[],boss:null,choiceDone:false,off:false,broke:0,
     sv:{eye:W.__eyeOff,zone:W.__AUDIO3D_ZONE,snow:snowPts.layers.mask}};
-  H.in=true;M.hold=true;W.__eyeOff=true;W.__AUDIO3D_ZONE='tunnel';TCSOLID=mySolid;P.fly=false;try{thirdPerson=false;}catch(_){}
+  progLoad();H.in=true;M.hold=true;W.__eyeOff=true;W.__AUDIO3D_ZONE='tunnel';TCSOLID=mySolid;P.fly=false;try{thirdPerson=false;}catch(_){}
   M.room=roomIA;go(0);requestAnimationFrame(tick);
   scene.traverse(o=>{if(o.isLight)o.layers.enable(1);});cam.layers.set(1);
   setTimeout(()=>{if(R&&!R.sworn)oath();},1600);return true;}
@@ -79503,7 +79504,7 @@ function item(kind,x,z,text){const m=new THREE.Mesh(mgeo('it:'+kind,ITEMC[kind])
   R.items.push({kind,m,x:R.Ox+x,z:R.Oz+z,text});}
 /* ---------- picking things up ---------- */
 function collect(it){const k=it.kind;if(k==='med'){R.kits++;toast('Medkit. Used by itself when you are badly hurt.');}
-  else if(k==='card'){R.card=true;toast('The security keycard.');CT('card_got');}
+  else if(k==='card'){R.card=true;progKeep();toast('The security keycard.');CT('card_got');}
   else if(k==='axe'){if(has(/axe|sword|spear|mace|^gun_/))return false;lend('th_axe',1);toast('A fire axe. Pick it in your hotbar. (Borrowed)');}
   else if(k==='gun'){if(!has(/^gun_/)){lend('gun_pistol',1);lend('ammo_38',18);toast("The guard's revolver and 18 rounds. (Borrowed)");}else if(countOf('ammo_38')<24){lend('ammo_38',6);toast('Six .38 rounds.');}else return false;}
   else if(k==='ammo'){if(!has(/^gun_/)||countOf('ammo_38')>=24)return false;lend('ammo_38',8);toast('Ammunition.');}
@@ -79568,7 +79569,7 @@ function boss(e,dt){const f=e.f,pt=f.userData.part;e.t+=dt;if(e.st==='gone'){con
 /* ---------- prompts inside ---------- */
 const at=(x,z,r)=>hyp(P.x-R.Ox-x,P.z-R.Oz-z)<(r||2.2);
 const P_=(t,f)=>({text:()=>t,use:()=>{if(R)f();}});
-function rescue(key){if(R.saved.indexOf(key)>=0)return;R.saved.push(key);R.fol.push(R.sv_.f);R.sv_.f.scale.y=R.sv_.f.scale.x;R.sv_=null;say(SURV[key].n,SURV[key].l);tone(523,523,.15,.05);tone(784,784,.3,.05,'sine',.15);toast('Survivor '+R.saved.length+' of 5');}
+function rescue(key){if(R.saved.indexOf(key)>=0)return;R.saved.push(key);progKeep();R.fol.push(R.sv_.f);R.sv_.f.scale.y=R.sv_.f.scale.x;R.sv_=null;say(SURV[key].n,SURV[key].l);tone(523,523,.15,.05);tone(784,784,.3,.05,'sine',.15);toast('Survivor '+R.saved.length+' of 5');}
 function openCell(){const c=R.cell;if(!c||c.open)return;c.open=true;cells(R.Z,c.b,0,R.grid);c.mesh.visible=false;tone(300,90,.7,.07,'sawtooth');snd('scrape1',.5);}
 function nextDoor(){const i=R.zi;if(R.sv_&&!R.warned){R.warned=true;toast('Someone is still here. Press again to leave them.');tone(200,150,.4,.06,'square');return;}
   if(i===4&&!R.power){toast('No power to this door.');return;}if(i===6&&!R.card){toast('Locked. A keycard reader, glowing red.');CT('card_need');return;}
@@ -79581,7 +79582,7 @@ function roomIA(){if(!R||CH)return null;const Z=R.Z,i=R.zi;
   const s=R.sv_;if(s){const k=s.s.key,dr=s.s.door;if(dr&&R.cell&&!R.cell.open&&at(dr[0],dr[1],2.2))return P_(k==='ragna'?'Open the mop cupboard':k==='sunde'?'Open the locked office':'Unlock the cell',openCell);
     if((!dr||(R.cell&&R.cell.open))&&at(s.s.at[0],s.s.at[1],2.3)){if(k==='pal')return P_(R.kits>0?'Patch up Pål':'Pål needs a medkit',()=>{if(R.kits>0){R.kits--;rescue('pal');}else{say('Pål','There is a first aid box in here somewhere. Please.');if(!R.items.some(q=>q.kind==='med')){item('med',9+Z.dx,17.5);R.items[R.items.length-1].m.traverse(o=>o.layers.set(1));}}});
       return P_(k==='liv'?'Look under the table':'Help them up',()=>rescue(k));}}
-  if(Z.breaker&&!R.power&&at(Z.breaker[0],Z.breaker[1],2.2))return P_('Pull the main breaker',()=>{if(R.saved.indexOf('pal')<0&&R.sv_){toast('It is stuck. It takes two. Pål could help.');return;}R.power=true;tone(40,220,1.5,.1,'sawtooth');toast('Power restored.');CT('power');for(const e of R.en)if(e.st!=='gone')wake(e);});
+  if(Z.breaker&&!R.power&&at(Z.breaker[0],Z.breaker[1],2.2))return P_('Pull the main breaker',()=>{if(R.saved.indexOf('pal')<0&&R.sv_){toast('It is stuck. It takes two. Pål could help.');return;}R.power=true;progKeep();tone(40,220,1.5,.1,'sawtooth');toast('Power restored.');CT('power');for(const e of R.en)if(e.st!=='gone')wake(e);});
   {const v_=vaultIA();if(v_)return v_;}
   if(Z.cure&&!hasCure()&&at(Z.cure[0],Z.cure[1],2.2))return P_('Take the cure',takeCure);
   if(Z.ladder&&hasCure()&&at(Z.ladder[0],Z.ladder[1],2.0))return P_('Climb the ladder up to town',climb);
@@ -79610,7 +79611,7 @@ function step(now){const dt=Math.min(.06,Math.max(0,(now-R.last)/1000));R.last=n
   if(R.holo){const h=R.holo;h.rotation.y=Math.atan2(P.x-h.position.x,P.z-h.position.z);h.visible=!(R.off&&i===I_BOSS)&&rnd()>.02;}
   if(paused){drawHud();return;}
   /* the ride down: her briefing sets the pace */
-  if(i===0&&R.ride!=null&&!R.arrived){const K=W.keys||keys,fast=!!K.arrowright||!!K.ArrowRight;if(skipRide){skipRide=false;endBrief();R.ride=99;}
+  if(i===0&&R.ride!=null&&!R.arrived){const K=W.keys||keys;let fast=!!K.arrowright||!!K.ArrowRight;try{for(const q of navigator.getGamepads())if(q&&((q.buttons[15]&&q.buttons[15].pressed)||q.axes[0]>.6))fast=true;}catch(_){}/*qa2_02*/if(skipRide){skipRide=false;endBrief();R.ride=99;}
     if(BF&&!BF.map){if(VS_)VS_.playbackRate.value=fast?3:1;briefStep(dt,fast?4:1);}else if(R.ride<15)R.ride=15;
     const k=Math.min(1,R.ride/15),fl=Math.min(7,Math.floor(k*8));if(fl!==R.fl){R.fl=fl;counter(fl?'B'+fl:'GROUND');tone(880,880,.08,.04);if(fl===5){snd('scrape1',.7);snd('knock',.7);}}
     R.grp.position.y=(rnd()-.5)*.012;if(R.t>(R.rumT||0)){R.rumT=R.t+.9;tone(48,44,1,.07,'sawtooth');}
@@ -79645,8 +79646,8 @@ function leave(msg,to){if(!R)return;endBrief();vstop();const S=R;disposeZone();R
   for(const k in GEO)GEO[k].dispose();GEO={};CH=null;box.style.display=hud.style.display=care.style.display=note.style.display='none';unlend(S.loan);
   const x=to?to[0]:BARN_AT[0],z=to?to[1]:BARN_AT[1]+5.5;P.x=x;P.z=z;P.y=gy(x,z)+.2;P.vx=P.vy=P.vz=0;if(typeof W.__go==='function')W.__go(x,z,0,-.05,0);if(msg)toast(msg);}
 let party=null;
-function climb(){if(!R)return;const saved=R.saved.slice();leave('Up the ladder, through the hatch: you are in town. '+saved.length+' of 5 with you.',[HATCH_AT[0],HATCH_AT[1]+2]);H.done={saved:saved.length,off:false,hatch:true};thank(saved,[HATCH_AT[0],HATCH_AT[1]+2]);}
-function finish(){if(!R)return;const saved=R.saved.slice(),off=R.off;leave(saved.length===5?'All five made it up.':'You made it up. '+saved.length+' of 5 with you.');
+function climb(){if(!R)return;progDrop();const saved=R.saved.slice();leave('Up the ladder, through the hatch: you are in town. '+saved.length+' of 5 with you.',[HATCH_AT[0],HATCH_AT[1]+2]);H.done={saved:saved.length,off:false,hatch:true};thank(saved,[HATCH_AT[0],HATCH_AT[1]+2]);}
+function finish(){if(!R)return;progDrop();const saved=R.saved.slice(),off=R.off;leave(saved.length===5?'All five made it up.':'You made it up. '+saved.length+' of 5 with you.');
   H.done={saved:saved.length,off};const ctx=barnCtx;
   if(ctx&&saved.length&&ctx.once('hive:done:kr')){setTimeout(()=>ctx.money(150),2500);}
   if(ctx&&saved.length===5&&ctx.once('hive:done:trophy')){ctx.give('hive_trophy',1);setTimeout(()=>toast('Trophy: the Night Shift Badge.'),1200);}
