@@ -1018,7 +1018,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='29 Nov 2026 07:50';
+const VRAW='29 Nov 2026 08:22';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -79065,7 +79065,29 @@ function gate(){try{if(typeof started==='undefined'||!started)return 'gone:notst
 /* ---------- sound (synth only) ---------- */
 function tone(f0,f1,dur,vol,type,x,z){try{if(!ac||ac.state!=='running')return;const d=x===undefined?0:hyp(x-P.x,z-P.z),v=vol/(1+d*.12);if(v<.006)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+dur*.2);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);}catch(_){}}
 const VOICE={zombie:[110,80,.8,'sawtooth'],carolers:[262,247,1.6,'sine'],fishermen:[90,60,1,'triangle'],scarecrows:[300,140,.4,'sawtooth'],mannequins:[900,700,.08,'square'],hollownisse:[620,980,.25,'triangle'],miners:[140,110,.5,'square']};
-const voice=c=>{const v=VOICE[c.kind];tone(v[0],v[1],v[2],.16,v[3],c.x,c.z);};
+/* hordesfx1 */
+const SFX={buf:{},played:0,skipped:0,beeps:0,loads:0,live:0,last:-9,kindT:{},hitT:-9,log:[]};H.sfx=SFX;
+function sfxLoad(n){let b=SFX.buf[n];if(b!==undefined)return b;SFX.buf[n]=0;SFX.loads++;
+  fetch('sfx/hordes/'+n+'.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>ac.decodeAudioData(a)).then(d=>{SFX.buf[n]=d;}).catch(()=>{SFX.buf[n]=null;});return 0;}
+/* how: 'say' idle/notice, 'hit', 'die', 'bite', 'hook' */
+function sfx(c,how){try{if(!ac||ac.state!=='running')return;const t=ac.currentTime,k=c.kind,say=how==='say';
+  const dx=c.x-P.x,dz=c.z-P.z,d=hyp(dx,dz);if(d>45)return;
+  const names=[1,2,3].map(i=>k+'_'+i);names.forEach(sfxLoad);
+  if(say?(SFX.live>=3||t-SFX.last<.5||t-(SFX.kindT[k]||-9)<(k==='carolers'?3.5:1.6)):(SFX.live>=5||t-SFX.hitT<.18)){SFX.skipped++;return;}
+  const ok=names.filter(n=>SFX.buf[n]);
+  if(!ok.length){if(names.every(n=>SFX.buf[n]===null)){const v=VOICE[k];SFX.beeps++;tone(v[0],v[1],v[2],.08,v[3],c.x,c.z);}return;}
+  let n=ok[rnd()*ok.length|0];if(n===SFX.prev&&ok.length>1)n=ok[(ok.indexOf(n)+1)%ok.length];SFX.prev=n;
+  const rate=(how==='die'?.74:how==='hit'?1.22:how==='bite'?1.1:1)*(.92+rnd()*.16);
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SFX.buf[n];s.playbackRate.value=rate;
+  const vol=(say?.75:how==='die'?.8:.6)/(1+d*.11),dur=how==='hit'||how==='bite'?Math.min(.6,s.buffer.duration/rate):s.buffer.duration/rate;
+  g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(g);
+  let pan=0;try{const f=cam.getWorldDirection(V),fl=hyp(f.x,f.z)||1;pan=d>.5?Math.max(-1,Math.min(1,(dz*f.x-dx*f.z)/(fl*d)))*.85:0;}catch(_){}
+  if(ac.createStereoPanner){const q=ac.createStereoPanner();q.pan.value=pan;g.connect(q);q.connect(master);}else g.connect(master);
+  SFX.live++;s.onended=()=>{SFX.live--;try{g.disconnect();}catch(_){}};s.start(t);s.stop(t+dur+.02);
+  SFX.played++;if(say){SFX.last=t;SFX.kindT[k]=t;}else SFX.hitT=t;SFX.log.push(n+':'+how);if(SFX.log.length>40)SFX.log.shift();}catch(_){}}
+H.play=(kind,how,dist)=>sfx({kind,x:P.x+(dist||3),z:P.z},how||'say');
+/* /hordesfx1 */
+const voice=c=>sfx(c,'say');
 const flash=()=>{let f=H.fl;if(!f){f=H.fl=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#8fa8c8;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40';document.body.appendChild(f);}f.style.opacity=.28;setTimeout(()=>f.style.opacity=0,160);};
 /* ---------- ground ---------- */
 const gy=(x,z)=>{try{return Math.round(Hm(x,z));}catch(_){return P.y;}};
@@ -79100,7 +79122,7 @@ function hit(c,dmg,o){if(!c||c.st==='dead'||H.live.indexOf(c)<0)return {ok:0,why
   const n=Math.max(1,Math.min(3,Math.round((+dmg||1)/4)));c.hp-=n;c.stun=.35;alertHorde(c.h);
   const R={ok:1,cls:'creature',rule:'kill',kind:'popcre',name:KINDS[c.kind].n,dmg:n,hp:Math.max(0,c.hp),max:KINDS[c.kind].hp,died:0,ko:0,note:'horde'};
   const dx=c.x-P.x,dz=c.z-P.z,d=hyp(dx,dz)||1,nx=c.x+dx/d*.6,nz=c.z+dz/d*.6;if(walkable(nx,nz,c.gy)){c.x=nx;c.z=nz;}
-  if(c.hp<=0){c.st='dead';c.t=0;R.died=1;H.kills++;c.h.left--;tone(500,90,.5,.3,'triangle',c.x,c.z);if(w!=='car')reward(c);}else tone(220,120,.15,.25,'square',c.x,c.z);
+  if(c.hp<=0){c.st='dead';c.t=0;R.died=1;H.kills++;c.h.left--;sfx(c,'die');if(w!=='car')reward(c);}else sfx(c,'hit');
   return R;}
 H.hit=(i,dmg,o)=>{const r=hit(H.live[i],dmg,o);return {ok:r.ok,died:r.died||0,hp:r.hp};};
 H.targets=range=>{const o=[];for(const c of H.live){if(c.st==='dead'||hyp(c.x-P.x,c.z-P.z)>range)continue;const nis=c.kind==='hollownisse';o.push({e:c,key:'horde_'+c.kind,x:c.x,y:c.y,z:c.z,r:nis?.35:.45,h:nis?1.35:2});}return o;};
@@ -79117,7 +79139,7 @@ function hooks(){if(H.hooked)return;const POP=W.__POP,D=W.__DMG;if(!D||!D.hit)re
 const gentle=()=>{try{return INV.mode==='creative'||!!(W.__SCARES&&W.__SCARES.js&&W.__SCARES.js.gentle);}catch(_){return false;}};
 let bitten=[],grace=0;
 function bite(c,now){const HP=W.__HEALTH;if(!HP||HP.dead||gentle()||now<grace)return;bitten=bitten.filter(t=>now-t<1)/*qa02*/;if(bitten.length>=1)return;/*qa03*/bitten.push(now);c.cd=1.2;H.bites++;
-  HP.hurt(2,'other');flash();tone(120,45,.25,.4,'square');
+  HP.hurt(2,'other');flash();sfx(c,'bite');
   if(c.kind==='hollownisse'){roll();try{const n=Math.min(10,40-S.stolen,MONEY.cash|0);if(n>0){S.stolen+=n;MONEY.cash-=n;MONEY.save();save();toast('A little hand. '+n+' kr gone.');}}catch(_){}}}
 /* ---------- brain ---------- */
 function update(c,dt,now,fx,fz,night,count){const def=KINDS[c.kind],h=c.h;c.t+=dt;c.cd-=dt;
@@ -79142,7 +79164,7 @@ function update(c,dt,now,fx,fz,night,count){const def=KINDS[c.kind],h=c.h;c.t+=d
       if(c.kind==='miners'&&d>3){const a=Math.atan2(-dx,-dz)+.5;tx=P.x+Math.sin(a)*d*.7;tz=P.z+Math.cos(a)*d*.7;}
       if(d>.9)moved=step(c,tx,tz,def.v*slow,dt);else c.yaw=Math.atan2(dx,dz);
       if(d<1.2&&c.cd<=0&&Math.abs(P.y-c.y)<1.8&&!P.driving)bite(c,now);
-      if(c.kind==='fishermen'){c.hook-=dt;if(c.hook<=0&&d<10&&d>3){c.hook=8;P.vx-=dx/d*9;P.vz-=dz/d*9;tone(700,200,.35,.25,'sawtooth',c.x,c.z);}}
+      if(c.kind==='fishermen'){c.hook-=dt;if(c.hook<=0&&d<10&&d>3){c.hook=8;P.vx-=dx/d*9;P.vz-=dz/d*9;sfx(c,'hook');}}
       if(c.kind==='carolers'&&d<4&&count>=3&&!gentle()){const k=Math.max(0,1-dt*2.5);P.vx*=k;P.vz*=k;}}}
   c.say-=dt;if(c.say<=0){c.say=(c.kind==='carolers'?3:7)+rnd()*8;if(d<40)voice(c);}
   c.sw=moved&&d<60?Math.sin(c.ph+=dt*def.v*3):0;c.y+=(c.gy-c.y)*Math.min(1,dt*8);}
