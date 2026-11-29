@@ -10,9 +10,9 @@ export default function init(ONL, cfg) {
   const SEND_DT = 0.16;               /* about 6 messages per second, and only when something moved */
   const EMOTES = [['WAVE', 'waves', 3], ['HA HA', 'laughs', 3], ['DANCE', 'dances', 5], ['OVER HERE', 'points', 3.5]];
   const COLORS = {
-    marius: { shirt: 0x15161a, pants: 0x23262e, hair: 0xb5703a, skin: 0xeec3a3 },
-    chris: { shirt: 0x2c3a4e, pants: 0x3a3c52, hair: 0x7a4a2a, skin: 0xe4ae86 },
-    martin: { shirt: 0x8a2a24, pants: 0x2b3046, hair: 0x6e401e, skin: 0xe9b896 },
+    marius: { shirt: 0xc65a4c, pants: 0x23262e, hair: 0xb5703a, skin: 0xeec3a3 },
+    chris: { shirt: 0x548bd1, pants: 0x3a3c52, hair: 0x7a4a2a, skin: 0xe4ae86 },
+    martin: { shirt: 0x63ad66, pants: 0x2b3046, hair: 0x6e401e, skin: 0xe9b896 },
   };
   const nice = (n) => n.charAt(0).toUpperCase() + n.slice(1);
   const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
