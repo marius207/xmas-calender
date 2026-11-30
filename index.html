@@ -1084,7 +1084,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='30 Nov 2026 09:12';
+const VRAW='30 Nov 2026 09:45';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -26718,6 +26718,45 @@ def('aurora',{day:0,dusk:0,night:.8},900,.4,function(){const h=X.hourNow();if(!(
     if(Math.abs(t-3)<dt)say('The sky ripples green, slowly, as if it were listening.',5200);
     if(t>19&&t-dt<=19)X.sfx('shimmer',P_.x+Math.cos(an+2)*60,P_.y+80,P_.z+Math.sin(an+2)*60,.8);
     return t>40;}});return true;},()=>true);
+/* weirdo_01 */
+{const WD=window.__WEIRDO={on:false,wait:25,shouts:0,runs:0,err:null,x:0,z:0,pan:0,vol:0};
+let g=null,legs=[],arms=[],buf=null,loading=false,src=null,gain=null,pan=null,dx=1,dz=0,gone=0,nextCry=0,gy=0;
+const mats={},mt=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
+const bx=(par,w,h,d,x,y,z,c,rz,rx)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt(c));m.position.set(x,y,z);if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;par.add(m);return m;};
+const limb=(x,y,w,h,c,shoe)=>{const j=new THREE.Group();j.position.set(x,y,0);bx(j,w,h,w,0,-h/2,0,c);if(shoe)bx(j,w*1.15,.14,w*1.7,0,-h-.04,w*.3,shoe);g.add(j);return j;};
+function build(){g=new THREE.Group();g.name='pepperkake_runner';const skin=0xe8b48c;
+  bx(g,.64,.72,.42,0,1.36,0,0x2f5d8a);for(let i=0;i<5;i++)bx(g,.09,.09,.02,-.24+i*.12,1.45+(i%2?.08:0),.22,0xf4efe2);bx(g,.62,.2,.4,0,1.0,0,0xb9a26a);
+  bx(g,.52,.5,.5,0,1.97,0,skin);for(const s of[-1,1]){bx(g,.09,.09,.02,s*.12,2.02,.26,0xffffff);bx(g,.04,.05,.02,s*.13,2.02,.275,0x111111);}
+  bx(g,.2,.13,.02,0,1.83,.257,0x5a1414);bx(g,.12,.03,.02,0,1.875,.27,0xffffff);bx(g,.1,.1,.07,0,1.93,.29,0xe02a2a);bx(g,.54,.1,.52,0,2.24,0,0x7a3b1e);
+  for(const s of[-1,1]){bx(g,.07,.5,.07,s*.2,2.46,0,0x6b4a2a,-s*.45);bx(g,.07,.24,.07,s*.38,2.56,0,0x6b4a2a,s*.7);}
+  bx(g,.6,.14,.5,0,1.74,0,0xd8442f);g.userData.scarf=[];for(let k=0;k<4;k++)g.userData.scarf.push(bx(g,.16,.1,.34,.2,1.74+.07*k,-.42-k*.3,k%2?0xf4efe2:0xd8442f));
+  legs=[limb(-.17,1.0,.18,.78,skin,0x6a3a1e),limb(.17,1.0,.18,.78,skin,0x6a3a1e)];arms=[limb(-.43,1.66,.16,.66,0x2f5d8a),limb(.43,1.66,.16,.66,0x2f5d8a)];GR.add(g);}
+function load(){if(buf||loading||!ac)return;loading=true;fetch('voice/chris/line_007.m4a').then(r=>r.ok?r.arrayBuffer():Promise.reject(0)).then(a=>new Promise((res,rej)=>{const q=ac.decodeAudioData(a,res,rej);if(q&&q.catch)q.catch(rej);})).then(b=>{buf=b;}).catch(()=>{}).finally(()=>{loading=false;});}
+function hush(){try{if(src)src.stop();}catch(_){}src=null;}
+function cry(){if(!buf||!ac||!master)return;hush();const s=ac.createBufferSource();s.buffer=buf;s.playbackRate.value=1.12+Math.random()*.1;gain=ac.createGain();gain.gain.value=0;
+  pan=ac.createStereoPanner?ac.createStereoPanner():null;s.connect(gain);if(pan){gain.connect(pan);pan.connect(master);}else gain.connect(master);s.onended=()=>{if(src===s)src=null;};s.start();src=s;WD.shouts++;hear();}
+function hear(){if(!src||!gain||!g)return;const rx=g.position.x-P_.x,rz=g.position.z-P_.z,d=Math.hypot(rx,rz)||1;const v=Math.pow(Math.max(0,1-d/95),1.7)*1.25,yaw=P_.yaw||0;
+  const pn=Math.max(-1,Math.min(1,(rx*Math.cos(yaw)-rz*Math.sin(yaw))/d))*Math.min(1,d/4)*.95;gain.gain.setTargetAtTime(v,ac.currentTime,.08);if(pan)pan.pan.setTargetAtTime(pn,ac.currentTime,.08);WD.vol=+v.toFixed(2);WD.pan=+pn.toFixed(2);}
+const busy=()=>{try{return !!(window.__INTRO_ON||document.body.classList.contains('film')||document.body.classList.contains('dnOn')||(window.__BUSY&&window.__BUSY('scene,dead'))||window.__BACKROOMS_IN||window.__LASER_IN||window.__ARENA_IN);}catch(_){return false;}};
+/* start 60-80 m off, on a line that passes 5-20 m from the player */
+function start(){setF();for(let k=0;k<14;k++){const a=Math.random()*6.283,r=55+Math.random()*25,sx=P_.x+Math.sin(a)*r,sz=P_.z+Math.cos(a)*r;if(!land(sx,sz))continue;
+    const off=(Math.random()<.5?-1:1)*(5+Math.random()*15),tx=P_.x+Math.cos(a)*off,tz=P_.z-Math.sin(a)*off,l=Math.hypot(tx-sx,tz-sz)||1;if(!g)build();
+    dx=(tx-sx)/l;dz=(tz-sz)/l;gy=gY(sx,sz);g.position.set(sx,gy,sz);g.visible=true;gone=0;nextCry=.3;WD.on=true;WD.runs++;load();return true;}return false;}
+function stop(){if(g)g.visible=false;WD.on=false;WD.wait=45+Math.random()*100;hush();}
+WD.now=()=>{WD.wait=0;if(WD.on)stop();WD.wait=0;return start();};
+let t=0,fr=0;const step=(dt)=>{if(busy()){if(WD.on)stop();return;}
+  if(!WD.on){WD.wait-=dt;if(WD.wait<=0&&!P_.driving&&!start())WD.wait=12;return;}
+  t+=dt;const sp=6.6;let nx=g.position.x+dx*sp*dt,nz=g.position.z+dz*sp*dt;
+  if(!land(nx,nz)){const a=Math.atan2(dx,dz)+(Math.random()<.5?1.1:-1.1);dx=Math.sin(a);dz=Math.cos(a);nx=g.position.x;nz=g.position.z;}
+  else if(Math.random()<dt*.5){const a=Math.atan2(dx,dz)+(Math.random()-.5)*.7;dx=Math.sin(a);dz=Math.cos(a);}
+  if(--fr<=0){fr=3;gy=gY(nx,nz,g.position.y);}
+  g.position.set(nx,g.position.y+(gy-g.position.y)*Math.min(1,dt*12)+Math.abs(Math.sin(t*11))*.06,nz);g.rotation.y=Math.atan2(dx,dz);
+  const s=Math.sin(t*11);legs[0].rotation.x=s*.9;legs[1].rotation.x=-s*.9;arms[0].rotation.x=-s*1.1;arms[1].rotation.x=-2.7+Math.sin(t*17)*.35;
+  g.userData.scarf.forEach((m,k)=>{m.position.x=.2+Math.sin(t*9-k)*.07*(k+1)*.5;});
+  nextCry-=dt;if(nextCry<=0&&!src){cry();nextCry=1.2+Math.random()*2.5;}hear();WD.x=nx;WD.z=nz;
+  gone+=dt;if(gone>8&&Math.hypot(nx-P_.x,nz-P_.z)>110||gone>60)stop();};
+let last=performance.now();const loop=()=>{requestAnimationFrame(loop);const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;try{if(started)step(dt);}catch(e){if(!WD.err){WD.err=String(e&&e.stack||e).slice(0,300);console.warn('weirdo',e);}}};requestAnimationFrame(loop);}
+/* /weirdo_01 */
 /* town_01 */
 const TWN={data:null};window.__TOWNLINES=TWN;
 fetch('data/town_lines.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{TWN.data=j;}).catch(()=>{});
