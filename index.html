@@ -922,6 +922,22 @@ html body.mcOpen.mcOpen canvas#glmain{visibility:visible!important}
 @media (min-width:860px){#login.pre #loginCount .dop{grid-template-columns:1fr 1fr;column-gap:12px}
 #loginCount .dop>.dbig,#loginCount .dop>.dsub,#loginCount .dop>.din,#loginCount .dop>.dneed{grid-column:1/-1;justify-self:center}}
 </style>
+<style>/* festlogin */
+#festHead{display:none;justify-items:center;text-align:center}
+#login.pre.fest #festHead{display:grid;gap:6px}
+#login.pre.fest .lc{gap:14px;margin-bottom:8vh}
+#login.pre.fest .lc>#festHead{display:grid!important}
+#login.pre.fest .lc>.lp:not(#loginCount){display:flex!important}
+#login.pre.fest .lc>#loginForm:not([hidden]):not(#loginCount){display:grid!important;margin:0 auto}
+#login.pre.fest .lc>#loginCount{display:none!important}
+#festHead .xk{font-family:var(--label);font-size:12px;letter-spacing:.3em;color:var(--gold)}
+#festHead h2{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:clamp(34px,min(11vw,11vh),88px);line-height:.98;margin:0;padding:6px}
+#festHead h2 span{display:block;white-space:nowrap;background:linear-gradient(#fff9d8 15%,#ffd35a 55%,#e08a1c);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #8a4a0c;filter:drop-shadow(0 4px 0 #3a1c06) drop-shadow(0 0 16px rgba(255,180,60,.55));padding:0 .08em}
+#login.pre.fest .lp{gap:clamp(6px,2vw,14px);justify-content:center;flex-wrap:nowrap}
+#login.pre.fest .lpl{min-width:0;width:clamp(96px,28vw,168px);padding:12px 6px}
+#login.pre.fest .lpl img{width:clamp(64px,20vw,96px);height:clamp(64px,20vw,96px)}
+#login.pre.fest .lpl b{font-size:clamp(14px,4.6vw,26px);letter-spacing:0}
+</style>
 <style>/* countdown */
 #loginCount{display:none;justify-items:center;gap:14px;text-align:center}
 #login.pre #loginCount{display:grid}
@@ -966,9 +982,10 @@ html body.mcOpen.mcOpen canvas#glmain{visibility:visible!important}
  if(local&&qs.get('opens'))open=Date.now()+1000*Number(qs.get('opens')); /* test only */
  var seen=false;try{seen=localStorage.getItem('kv-dooropen')==='1';}catch(_){}
  var late=Date.now()>=open;
- if(late&&(seen||Date.now()>=open+86400000))return;            /* the welcome shows once, and only on 1 December */
+ var plain=late&&(seen||Date.now()>=open+86400000);            /* the welcome shows once, and only on 1 December; after that straight to the cards */
  var c=document.createElement('div');c.id='loginCount';
  c.innerHTML='<div class="xk">DERP STUDIOS PRESENTS</div><h2><span>DOWNTOWN</span><span>ADVENTURE</span></h2><div class="cl">THE FIRST DOOR OPENS IN</div><div class="cr">'+['DAYS','HOURS','MINUTES','SECONDS'].map(function(n){return '<div class="cb"><b>00</b><span>'+n+'</span></div>';}).join('')+'</div><div class="cs">1 December at midnight. See you then.</div><button type="button">Sign in</button>';
+ var fh=document.createElement('div');fh.id='festHead';fh.innerHTML='<div class="xk">DERP STUDIOS PRESENTS</div><h2><span>DOWNTOWN</span><span>ADVENTURE</span></h2>';lc.insertBefore(fh,lc.firstChild);
  lc.appendChild(c);box.classList.add('pre');
  /* the festive layer: string of lights, marquee dots, a snowy little town, falling snow */
  var h2=c.querySelector('h2');['top:0','bottom:0'].forEach(function(pos){var b=document.createElement('b');b.setAttribute('style',pos);for(var k=0;k<17;k++){var i=document.createElement('i');i.style.animationDelay=(-(k%3)*.5)+'s';b.appendChild(i);}h2.appendChild(b);});
@@ -983,11 +1000,11 @@ html body.mcOpen.mcOpen canvas#glmain{visibility:visible!important}
  g+=R(0,166,1280,8,'#dfe8fb')+R(0,174,1280,16,'#b9c8ea');
  var town=document.createElement('div');town.innerHTML='<svg class="xm" viewBox="0 0 1280 190" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">'+g+'</svg>';box.appendChild(town.firstChild);
  var cv=document.createElement('canvas');cv.className='xm';box.appendChild(cv);var cx2=cv.getContext('2d'),fl=[],raf=0,last=0;for(var f=0;f<110;f++)fl.push([Math.random(),Math.random(),.6+Math.random()*1.8,.012+Math.random()*.03,Math.random()*6]);
- function snow(ts){if(!box.classList.contains('pre'))return;raf=requestAnimationFrame(snow);if(ts-last<33||box.hidden)return;var dt=Math.min(.1,(ts-last)/1000);last=ts;var W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}cx2.clearRect(0,0,W,H);cx2.fillStyle='#fff';
+ function snow(ts){if(!box.classList.contains('pre')||(box.hidden&&window.__PLAYER))return;/*fest keeps pre; stops once in the game*/raf=requestAnimationFrame(snow);if(ts-last<33||box.hidden)return;var dt=Math.min(.1,(ts-last)/1000);last=ts;var W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}cx2.clearRect(0,0,W,H);cx2.fillStyle='#fff';
   for(var i=0;i<fl.length;i++){var p=fl[i];p[1]+=p[3]*dt*(1+p[2]);if(p[1]>1){p[1]=0;p[0]=Math.random();}cx2.globalAlpha=.35+p[2]*.25;cx2.fillRect(p[0]*W+Math.sin(ts/1400+p[4])*12,p[1]*H,p[2]*1.6,p[2]*1.6);}}
  raf=requestAnimationFrame(snow);
  var n=c.querySelectorAll('.cb b'),two=function(v){return (v<10?'0':'')+v;},t=0;
- function done(){box.classList.remove('pre');clearInterval(t);}
+ function done(){box.classList.add('fest');clearInterval(t);c.style.display='none';}
  /* DECEMBER IS HERE */
  function party(){clearInterval(t);if(c.classList.contains('party'))return;c.classList.add('party');
   var h=document.createElement('div');h.className='dop';
@@ -1016,7 +1033,7 @@ html body.mcOpen.mcOpen canvas#glmain{visibility:visible!important}
  }
  function tick(){var s=Math.ceil((open-Date.now())/1000);if(s<=0){party();return;}
   var v=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];for(var i=0;i<4;i++){var x=two(v[i]);if(n[i].textContent!==x)n[i].textContent=x;}}
- c.querySelector('button').onclick=done;if(late){party();}else{tick();t=setInterval(tick,500);}
+ c.querySelector('button').onclick=function(){done();/* peeking early must not cost anyone the midnight welcome */setTimeout(function(){if(!box.hidden&&!(document.getElementById('loginPw')||{}).value)location.reload();},Math.max(0,open-Date.now())+1500);};if(plain){done();}else if(late){party();}else{tick();t=setInterval(tick,500);}
 }catch(e){}})();
 </script>
 <!-- decfresh -->
