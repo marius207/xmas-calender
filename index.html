@@ -1076,7 +1076,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='30 Nov 2026 05:53';
+const VRAW='30 Nov 2026 07:12';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -22458,7 +22458,7 @@ HLF.snd=SND;HLF.snd=SND;HLF.ready=true;
    (never in the intro / on the title screen: the radio itself waits for that). Lines react to the game: __TOD (hour), __WEATHER.state, __WITCH, __WITCH_GONE,
    __DAY, __TROLLCAVE, __ACCIDENTS (if present) and the player's position (Feda). Dev: window.__GTAR (log, flags(), man). */
 try{window.__GTAR=(()=>{
-const META={"fm": ["Julius Jolly", "Christmas hits"], "jazz": ["Smooth Sverre", "Christmas jazz"], "kor": ["Sister Solveig", "Carols and calm"], "klassisk": ["Maestro Magnus", "Classical Christmas"], "heksa": ["The Witch", "Pirate signal"], "kvina": ["Randi and Ole", "Local news and weather"], "natt": ["Night Owl Nils", "Late-night weird"]};
+const META={"fm": ["Julius Jingle", "Christmas hits"], "jazz": ["Smooth Sverre", "Christmas jazz"], "kor": ["Sister Solveig", "Carols and calm"], "klassisk": ["Maestro Magnus", "Classical Christmas"], "heksa": ["The Witch", "Pirate signal"], "kvina": ["Randi and Ole", "Local news and weather"], "natt": ["Night Owl Nils", "Late-night weird"]};
 const CFG={fm:{ad:3,talk:.7,over:.35,ident:6,news:'flash'},jazz:{ad:4,talk:.55,over:.4,ident:5},kor:{ad:6,talk:.5,over:.3,ident:5},klassisk:{ad:5,talk:.5,over:.35,ident:5},
   kvina:{ad:2,talk:1,talk2:.5,over:.5,ident:4,news:'full'},natt:{ad:3,talk:.6,over:.4,ident:4}};
 const NATT=[["radio/natt/spooky.m4a", "Creepy Ambient Loop", "epb9000", 58.91, "CC0", "https://opengameart.org/content/creepy-ambient-loop"], ["radio/natt/waltz.m4a", "Spooky Waltz (music box)", "Aureolus_Omicron", 106.67, "CC0", "https://opengameart.org/content/4-music-box-tracks"], ["radio/natt/forest.m4a", "Cathedral in the Forest", "congusbongus", 136.97, "CC0", "https://opengameart.org/content/cathedral-in-the-forest"], ["radio/natt/ship.m4a", "Background Space Track", "yd", 226.29, "CC0", "https://opengameart.org/content/background-space-track"], ["radio/natt/mountain.m4a", "Inside the Mountain", "tcarisland", 153.65, "CC BY 4.0", "https://opengameart.org/content/inside-the-mountain"]];
@@ -22665,12 +22665,24 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const now=()=>performance.now()/1000;const pick=a=>(globalThis.__BAG?__BAG.n(a):a[Math.random()*a.length|0]);
 let cur=1;try{const v=localStorage.getItem(LS);if(v!=null)cur=Math.max(0,Math.min(D.st.length,parseInt(v,10)||0));}catch(_){}
 const ST=D.st.map((s,i)=>Object.assign({},s,{i,q:[],it:null,t0:0,el:null,g:0,want:0,since:0,gap:1+(Math.random()*2|0),djq:[],hq:[],n:0}));
+/* julius_01 */
+const JJ=window.__JJ={data:null,songs:9,shows:0,bag:[],played:[]};
+fetch('data/julius.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{JJ.data=j;}).catch(()=>{});
+JJ.next=S=>{if(S.id!=='fm'||!JJ.data||!S.it||S.it.kind!=='song')return null;if(++JJ.songs<2)return null;
+  const day=Math.max(1,Math.min(24,(window.__DAY|0)||1)),today='d'+String(day).padStart(2,'0');let id=null;
+  if(JJ.day!==day){JJ.day=day;JJ.shows=0;JJ.since=0;}
+  if(JJ.data[today]&&(!JJ.shows||++JJ.since>=6)){id=today;JJ.shows++;JJ.since=0;}
+  else{if(!JJ.bag.length)JJ.bag=Object.keys(JJ.data).filter(k=>k[0]==='a'||k[0]==='t').sort(()=>Math.random()-.5);id=JJ.bag.pop();}
+  if(!id)return null;JJ.songs=0;JJ.played.push(id);if(JJ.played.length>40)JJ.played.shift();
+  return {kind:'dj',src:'radio/julius/'+id+'.m4a',title:id===today?'Julius Jingle: today on Downtown FM':'Julius Jingle',artist:'DOWNTOWN FM · Julius Jingle',dur:JJ.data[id]};};
+/* /julius_01 */
 /* the programme: songs (shuffled, no repeat until all played), DJ after every 1-2 songs; Heksa: static gaps, her voice, the music box */
 function nextItem(S){
   if(S.id==='heksa'){const H=D.heksa;S.n++;
     if(S.it&&S.it.kind!=='gap')return {kind:'gap',dur:4+Math.random()*9,title:'· · · static · · ·',artist:'HEKSA FM'};
     if(S.n%5===2)return {kind:'song',src:H.box[0],dur:H.box[2],title:H.box[1],artist:'HEKSA FM',box:1};
     if(!S.hq.length)S.hq=shuf(H.lines);const l=S.hq.pop();return {kind:'voice',src:l[0],title:l[1],artist:'HEKSA FM',dur:l[2]};}
+  {const j=JJ.next(S);if(j)return j;}/*julius_01*/
   if(S.id!=='heksa'&&window.__GTAR){try{const g=__GTAR.next(S);if(g)return g;}catch(e){console.warn('gta-radio next',e);}}/* gta-radio hook */
   if(!window.__GTAR&&S.dj&&S.dj.length&&S.it&&S.it.kind==='song'&&++S.since>=S.gap){S.since=0;S.gap=1+(Math.random()*2|0);if(!S.djq.length)S.djq=shuf(S.dj);const d=S.djq.pop();return {kind:'dj',src:d[0],title:d[1],artist:S.name+' · DJ',dur:d[2]};}
   if(!S.q.length){S.q=shuf(S.songs);const L=S.q.length;if(S.it&&L>1&&S.q[L-1][0]===S.it.src){const t=S.q[0];S.q[0]=S.q[L-1];S.q[L-1]=t;}}
@@ -26684,14 +26696,26 @@ def('aurora',{day:0,dusk:0,night:.8},900,.4,function(){const h=X.hourNow();if(!(
     if(Math.abs(t-3)<dt)say('The sky ripples green, slowly, as if it were listening.',5200);
     if(t>19&&t-dt<=19)X.sfx('shimmer',P_.x+Math.cos(an+2)*60,P_.y+80,P_.z+Math.sin(an+2)*60,.8);
     return t>40;}});return true;},()=>true);
+/* town_01 */
+const TWN={data:null};window.__TOWNLINES=TWN;
+fetch('data/town_lines.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{TWN.data=j;}).catch(()=>{});
+function bagLine(k){const L=TWN.data&&TWN.data[k];if(!L||!L.length)return null;let used=[];try{used=JSON.parse(localStorage.getItem('kv-bag-'+k)||'[]');}catch(_){}
+  let left=L.filter(x=>!used.includes(x[0]));if(!left.length){used=[];left=L;}const q=left[rnd()*left.length|0];used.push(q[0]);try{localStorage.setItem('kv-bag-'+k,JSON.stringify(used));}catch(_){}return q;}
+function onceADay(k){const d=String(window.__DAY|0);try{if(localStorage.getItem('kv-once-'+k)===d)return false;localStorage.setItem('kv-once-'+k,d);}catch(_){}return true;}
+/* townsfolk gossiping by the road */
+def('gossip',{day:1,dusk:.7,night:.15},420,.6,function(){setF();const q=bagLine('gos');if(!q)return false;
+  for(let k=0;k<8;k++){const side=rnd()<.5?1:-1,ox=P_.x+fxx*7+sxx*side*(3+rnd()*4),oz=P_.z+fxz*7+sxz*side*(3+rnd()*4);if(!land(ox,oz)||Math.abs(gY(ox,oz)-P_.y)>3)continue;
+    loadEv(q[0]);const om=(mkOwner()||mk(gOwner())),oy=gY(ox,oz);om.position.set(ox,oy,oz);om.rotation.y=Math.atan2(P_.x-ox,P_.z-oz);let t=0,said=false;
+    addFx({life:16,upd(dt){t+=dt;om.rotation.y=Math.atan2(P_.x-ox,P_.z-oz);if(!said&&t>.9){said=true;sayEv(q[0],q[1],()=>[ox,oy+1.7,oz],()=>true);}return t>13;},end(){rm(om);}});return true;}return false;});
+/* /town_01 */
 /* 12. a dog off its lead runs to you, then back to its owner */
-def('dog',{day:1,dusk:.3,night:0},600,.55,function(){setF();
+def('dog',{day:1,dusk:.3,night:0},900,.4,function(){setF();const pq=bagLine('dogp');if(pq&&!onceADay('dog'))return false;/*town_01*/
   for(let k=0;k<8;k++){const side=rnd()<.5?1:-1,ox=P_.x+fxx*10+sxx*side*(20+rnd()*6),oz=P_.z+fxz*10+sxz*side*(20+rnd()*6);if(!land(ox,oz)||Math.abs(gY(ox,oz)-P_.y)>5)continue;
-    loadEv('dog_1');loadEv('dog_2');
+    loadEv(pq?pq[0]:'dog_1');loadEv('dog_2');
     const om=(mkOwner()||mk(gOwner())),dE_=TL.W2&&TL.W2.ext?TL.W2.ext('dog'):null,dm=dE_?(GR.add(dE_.m),dE_.m):mk(X.dogGeo());const oy=gY(ox,oz);om.position.set(ox,oy,oz);om.rotation.y=Math.atan2(P_.x-ox,P_.z-oz);
     const D={x:ox+1,z:oz,y:oy,yaw:om.rotation.y,st:0,t:0,ang:0,bk:0,vy:0,gc:0};dm.position.set(D.x,D.y,D.z);let said1=false,said2=false,t=0,leave=0;noteAnimal('dog',ox,oz);try{window.__MERRY&&window.__MERRY.reg({id:'owner',name:'a dog walker',a:{x:ox,y:oy,z:oz},m:om,g:'m'});}catch(_){}/*merrychristmas*/
     addFx({life:80,upd(dt){t+=dt;
-      if(!said1&&t>.8){said1=true;sayEv('dog_1','Pelle! No! Pelle, come back!',()=>[ox,oy+1.7,oz],()=>true);}
+      if(!said1&&t>.8){said1=true;sayEv(pq?pq[0]:'dog_1',pq?pq[1]:'Pelle! No! Pelle, come back!',()=>[ox,oy+1.7,oz],()=>true);}
       const dx=P_.x-D.x,dz=P_.z-D.z,dp=Math.hypot(dx,dz);let tx=0,tz=0,spd=0;
       if(D.st===0&&t>1.4){D.st=1;X.sfx('yip',D.x,D.y+.6,D.z,1);}
       if(D.st===1){tx=P_.x;tz=P_.z;spd=6.8;if(dp<3.4){D.st=2;D.t=0;D.ang=Math.atan2(D.x-P_.x,D.z-P_.z);X.sfx('bark',D.x,D.y+.6,D.z,.9);hap('bump');}}
@@ -57565,7 +57589,8 @@ function frame(C){if(!DO.on||!T.started)return;const now=performance.now();const
   if(PPL.list.length)pplStep(t);
   /* voice + subtitle */
   for(let k=0;k<row.lines.length;k++){if(!T.fired[k]&&t>=T.ls[k]){T.fired[k]=1;if(T.spd===1&&t-T.ls[k]<.7&&!DO.paused)say(k);}}
-  let ln=-1;for(let k=0;k<row.lines.length;k++)if(t>=T.ls[k])ln=k;if(ln!==T.ln){T.ln=ln;UI.an.textContent=ln>=0?row.lines[ln].t:'';}
+  let ln=-1;for(let k=0;k<row.lines.length;k++)if(t>=T.ls[k])ln=k;if(ln!==T.ln){T.ln=ln;UI.an.textContent=ln>=0&&!((DO.dur&&DO.dur._real||[]).indexOf(row.lines[ln].id)>=0)?row.lines[ln].t:'';}
+  newsBar(t);/*news_01*/if(newsDay(T.d)&&T.spd===1&&!DO.paused&&T.outroDay!==T.lyAt+':'+T.d&&t>=T.lyAt-.25&&t<T.lyAt+1){T.outroDay=T.lyAt+':'+T.d;DO.paused=true;clip('outro').then(()=>{DO.paused=false;});}/*news_01 outro*/
   if(T.spd>1&&T.vh){try{T.vh.stop(.15);}catch(_){}T.vh=null;}
   /* lykta */
   const lyOn=t>=T.lyAt&&t<T.len-.5;if(lyOn!==T.ly){T.ly=lyOn;UI.ly.classList.toggle('on',lyOn);}
@@ -57595,10 +57620,35 @@ function cleanup(){const C=C0();DO.on=false;T.started=false;listen(false);
   document.body.classList.remove('dnOn');document.body.classList.remove('cineOn');document.body.classList.remove('dnTouch');W.__CINE_MUTE=false;W.__DAYOPEN_ON=false;
   killAll(.3);pplFree();T.vh=null;if(UI.root){UI.ly.classList.remove('on');UI.lt.classList.remove('on');UI.loc.classList.remove('on');UI.ff.textContent='';UI.ffV='';}
   T.spd=1;T.jump=0;}
-function finish(skipped){if(!DO.on||T.fin)return;T.fin=true;lg('finish '+(skipped?'skip':'end')+'@'+T.t.toFixed(1));
+function finish(skipped){if(DO.on&&CL.now&&CL.end){CL.end();return;}/*news_01 clipskip*/if(!DO.on||T.fin)return;T.fin=true;lg('finish '+(skipped?'skip':'end')+'@'+T.t.toFixed(1));
   if(!T.started){T.abort=true;cleanup();return;}
   setFade(1);try{restoreWorld();}catch(e){DO.err='fin '+e;}
   cleanup();requestAnimationFrame(()=>{UI.fade.style.transition='opacity .6s';setFade(0);setTimeout(()=>{UI.fade.style.transition='';},700);});}
+/* news_01 */
+const NB={data:null,shown:{},el:null};
+fetch('data/news_banners.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{NB.data=j;}).catch(()=>{NB.data={};});
+const nbSt=document.createElement('style');nbSt.textContent='@keyframes nbBlink{0%,49%{background:#e1121e}50%,100%{background:#78080f}}#dnNews b{animation:nbBlink .66s steps(1) infinite}#dnRoot .an:empty{display:none!important}';document.head.appendChild(nbSt);
+function newsBar(t){const B=NB.data&&NB.data[String(T.d)];if(!B||T.spd!==1||DO.paused||!UI.root)return;
+  for(let j=0;j<B.length;j++){const at=T.ls[B[j][0]]+B[j][1],k=T.d+':'+j;if(NB.shown[k]||t<at||t-at>1.5)continue;NB.shown[k]=1;
+    if(NB.el)NB.el.remove();const bar=document.createElement('div');bar.id='dnNews';bar.style.cssText='position:absolute;left:3vw;right:3vw;bottom:1.4vh;height:28px;display:flex;background:#ffd014;opacity:0;transition:opacity .8s;overflow:hidden;font:700 16px/28px Arial,sans-serif;z-index:3';
+    const tag=document.createElement('b');tag.style.cssText='flex:none;color:#fff;padding:0 12px;font-size:12px';tag.textContent='● BREAKING NEWS';
+    const lane=document.createElement('div');lane.style.cssText='flex:1;position:relative;overflow:hidden';const tx=document.createElement('span');tx.style.cssText='position:absolute;top:0;left:100%;white-space:nowrap;color:#140800';tx.textContent=B[j][2];
+    lane.appendChild(tx);bar.append(tag,lane);UI.root.appendChild(bar);NB.el=bar;requestAnimationFrame(()=>{bar.style.opacity='.93';});
+    const dist=(lane.clientWidth||700)+(tx.offsetWidth||500),dur=Math.max(6,dist/170);
+    setTimeout(()=>{tx.style.transition='transform '+dur+'s linear';tx.style.transform='translateX(-'+dist+'px)';},500);
+    setTimeout(()=>{bar.style.opacity='0';setTimeout(()=>bar.remove(),900);},500+dur*1000);}}
+/* the title sequence and the outro: full-screen clips, Esc / Space / click skips */
+const CL=DO.clip={now:null,log:[]};
+function clip(name){return new Promise(res=>{try{
+  const w=document.createElement('div');w.id='dnClip';w.style.cssText='position:fixed;inset:0;z-index:2147482000;background:#000;cursor:pointer';
+  const v=document.createElement('video');v.src='video/news/'+name+'.mp4';v.playsInline=true;v.style.cssText='width:100%;height:100%;object-fit:contain';
+  v.volume=typeof W.__MASTER_V==='number'&&W.__MASTER_V>0?Math.min(1,W.__MASTER_V):.9;w.appendChild(v);document.body.appendChild(w);CL.now=name;CL.log.push(name);
+  let done=false;const end=()=>{if(done)return;done=true;removeEventListener('keydown',key,true);try{v.pause();}catch(_){}w.remove();CL.now=null;res();};
+  const key=e=>{e.stopImmediatePropagation();e.preventDefault();if(e.code==='Escape'||e.code==='Space'||e.code==='Enter')end();};
+  CL.end=end;addEventListener('keydown',key,true);w.addEventListener('click',end);v.onended=end;v.onerror=end;setTimeout(end,28000);
+  const q=v.play();if(q&&q.catch)q.catch(end);}catch(_){res();}});}
+const newsDay=d=>{const R=DO.dur&&DO.dur._real||[];return R.indexOf('d'+String(d|0).padStart(2,'0')+'_1')>=0;};
+/* /news_01 */
 DO.skip=()=>finish(true);
 DO.seek=t=>{T.t=+t||0;};DO.pause=b=>{DO.paused=!!b;};
 DO.state=()=>({on:DO.on,day:T.d,t:+T.t.toFixed(1),len:+T.len.toFixed(1),spd:T.spd,shot:T.si,started:T.started,ppl:PPL.list.length,err:DO.err,log:DO.log.slice(-8),loaded:!!DO.data});
@@ -57612,7 +57662,7 @@ DO.play=async function(d,opt){opt=opt||{};d=d|0;if(DO.on)return false;
   buildUI();listen(true);
   try{if(typeof audioInit==='function')audioInit();if(typeof ac!=='undefined'&&ac&&ac.state==='suspended')ac.resume().catch(()=>{});}catch(_){}
   try{const ae=document.activeElement;if(ae&&ae!==document.body&&ae.blur)ae.blur();}catch(_){}
-  const ok=await loadAll();if(T.abort||!DO.on)return false;
+  const ok=await loadAll();if(T.abort||!DO.on)return false;NB.shown={};T.outroDay=null;DO.paused=false;if(ok&&newsDay(d)&&!opt.noClip){W.__CINE_MUTE=true;await clip('intro');W.__CINE_MUTE=false;if(T.abort||!DO.on)return false;}/*news_01*/NB.shown={};if(ok&&newsDay(d)&&!opt.noClip){W.__CINE_MUTE=true;await clip('intro');W.__CINE_MUTE=false;if(T.abort||!DO.on)return false;}/*news_01*/
   const q=ok?timeline(d):null;if(!q){lg('no row '+d);cleanup();return false;}
   try{await Promise.race([Promise.all(q.row.lines.map(l=>aLoad(((DO.dur._real||[]).indexOf(l.id)>=0?'voice/dayopen/real/':'voice/dayopen/')+l.id+'.m4a'))),sleep(3500)]);}catch(_){}
   aLoad('sfx/wind_soft.m4a');if(T.abort||!DO.on)return false;
