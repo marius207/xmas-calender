@@ -1084,7 +1084,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='30 Nov 2026 13:07';
+const VRAW='30 Nov 2026 13:42';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -1315,6 +1315,14 @@ setInterval(function(){try{
     for(var k in seen){var r=seen[k];if(r.n>r.told){ev('errmore',{type:r.type,msg:r.msg,cnt:r.n-r.told});r.told=r.n;}}
     for(var g in W)if(/^__\w+_ERR$/.test(g)&&W[g]&&!told[g]&&(told[g]=1))err('feature',g+' '+String(W[g]).split('\n')[0],'',String(W[g]));}
 }catch(x){TEL.err=String(x);}},1000);
+/*snap_01*/var snapNow=function(){try{var o={},N=W.__NICELIST,S=W.__SPIRIT,H=W.__HEALTH,P_=W.__PAD&&W.__PAD.player&&W.__PAD.player();if(!P_||!P_.started)return;
+  try{if(N&&N.state){var ns_=N.state();o.nice=Math.round(N.score());o.tier=ns_&&ns_.tier;}}catch(_){}
+  try{if(S&&S.state){var s_=S.state();o.spirit=s_.v;o.mood=s_.state;}}catch(_){}
+  try{var m=j('kvinesdal-money');if(m){o.cash=m.cash;o.bank=m.bank;}}catch(_){}
+  try{if(H&&H.hp!=null){o.hp=H.hp;o.maxhp=H.max;}}catch(_){}
+  try{var inv=j('kvinesdal-inv'),list=[],walk=function(v){if(!v||list.length>60)return;if(Array.isArray(v))v.forEach(walk);else if(typeof v==='object'){var id=v.id||v.item||v.k||v.t;if(typeof id==='string')list.push(id+((v.n||v.count||v.q)>1?' x'+(v.n||v.count||v.q):''));else for(var a in v){if(typeof v[a]==='number'&&v[a]>0)list.push(a+' x'+v[a]);else walk(v[a]);}}};walk(inv);o.bag=list.join(', ').slice(0,380);}catch(_){}
+  o.x=Math.round(P_.x);o.z=Math.round(P_.z);o.height=Math.round(P_.y);o.driving=P_.driving?1:0;ev('snap',o);}catch(e){}};
+setInterval(snapNow,60000);setTimeout(snapNow,20000);W.__SNAP=snapNow;
 setInterval(function(){flush();},45000);
 }catch(e){window.__TELEMETRY_ERR=String(e&&e.stack||e);}
 })();
@@ -16707,7 +16715,7 @@ function mcwSound(kind,crit){try{
 function mcwRec(t){return t.__mcw||(t.__mcw={flashT:0,mats:null,sv:null,vx:0,vz:0,slide:0,lean:0,leanT:0,frozen:0,fx:0,fy:0,fz:0,home:null,crit:false,obj:null,dm:null});}
 const mcwTargets=new Set();let mcwShake=0,mcwShakeAmp=0;
 function mcwObjOf(t,o){return (o&&o.obj)||t.g||t.m||t.mesh||(t.isObject3D?t:null);}
-function mcwFlashCache(r,obj){if(r.mats||!obj)return;const s=new Set();obj.traverse(m=>{if(m.isMesh&&m.material){const a=Array.isArray(m.material)?m.material:[m.material];for(const q of a)if(q&&q.emissive)s.add(q);}});r.mats=[...s];r.sv=r.mats.map(q=>[q.emissive.r,q.emissive.g,q.emissive.b,q.emissiveIntensity]);}
+function mcwFlashCache(r,obj){if(r.mats||!obj||typeof obj.traverse!=='function'/*snap_01: a target that is not a 3D object just does not flash*/)return;const s=new Set();obj.traverse(m=>{if(m.isMesh&&m.material){const a=Array.isArray(m.material)?m.material:[m.material];for(const q of a)if(q&&q.emissive)s.add(q);}});r.mats=[...s];r.sv=r.mats.map(q=>[q.emissive.r,q.emissive.g,q.emissive.b,q.emissiveIntensity]);}
 function mcwFlash(r,on,crit){if(!r.mats)return;const F=MCW_T.FLASH,c=crit?F.crit:[F.r,F.g,F.b];for(let i=0;i<r.mats.length;i++){const q=r.mats[i];if(on){q.emissive.setRGB(c[0],c[1],c[2]);q.emissiveIntensity=crit?.9:1.1;}else{const s=r.sv[i];q.emissive.setRGB(s[0],s[1],s[2]);q.emissiveIntensity=s[3];}}}
 MCW.impact=function(t,o){try{o=o||{};if(!t)return;const dmg=o.dmg||1,crit=!!o.crit,kind=o.kind||'flesh';const obj=mcwObjOf(t,o);const r=mcwRec(t);
   const tx=t.x!==undefined?t.x:(obj?obj.position.x:P.x),tz=t.z!==undefined?t.z:(obj?obj.position.z:P.z),ty=t.y!==undefined?t.y:(obj?obj.position.y:P.y);
@@ -34104,7 +34112,7 @@ const decodeA=ab=>new Promise((res,rej)=>{try{const p=ac.decodeAudioData(ab,res,
 const loadGain=buf=>{try{const d=buf.getChannelData(0);let s=0,n=0;for(let i=0;i<d.length;i+=7){const v=d[i];if(v>.02||v<-.02){s+=v*v;n++;}}if(n<50)return 1;return Math.max(.35,Math.min(3.2,.1/Math.sqrt(s/n)));}catch(_){return 1;}};
 const getBuf=key=>{if(SP.bufs.has(key))return SP.bufs.get(key);
   const one=async(u)=>{try{const r=await fetch(u);if(!r.ok)return null;const buf=await decodeA(await r.arrayBuffer());return{buf,g:loadGain(buf)};}catch(_){return null;}};
-  const p=(async()=>{if(!ac)return null;return ((await window.__realHas('voice/quests/real/'+key+'.m4a'))?await one('voice/quests/real/'+key+'.m4a?'+VER):null)||(await one('voice/quests/'+key+'.m4a?'+VER))||(key.indexOf('ncc_')===0?(((await window.__realHas('voice/ncc/real/'+key+'.m4a'))?await one('voice/ncc/real/'+key+'.m4a?'+VER):null)||(await one('voice/ncc/'+key+'.m4a?'+VER))):null);})();
+  const p=(async()=>{if(!ac)return null;return ((await window.__realHas('voice/quests/real/'+key+'.m4a'))?await one('voice/quests/real/'+key+'.m4a?'+VER):null)||(window.__PLAYER==='martin'&&key==='neighbour_check_wait'?null:await one('voice/quests/'+key+'.m4a?'+VER))/*snap_01 toril*/||(key.indexOf('ncc_')===0?(((await window.__realHas('voice/ncc/real/'+key+'.m4a'))?await one('voice/ncc/real/'+key+'.m4a?'+VER):null)||(await one('voice/ncc/'+key+'.m4a?'+VER))):null);})();
   SP.bufs.set(key,p);return p;};
 const subEl=(()=>{const e=document.createElement('div');e.id='qsSub';e.setAttribute('aria-live','polite');document.body.appendChild(e);return e;})();
 const loadTim=()=>{if(SP.tim)return;SP.tim=1;try{fetch('voice/quests/timings.json?'+VER).then(r=>r.json()).then(j=>{if(!SUBT)SUBT={};for(const k in j)SUBT[k]=j[k];}).catch(()=>{});}catch(_){}};
@@ -34284,7 +34292,7 @@ const refreshAll=()=>{refreshBtn();Q._mmT=0;hudTxt='';if(jEl.classList.contains(
 try{const hb=document.querySelector('#hudBar .hbR');if(hb&&!el_('bQuests')){const b=document.createElement('button');b.id='bQuests';b.type='button';b.setAttribute('aria-label','Quest journal');b.innerHTML='\u{1F4DC} QUESTS <small></small>';const nb=el_('bNotes');if(nb&&nb.nextSibling)hb.insertBefore(b,nb.nextSibling);else hb.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();openJ();b.blur();});}}catch(_){}
 try{const rows=padMenu.querySelectorAll('.row');const r=rows[1]||rows[0];const nb=document.createElement('button');nb.type='button';nb.dataset.a='quests';nb.textContent='Quests';r.appendChild(nb);nb.addEventListener('click',e=>{e.stopPropagation();padMenu.hidden=true;openJ();});}catch(_){}
 /* ---------- boot ---------- */
-const boot=()=>fetch('data/sidequests.json?'+VER,{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+const boot=()=>fetch('data/sidequests.json?'+VER,{cache:'no-cache'}).then(r=>r.json()).then(j=>{if(window.__PLAYER==='martin')j=JSON.parse(JSON.stringify(j).replace(/next to Chris's/g,"next to Martin's"));/*snap_01 toril*/
   for(const id in j.givers){Q.giv[id]={id,def:Object.assign({},j.givers[id]),grp:null,in:false,x:j.givers[id].x,z:j.givers[id].z,y:0};}
   Q.list=(j.quests||[]).filter(q=>Q.giv[q.giver]);for(const q of Q.list)Q.byId[q.id]=q;load();Q.ready=true;refreshBtn();
   /* stuff left active from last time */
