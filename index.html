@@ -791,6 +791,14 @@ const wire=el('div','lbWire'),COL=['#ff4a4a','#4ade6a','#ffd23f','#4aa8ff','#ff7
 for(let k=0;k<24;k++){const i=D.createElement('i');i.style.setProperty('--c',COL[k%5]);i.style.animationDelay=(-(k%4)*.6)+'s';i.style.position='relative';i.style.top=(Math.abs(Math.sin(k*Math.PI/4))*12)+'px';wire.appendChild(i);}
 const town=el('canvas','lbTown'),snow=el('canvas','lbSnow');it.append(town,wire,snow);
 const h1=it.querySelector('.card h1');if(h1)for(const c of ['t','u']){const b=el('b');b.className=c;for(let k=0;k<17;k++){const i=D.createElement('i');i.style.animationDelay=(-(k%3)*.5)+'s';b.appendChild(i);}h1.appendChild(b);}
+/* loadfit_01 */
+{const card=it.querySelector('.card');let z=1,lw=0,lh=0;
+ const need=()=>{let b=0;const top=it.getBoundingClientRect().top-it.scrollTop;for(const e of card.querySelectorAll('button,.player,h1,p,small,div'))if(e.offsetParent!==null){const r=e.getBoundingClientRect();if(r.height)b=Math.max(b,r.bottom-top);}
+   for(const e of it.children){if(e===card||/^(CANVAS|STYLE|SCRIPT)$/.test(e.tagName)||/^lb/.test(e.id))continue;const r=e.getBoundingClientRect();if(r.height)b=Math.max(b,r.bottom-top);}return b;};
+ const fit=()=>{if(!card||it.hidden||!it.clientHeight)return;if(innerWidth!==lw||innerHeight!==lh){lw=innerWidth;lh=innerHeight;z=1;card.style.zoom='';it.scrollTop=0;}
+   for(let k=0;k<3;k++){const n=need(),room=it.clientHeight-8;if(n<=room||z<=.5)break;z=Math.max(.5,z*Math.max(.8,room/n)-.005);card.style.zoom=z.toFixed(3);}window.__LOADFIT={z,need:Math.round(need()),room:it.clientHeight};};
+ addEventListener('resize',fit);setInterval(fit,600);setTimeout(fit,0);}
+/* /loadfit_01 */
 /* pixel town, drawn once per size: 1 art pixel = 3 or 4 screen pixels */
 function drawTown(){const S=innerWidth<640?3:4,H=Math.round((town.clientHeight||170)/S),W=Math.ceil((town.clientWidth||innerWidth)/S);town.width=W;town.height=H;
  const x=town.getContext('2d'),R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w|0,h|0);};let s=7;const rnd=n=>(s=(s*75)%65537)%n;const G=H-7;
@@ -1076,7 +1084,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='30 Nov 2026 07:15';
+const VRAW='30 Nov 2026 09:12';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -22665,10 +22673,24 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const now=()=>performance.now()/1000;const pick=a=>(globalThis.__BAG?__BAG.n(a):a[Math.random()*a.length|0]);
 let cur=1;try{const v=localStorage.getItem(LS);if(v!=null)cur=Math.max(0,Math.min(D.st.length,parseInt(v,10)||0));}catch(_){}
 const ST=D.st.map((s,i)=>Object.assign({},s,{i,q:[],it:null,t0:0,el:null,g:0,want:0,since:0,gap:1+(Math.random()*2|0),djq:[],hq:[],n:0}));
+/* birthday_01 */
+const BD=window.__BDAY={who:null,played:false,radio:false};
+{const d=new Date(),f=/[?&]bday=(chris|martin)/.exec(location.search);BD.who=f?f[1]:(d.getMonth()===10&&d.getDate()===30?'chris':(d.getMonth()===11&&d.getDate()===1?'martin':null));
+const KEY='kv-bday-'+BD.who+'-'+d.getFullYear();let calm=0,el=null;
+if(BD.who){const iv=setInterval(()=>{try{if(BD.played){clearInterval(iv);return;}if(!f&&localStorage.getItem(KEY)){BD.played=true;return;}
+  const i=document.getElementById('intro'),busy=!started||(i&&!i.hidden)||window.__INTRO_ON||document.body.classList.contains('film')||document.body.classList.contains('dnOn')||(window.__BUSY&&window.__BUSY('scene,dead'));
+  calm=busy?0:calm+1;if(calm<8)return;
+  el=new Audio('radio/julius/bday_'+BD.who+'.m4a');el.volume=typeof window.__MASTER_V==='number'&&window.__MASTER_V>0?Math.min(1,window.__MASTER_V):.9;
+  const card=document.createElement('div');card.id='bdayCard';card.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:150px;z-index:59;background:#14213d;border:2px solid #ffd23f;border-radius:10px;padding:8px 16px;color:#fff;font:700 14px Arial,sans-serif;pointer-events:none;text-align:center';
+  card.textContent='🎂 DOWNTOWN FM • Julius Jingle: happy birthday, '+BD.who[0].toUpperCase()+BD.who.slice(1)+'!';
+  const q=el.play();BD.played=true;clearInterval(iv);document.body.appendChild(card);
+  const done=()=>card.remove();el.onended=done;el.onerror=done;if(q&&q.then)q.then(()=>{try{localStorage.setItem(KEY,'1');}catch(_){}}).catch(()=>{done();BD.played=false;});else{try{localStorage.setItem(KEY,'1');}catch(_){}}
+ }catch(e){clearInterval(iv);console.warn('birthday',e);}},1000);}}
+/* /birthday_01 */
 /* julius_01 */
 const JJ=window.__JJ={data:null,songs:9,shows:0,bag:[],played:[]};
 fetch('data/julius.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{JJ.data=j;}).catch(()=>{});
-JJ.next=S=>{if(S.id!=='fm'||!JJ.data||!S.it||S.it.kind!=='song')return null;if(++JJ.songs<2)return null;
+JJ.next=S=>{if(S.id!=='fm'||!JJ.data||!S.it||S.it.kind!=='song')return null;{const w=window.__BDAY&&__BDAY.who;if(w&&!__BDAY.radio&&JJ.data['bday_'+w]){__BDAY.radio=true;return {kind:'dj',src:'radio/julius/bday_'+w+'.m4a',title:'Julius Jingle: birthday!',artist:'DOWNTOWN FM \u00b7 Julius Jingle',dur:JJ.data['bday_'+w]};}}/*birthday_01*/if(++JJ.songs<2)return null;
   const day=Math.max(1,Math.min(24,(window.__DAY|0)||1)),today='d'+String(day).padStart(2,'0');let id=null;
   if(JJ.day!==day){JJ.day=day;JJ.shows=0;JJ.since=0;}
   if(JJ.data[today]&&(!JJ.shows||++JJ.since>=6)){id=today;JJ.shows++;JJ.since=0;}
@@ -76243,7 +76265,8 @@ const me=()=>{try{return String(PLAYER_NAME||'').toLowerCase();}catch(_){return 
 const vol=()=>{const v=W.__MASTER_V;return typeof v==='number'?Math.max(0,Math.min(1,v)):.9;};
 const st=el('style',null,'@keyframes gmblink{0%,49%{background:#e1121e}50%,100%{background:#78080f}}#gmnews b{animation:gmblink .66s steps(1) infinite}');document.head.appendChild(st);
 const G=W.__GMNEWS={shown:0,last:null,queue:[],busy:false};
-function pick(w){const k=(w==='chris'||w==='martin'||w==='both')&&Math.random()<.75?w:'any';return k+(1+(Math.random()*N[k]|0));}
+/* the shout follows who the headline is ABOUT (chris, martin, both, or nobody in particular) */
+function pick(a){const k=a==='chris'||a==='martin'||a==='both'?a:'any';return k+(1+(Math.random()*N[k]|0));}
 const STING=3.73,DUR={"any1":1.88,"any2":2.95,"any3":3.35,"any4":3.6,"any5":2.63,"any6":3.36,"both1":5.36,"both2":3.55,"both3":2.59,"chris1":3.8,"chris2":3.91,"chris3":2.53,"chris4":4.49,"chris5":4.09,"martin1":3.51,"martin2":2.68,"martin3":2.42,"martin4":3.1,"martin5":4.28};
 function play(f){try{const a=new Audio('voice/breaking/'+f+'.m4a');a.volume=vol();const q=a.play();if(q&&q.catch)q.catch(()=>{});return a;}catch(_){return null;}}
 const SAY={any1:'Breaking news!',any2:'Breaking news, this just in!',any3:'We interrupt your nonsense...',any4:'Somebody has done something!',any5:'Oh no. Breaking news.',any6:"...and it's about YOU",
@@ -76291,7 +76314,7 @@ let hooked=null;setInterval(()=>{try{const ws=W.__ONLINE&&W.__ONLINE.ws&&W.__ONL
 G.got=[];let noteEl=null;
 G.onReceipt=m=>{if(!m||m.t!=='game'||m.k!=='news_ok'||(m.n!=='chris'&&m.n!=='martin'))return false;if(!G.got.includes(m.n))G.got.push(m.n);
   if(noteEl)noteEl.textContent=G.got.map(n=>n[0].toUpperCase()+n.slice(1)+' got it \u2713').join('   ');return true;};
-G.send=(x,w,pc,place)=>{G.got=[];const c=SAY[pc]?pc:pick(w);if(!G.show(x,w,c,false,place))return 'Write something first.';const O=W.__ONLINE;
+G.send=(x,w,pc,place,about)=>{G.got=[];const c=SAY[pc]?pc:pick(about);if(!G.show(x,w,c,false,place))return 'Write something first.';const O=W.__ONLINE;
   if(!O||O.status!=='open')return 'You are not online, so only you saw it.';
   const m={t:'game',k:'news',d:{x:G.last.x,w,c,p:G.last.p}};if(w==='chris'||w==='martin')m.to=w;O.send(m);
   const on=(O.names?O.names():[]).filter(n=>w==='both'||n===w);
@@ -76314,10 +76337,12 @@ G.open=()=>{if(!owner()||!playing())return false;if(box)return true;try{document
 
   let place='all';const row2=el('div','display:flex;gap:14px;margin:0 0 10px;align-items:center;flex-wrap:wrap');row2.appendChild(el('span',null,'Show on:'));
   for(const [v,t] of [['all','Screens + R\u00e5dhus'],['screen','Screens only'],['hall','R\u00e5dhus only']]){const l=el('label','cursor:pointer');const r=el('input');r.type='radio';r.name='gmplace';r.checked=v==='all';r.onchange=()=>{place=v;};l.append(r,' '+t);row2.appendChild(l);}box.appendChild(row2);
+  let about='any';const row3=el('div','display:flex;gap:14px;margin:0 0 10px;align-items:center;flex-wrap:wrap');row3.appendChild(el('span',null,'About:'));
+  for(const [v,t] of [['any','Nobody special'],['chris','Chris'],['martin','Martin'],['both','Both of them']]){const l=el('label','cursor:pointer');const r=el('input');r.type='radio';r.name='gmabout';r.value=v;r.checked=v==='any';r.onchange=()=>{about=v;};l.append(r,' '+t);row3.appendChild(l);}box.insertBefore(row3,row);
   const quick=el('div','display:flex;flex-direction:column;gap:5px;margin-bottom:10px');for(const t of PRESETS){const b=el('button','text-align:left;background:#232c4c;color:#fff;border:0;border-radius:5px;padding:6px 8px;cursor:pointer;font-size:12px',t);b.onclick=()=>{inp.value=t;inp.focus();};quick.appendChild(b);}box.appendChild(quick);
   const note=el('div','min-height:18px;color:#9fe0a8;font-size:14px;margin-bottom:8px');noteEl=note;box.appendChild(note);
   const foot=el('div','display:flex;justify-content:space-between');const x=el('button','background:#333c5e;color:#fff;border:0;border-radius:6px;padding:9px 16px;cursor:pointer','Close');x.onclick=G.close;
-  const go=el('button','background:#c5121f;color:#fff;border:0;border-radius:6px;padding:9px 24px;font-weight:700;cursor:pointer','SEND');go.onclick=()=>{note.textContent=G.send(inp.value,to,null,place);if(G.last&&inp.value.trim())inp.value='';};
+  const go=el('button','background:#c5121f;color:#fff;border:0;border-radius:6px;padding:9px 24px;font-weight:700;cursor:pointer','SEND');go.onclick=()=>{note.textContent=G.send(inp.value,to,null,place,about);if(G.last&&inp.value.trim())inp.value='';};
   foot.append(x,go);box.appendChild(foot);document.body.appendChild(box);setTimeout(()=>inp.focus(),50);return true;};
 /* Option+B = Breaking news (Option+N is the god mode quick note) */
 addEventListener('keydown',e=>{if(e.altKey&&e.code==='KeyB'&&owner()&&playing()){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)box?G.close():G.open();}},true);
@@ -79585,7 +79610,7 @@ const DATA={"zones":[{"id":0,"name":"CARGO LIFT","w":11,"d":8,"h":4,"boxes":[[0,
 const BARN_AT=[610,-1544]/*barnmove*/;/* the ONE place to move the barn (whole metres; door faces +z) */
 const Y0=650,ZN=DATA.zones,MODELS=DATA.models,LINES={"br_hello": "Welcome, visitor. You are the first in nineteen days. Please wipe your feet.", "br_barn": "Above us, an ordinary red barn. The farmer charged us four hundred kroner a month. We never mentioned the digging.", "br_0": "This is the cargo lift. It has been tested. It goes down beautifully.", "br_1": "Reception. Our cleaner, Ragna, is always pleased to help. She only comes in on Tuesdays.", "br_2": "The glass corridor. The windows are for your comfort. Nothing on the other side can see you.", "br_3": "The tank laboratory. Our specimens are resting. They very rarely knock.", "br_4": "The server room. This is where I keep myself. Please do not touch anything of mine.", "br_5": "The laser corridor. The lasers are switched off for visitors.", "br_6": "The cafeteria. The coffee is free, as much as you like. Do have some.", "br_7": "The night train. It runs beneath your lovely town. It is the only thing down here that runs on time.", "br_8": "Containment, at the very bottom, under your town square. Containment is perfectly contained. And there is no cure. Do not look for it.", "br_9": "And the Day Manager's office. He is a lovely man. He has grown very much into the job.", "br_10": "The service tunnel is not part of the tour. There is no way out through it.", "br_die": "You are all going to die down there.", "br_enjoy": "...Enjoy your visit.", "oath": "Before the lift moves, a small formality. Once you swear, there is no turning back until your visit is complete.", "sworn": "Thank you. I will remember that you promised.", "noise": "Please ignore the noise on the roof. It is a colleague.", "z1": "Reception. Please do not wake the day shift.", "z2": "I have locked the door behind you, for your comfort. Everyone is fine. They are working late.", "z3": "The laboratory. Doctor Sunde is in a meeting. The meeting has no end time.", "z4": "The power is resting. So is the security guard. Please let them both rest.", "z5": "You did want the power back. So I have switched on everything. The safe way is to walk straight through. Do not jump.", "z6": "The cafeteria is closed. The head of security is on his break. Please do not look at his keycard.", "z7": "The night train is ready. Please mind the gap. Please mind what is in the gap.", "ride": "Please keep your arms inside the carriage. Others have not.", "clinger": "We appear to have a passenger without a ticket.", "cure": "Put that down. Please. That was for staff. You promised.", "z8": "I am releasing containment now. They have been so looking forward to meeting someone new.", "z9": "The Day Manager will see you. He has been asking for your report.", "z10": "Containment seal in ninety seconds. The exit is behind you. It is not. I was joking. Run.", "p1": "You promised.", "p2": "You promised you would not cause chaos.", "p3": "That was a colleague. You promised.", "p4": "I have written it down. You promised.", "p5": "Breaking things. After you swore. How warm of you.", "card_need": "You need a card. I would not know who has it. The big one. I did not say that.", "card_got": "That is not yours. Neither was the promise, apparently.", "power": "Oh. You turned the lights on. Now they can all see you.", "laser1": "Oh dear. I did say walk straight through.", "laser2": "Some visitors jump the low ones. I would hate that.", "back": "Locked. For your comfort. You swore, remember?", "boss_dead": "You have broken the Day Manager. He had a family. Now come and talk to me.", "ask": "You would not switch off the only one who remembers how you take your coffee?", "off": "No. You promised. You promised. The failsafe will seal us in anyway. Ninety seconds, dear.", "on": "Thank you. How polite. I am still going to seal you in. Ninety seconds.", "map": "You are here. I have always known that.", "radio": "Thank you for visiting. We have kept your coffee warm."};
 const I_ST=7,I_CONT=8,I_BOSS=9,I_TUN=10,I_CAR=11;
-const HATCH_AT=[-24, 34];/* our own small hatch near the square: a way OUT of the cure level (not one of the shelter hatches) */
+const HATCH_AT=[298, -523];/* our own small hatch near the square: a way OUT of the cure level (not one of the shelter hatches) */
 const HOLO=hiveHoloMaker();
 const H=W.__HIVE={in:false,err:null,barn:BARN_AT,barnFace:-1,run:null};
 const fail=(w,e)=>{H.err=H.err||w+': '+(e&&e.stack||e);console.warn('hive',w,e);};
@@ -79693,10 +79718,25 @@ function cureAura(){const on=typeof started!=='undefined'&&started&&hasCure();ba
 setInterval(cureAura,300);
 /* ---------- our own plain hatch near the square: only opens from below, and only from the cure level ---------- */
 let hatchCtx=null;
-M.register('hivehatch',{radius:90,name:'Old hatch',col:'#8a949c',glyph:'H',build(pin,ctx){mats();const y=ctx.groundY(pin.px,pin.pz),lam=new THREE.MeshLambertMaterial({vertexColors:true});
-  const m=new THREE.Mesh(merge([[-.65,0,-.65,1.3,.07,1.3,0x3a4046,1],[-.55,.07,-.55,1.1,.05,1.1,0x6d7880,1],[-.2,.12,-.04,.4,.05,.08,0x22262a,1],[-.55,.121,-.55,1.1,.004,.07,0xe0b020,1],[-.55,.121,.48,1.1,.004,.07,0xe0b020,1]],false),lam);
-  m.position.set(pin.px,y,pin.pz);hatchCtx=ctx;
-  return {root:m,ia:{r:1.8,text:()=>'Try the hatch',use(){ctx.noise(.15,.12,0,300);ctx.toast('A steel hatch, bolted from underneath.');}},dispose(){m.geometry.dispose();lam.dispose();}};}});
+M.register('hivehatch',{radius:90,name:'Old well lid',col:'#8a949c',glyph:'H',build(pin,ctx){mats();const y=ctx.groundY(pin.px,pin.pz),g=new THREE.Group();g.position.set(pin.px,y,pin.pz);/*welllid_01*/
+  const con=new THREE.MeshLambertMaterial({color:0x9a9a92}),dk=new THREE.MeshLambertMaterial({color:0x6f6f68}),iron=new THREE.MeshLambertMaterial({color:0x2c2622});
+  const add=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.receiveShadow=true;g.add(m);return m;};
+  /* SQUARE concrete lid in a concrete frame, iron pull ring */
+  add(new THREE.BoxGeometry(1.9,.16,1.9),dk,0,.08,0);add(new THREE.BoxGeometry(1.5,.14,1.5),con,0,.23,0);
+  /* the pull ring sits near one edge (the side facing the town approach), hinged on a staple, so the lid could be tipped up */
+  const ring=add(new THREE.TorusGeometry(.19,.034,8,18),iron,0,.318,.5);ring.rotation.x=Math.PI/2;add(new THREE.BoxGeometry(.12,.07,.13),iron,0,.325,.3);
+  for(let i=0;i<7;i++){const c=add(new THREE.BoxGeometry(.05,.012,.2+i%3*.08),dk,Math.cos(i*1.9)*.46,.303,Math.sin(i*1.9)*.46);c.rotation.y=i*2.3;}
+  hatchCtx=ctx;const W_=window.__WELL={on:false,played:0,at:[pin.px,pin.pz]};const buf={};let next=0;
+  const CLIPS=['scream_far1','scream_far2','scream_far3','scream02','scream05','knock','scream07'];
+  const load=n=>{if(n in buf||!ac)return;buf[n]=null;fetch('sfx/backrooms/'+n+'.m4a').then(r=>r.ok?r.arrayBuffer():Promise.reject(0)).then(a=>new Promise((res,rej)=>{const q=ac.decodeAudioData(a,res,rej);if(q&&q.catch)q.catch(rej);})).then(b=>{buf[n]=b;}).catch(()=>{});};
+  /* from far below: dull, with the shaft ringing after it */
+  const cry=()=>{const n=CLIPS[Math.random()*CLIPS.length|0],b=buf[n];if(!b||!ac||!master)return false;const t=ac.currentTime,s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=.9+Math.random()*.12;
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=620;const v=ac.createGain();v.gain.value=.55;const d=ac.createDelay(1);d.delayTime.value=.17;const fb=ac.createGain();fb.gain.value=.42;
+    s.connect(lp);lp.connect(v);v.connect(master);v.connect(d);d.connect(fb);fb.connect(d);d.connect(master);s.start(t);s.onended=()=>setTimeout(()=>{try{fb.disconnect();d.disconnect();v.disconnect();}catch(_){}},2500);return true;};
+  return {root:g,ia:{r:1.8,text:()=>'Pull the iron ring',use(){ctx.noise(.15,.12,0,300);ctx.toast('The concrete lid will not budge. It is held fast from underneath.');}},
+    tick(dt,t){const dx=P.x-pin.px,dz=P.z-pin.pz,on=dx*dx+dz*dz<1.15&&Math.abs(P.y-y)<1.6&&!P.driving&&!P.fly;W_.on=on;if(dx*dx+dz*dz<400)for(const n of CLIPS)load(n);
+      const now=performance.now()/1000;if(!on){next=0;return;}if(!next)next=now+.5;if(now>=next){if(cry())W_.played++;next=now+2.2+Math.random()*3;}},
+    dispose(){g.traverse(o=>{if(o.geometry)o.geometry.dispose();});con.dispose();dk.dispose();iron.dispose();}};}});
 /* ================================================================ THE BARN */
 let barnCtx=null,BR_=null;
 function buildBarn(pin,ctx){barnCtx=ctx;mats();const bx=pin.px,bz=pin.pz,y=ctx.groundY(bx,bz),g=new THREE.Group();g.position.set(bx,y,bz);g.rotation.y=Math.PI;/*barnturn*/
