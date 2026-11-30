@@ -882,6 +882,46 @@ html body.mcOpen.mcOpen canvas#glmain{visibility:visible!important}
   <form id="loginForm" hidden><input type="text" id="loginUser" name="username" autocomplete="username" hidden><input id="loginPw" type="password" name="password" autocomplete="current-password" placeholder="Passord / Password" aria-label="Password"><button class="go" type="submit">LOGG INN / LOG IN</button><div class="lerr" id="loginErr" aria-live="polite"></div></form>
 </div></div>
 <style>.verpill{display:none!important}/*nodate*/</style>
+<style>/* dooropen */
+#login.pre #loginCount .dread{position:static;font:11px var(--label);background:#33415a;border:3px solid #000;color:#fff;text-decoration:none;padding:6px 10px;margin-top:8px}
+#login.pre #loginCount .din:disabled{background:#565656;color:#bbb;cursor:not-allowed}
+#loginCount .dneed{font-family:var(--label);font-size:11px;color:#c9d6f0;min-height:1.2em}
+#loginCount .dop{display:grid;justify-items:center;gap:10px;max-width:560px;width:100%}
+#loginCount .dbig{font-family:var(--display);font-weight:700;font-size:clamp(30px,min(8vw,8vh),60px);line-height:1.05;color:var(--gold);text-shadow:3px 3px 0 #000,0 0 22px rgba(255,190,70,.7);animation:xmTw 2s ease-in-out 3}
+#loginCount .dsub{font-family:var(--label);font-size:15px;color:#fff;letter-spacing:.08em}
+#loginCount .dcard{background:#2b2118;border:3px solid #000;box-shadow:inset 0 0 0 3px #d9a53a;padding:10px 14px;width:100%;box-sizing:border-box}
+#loginCount .dcard b{font-family:var(--label);font-size:11px;color:var(--gold);letter-spacing:.1em}
+#loginCount .dcard p{margin:6px 0 0;font-size:15px;line-height:1.4;color:#f1ead9}
+#loginCount .dm{background:#1c2430;box-shadow:inset 0 0 0 3px #7f8ea6}
+#login.pre #loginCount .dplay{position:static;font:11px var(--label);background:#7a1f28;border:3px solid #000;color:#fff;text-decoration:none;padding:6px 10px;margin-top:6px}
+#login.pre #loginCount .din{position:static;font:700 16px var(--label);background:#5aa02c;border:3px solid #000;color:#fff;text-decoration:none;padding:12px 30px;margin-top:4px}
+#loginCount.party h2{font-size:clamp(24px,min(7vw,6vh),46px);padding:8px 6px}
+#login.pre #loginCount.party{gap:6px;margin-bottom:2vh}
+#login.pre #loginCount .dplay{display:grid;justify-items:center;gap:6px;margin:6px auto 0}
+#login.pre #loginCount .dplay.on{background:none;border:0}
+#loginCount .radio{display:none;width:min(210px,56vw,30vh);height:auto;overflow:visible}
+#loginCount .on .radio{display:block}
+#loginCount .on .dl{background:#7a1f28;border:3px solid #000;padding:5px 9px}
+#loginCount .eq{transform-box:fill-box;transform-origin:bottom;transform:scaleY(.12)}
+#loginCount .note{opacity:0}
+#loginCount .playing .eq{animation:xmEq .6s ease-in-out infinite alternate}
+#loginCount .playing .radio{animation:xmBob .5s ease-in-out infinite alternate}
+#loginCount .playing .note{animation:xmNote 2.1s linear infinite}
+#loginCount .playing .air{fill:#ff3b3b}
+#loginCount .playing .nd{animation:xmDial 3s ease-in-out infinite alternate}
+@keyframes xmEq{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+@keyframes xmBob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes xmNote{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+@keyframes xmDial{from{transform:translateX(0)}to{transform:translateX(48px)}}
+#loginCount.party h2{display:none}
+#login.pre #loginCount.party{gap:8px;margin:34px 0 20px}
+#login.pre #loginCount .dop{max-width:980px;grid-template-columns:1fr;align-items:stretch}
+#loginCount .dm ol{margin:6px auto;padding-left:20px;max-width:380px;text-align:left;font-size:13.5px;line-height:1.35;color:#f1ead9}
+#loginCount .dm p{font-size:13.5px}
+#loginCount .dneed{background:rgba(10,15,36,.85);padding:3px 8px}
+@media (min-width:860px){#login.pre #loginCount .dop{grid-template-columns:1fr 1fr;column-gap:12px}
+#loginCount .dop>.dbig,#loginCount .dop>.dsub,#loginCount .dop>.din,#loginCount .dop>.dneed{grid-column:1/-1;justify-self:center}}
+</style>
 <style>/* countdown */
 #loginCount{display:none;justify-items:center;gap:14px;text-align:center}
 #login.pre #loginCount{display:grid}
@@ -924,7 +964,9 @@ html body.mcOpen.mcOpen canvas#glmain{visibility:visible!important}
  var qs=new URLSearchParams(location.search),local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
  var open=new Date(2026,11,1).getTime();                       /* midnight 1 December, the viewer's own clock */
  if(local&&qs.get('opens'))open=Date.now()+1000*Number(qs.get('opens')); /* test only */
- if(Date.now()>=open)return;
+ var seen=false;try{seen=localStorage.getItem('kv-dooropen')==='1';}catch(_){}
+ var late=Date.now()>=open;
+ if(late&&(seen||Date.now()>=open+86400000))return;            /* the welcome shows once, and only on 1 December */
  var c=document.createElement('div');c.id='loginCount';
  c.innerHTML='<div class="xk">DERP STUDIOS PRESENTS</div><h2><span>DOWNTOWN</span><span>ADVENTURE</span></h2><div class="cl">THE FIRST DOOR OPENS IN</div><div class="cr">'+['DAYS','HOURS','MINUTES','SECONDS'].map(function(n){return '<div class="cb"><b>00</b><span>'+n+'</span></div>';}).join('')+'</div><div class="cs">1 December at midnight. See you then.</div><button type="button">Sign in</button>';
  lc.appendChild(c);box.classList.add('pre');
@@ -946,9 +988,35 @@ html body.mcOpen.mcOpen canvas#glmain{visibility:visible!important}
  raf=requestAnimationFrame(snow);
  var n=c.querySelectorAll('.cb b'),two=function(v){return (v<10?'0':'')+v;},t=0;
  function done(){box.classList.remove('pre');clearInterval(t);}
- function tick(){var s=Math.ceil((open-Date.now())/1000);if(s<=0){done();return;}
+ /* DECEMBER IS HERE */
+ function party(){clearInterval(t);if(c.classList.contains('party'))return;c.classList.add('party');
+  var h=document.createElement('div');h.className='dop';
+  h.innerHTML='<div class="dbig">DECEMBER IS HERE!</div><div class="dsub">Door 1 is open.</div>'+
+   '<div class="dcard"><b>DOWNTOWN FM &middot; JULIUS &amp; KARI</b><br><button type="button" class="dplay"><svg class="radio" viewBox="0 0 200 140" shape-rendering="crispEdges" aria-hidden="true"><rect x="150" y="2" width="3" height="34" fill="#c9ced8" transform="rotate(24 152 36)"/><rect x="8" y="30" width="184" height="100" fill="#8a1f28"/><rect x="12" y="34" width="176" height="92" fill="#c32f3b"/><rect x="12" y="34" width="176" height="6" fill="#e05560"/><rect x="22" y="46" width="86" height="70" fill="#2a1418"/><rect x="26" y="50" width="5" height="62" fill="#6a2a30"/><rect x="36" y="50" width="5" height="62" fill="#6a2a30"/><rect x="46" y="50" width="5" height="62" fill="#6a2a30"/><rect x="56" y="50" width="5" height="62" fill="#6a2a30"/><rect x="66" y="50" width="5" height="62" fill="#6a2a30"/><rect x="76" y="50" width="5" height="62" fill="#6a2a30"/><rect x="86" y="50" width="5" height="62" fill="#6a2a30"/><rect x="96" y="50" width="5" height="62" fill="#6a2a30"/><rect x="29" y="60" width="8" height="46" fill="#ffd23f" class="eq" style="animation-delay:-0s"/><rect x="42" y="60" width="8" height="46" fill="#ffd23f" class="eq" style="animation-delay:-0.17s"/><rect x="55" y="60" width="8" height="46" fill="#ffd23f" class="eq" style="animation-delay:-0.34s"/><rect x="68" y="60" width="8" height="46" fill="#ffd23f" class="eq" style="animation-delay:-0.51s"/><rect x="81" y="60" width="8" height="46" fill="#ffd23f" class="eq" style="animation-delay:-0.68s"/><rect x="94" y="60" width="8" height="46" fill="#ffd23f" class="eq" style="animation-delay:-0.85s"/><rect x="116" y="46" width="64" height="30" fill="#f1e3bd"/><rect x="120" y="50" width="1" height="7" fill="#5a4020"/><rect x="128" y="50" width="1" height="7" fill="#5a4020"/><rect x="136" y="50" width="1" height="7" fill="#5a4020"/><rect x="144" y="50" width="1" height="7" fill="#5a4020"/><rect x="152" y="50" width="1" height="7" fill="#5a4020"/><rect x="160" y="50" width="1" height="7" fill="#5a4020"/><rect x="168" y="50" width="1" height="7" fill="#5a4020"/><rect x="176" y="50" width="1" height="7" fill="#5a4020"/><rect x="122" y="49" width="3" height="24" fill="#d82030" class="nd"/><rect x="120" y="86" width="22" height="22" fill="#f1e3bd"/><rect x="129" y="88" width="4" height="10" fill="#5a4020"/><rect x="154" y="86" width="22" height="22" fill="#f1e3bd"/><rect x="163" y="88" width="4" height="10" fill="#5a4020"/><rect x="176" y="36" width="8" height="8" fill="#661218" class="air"/><rect x="24" y="130" width="18" height="8" fill="#3a2418"/><rect x="158" y="130" width="18" height="8" fill="#3a2418"/><g class="note" style="animation-delay:-0s"><rect x="2" y="34" width="7" height="5" fill="#ffd23f"/><rect x="7" y="22" width="2" height="15" fill="#ffd23f"/><rect x="7" y="22" width="7" height="3" fill="#ffd23f"/></g><g class="note" style="animation-delay:-0.7s"><rect x="30" y="20" width="7" height="5" fill="#ffd23f"/><rect x="35" y="8" width="2" height="15" fill="#ffd23f"/><rect x="35" y="8" width="7" height="3" fill="#ffd23f"/></g><g class="note" style="animation-delay:-1.4s"><rect x="190" y="26" width="7" height="5" fill="#ffd23f"/><rect x="195" y="14" width="2" height="15" fill="#ffd23f"/><rect x="195" y="14" width="7" height="3" fill="#ffd23f"/></g></svg><span class="dl">&#9654; HEAR IT</span></button></div>'+
+   '<div class="dcard dm"><b>OFFICIAL NOTICE FROM THE MAYOR</b><p class="dlead">Dear residents, and dear visitors Chris, Martin and Marius,<br>Welcome to December. Everything is completely under control.</p><ol><li>The big tree is fine. Please stop asking about the big tree.</li><li>If your lights flicker, that is normal. Do not count the flickers.</li><li>Any laughing from the sky is a gull.</li><li>Visitors must keep warm, behave, and not feed anything that asks politely.</li><li>Please smile. It uses very little electricity.</li></ol><p>Warm regards, and nothing to worry about,<br><b>THE MAYOR</b></p><button type="button" class="dread">I HAVE READ THIS</button></div>'+
+   '<button type="button" class="go din" disabled>COME IN</button><div class="dneed"></div>';
+  [].slice.call(c.querySelectorAll('.cl,.cr,.cs,button')).forEach(function(e){e.style.display='none';});c.appendChild(h);
+  /* COME IN opens only after the whole recording has played and the notice is confirmed. A recording that cannot load never traps anyone. */
+  var q=function(s){return h.querySelector(s);},pl=q('.dplay'),rd=q('.dread'),inn=q('.din'),need=q('.dneed'),heard=false,read=false,a=null,bad=false;var lab=q('.dl');
+  var clock=function(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);};
+  function state(){inn.disabled=!(heard&&read);need.textContent=heard&&read?'':!heard&&!read?'Listen to the radio and read the notice first.':!heard?'Listen to the radio to the end first.':'Read the notice first.';}
+  function fail(){bad=true;heard=true;lab.innerHTML='THE RADIO IS NOT COMING THROUGH';pl.disabled=true;state();}
+  pl.onclick=function(){try{
+    pl.classList.add('on');if(a&&!a.paused&&!a.ended){a.pause();return;}
+    if(!a){a=new Audio('voice/dooropen/welcome.m4a');
+      a.onerror=fail;a.onplay=a.ontimeupdate=function(){if(!a.paused)pl.classList.add('playing');if(!a.paused&&!bad)lab.innerHTML='&#10074;&#10074; PAUSE &nbsp;'+clock(a.currentTime)+(isFinite(a.duration)?' / '+clock(a.duration):'');};
+      a.onpause=function(){pl.classList.remove('playing');if(!a.ended&&!bad)lab.innerHTML='&#9654; CONTINUE &nbsp;'+clock(a.currentTime);};
+      a.onended=function(){pl.classList.remove('playing');heard=true;lab.innerHTML='&#10003; HEARD. PLAY AGAIN';state();};}
+    var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==='NotSupportedError')fail();});
+  }catch(_){fail();}};
+  fetch('voice/dooropen/welcome.m4a',{method:'HEAD'}).then(function(r){if(!r.ok)fail();}).catch(function(){});
+  rd.onclick=function(){read=true;rd.innerHTML='&#10003; READ';rd.disabled=true;state();};
+  inn.onclick=function(){if(inn.disabled)return;try{localStorage.setItem('kv-dooropen','1');}catch(_){}try{a&&a.pause();}catch(_){}done();};
+  state();
+ }
+ function tick(){var s=Math.ceil((open-Date.now())/1000);if(s<=0){party();return;}
   var v=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];for(var i=0;i<4;i++){var x=two(v[i]);if(n[i].textContent!==x)n[i].textContent=x;}}
- c.querySelector('button').onclick=done;tick();t=setInterval(tick,500);
+ c.querySelector('button').onclick=done;if(late){party();}else{tick();t=setInterval(tick,500);}
 }catch(e){}})();
 </script>
 <!-- decfresh -->
