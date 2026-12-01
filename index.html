@@ -1107,6 +1107,19 @@ html body.mcOpen.mcOpen canvas#glmain{visibility:visible!important}
  c.querySelector('button').onclick=function(){done();/* peeking early must not cost anyone the midnight welcome */setTimeout(function(){if(!box.hidden&&!(document.getElementById('loginPw')||{}).value)location.reload();},Math.max(0,open-Date.now())+1500);};if(plain){done();}else if(late){party();}else{tick();t=setInterval(tick,500);}
 }catch(e){}})();
 </script>
+<!-- visitping -->
+<script>
+(function(){try{
+ if(!/github\.io$/.test(location.hostname)||navigator.webdriver)return;
+ var LS=window.localStorage,get=function(k){try{return LS.getItem(k)||'';}catch(_){return '';}};
+ /* never for the owner's own browser: it has logged in as marius before */
+ if(get('kv-ns-owner')==='marius'||/"name":"marius"/.test(get('kv-login')))return;
+ var now=Date.now();if(now-(+get('kv-visitping')||0)<36e5)return;try{LS.setItem('kv-visitping',String(now));}catch(_){}
+ var u=navigator.userAgent||'',dev=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android phone':/Windows/.test(u)?'Windows computer':/Macintosh/.test(u)?'Mac':'a computer';
+ fetch('https://ntfy.sh/downtown-stats-942bb7792406',{method:'POST',mode:'cors',keepalive:true,headers:{'Title':'Someone opened the game ('+dev+')','Tags':'door','Priority':'3'},body:JSON.stringify({kind:'door',what:'opened',device:dev,when:new Date().toISOString()})}).catch(function(){});
+}catch(_){}})();
+</script>
+<!-- /visitping -->
 <!-- decfresh -->
 <script>
 (function(){try{
@@ -1381,7 +1394,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='01 Dec 2026 09:37';
+const VRAW='01 Dec 2026 10:33';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
