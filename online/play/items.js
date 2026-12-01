@@ -285,7 +285,7 @@ export default function init(N, ONL) {
     }
     if (best !== near) {
       near = best;
-      if (best) { hudReg(); tip.textContent = (ONL.touch ? 'Tap here' : 'Press G') + ' to pick up ' + label({ id: best.item, n: best.n }) + (best.owner === N.me ? '' : ' (from ' + N.nice(best.owner) + ')'); }
+      if (best) { hudReg(); tip.textContent = (ONL.touch ? 'Tap here' : (W.__KEYS ? W.__KEYS.how('interact').replace(/^p/, 'P') : 'Press G')) + ' to pick up ' + label({ id: best.item, n: best.n }) + (best.owner === N.me ? '' : ' (from ' + N.nice(best.owner) + ')'); }
       tip.hidden = !best;
     }
   }

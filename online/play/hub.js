@@ -89,7 +89,7 @@ export default function hub(ONL, cfg) {
   document.head.appendChild(css);
   const el = (t, id, txt) => { const e = document.createElement(t); if (id) e.id = id; if (txt) e.textContent = txt; return e; };
   const box = el('div', 'plBox'), ask = el('div', 'plAsk'), btn = el('button', 'plBtn', 'PLAY TOGETHER');
-  box.hidden = ask.hidden = true; btn.type = 'button'; btn.title = 'Play together (Option+P)';
+  box.hidden = ask.hidden = true; btn.type = 'button'; btn.title = 'Play together (' + (/Mac|iP/.test(navigator.platform || '') ? 'Option' : 'Alt') + '+P)';
   document.body.append(box, ask);
   const row = document.querySelector('#olHud .row'); if (row) row.appendChild(btn); else document.body.appendChild(btn);
   let sig = '';
