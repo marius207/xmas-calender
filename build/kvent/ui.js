@@ -307,13 +307,13 @@ function hub(){const v=$('#v-hub');const me=profile();const mats=Object.entries(
   const fsel=id=>'<select id="'+id+'">'+['town','rod','blaa','natt','fjord'].map(f=>'<option value="'+f+'">'+FN[f]+'</option>').join('')+'</select>';
   const sec=(t,html)=>'<h3 style="margin-top:18px">'+t+'</h3>'+html;
   const mrow=m=>{if(m.bad)return'<tr><td colspan="3" class="err">Broken match '+m.id+': '+esc(m.bad)+'</td><td><button data-del="'+m.id+'">Delete</button></td></tr>';
-    let st;if(m.over)st=m.winner<0?'Draw':m.players[m.winner].name+' won';else{const w=m.who;st=w<0?'':(m.players[w].kind==='ai'?'Your move':(m.players[w].name===me?'Waiting for you':'Waiting for '+m.players[w].name));}
+    let st;if(m.over)st=m.winner<0?'Draw':m.players[m.winner].name+' won';else{const w=m.who;st=w<0?'':(m.players[w].kind==='ai'?'Your move':(String(m.players[w].name).toLowerCase()===me.toLowerCase()?'Waiting for you':'Waiting for '+m.players[w].name));}
     return'<tr><td>'+esc(m.title)+'</td><td>Round '+Math.min(m.round,3)+' · '+m.wins.join(':')+'</td><td>'+esc(st)+'</td><td><button data-open="'+m.id+'">'+(m.over?'View':'Open')+'</button> <button data-del="'+m.id+'">Delete</button></td></tr>';};
-  const mine=m=>!m.bad&&!m.over&&m.who>=0&&(m.players[m.who].kind==='ai'||m.players[m.who].name===me);
+  const mine=m=>!m.bad&&!m.over&&m.who>=0&&(m.players[m.who].kind==='ai'||String(m.players[m.who].name).toLowerCase()===me.toLowerCase());
   const act=mats.filter(m=>!m.over),fin=mats.filter(m=>m.over&&!m.bad);
   const tbl=(L)=>L.length?'<table class="t">'+L.map(mrow).join('')+'</table>':'<div class="sub">none</div>';
   v.innerHTML='<div class="wrap"><div class="row" style="justify-content:space-between"><h2>Challenges &amp; matches</h2><div class="row"><span class="sub">I am</span><select id="prof">'+FRIENDS.map(f=>'<option'+(f===me?' selected':'')+'>'+f+'</option>').join('')+'</select><button id="hback">Back</button></div></div>'+
-  '<p class="sub">Online and play-by-mail: challenge Chris or Martin, play a move, close the game, they answer whenever they like. The online relay is built in, so just challenge your friend. Every match can also be exported as a code.</p>'+
+  '<p class="sub">Online and play-by-mail: challenge Chris or Martin, play a move, close the game, they answer whenever they like. Matches travel over the game\'s own online connection, so just challenge your friend. Every match can also be exported as a code.</p>'+
   sec('Waiting for you',tbl(act.filter(mine)))+sec('Waiting for others',tbl(act.filter(m=>!mine(m))))+
   sec('Play a townsperson',  '<div class="row sub">Your faction: '+fsel('myf')+' <label><input type="checkbox" id="usesaved"> use my saved deck</label></div><div class="grid4">'+OPP.map(o=>'<div class="tile"><b>'+esc(o.name)+'</b>'+(o.boss?' <span class="pill">BOSS</span>':'')+'<div class="sub">'+esc(o.place)+' · '+FN[o.faction]+' · '+esc(o.personality)+'</div><div class="sub"><i>"'+esc(o.greet)+'"</i></div><button class="pri" style="margin-top:6px" data-opp="'+o.id+'">Play</button></div>').join('')+'</div>')+
   sec('Friends: online / play-by-mail','<div id="onl"></div>')+

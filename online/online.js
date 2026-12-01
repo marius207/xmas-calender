@@ -129,7 +129,7 @@ export default function init(ONL, cfg) {
     '#olLog div{background:rgba(0,0,0,.55);padding:3px 7px;font-size:13px;line-height:1.25;word-break:break-word;transition:opacity 1.5s;text-shadow:1px 1px 0 #000}' +
     '#olLog div.old{opacity:0}#olHud.open #olLog div.old{opacity:1}#olLog b{color:#ffd23f}#olLog i{color:#9fd0ff}' +
     '#olIn{display:none;width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:6px 8px;background:rgba(0,0,0,.8);color:#fff;border:3px solid #fff;outline:none}#olHud.open #olIn{display:block}' +
-    '#olEm{display:none}#olEm.on{display:flex}';
+    '#olEm{display:none}#olEm.on{display:flex}#olHud #olEm:not(.on){display:none}';
   document.head.appendChild(css);
   const hud = document.createElement('div'); hud.id = 'olHud'; hud.setAttribute('aria-label', 'Online play');
   hud.innerHTML = '<div id="olLog" aria-live="polite"></div><input id="olIn" maxlength="200" autocomplete="off" placeholder="Say something, Enter to send, Esc to cancel"><div class="row"><span class="badge" id="olBadge">ONLINE: connecting...</span><button type="button" id="olChatB" title="Chat (Enter)">CHAT</button><button type="button" id="olEmB" title="Emotes (Z)">EMOTE</button></div><div class="row" id="olEm"></div>';
@@ -368,4 +368,6 @@ export default function init(ONL, cfg) {
     force: (k, d) => evSend(k, d), feed: (m) => handleMsg(m),
   };
   window.__ONLINE = { dev, SHARED,  R, get status() { return status; }, send, say, names: () => Object.keys(R), emote: doEmote, ws: () => ws };
+  /* playing together (online/play): only when data/online.json lists features. Empty or missing list = nothing loads. */
+  if (Array.isArray(cfg.play) && cfg.play.length) setTimeout(() => import('./play/hub.js').then((m) => m.default(ONL, cfg)).catch((e) => console.warn('play together', e)), 1500);
 }

@@ -3,7 +3,8 @@
              HttpRelay (fetch to a deployed relay/worker.js; NOT deployed yet, needs Marius's approval).
    - Client: challenge() -> refresh() shows incoming / outgoing / active -> accept()/decline(). Both sides build the SAME match (id, seed = mix(hostSeed, guestSalt), both decks, fixed start rule),
      so only moves travel. session() wires a live match (NetTransport polls while the screen is open); pull()/push() are the play-by-mail path (sync once on open, nothing is time based).
-   See NETPLAY.md. No secrets live in this file: the shared key (if any) is typed in the Online settings and kept in localStorage 'kvent.relay'. */
+   In the game, the card screen uses a LoopbackRelay on a per-player database and online/play/kvent.js keeps the two friends' databases equal over the game connection.
+   See NETPLAY.md. No secrets live in this file. */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./kvent.js'),require('./match.js'),require('./relay/core.js'));else root.KventNet=factory(root.Kvent,root.KventMatch,root.KventRelayCore);})(typeof self!=='undefined'?self:this,function(K,M,RC){
 'use strict';
 /* ---------- databases for the loopback relay ---------- */
@@ -34,7 +35,7 @@ class Client{
   /* o: {relay, me, store:{get(id)->json|null,set(id,json),all()->{id:json}}, rand, rule} */
   constructor(o){this.relay=o.relay;this.me=o.me;this.store=o.store;this.rand=o.rand||Math.random;this.rule=o.rule||'winner';this.live=new Map();}
   newId(){return'k'+Math.floor(this.rand()*1e9).toString(36)+Date.now().toString(36).slice(-4);}
-  async challenge(to,deck,title){const id=this.newId(),hostSeed=String(this.rand())+'|'+Date.now();
+  async challenge(to,deck,title,wantId){const id=wantId||this.newId(),hostSeed=String(this.rand())+'|'+Date.now();
     const r=await this.relay.challenge({id,from:this.me,to,rule:this.rule,hostSeed,hostDeck:DECK(deck),title:title||(this.me+' vs '+to)});
     if(!r.ok)return{ok:false,error:r.error};return{ok:true,id};}
   build(s){ // s = relay summary of an ACTIVE match -> identical match object on both sides

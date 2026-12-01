@@ -178,54 +178,85 @@ U.hubExtra=function(v){/* lock gated townspeople, then the online section */
   onlineUI(v);};
 /* ------------------------------------------------------------------ online: friends, challenges, match list */
 let client=null,relayKey='';
-/* relaydefault (28 Nov): the card server is built in so friends can play with nothing to type; a saved choice still wins; localhost stays 'this browser only' */
-const RELAY_BUILTIN={mode:'online',url:'https://kvent-relay.marius-b6a.workers.dev',key:"julenisse-hf03ov"};
-function relayCfg(){const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);const d=local?{mode:'local',url:'',key:''}:RELAY_BUILTIN;const c=LS.get('kvent.relay',null);if(!c)return d;if(c.mode==='online'&&!c.url)return Object.assign({},RELAY_BUILTIN);return c;}
-function mkRelay(){const c=relayCfg();if(c.mode==='online'&&c.url)return new NET.HttpRelay(c.url,c.key);return new NET.LoopbackRelay(new (window.KventRelayCore.RelayCore)(new NET.LocalDB(localStorage)));}
-const mstore={get:id=>{const r=(LS.get('kvent.matches',{})||{})[id];return r?r.json:null;},set:(id,j)=>{const all=LS.get('kvent.matches',{})||{};const meta=j.meta||{};all[id]={json:j,updated:Date.now()};LS.set('kvent.matches',all);},all:()=>LS.get('kvent.matches',{})};
-function getClient(){const c=relayCfg();const key=player()+'|'+c.mode+'|'+c.url+'|'+c.key;if(!client||relayKey!==key){relayKey=key;client=new NET.Client({relay:mkRelay(),me:myName()||player()/*kvfriend*/,store:mstore});}return client;}
-const isFriendName=n=>FRIENDS.some(f=>f.toLowerCase()===String(n).toLowerCase());
+/* playkvent: no server and nothing to type. The card screen runs the relay code on a database in this browser; inside the game each player has an own one
+   ('kvent.net.<Me>.') and online/play/kvent.js (game page) keeps the two friends' copies equal over the game connection. Opened on its own, the page keeps the old
+   "two profiles in one browser" database. */
+const netDb=()=>EMBED&&myName()?'kvent.net.'+myName()+'.':undefined;
+function bridge(){try{return EMBED&&parent!==window&&parent.__KVNET||null;}catch(e){return null;}}
+function mkRelay(){return new NET.LoopbackRelay(new (window.KventRelayCore.RelayCore)(new NET.LocalDB(localStorage,netDb())));}
+const mstore={get:id=>{const r=(LS.get('kvent.matches',{})||{})[id];return r?r.json:null;},set:(id,j)=>{const all=LS.get('kvent.matches',{})||{};all[id]={json:j,updated:Date.now()};LS.set('kvent.matches',all);},all:()=>LS.get('kvent.matches',{})};
+function getClient(){const key=player()+'|'+netDb();if(!client||relayKey!==key){relayKey=key;client=new NET.Client({relay:mkRelay(),me:myName()||player()/*kvfriend*/,store:mstore});}return client;}
 function myName(){const f=FRIENDS.find(x=>x.toLowerCase()===player().toLowerCase());return f||null;}
+/* the game page offers "Cards" for a running match only: tell it which ones are finished */
+function markOver(id){const p=netDb();if(!p)return;const o=LS.get(p+'over',{})||{};if(!o[id]){o[id]=1;LS.set(p+'over',o);}}
+const deckFor=f=>{const d=U.savedDeck(f)||M.deckFor(f);return{faction:f,leader:d.leader,cards:d.cards};};
 U.netSeat=mt=>{const o=(mt.header.meta||{}).online;return o&&o.host===myName()?0:1;};
-U.netSession=function(mt,store){const c=getClient();c.pollMs=2500;return c.session(mt,store);};
-U.openOnline=async function(id){const c=getClient();U.toast('Syncing...',1200);const r=await c.sync(id);if(!r.ok){U.toast('Sync failed: '+r.error+'. Playing from your saved copy.',3500);}
+U.netSession=function(mt,store){const c=getClient();c.pollMs=EMBED?800:2500;const s=c.session(mt,store);const done=()=>{if(mt.S.phase==='over')markOver(mt.header.id);};s.onChange(done);done();return s;};
+U.openOnline=async function(id){const c=getClient();if(!c.load(id))await c.refresh();const r=await c.sync(id);if(!r.ok){U.toast('Sync failed: '+r.error+'. Playing from your saved copy.',3500);}
   const mt=c.load(id);if(!mt)return U.toast('Match not found');U.startMatch(mt);};
+/* ------- "Cards" from the game's PLAY TOGETHER panel: both players land here, each picks an own deck, then the match opens on both screens ------- */
+let dealN=0,dealT=0;
+function dealBox(title,body){const box=U.openModal('<h2>'+esc(title)+'</h2>'+body+'<div class="row" style="margin-top:12px"><button data-fk="dx" id="dealX">Cancel</button></div>','deal');
+  $('#dealX',box).onclick=()=>{dealN++;clearTimeout(dealT);U.closeModal();};return box;}
+/* poll the local database (the game page fills it) while this box stays open */
+function dealWait(n,test,then){clearTimeout(dealT);const tick=async()=>{if(n!==dealN||G.openKey!=='deal')return;let x=null;try{x=await test();}catch(e){}if(n!==dealN||G.openKey!=='deal')return;if(x)then(x);else dealT=setTimeout(tick,500);};tick();}
+const record=async id=>{const r=await getClient().relay.match(id);return r.ok?r.match:null;};
+function dealPick(n,friend,id,role){const mine=LS.get('kvent.myfaction','town');
+  const box=dealBox('Cards with '+friend,'<p class="sub">Choose your deck.</p><div class="row">'+FACS.map(f=>'<button '+(f===mine?'class="pri" ':'')+'data-df="'+f+'" data-fk="df'+f+'">'+FN[f]+(U.savedDeck(f)?' (my deck)':'')+'</button>').join('')+'</div>');
+  G.fkey='df'+mine;
+  $$('[data-df]',box).forEach(b=>b.onclick=async()=>{const f=b.dataset.df;LS.set('kvent.myfaction',f);
+    const start=async()=>{if(n!==dealN)return;U.closeModal();await U.openOnline(id);};
+    if(role==='host'){const r=await getClient().challenge(friend,deckFor(f),myName()+' vs '+friend,id);if(!r.ok){U.toast('Failed: '+r.error,3000);return;}
+      dealBox('Cards with '+friend,'<p>Waiting for '+esc(friend)+' to choose a deck...</p>');
+      dealWait(n,async()=>{const m=await record(id);return m&&m.status!=='pending'?m:null;},m=>{if(m.status==='active')start();else{U.closeModal();U.toast(friend+' said no this time.',2800);}});}
+    else{dealBox('Cards with '+friend,'<p>Waiting for '+esc(friend)+' to choose a deck...</p>');
+      dealWait(n,()=>record(id),async m=>{if(m.status==='pending'){const x=await getClient().accept(id,deckFor(f));if(!x.ok){U.toast('Failed: '+x.error,3000);return;}}start();});}});}
+U.deal=function(q){const friend=FRIENDS.find(f=>f===q.get('kvwith')),id=q.get('kvid'),role=q.get('kvrole'),old=q.get('kvopen');
+  if(!friend||!myName()||friend===myName()||!/^[a-z0-9_-]{4,40}$/i.test(id||''))return;
+  const n=++dealN;clearTimeout(dealT);
+  if(G.sess){G.sess.stop();G.sess=null;}U.go('hub');
+  if(!old)return dealPick(n,friend,id,role);
+  dealBox('Cards with '+friend,'<p>Opening your match...</p>');
+  dealWait(n,async()=>{const m=await record(old);if(!m||m.status!=='active')return null;await getClient().refresh();return getClient().load(old);},async mt=>{
+    if(mt.S.phase==='over'){markOver(old);return dealPick(n,friend,id,role);}U.closeModal();await U.openOnline(old);});};
+addEventListener('message',e=>{try{const d=e.data;if(!d||d.kventNet!==1||d.type!=='deal'||e.source!==parent||e.origin!==location.origin)return;U.deal(new URLSearchParams(d.q));}catch(er){}});
 let onlTimer=0;
-function onlineUI(v){const host=$('#onl',v);if(!host)return;host.className='onl';const me=myName();const c=relayCfg();
-  const deck=f=>U.savedDeck(f)||M.deckFor(f);
+function onlineUI(v){const host=$('#onl',v);if(!host)return;host.className='onl';const me=myName();
   const fsel=id=>'<select id="'+id+'">'+FACS.map(f=>'<option value="'+f+'"'+(f===LS.get('kvent.myfaction','town')?' selected':'')+'>'+FN[f]+'</option>').join('')+'</select>';
+  const others=FRIENDS.filter(f=>f!==me);
+  const where=f=>{const b=bridge();return b&&b.here(f)?'in town now':'not here right now';};
+  const how=()=>!EMBED?'On its own this page only keeps matches in this browser. Open the cards inside the game to play your friends.':
+    !bridge()?'The game is not connected to your friends right now. Challenges and moves are saved and sent once it is.':
+    others.map(f=>f+': '+where(f)).join(' · ')+'. Moves are delivered whenever you are both in the game.';
   host.innerHTML=(me?'':'<p class="warn">Online play is for Marius, Chris and Martin. You are "'+esc(player())+'".</p>')+
-   '<div class="row sub"><label>Mail via <select id="rmode"><option value="local"'+(c.mode!=='online'?' selected':'')+'>this browser only (test / two profiles)</option><option value="online"'+(c.mode==='online'?' selected':'')+'>online relay</option></select></label>'+
-   '<span id="rcfg" style="display:'+(c.mode==='online'?'inline':'none')+'"><input id="rurl" type="text" placeholder="relay URL (https://...)" size="26" value="'+esc(c.url||'')+'"> <input id="rkey" type="password" placeholder="shared key" size="10" value="'+esc(c.key||'')+'"></span><button id="rsave">Save</button><button id="rping">Test</button><span id="rstat" class="sub"></span></div>'+
-   '<div class="row" style="margin-top:8px"><span class="sub">Your deck:</span>'+fsel('ofac')+(FRIENDS.filter(f=>f!==me).map(f=>'<button class="pri" data-och="'+f+'" data-fk="och'+f+'" '+(me?'':'disabled')+'>Challenge '+f+'</button>').join(''))+'<button id="orefresh" data-fk="orefresh">Refresh</button></div>'+
+   '<div class="sub" id="ohow">'+esc(how())+'</div>'+
+   '<div class="row" style="margin-top:8px"><span class="sub">Your deck:</span>'+fsel('ofac')+(others.map(f=>'<button class="pri" data-och="'+f+'" data-fk="och'+f+'" '+(me?'':'disabled')+'>Challenge '+f+'</button>').join(''))+'<button id="orefresh" data-fk="orefresh">Refresh</button></div>'+
    '<div id="olists"></div>';
-  const st=t=>{const e=$('#rstat',host);if(e)e.textContent=t;};
-  $('#rmode',host).onchange=e=>{$('#rcfg',host).style.display=e.target.value==='online'?'inline':'none';};
-  $('#rsave',host).onclick=()=>{LS.set('kvent.relay',{mode:$('#rmode',host).value,url:$('#rurl',host).value.trim(),key:$('#rkey',host).value});client=null;st('Saved.');refresh();};
-  $('#rping',host).onclick=async()=>{st('Testing...');try{const r=await mkRelayFromForm(host).ping();st(r&&r.ok?'Relay answers.':'Relay said: '+(r&&r.error));}catch(e){st('Cannot reach the relay.');}};
-  const chs=$$('[data-och]',host);chs.forEach(b=>b.onclick=async()=>{const f=$('#ofac',host).value;LS.set('kvent.myfaction',f);b.disabled=true;try{const r=await getClient().challenge(b.dataset.och,{faction:f,leader:(U.savedDeck(f)||M.deckFor(f)).leader,cards:(U.savedDeck(f)||M.deckFor(f)).cards},me+' vs '+b.dataset.och);
-      U.toast(r.ok?'Challenge sent to '+b.dataset.och:'Failed: '+r.error,2800);}catch(e){U.toast('Relay not reachable',2800);}b.disabled=false;refresh();});
+  const chs=$$('[data-och]',host);chs.forEach(b=>b.onclick=async()=>{const f=$('#ofac',host).value,to=b.dataset.och;LS.set('kvent.myfaction',f);b.disabled=true;try{const r=await getClient().challenge(to,deckFor(f),me+' vs '+to);
+      const br=bridge();U.toast(!r.ok?'Failed: '+r.error:br&&br.here(to)?'Challenge sent to '+to:'Saved. It reaches '+to+' when you are both in the game.',2800);}catch(e){U.toast('Could not save the challenge',2800);}b.disabled=false;refresh();});
   $('#orefresh',host).onclick=()=>refresh();
-  async function refresh(){const L=$('#olists',host);if(!L||!me){return;}let r;try{r=await getClient().refresh();}catch(e){L.innerHTML='<p class="warn">Cannot reach the relay ('+esc(e.message)+'). Local games still work.</p>';return;}
+  let shown='';
+  async function refresh(){const L=$('#olists',host);if(!L||!me){return;}let r;try{r=await getClient().refresh();}catch(e){L.innerHTML='<p class="warn">Cannot read your matches ('+esc(e.message)+'). Local games still work.</p>';return;}
     if(!r.ok){L.innerHTML='<p class="warn">'+esc(r.error)+'</p>';return;}
+    r.done.forEach(a=>markOver(a.s.id));const h=$('#ohow',host);if(h&&h.textContent!==how())h.textContent=how();
     const side=s=>s.from===me?s.to:s.from;
     const mrow=(t,btns)=>'<div class="mrowo"><span class="t">'+t+'</span>'+btns+'</div>';
-    const inc=r.incoming.map(s=>mrow('<b>'+esc(s.from)+'</b> challenges you <span class="chip2">'+FN[s.hostDeck.faction]+'</span>','<select id="acf_'+s.id+'">'+FACS.map(f=>'<option value="'+f+'">'+FN[f]+'</option>').join('')+'</select><button class="pri" data-acc="'+s.id+'" data-fk="acc'+s.id+'">Accept</button><button data-dec="'+s.id+'" data-fk="dec'+s.id+'">Decline</button>')).join('');
+    const inc=r.incoming.map(s=>mrow('<b>'+esc(s.from)+'</b> challenges you <span class="chip2">'+esc(FN[s.hostDeck.faction]||'')+'</span>','<select id="acf_'+s.id+'">'+FACS.map(f=>'<option value="'+f+'">'+FN[f]+'</option>').join('')+'</select><button class="pri" data-acc="'+s.id+'" data-fk="acc'+s.id+'">Accept</button><button data-dec="'+s.id+'" data-fk="dec'+s.id+'">Decline</button>')).join('');
     const out=r.outgoing.map(s=>mrow('Waiting for <b>'+esc(s.to)+'</b> to accept','<span class="sub">sent</span>')).join('');
     const act=r.active.map(a=>mrow('<b>vs '+esc(side(a.s))+'</b> · round '+Math.min(3,a.mt.S.round)+' · '+a.mt.S.players.map(p=>p.wins).join(':')+' · '+(a.mine?'<span class="okc">your move</span>':'waiting for '+esc(side(a.s))),'<button class="pri" data-oo="'+a.s.id+'" data-fk="oo'+a.s.id+'">'+(a.mine?'Play':'Open')+'</button><button data-os="'+a.s.id+'" data-fk="os'+a.s.id+'">Sync</button>')).join('');
     const dn=r.done.map(a=>mrow('vs '+esc(side(a.s))+' · '+(a.mt.S.winner<0?'draw':(a.mt.S.winner===a.seat?'you won':'you lost')),'<button data-oo="'+a.s.id+'" data-fk="od'+a.s.id+'">View</button>')).join('');
-    L.innerHTML=(inc?'<h4>Challenges for you</h4>'+inc:'')+(act?'<h4>Your online matches</h4>'+act:'')+(out?'<h4>Sent</h4>'+out:'')+(dn?'<h4>Finished</h4>'+dn:'')+((inc||act||out||dn)?'':'<div class="sub" style="margin-top:8px">No online matches yet. Challenge Chris or Martin above (they answer from their own game: nothing is time based, you can play a move now and they answer later).</div>');
-    $$('[data-acc]',L).forEach(b=>b.onclick=async()=>{const f=$('#acf_'+b.dataset.acc,L).value;b.disabled=true;const x=await getClient().accept(b.dataset.acc,{faction:f,leader:(U.savedDeck(f)||M.deckFor(f)).leader,cards:(U.savedDeck(f)||M.deckFor(f)).cards});U.toast(x.ok?'Accepted. Match created.':'Failed: '+x.error,2800);refresh();});
+    const html=(inc?'<h4>Challenges for you</h4>'+inc:'')+(act?'<h4>Your online matches</h4>'+act:'')+(out?'<h4>Sent</h4>'+out:'')+(dn?'<h4>Finished</h4>'+dn:'')+((inc||act||out||dn)?'':'<div class="sub" style="margin-top:8px">No matches with friends yet. Challenge one above: nothing is time based, you can play a move now and they answer later.</div>');
+    if(html===shown)return;shown=html;L.innerHTML=html;/* unchanged lists stay put, so a chosen deck is not reset */
+    $$('[data-acc]',L).forEach(b=>b.onclick=async()=>{const f=$('#acf_'+b.dataset.acc,L).value;b.disabled=true;const x=await getClient().accept(b.dataset.acc,deckFor(f));U.toast(x.ok?'Accepted. Match created.':'Failed: '+x.error,2800);refresh();});
     $$('[data-dec]',L).forEach(b=>b.onclick=async()=>{await getClient().decline(b.dataset.dec);refresh();});
     $$('[data-oo]',L).forEach(b=>b.onclick=()=>U.openOnline(b.dataset.oo));
-    $$('[data-os]',L).forEach(b=>b.onclick=async()=>{b.disabled=true;const x=await getClient().sync(b.dataset.os);U.toast(x.ok?(x.got?'Got '+x.got+' new move'+(x.got>1?'s':''):'Up to date'):x.error,2200);refresh();});}
-  function mkRelayFromForm(h){const m=$('#rmode',h).value;if(m==='online')return new NET.HttpRelay($('#rurl',h).value.trim(),$('#rkey',h).value);return mkRelay();}
-  refresh();clearInterval(onlTimer);onlTimer=setInterval(()=>{if(!document.body.contains(host)||!$('#v-hub').classList.contains('on')){clearInterval(onlTimer);return;}refresh();},7000);}
+    $$('[data-os]',L).forEach(b=>b.onclick=async()=>{b.disabled=true;const x=await getClient().sync(b.dataset.os);b.disabled=false;U.toast(x.ok?(x.got?'Got '+x.got+' new move'+(x.got>1?'s':''):'Up to date'):x.error,2200);refresh();});}
+  refresh();clearInterval(onlTimer);onlTimer=setInterval(()=>{if(!document.body.contains(host)||!$('#v-hub').classList.contains('on')){clearInterval(onlTimer);return;}refresh();},EMBED?3000:7000);}
 /* ------------------------------------------------------------------ builder ownership (called by ui_extra) */
 U.ownLimit=function(id){const d=K.db()[id];if(!d)return 0;return CO.limit(getC(),id);};
 U.ownedCount=id=>CO.owned(getC(),id);
 /* ------------------------------------------------------------------ boot: open straight on a view (phone app buttons use ?view=packs|builder|ladder|hub) */
-U.boot=function(){const w=Q.get('view');if(!w)return;setTimeout(()=>{try{U.go(w);}catch(e){}},0);};
+U.boot=function(){const w=Q.get('view');if(!w)return;setTimeout(()=>{try{if(Q.get('kvwith'))U.deal(Q);else U.go(w);}catch(e){}},0);};
 /* friend results: ui.js calls this when an online/hot-seat match against a friend ends */
 U.friendResult=function(name,won,draw){const C=getC();C.friends=C.friends||{};const r=C.friends[name]||(C.friends[name]={w:0,l:0,d:0});if(draw)r.d++;else if(won)r.w++;else r.l++;putC(C);};
 })();
