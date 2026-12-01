@@ -824,7 +824,7 @@ html body.ph #intro .keys{display:none}
     <style>#intro .player span{display:none}/*nospoil*/</style><p id="introBlurb">A snowy night in a small town. Something is waiting.</p>
     <div class="players">
       <div class="player"><img src="martin-head.png" alt=""><div><b>Martin</b><span>You</span></div></div>
-      <div class="player"><img src="chris-head.png" alt=""><div><b>Chris</b><span>Waiting at the tree</span></div></div>
+      <div class="player"><img src="chris-card.png" alt=""><div><b>Chris</b><span>Waiting at the tree</span></div></div>
       <div class="player"><img src="marius-head.png" alt=""><div><b>Marius</b><span>Waiting at home</span></div></div>
     </div>
     <button class="go" id="start" disabled>Building town…</button>
@@ -946,7 +946,7 @@ html body.mcOpen.mcOpen canvas#glmain{visibility:visible!important}
   <h1>Hvem er du?</h1>
   <p class="lsub">Who are you? Tap your card and type your password.</p>
   <div class="lp">
-    <button type="button" class="lpl" data-n="chris"><img src="chris-head.png" alt=""><b>CHRIS</b></button>
+    <button type="button" class="lpl" data-n="chris"><img src="chris-card.png" alt=""><b>CHRIS</b></button>
     <button type="button" class="lpl" data-n="martin"><img src="martin-head.png" alt=""><b>MARTIN</b></button>
     <button type="button" class="lpl" data-n="marius"><img src="marius-head.png" alt=""><b>MARIUS</b></button>
   </div>
@@ -1266,7 +1266,7 @@ const rget=k=>{try{return LS?raw.get.call(LS,k):null;}catch(e){return null;}};
 const rset=(k,v)=>{try{if(LS)raw.set.call(LS,k,v);}catch(e){}};
 const rdel=k=>{try{if(LS)raw.del.call(LS,k);}catch(e){}};
 /* progress keys saved per player (Marius keeps the plain keys, so his dev saves stay put). World edits, dev panel and shared high-score tables stay shared. */
-const PER=/^(kvinesdal-(money|inv|coins|owner|threshold|threshold-fold|th-picks|th-lantern)|kv-(hunt-.+|look|cam-drive|cam-fly|mail|intro-seen|flashlight|flashlight-given|noise-best|witch-gone|new-seen|arcade-name|bowl-name|race-.+|lantern-done|lantern-seen|cal-open|vo-seen|sq-.+|rocket-picks|itemget-seen|chest-open|chest-clue|snow-.+|lamp-save|notebook|lf-.+|trail-.+|trial-.+|case-.+|vbook|cairns|map-layers|map-seen|found-places|tod|ctl-layout-.+|milky-seen|nisse-.+|openmic-seen|openmic-paid|om-radio|qte2-.+|lightr|statues))$/;
+const PER=/^(kvinesdal-(money|inv|coins|owner|threshold|threshold-fold|th-picks|th-lantern)|kv-(hunt-.+|look|cam-drive|cam-fly|mail|intro-seen|flashlight|flashlight-given|noise-best|witch-gone|new-seen|arcade-name|bowl-name|race-.+|lantern-done|lantern-seen|cal-open|vo-seen|sq-.+|rocket-picks|itemget-seen|chest-open|chest-clue|snow-.+|lamp-save|notebook|lf-.+|trail-.+|trial-.+|case-.+|vbook|cairns|map-layers|map-seen|found-places|tod|mapq-met|ctl-layout-.+|milky-seen|nisse-.+|openmic-seen|openmic-paid|om-radio|qte2-.+|lightr|statues))$/;
 function ns(name){if(!LS)return;const pre=name==='marius'?'':'kv-p-'+name+':';
   const DEF={'kv-arcade-name':String(Math.max(0,['marius','chris','martin'].indexOf(name))),'kv-bowl-name':name.toUpperCase()};
   if(name==='marius'&&GATE)DEF['kvinesdal-owner']='1';
@@ -1394,7 +1394,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='01 Dec 2026 13:44';
+const VRAW='01 Dec 2026 16:41';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -5031,7 +5031,7 @@ function give(id,n=1){const n0=n;for(let i=0;i<INV.slots.length&&n>0;i++){const 
   for(let i=0;i<INV.slots.length&&n>0;i++){if(!INV.slots[i]){const k=Math.min(n,MAXS(id));INV.slots[i]={id,n:k};n-=k;}}if(n>0&&window.__I1)window.__I1.lost(id,n);if(n<n0){toast('+ '+itemName(id));}renderHotbar();saveInv();return n===0;}
 function countOf(id){let n=0;for(const s of INV.slots)if(s&&s.id===id)n+=s.n;return n;}
 function take(id,n=1){if(INV.mode==='creative')return true;if(countOf(id)<n)return false;for(let i=INV.slots.length-1;i>=0&&n>0;i--){const s=INV.slots[i];if(s&&s.id===id){const k=Math.min(n,s.n);s.n-=k;n-=k;if(!s.n)INV.slots[i]=null;}}renderHotbar();saveInv();return true;}
-let toastT=null;function toast(t){if(window.__HIVEQUIET&&window.__HIVEQUIET.drop(t))return;/*hive2*/let ms_=1400;try{if(window.__ML){const r_=__ML.toast(t);t=r_.t;if(r_.ms>ms_)ms_=r_.ms;window.__ML.tms=ms_;}}catch(e){}/*morelines*/try{if(window.__HUD&&window.__HUD.toastQ){window.__HUD.toast(t,{ms:ms_>1400?ms_:0});return;}}catch(e){}/*hud_05: forward to the ribbon*/const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,ms_);}
+let toastT=null;/*martin_lines_03*/window.__MF=window.__MF||(s=>typeof s==='string'?s.replace(/\bChris's (house|building|kitchen|stove|mailbox|flat|front step|front door|door|top floor|living room)\b/g,'the $1').replace(/\bChris\b(?! and Martin)/g,'Martin'):s);window.__MFM=window.__MFM||(s=>{if(window.__PLAYER!=='martin'||typeof s!=='string'||s.indexOf('Chris')<0)return s;return window.__MF(s.replace(/Chris(?=('s bed| joins| went back| winces| vs\b))/g,'\u0001')).replace(/\u0001/g,'Chris').replace(/(^|[.!?:]\s+)the /g,(m,q)=>q+'The ');});function toast(t){try{t=window.__MFM(t);}catch(_){}/*martin_lines_03*/if(window.__HIVEQUIET&&window.__HIVEQUIET.drop(t))return;/*hive2*/let ms_=1400;try{if(window.__ML){const r_=__ML.toast(t);t=r_.t;if(r_.ms>ms_)ms_=r_.ms;window.__ML.tms=ms_;}}catch(e){}/*morelines*/try{if(window.__HUD&&window.__HUD.toastQ){window.__HUD.toast(t,{ms:ms_>1400?ms_:0});return;}}catch(e){}/*hud_05: forward to the ribbon*/const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,ms_);}
 // drops when breaking a block (by what it was)
 window.__DROPS=n=>dropsFor(TILE[n]+1);/*craftsense test hook*/
 function dropsFor(v){const t=v-1;const r=Math.random();const out=[];
@@ -10276,8 +10276,8 @@ ML.placeTreeAt=(x,z,yy)=>{if(!PL.carrying)return false;const s=PL.carrying;PL.ca
   const mm=getMesh(POOL.place,8);if(!mm)return false;mm.size=s;mm.x=x;mm.z=z;mm.m.visible=true;const py=(yy==null?gAt(x,z):yy);mm.m.position.set(x,py,z);mm.m.rotation.set(0,0,0);/*xmastree: square to the room, decorations follow its tiers*/mm.m.scale.setScalar(SIZES[s].h/HN);PLACED.push(mm);fire('placed',s,x,z,py);return true;};
 /* firstquest: the shop list (quest prices + home delivery), delivery order, a tree put down at a spot, the dropped trees */
 function shopList(){const o=[];for(const k of ['s','m','l'])o.push({n:SIZES[k].n,p:ML.treePrice(k),fun:()=>shopTree(k)});
-  if(ML.pr.deliv)for(const k of ['s','m','l'])o.push({n:SIZES[k].n.split(' · ')[0]+' · delivered to Chris',p:ML.treePrice(k)+ML.pr.deliv,fun:()=>shopDeliver(k)});return o;}
-function shopDeliver(k){sellSlot(k);fire('ordered',k,P.x,P.z);return SIZES[k].n.split(' · ')[0]+' · '+(ML.treePrice(k)+ML.pr.deliv)+' kr · it will be left at Chris\'s front step';}
+  if(ML.pr.deliv)for(const k of ['s','m','l'])o.push({n:(window.__MFM||(s=>s))(SIZES[k].n.split(' · ')[0]+' · delivered to Chris'),/*martin_lines_03*/p:ML.treePrice(k)+ML.pr.deliv,fun:()=>shopDeliver(k)});return o;}
+function shopDeliver(k){sellSlot(k);fire('ordered',k,P.x,P.z);return (window.__MFM||(s=>s))(SIZES[k].n.split(' · ')[0]+' · '+(ML.treePrice(k)+ML.pr.deliv)+' kr · it will be left at Chris\'s front step');/*martin_lines_03*/}
 ML.setPrices=(m,deliv)=>{ML.pr.m=m||null;ML.pr.deliv=deliv||0;try{if(LOT.seller&&GOODS.tree)SHOP_ITEMS[GOODS.tree.cat]=shopList();}catch(e){}try{ML.signRedraw&&ML.signRedraw();}catch(e){}};/*coldfix1*/
 ML.dropAt=(s,x,z,y)=>{s=normSize(s);const mm=getMesh(POOL.drop,3);if(!mm)return false;const yy=(y==null?gAt(x,z):y)+.18;mm.size=s;mm.x=x;mm.z=z;mm.y=yy;mm.t=nowMs()-2500;mm.m.visible=true;mm.m.position.set(x,yy,z);mm.m.rotation.set(Math.PI/2+.12,1.2,0);mm.m.scale.setScalar(SIZES[s].h/HN);DROPPED.push(mm);fire('dropped',s,x,z,yy);return true;};
 ML.droppedAt=()=>DROPPED.map(o=>({x:o.x,z:o.z,y:o.y,size:o.size}));
@@ -16524,7 +16524,7 @@ function eyeRay(ex,hOff){const hx=P.x,hy=P.y+hOff,hz=P.z;const vx=ex.x-hx,vy=ex.
 // ================= the Threshold speaks when it finds you (shuffled so lines rarely repeat) =================
 const PLAYER_NAME=/* player login */(window.__PLAYER==='chris'||window.__PLAYER==='marius')?window.__PLAYER:'martin';
 const EYE_LINES={see:[['see_'+PLAYER_NAME+'_1','I see you, '+(PLAYER_NAME==='chris'?'Chris':'Martin')+'.'],['see_'+PLAYER_NAME+'_2','There you are, '+(PLAYER_NAME==='chris'?'Chris':'Martin')+'.'],['see_'+PLAYER_NAME+'_3',(PLAYER_NAME==='chris'?'Chris':'Martin')+'... you cannot hide from me.'],['see_'+PLAYER_NAME+'_4','You smell of June, '+(PLAYER_NAME==='chris'?'Chris':'Martin')+'.'],['see_'+PLAYER_NAME+'_5','Closer, '+(PLAYER_NAME==='chris'?'Chris':'Martin')+'. Come closer.'],['see_any_1','I see you.'],['see_any_2','Found you.'],['see_any_3','So small. So bright. So easy to find.'],['see_any_4','Every door you open... I am watching.'],['see_any_5','Little light... come to me.']],
- lost:[['lost_'+PLAYER_NAME+'_1','Run, then, '+(PLAYER_NAME==='chris'?'Chris':'Martin')+'. I will find you again.'],['lost_any_1','Hide, then. The night is long.'],['lost_any_2','You cannot hide forever.']]};/* eyelines */{const _N={"see":[["see_any_6","There. Do not move. Fine, move. I like that too."],["see_any_7","Oh, hello. Do not mind me. I mind you."],["see_any_8","A small figure in the snow. How wonderfully lonely."],["see_any_9","I have been looking for you. Not very hard. But for you."],["see_any_10","Hold still. I am memorising your coat."],["see_any_11","A person, outdoors, at this hour. Brave. Foolish."],["see_any_12","I see a light with a person attached."],["see_any_13","Wave if you can hear me. Do not wave. I saw it anyway."],["see_any_14","Ah. The one with the cold nose."],["see_any_15","Your footprints lead right to me. How considerate."],["see_any_16","Do you feel that? That is me, looking."],["see_any_17","Do not turn around. A little to the left. There I am."],["see_any_18","Good evening. It is, of course, never a good evening."],["see_any_19","There you are. I was starting to talk to myself."],["see_any_20","You are being observed. Please remain calm and slightly worried."],["see_any_21","Every window in Downtown is a little bit mine."],["see_any_22","I counted your breaths. You are behind on them."],["see_any_23","Stand there. Be lit. I enjoy the view."],["see_any_24","Did you think the dark was empty? How cozy of you."],["see_any_25","Peek-a-boo. I am the boo."],["see_any_26","The moon sent word. She said you were coming."],["see_any_27","Smaller than I remembered. Brighter, too."],["see_any_28","I should be doing something terrible. Instead I am just watching. Lucky you."],["see_any_29","Do carry on. Do whatever people do. I love a hobby."],["see_any_30","Is that a hat? It is a very hopeful hat."],["see_any_31","A lantern, a coat, a plan. I can see the plan from here."],["see_any_32","Somewhere a clock stopped. It is looking at you too."],["see_any_33","I am the thing that is always at the edge of the picture."],["see_any_34","Look up. Further. There. Hello."],["see_any_35","You walk like someone who does not believe in me. Adorable."],["see_any_36","Mind the ice. I would hate for you to miss this."],["see_any_37","I read your footsteps. They are mostly nervous poetry."],["see_any_38","Welcome to my attention. Mind the step. There is no step."],["see_any_39","Do you hear humming? That is not me. I think. Check."],["see_any_40","You look cold. Good. It suits the mood."],["see_any_41","Eyes open, little one. Both of them. I want a good look."],["see_any_42","I would tip my hat, but I am mostly eye."],["see_any_43","Another lamp in the dark. How rude of it to be so easy to spot."],["see_any_44","You are in my darkness now. Family business."],["see_any_45","Nothing to fear. Only a great glowing watcher. Entirely normal."],["see_any_46","The snow is nice tonight. I only see it because you are standing on it."],["see_any_47","Back again. I knew it. I have all the feelings."],["see_any_48","A very good evening to be found in."],["see_any_49","Nobody panic. Everybody panic a little. Good."],["see_any_50","Ooh. Look at you, moving about like you own the place."],["see_any_51","I keep my eye on everything. You happen to be everything right now."],["see_any_52","All the little windows, all the little doors, and there you are in the middle of it."],["see_any_53","Spotted you. No prize. Just the feeling."],["see_any_54","Everything in this town is quiet except your heartbeat. Rude."],["see_any_55","What is that in your pocket? Never mind. I will find out."],["see_any_56","You came out. I do appreciate a guest."]],"lost":[["lost_any_3","Go on. Hide. I have all the time there is."],["lost_any_4","Interesting. You are somewhere else now."],["lost_any_5","I blinked. Only once. Nobody should be that fast."],["lost_any_6","Behind a wall. Behind a tree. Behind a very thin idea."],["lost_any_7","Lost you. How rude."],["lost_any_8","The dark is not a door you can close behind you."],["lost_any_9","Take your little light and run along."],["lost_any_10","Out of sight. Not out of mind. Never out of mind."],["lost_any_11","Hmm. Where did the small bright thing go?"],["lost_any_12","Every hiding place has a smell. I know yours."],["lost_any_13","I am not angry. I am patient. It is worse."],["lost_any_14","The snow keeps footprints. The snow tells me everything."],["lost_any_15","Fine. Rest. I will wait by the window."],["lost_any_16","You are very good at that. I mean it. It will not help."],["lost_any_17","A cup of something hot, a blanket, a locked door. How sweet."],["lost_any_18","I could follow you. But I prefer it when you come back."],["lost_any_19","Look away, then. I do not mind. I do not have eyelids."],["lost_any_20","Pity. We were having such a nice staring contest."],["lost_any_21","Somewhere in Downtown, a light has gone quiet. I noticed."],["lost_any_22","It is only hide and seek. I am extremely good at seek."],["lost_any_23","You think the walls are thick. They are a suggestion."],["lost_any_24","I have been watching longer than your town has had names."],["lost_any_25","Breathe softly. I will pretend I cannot hear it."],["lost_any_26","Ha. A clever one. I like the clever ones."],["lost_any_27","Gone? Nothing is gone. Things are merely elsewhere."],["lost_any_28","Never mind. I will find you again at the worst possible moment."],["lost_any_29","The longer you hide, the more interesting you taste. I mean, seem."],["lost_any_30","One day you will stop looking behind you. I will be there."],["lost_any_31","Is that a bush? That is a very nervous bush."],["lost_any_32","I will count to ten. I will not tell you what happens at ten."],["lost_any_33","Hide well. The cookies are not going to eat themselves. Probably."],["lost_any_34","Closing one eye. Keeping the other one open. Always the other one."],["lost_any_35","My patience is a lovely thing. Like a cat in the dark."],["lost_any_36","You left something behind. Your shadow. I am keeping it."],["lost_any_37","Quiet now. Even the snow is holding its breath."],["lost_any_38","I do not chase. I simply arrive."],["lost_any_39","Rest a little. I like a rested guest."],["lost_any_40","Every light goes out eventually. Yours is just taking the scenic route."],["lost_any_41","Somebody is hiding. How charming. How temporary."],["lost_any_42","Oh, you thought that worked. Let me not spoil it for you."],["lost_any_43","The night has plenty of corners. I know all of them by name."],["lost_any_44","Ssh. I can hear your boots. Spiritually."],["lost_any_45","You will come out when you are hungry. Everyone does."],["lost_any_46","Out there it is cold. In here it is cold. But I am more used to it."],["lost_any_47","I misplaced you. It happens to the best of us."],["lost_any_48","Peace and quiet. Enjoy it. It is on loan."],["lost_any_49","Do not worry. I am not going anywhere. I have no legs."],["lost_any_50","A door shut. A small heart, beating. I heard that."],["lost_any_51","Run to the lamplight. Run to the kitchen. I will be there in the steam."],["lost_any_52","The town is big. My attention is bigger."],["lost_any_53","You win this round. I did not say which round."],["lost_any_54","Tiptoe all you like. The floor tells on you."],["lost_any_55","Take a moment. Take two. I will keep your place in line."],["lost_any_56","Mm. Cocoa weather. I can almost smell it. Hide in it."],["lost_any_57","I will not look. That was a joke. I always look."],["lost_any_58","Wherever you go, a window is nearby. Think about that."],["lost_any_59","And now we wait. I love this part. It is my favourite part."],["lost_any_60","Vanished like a sock in a laundry basket. I will find you."],["lost_any_61","The lights are on and nobody is home. How very you."],["lost_any_62","Do take your time. I have been here since before the first lamp."]]},_Q={"chris":{"see":[["see_chris_6","Hello, Chris. Fancy meeting you in the dark."],["see_chris_7","There you are, Chris. All lit up like a dinner invitation."],["see_chris_8","Chris, you are walking right into my good side. I only have the one."],["see_chris_9","Look at you, Chris. Taking the long way to me."],["see_chris_10","Oh, Chris. I have been saving this spot for you."],["see_chris_11","Do not look now, Chris. Look now."],["see_chris_12","Chris, my favourite small light. Do not tell the others."],["see_chris_13","Stand still, Chris. I am thinking of what to say."],["see_chris_14","It is you, Chris. I thought I heard boots."],["see_chris_15","Mind the dark, Chris. It has opinions about you."],["see_chris_16","I remember you, Chris. I remember everyone who stays out late."],["see_chris_17","Chris, you are a very long way from the fire."],["see_chris_18","Good evening, Chris. You may leave at any time. You may not."],["see_chris_19","Careful, Chris. I get chatty when I am watching."],["see_chris_20","There is a person in the snow. It is Chris. What a surprise."]],"lost":[["lost_chris_2","Where did you go, Chris? Never mind. I will wait."],["lost_chris_3","Hide, Chris. It is adorable."],["lost_chris_4","Chris. Chris. I could say your name all night."],["lost_chris_5","Clever, Chris. Not clever enough. Still clever."],["lost_chris_6","I lost you, Chris. I mean that as a threat."],["lost_chris_7","The door is shut, Chris. I have heard of doors."],["lost_chris_8","Go on, Chris. Warm your hands. I will be here."],["lost_chris_9","Mm. Chris has vanished. How dramatic."],["lost_chris_10","Do not get comfortable, Chris."],["lost_chris_11","I blinked first, Chris. But you were not looking."],["lost_chris_12","I will find you, Chris. Perhaps at your very next sneeze."],["lost_chris_13","Out of sight, Chris. Never out of mind. Not even once."],["lost_chris_14","Hide well, Chris. I do enjoy a challenge. It is a short list."],["lost_chris_15","Somewhere out there is Chris, being very quiet. I can hear it."],["lost_chris_16","A little rest, Chris. Then back to me."]]},"martin":{"see":[["see_martin_6","Hello, Martin. Fancy meeting you in the dark."],["see_martin_7","There you are, Martin. All lit up like a dinner invitation."],["see_martin_8","Martin, you are walking right into my good side. I only have the one."],["see_martin_9","Look at you, Martin. Taking the long way to me."],["see_martin_10","Oh, Martin. I have been saving this spot for you."],["see_martin_11","Do not look now, Martin. Look now."],["see_martin_12","Martin, my favourite small light. Do not tell the others."],["see_martin_13","Stand still, Martin. I am thinking of what to say."],["see_martin_14","It is you, Martin. I thought I heard boots."],["see_martin_15","Mind the dark, Martin. It has opinions about you."],["see_martin_16","I remember you, Martin. I remember everyone who stays out late."],["see_martin_17","Martin, you are a very long way from the fire."],["see_martin_18","Good evening, Martin. You may leave at any time. You may not."],["see_martin_19","Careful, Martin. I get chatty when I am watching."],["see_martin_20","There is a person in the snow. It is Martin. What a surprise."]],"lost":[["lost_martin_2","Where did you go, Martin? Never mind. I will wait."],["lost_martin_3","Hide, Martin. It is adorable."],["lost_martin_4","Martin. Martin. I could say your name all night."],["lost_martin_5","Clever, Martin. Not clever enough. Still clever."],["lost_martin_6","I lost you, Martin. I mean that as a threat."],["lost_martin_7","The door is shut, Martin. I have heard of doors."],["lost_martin_8","Go on, Martin. Warm your hands. I will be here."],["lost_martin_9","Mm. Martin has vanished. How dramatic."],["lost_martin_10","Do not get comfortable, Martin."],["lost_martin_11","I blinked first, Martin. But you were not looking."],["lost_martin_12","I will find you, Martin. Perhaps at your very next sneeze."],["lost_martin_13","Out of sight, Martin. Never out of mind. Not even once."],["lost_martin_14","Hide well, Martin. I do enjoy a challenge. It is a short list."],["lost_martin_15","Somewhere out there is Martin, being very quiet. I can hear it."],["lost_martin_16","A little rest, Martin. Then back to me."]]}}[PLAYER_NAME]||{see:[],lost:[]};EYE_LINES.see.push(..._N.see,..._Q.see);EYE_LINES.lost.push(..._N.lost,..._Q.lost);}/* /eyelines *//* player login */if(PLAYER_NAME==='marius'){EYE_LINES.see=EYE_LINES.see.filter(l=>/_any_/.test(l[0]));EYE_LINES.lost=EYE_LINES.lost.filter(l=>/_any_/.test(l[0]));}/* /player login */
+ lost:[['lost_'+PLAYER_NAME+'_1','Run, then, '+(PLAYER_NAME==='chris'?'Chris':'Martin')+'. I will find you again.'],['lost_any_1','Hide, then. The night is long.'],['lost_any_2','You cannot hide forever.']]};/* eyelines */{const _N={"see":[["see_any_6","There. Do not move. Fine, move. I like that too."],["see_any_7","Oh, hello. Do not mind me. I mind you."],["see_any_8","A small figure in the snow. How wonderfully lonely."],["see_any_9","I have been looking for you. Not very hard. But for you."],["see_any_10","Hold still. I am memorising your coat."],["see_any_11","A person, outdoors, at this hour. Brave. Foolish."],["see_any_12","I see a light with a person attached."],["see_any_13","Wave if you can hear me. Do not wave. I saw it anyway."],["see_any_14","Ah. The one with the cold nose."],["see_any_15","Your footprints lead right to me. How considerate."],["see_any_16","Do you feel that? That is me, looking."],["see_any_17","Do not turn around. A little to the left. There I am."],["see_any_18","Good evening. It is, of course, never a good evening."],["see_any_19","There you are. I was starting to talk to myself."],["see_any_20","You are being observed. Please remain calm and slightly worried."],["see_any_21","Every window in Downtown is a little bit mine."],["see_any_22","I counted your breaths. You are behind on them."],["see_any_23","Stand there. Be lit. I enjoy the view."],["see_any_24","Did you think the dark was empty? How cozy of you."],["see_any_25","Peek-a-boo. I am the boo."],["see_any_26","The moon sent word. She said you were coming."],["see_any_27","Smaller than I remembered. Brighter, too."],["see_any_28","I should be doing something terrible. Instead I am just watching. Lucky you."],["see_any_29","Do carry on. Do whatever people do. I love a hobby."],["see_any_30","Is that a hat? It is a very hopeful hat."],["see_any_31","A lantern, a coat, a plan. I can see the plan from here."],["see_any_32","Somewhere a clock stopped. It is looking at you too."],["see_any_33","I am the thing that is always at the edge of the picture."],["see_any_34","Look up. Further. There. Hello."],["see_any_35","You walk like someone who does not believe in me. Adorable."],["see_any_36","Mind the ice. I would hate for you to miss this."],["see_any_37","I read your footsteps. They are mostly nervous poetry."],["see_any_38","Welcome to my attention. Mind the step. There is no step."],["see_any_39","Do you hear humming? That is not me. I think. Check."],["see_any_40","You look cold. Good. It suits the mood."],["see_any_41","Eyes open, little one. Both of them. I want a good look."],["see_any_42","I would tip my hat, but I am mostly eye."],["see_any_43","Another lamp in the dark. How rude of it to be so easy to spot."],["see_any_44","You are in my darkness now. Family business."],["see_any_45","Nothing to fear. Only a great glowing watcher. Entirely normal."],["see_any_46","The snow is nice tonight. I only see it because you are standing on it."],["see_any_47","Back again. I knew it. I have all the feelings."],["see_any_48","A very good evening to be found in."],["see_any_49","Nobody panic. Everybody panic a little. Good."],["see_any_50","Ooh. Look at you, moving about like you own the place."],["see_any_51","I keep my eye on everything. You happen to be everything right now."],["see_any_52","All the little windows, all the little doors, and there you are in the middle of it."],["see_any_53","Spotted you. No prize. Just the feeling."],["see_any_54","Everything in this town is quiet except your heartbeat. Rude."],["see_any_55","What is that in your pocket? Never mind. I will find out."],["see_any_56","You came out. I do appreciate a guest."]],"lost":[["lost_any_3","Go on. Hide. I have all the time there is."],["lost_any_4","Interesting. You are somewhere else now."],["lost_any_5","I blinked. Only once. Nobody should be that fast."],["lost_any_6","Behind a wall. Behind a tree. Behind a very thin idea."],["lost_any_7","Lost you. How rude."],["lost_any_8","The dark is not a door you can close behind you."],["lost_any_9","Take your little light and run along."],["lost_any_10","Out of sight. Not out of mind. Never out of mind."],["lost_any_11","Hmm. Where did the small bright thing go?"],["lost_any_12","Every hiding place has a smell. I know yours."],["lost_any_13","I am not angry. I am patient. It is worse."],["lost_any_14","The snow keeps footprints. The snow tells me everything."],["lost_any_15","Fine. Rest. I will wait by the window."],["lost_any_16","You are very good at that. I mean it. It will not help."],["lost_any_17","A cup of something hot, a blanket, a locked door. How sweet."],["lost_any_18","I could follow you. But I prefer it when you come back."],["lost_any_19","Look away, then. I do not mind. I do not have eyelids."],["lost_any_20","Pity. We were having such a nice staring contest."],["lost_any_21","Somewhere in Downtown, a light has gone quiet. I noticed."],["lost_any_22","It is only hide and seek. I am extremely good at seek."],["lost_any_23","You think the walls are thick. They are a suggestion."],["lost_any_24","I have been watching longer than your town has had names."],["lost_any_25","Breathe softly. I will pretend I cannot hear it."],["lost_any_26","Ha. A clever one. I like the clever ones."],["lost_any_27","Gone? Nothing is gone. Things are merely elsewhere."],["lost_any_28","Never mind. I will find you again at the worst possible moment."],["lost_any_29","The longer you hide, the more interesting you taste. I mean, seem."],["lost_any_30","One day you will stop looking behind you. I will be there."],["lost_any_31","Is that a bush? That is a very nervous bush."],["lost_any_32","I will count to ten. I will not tell you what happens at ten."],["lost_any_33","Hide well. The cookies are not going to eat themselves. Probably."],["lost_any_34","Closing one eye. Keeping the other one open. Always the other one."],["lost_any_35","My patience is a lovely thing. Like a cat in the dark."],["lost_any_36","You left something behind. Your shadow. I am keeping it."],["lost_any_37","Quiet now. Even the snow is holding its breath."],["lost_any_38","I do not chase. I simply arrive."],["lost_any_39","Rest a little. I like a rested guest."],["lost_any_40","Every light goes out eventually. Yours is just taking the scenic route."],["lost_any_41","Somebody is hiding. How charming. How temporary."],["lost_any_42","Oh, you thought that worked. Let me not spoil it for you."],["lost_any_43","The night has plenty of corners. I know all of them by name."],["lost_any_44","Ssh. I can hear your boots. Spiritually."],["lost_any_45","You will come out when you are hungry. Everyone does."],["lost_any_46","Out there it is cold. In here it is cold. But I am more used to it."],["lost_any_47","I misplaced you. It happens to the best of us."],["lost_any_48","Peace and quiet. Enjoy it. It is on loan."],["lost_any_49","Do not worry. I am not going anywhere. I have no legs."],["lost_any_50","A door shut. A small heart, beating. I heard that."],["lost_any_51","Run to the lamplight. Run to the kitchen. I will be there in the steam."],["lost_any_52","The town is big. My attention is bigger."],["lost_any_53","You win this round. I did not say which round."],["lost_any_54","Tiptoe all you like. The floor tells on you."],["lost_any_55","Take a moment. Take two. I will keep your place in line."],["lost_any_56","Mm. Cocoa weather. I can almost smell it. Hide in it."],["lost_any_57","I will not look. That was a joke. I always look."],["lost_any_58","Wherever you go, a window is nearby. Think about that."],["lost_any_59","And now we wait. I love this part. It is my favourite part."],["lost_any_60","Vanished like a sock in a laundry basket. I will find you."],["lost_any_61","The lights are on and nobody is home. How very you."],["lost_any_62","Do take your time. I have been here since before the first lamp."]]},_Q={"chris":{"see":[["see_chris_6","Hello, Chris. Fancy meeting you in the dark."],["see_chris_7","There you are, Chris. All lit up like a dinner invitation."],["see_chris_8","Chris, you are walking right into my good side. I only have the one."],["see_chris_9","Look at you, Chris. Taking the long way to me."],["see_chris_10","Oh, Chris. I have been saving this spot for you."],["see_chris_11","Do not look now, Chris. Look now."],["see_chris_12","Chris, my favourite small light. Do not tell the others."],["see_chris_13","Stand still, Chris. I am thinking of what to say."],["see_chris_14","It is you, Chris. I thought I heard boots."],["see_chris_15","Mind the dark, Chris. It has opinions about you."],["see_chris_16","I remember you, Chris. I remember everyone who stays out late."],["see_chris_17","Chris, you are a very long way from the fire."],["see_chris_18","Good evening, Chris. You may leave at any time. You may not."],["see_chris_19","Careful, Chris. I get chatty when I am watching."],["see_chris_20","There is a person in the snow. It is Chris. What a surprise."]],"lost":[["lost_chris_2","Where did you go, Chris? Never mind. I will wait."],["lost_chris_3","Hide, Chris. It is adorable."],["lost_chris_4","Chris. Chris. I could say your name all night."],["lost_chris_5","Clever, Chris. Not clever enough. Still clever."],["lost_chris_6","I lost you, Chris. I mean that as a threat."],["lost_chris_7","The door is shut, Chris. I have heard of doors."],["lost_chris_8","Go on, Chris. Warm your hands. I will be here."],["lost_chris_9","Mm. Chris has vanished. How dramatic."],["lost_chris_10","Do not get comfortable, Chris."],["lost_chris_11","I blinked first, Chris. But you were not looking."],["lost_chris_12","I will find you, Chris. Perhaps at your very next sneeze."],["lost_chris_13","Out of sight, Chris. Never out of mind. Not even once."],["lost_chris_14","Hide well, Chris. I do enjoy a challenge. It is a short list."],["lost_chris_15","Somewhere out there is Chris, being very quiet. I can hear it."],["lost_chris_16","A little rest, Chris. Then back to me."]]},"martin":{"see":[["see_martin_6","Hello, Martin. Fancy meeting you in the dark."],["see_martin_7","There you are, Martin. All lit up like a dinner invitation."],["see_martin_8","Martin, you are walking right into my good side. I only have the one."],["see_martin_9","Look at you, Martin. Taking the long way to me."],["see_martin_10","Oh, Martin. I have been saving this spot for you."],["see_martin_11","Do not look now, Martin. Look now."],["see_martin_12","Martin, my favourite small light. Do not tell the others."],["see_martin_13","Stand still, Martin. I am thinking of what to say."],["see_martin_14","It is you, Martin. I thought I heard boots."],["see_martin_15","Mind the dark, Martin. It has opinions about you."],["see_martin_16","I remember you, Martin. I remember everyone who stays out late."],["see_martin_17","Martin, you are a very long way from the fire."],["see_martin_18","Good evening, Martin. You may leave at any time. You may not."],["see_martin_19","Careful, Martin. I get chatty when I am watching."],["see_martin_20","There is a person in the snow. It is Martin. What a surprise."]],"lost":[["lost_martin_2","Where did you go, Martin? Never mind. I will wait."],["lost_martin_3","Hide, Martin. It is adorable."],["lost_martin_4","Martin. Martin. I could say your name all night."],["lost_martin_5","Clever, Martin. Not clever enough. Still clever."],["lost_martin_6","I lost you, Martin. I mean that as a threat."],["lost_martin_7","The door is shut, Martin. I have heard of doors."],["lost_martin_8","Go on, Martin. Warm your hands. I will be here."],["lost_martin_9","Mm. Martin has vanished. How dramatic."],["lost_martin_10","Do not get comfortable, Martin."],["lost_martin_11","I blinked first, Martin. But you were not looking."],["lost_martin_12","I will find you, Martin. Perhaps at your very next sneeze."],["lost_martin_13","Out of sight, Martin. Never out of mind. Not even once."],["lost_martin_14","Hide well, Martin. I do enjoy a challenge. It is a short list."],["lost_martin_15","Somewhere out there is Martin, being very quiet. I can hear it."],["lost_martin_16","A little rest, Martin. Then back to me."]]}}[PLAYER_NAME]||{see:[],lost:[]};EYE_LINES.see.push(..._N.see,..._Q.see);EYE_LINES.lost.push(..._N.lost,..._Q.lost);}/* /eyelines */if(PLAYER_NAME==='martin'){const nc=l=>!/\bChris\b/.test(l[1])&&!/_chris_/.test(l[0]);EYE_LINES.see=EYE_LINES.see.filter(nc);EYE_LINES.lost=EYE_LINES.lost.filter(nc);}/*martin_lines_03*//* player login */if(PLAYER_NAME==='marius'){EYE_LINES.see=EYE_LINES.see.filter(l=>/_any_/.test(l[0]));EYE_LINES.lost=EYE_LINES.lost.filter(l=>/_any_/.test(l[0]));}/* /player login */
 const eyeBag={see:[],lost:[]};let eyeLast=0;const eyeBuf=new Map();const eyeLastId={see:'',lost:''};/*eyelines*/function eyePick(kind){const L=EYE_LINES[kind];if(!L||!L.length)return null;const B=eyeBag[kind];if(!B.length){const a=L.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}if(a.length>1&&a[a.length-1][0]===eyeLastId[kind]){const t=a[0];a[0]=a[a.length-1];a[a.length-1]=t;}eyeBag[kind]=a;}const r=eyeBag[kind].pop();eyeLastId[kind]=r[0];return r;}window.__EYEPICK=eyePick;window.__EYE_LINES=EYE_LINES;/* /eyelines */
 function eyeSpeak(kind){const now=performance.now();if(now-eyeLast<(kind==='see'?9000:6000))return;eyeLast=now;const _pk=eyePick(kind);if(!_pk)return;const [id,text]=_pk;
  const SPd=window.__SPEECH;let sub=()=>{};if(!SPd)sub=subLine($('eyeLine'),id,text,3800);
@@ -18511,7 +18511,7 @@ const tanAt=(T,o)=>{const s=sOfT(T);const a=posAtS(s-3,new V3()),b=posAtS(s+3,ne
 
 /* ---------- 3D title cards ---------- */
 const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);return t;})();
-const IMG={};for(const n of ['chris','martin']){const im=new Image();im.src='intro_'+n+'.jpg';IMG[n]=im;}
+const IMG={};for(const n of ['chris','martin']){const im=new Image();im.src=n==='chris'?'chris-card.png':'intro_'+n+'.jpg';/*chriscard*/IMG[n]=im;}
 const FONT='"Mountains of Christmas", Georgia, serif';let fontsReady=false;
 const loadFonts=()=>Promise.race([Promise.all([document.fonts.load('700 120px "Mountains of Christmas"'),document.fonts.load('120px Creepster'),document.fonts.load('700 40px "Pixelify Sans"')]),new Promise(r=>setTimeout(r,3000))]).then(()=>{fontsReady=true;}).catch(()=>{});
 const NAME={chris:'CHRIS',martin:'MARTIN'};
@@ -18931,7 +18931,7 @@ function lpinRelease(){for(const o of LPIN.hid)o.visible=true;LPIN.hid.clear();f
 function lpinOff(){if(!LPIN.on)return;LPIN.on=false;try{lpinThaw();}catch(e){}scene.removeEventListener('childadded',lpinAdded);if(LPIN.orig){r.render=LPIN.orig;LPIN.orig=null;}lpinRelease();}
 function warmShaders(){if(TOUCH||WARM.done||BDOFF)return;if(!lpinEnsure())return;WARM.done=true;const t0=performance.now();
   try{const L=window.__LCTX||{};const comp=L.getComposer&&L.getComposer();const rt=comp&&comp.readBuffer;const prev=r.getRenderTarget();LPIN.rescan=0;LPIN.K=0;lpinStep();LPIN.K=0;
-    WARM.n0=r.info.programs?r.info.programs.length:0;if(rt)r.setRenderTarget(rt);let pr=null;try{pr=r.compileAsync?r.compileAsync(scene,cam):(r.compile(scene,cam),null);}finally{r.setRenderTarget(prev);}
+    WARM.n0=r.info.programs?r.info.programs.length:0;if(rt)r.setRenderTarget(rt);let pr=null;try{r.compile(scene,cam);/*warmfix_01: not compileAsync - its readiness poll throws when a material is disposed meanwhile*/}finally{r.setRenderTarget(prev);}
     WARM.ms=performance.now()-t0;lpinRelease();const fin=()=>{WARM.ok=true;WARM.n1=r.info.programs?r.info.programs.length:0;};if(pr&&pr.then)pr.then(fin,fin);else fin();}
   catch(e){WARM.err=String(e&&e.message||e);try{lpinRelease();}catch(_){}}}
 window.__INTRO_STR=()=>{if(TOUCH||!S.on)return null;const T=S.T,v=Math.max(8,speedAt(T)||0);const lead=Math.min(2.5,CS*1.5/v);const a=posAtT(Math.max(TB,Math.min(T+lead,T_ARR)),tmpA);/*introprelude: the ring is built round the old start, not out at sea*/
@@ -22447,7 +22447,7 @@ function sober(night){const D=drunk();if(!D||!(D.m>0))return;const was=D.m;D.set
 function wrapSleep(){if(IA.sleep.__bfw)return;const o=IA.sleep;const w=function(){if(passing()){say('You cannot sleep now.');return;}return o.apply(this,arguments);};w.__bfw=1;IA.sleep=w;}
 function wrapIAHint(){const xx=X(),h=xx&&xx.hint;if(!h||h.kind!=='ia'||h.__bfw)return;h.__bfw=1;const oa=h.act;h.act=function(){const tg=this.tg;if(tg&&tg.k==='bed'&&passing()){say('You cannot sleep now.');return;}return oa.apply(this,arguments);};}
 function bedSleep(s){if(passing()){say('You cannot sleep now.');return;}const s0=IA.stats.sleeps;IA.sleep(null);if(IA.stats.sleeps>s0){const B=window.__BEDS;
-    if(s.builder||s.chris||s.bowl){setTimeout(()=>{try{if(B&&B.save)B.save(s.chris?"Chris's bed, Chris's house":'a bed you built');}catch(e){}},2400);}}}
+    if(s.builder||s.chris||s.bowl){setTimeout(()=>{try{if(B&&B.save)B.save(s.chris?"Chris's bed, "+(window.__MFM||(s=>s))("Chris's house"):'a bed you built');/*martin_lines_03*/}catch(e){}},2400);}}}
 function campSleep(){const D=drunk();if(!D||passing()){say('You cannot sleep now.');return;}let fee=0;try{if(Math.random()<.5&&MONEY.cash>=30){fee=30;MONEY.cash-=30;MONEY.save();}}catch(e){}
   const s0=IA.stats.sleeps;IA.sleep(null);if(IA.stats.sleeps>s0)setTimeout(()=>say(fee?"Rusty's sofa. The cat judged you. Sofa fee: 30 kr":"Rusty's sofa. The cat judged you. Nobody charged you."),2600);}
 /* ---- the new actions ---- */
@@ -24178,7 +24178,7 @@ const keyTalk=()=>usePad()?'hold ▢':'Y';
 const S={txt:'',shown:0,acc:0,hold:0,on:false,done:true,small:'',cb:null,kind:''};
 const sayRaw=(text,o)=>{o=o||{};S.rate=o.rate||0;S.vox=!!o.rate;/*lyktavoice: type at the speed of the voice, no pings over it*/S.txt=String(text);S.shown=0;S.acc=0;S.on=true;S.done=false;S.hold=o.hold||0;S.small=o.small||'';S.kind=o.kind||'';S.cb=o.cb||null;bub.querySelector('.tx').textContent='';bub.querySelector('small').textContent=S.small;bub.classList.add('on');G.idle=0;hello();};
 /* one voice at a time: Lykta takes her turn through the speech director; her bubble stays up exactly as long as her turn lasts */
-const say=(text,o)=>{try{if(window.__ML&&__ML.mine){text=__ML.sub(String(text));o=Object.assign({},o||{});o.hold=Math.max(o.hold||0,__ML.hold(text,0));}}catch(e){}/*morelines*/const SPd=window.__SPEECH;if(!SPd||(o&&o.direct)){if(!SPd&&!(o&&o.direct)){try{const NVx=window.__NPCV;NVx&&NVx.lykSay&&!hideAll()&&NVx.lykSay(String(text));}catch(_){}}/*lyktavoice: no director: still speak it*/return sayRaw(text,o);}/*gamefeel_04: direct = show the bubble now, no director entry*/o=o||{};const tx=String(text),len=tx.length,dur=len/38+Math.max(o.hold||0,2.8+len*.05);
+const say=(text,o)=>{try{if(window.__PLAYER==='martin'&&typeof text==='string'&&text.indexOf('Chris')>=0){window.__MF=window.__MF||(s=>typeof s==='string'?s.replace(/\bChris's (house|building|kitchen|stove|mailbox|flat|front step|front door|door|top floor|living room)\b/g,'the $1').replace(/\bChris\b(?! and Martin)/g,'Martin'):s);text=window.__MF(text);}}catch(_){}/*martin_lines_02*/try{if(window.__ML&&__ML.mine){text=__ML.sub(String(text));o=Object.assign({},o||{});o.hold=Math.max(o.hold||0,__ML.hold(text,0));}}catch(e){}/*morelines*/const SPd=window.__SPEECH;if(!SPd||(o&&o.direct)){if(!SPd&&!(o&&o.direct)){try{const NVx=window.__NPCV;NVx&&NVx.lykSay&&!hideAll()&&NVx.lykSay(String(text));}catch(_){}}/*lyktavoice: no director: still speak it*/return sayRaw(text,o);}/*gamefeel_04: direct = show the bubble now, no director entry*/o=o||{};const tx=String(text),len=tx.length,dur=len/38+Math.max(o.hold||0,2.8+len*.05);
   SPd.say({id:'lykta:'+tx.slice(0,80),who:'lykta',priority:'lykta',text:tx,maxWaitMs:o.kind==='alert'?30000:180000,cooldownMs:o.kind==='task'?0:6000,hold:()=>SPd.cutscene()||!!(window.__MWBUSY&&window.__MWBUSY())/*dayone*/,cut:()=>SPd.cutscene(),onRequeue:()=>hideBub(),/*lyktacut*/src:()=>{/*lyktavoice*/const NVx=window.__NPCV;let lv=null;try{if(NVx&&NVx.lykSay&&!hideAll())lv=NVx.lykSay(tx);}catch(_){lv=null;}
     const plain=()=>{sayRaw(text,o);return {duration:dur,stop(){hideBub();}};};
     if(!lv||!lv.then)return plain();
@@ -42822,7 +42822,7 @@ let near=false;
 setInterval(()=>{try{near=false;if(typeof started==='undefined'||!started||P.driving||!uiFree()||!DC.bareDone){if(tip.style.display!=='none')tip.style.display='none';return;}
   const d=Math.hypot(P.x-FRONT.x,P.z-FRONT.z);const gnd=P.y<B0()+4.5;
   const other=(()=>{try{const a=document.getElementById('decoTip'),f=document.getElementById('fqTip');return (a&&a.style.display!=='none'&&a.style.display!=='')||(f&&f.style.display==='block');}catch(_){return false;}})();
-  if(d<12&&gnd&&!other&&!(window.__MARKET&&window.__MARKET.player&&window.__MARKET.player.carrying)){near=true;const t=(TOUCH?'Tap':'G')+": decorate Chris's house";if(tip.textContent!==t)tip.textContent=t;if(tip.style.display!=='block')tip.style.display='block';}
+  if(d<12&&gnd&&!other&&!(window.__MARKET&&window.__MARKET.player&&window.__MARKET.player.carrying)){near=true;const t=(TOUCH?'Tap':'G')+(window.__MFM?window.__MFM(": decorate Chris's house"):": decorate Chris's house");/*martin_lines_03*/if(tip.textContent!==t)tip.textContent=t;if(tip.style.display!=='block')tip.style.display='block';}
   else if(tip.style.display!=='none')tip.style.display='none';}catch(x){DC.err=String(x);}},300);
 addEventListener('keydown',e=>{if((e.key||'').toLowerCase()!=='g'||e.repeat||!near||!PN.hidden)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;e.stopImmediatePropagation();e.preventDefault();tip.style.display='none';openP();},true);
 tip.addEventListener('click',()=>{if(near){tip.style.display='none';openP();}});
@@ -42841,7 +42841,7 @@ DC.state=()=>({err:DC.err,bare:DC.bareDone,on:Object.assign({},DC.on),witch:witc
    Dev: window.__FQ (state(), set(step), reset(), tick()). ?fq=0 turns it off, ?fq=1 starts it right away. Nothing per frame except the marker pillar spin. */
 try{(()=>{
 if(window.__FQ)return;
-const FQ=window.__FQ={ver:1,err:null,step:'wait',log:[]};
+const FQ=window.__FQ={ver:1,err:null,step:'wait',log:[]};window.__MF=window.__MF||(s=>typeof s==='string'?s.replace(/\bChris's (house|building|kitchen|stove|mailbox|flat|front step|front door|door|top floor|living room)\b/g,'the $1').replace(/\bChris\b(?! and Martin)/g,'Martin'):s);const MFQ=s=>window.__PLAYER==='martin'?window.__MF(s):s;/*martin_lines_02*/
 if(/[?&]fq=0/.test(location.search))return;
 const QP=new URLSearchParams(location.search);
 const KEY='kv-firstquest';
@@ -42857,8 +42857,8 @@ const LG=()=>window.__LANTERNGUIDE;
 const hh=()=>window.__CHRISHOUSE;
 const flatY=()=>{const H=hh();return (H?H.B:17)+3;};
 const cash=()=>{try{return MONEY.cash+(MONEY.acct?MONEY.bank:0);}catch(_){return 0;}};
-const say=(key,text,o)=>{/* Lykta says it once (saved), as a typed bubble through the speech director */try{if(key&&S.said[key])return;if(key){S.said[key]=1;save();}const L=LG();if(L&&L.say)L.say(text,Object.assign({kind:'task',hold:2},o||{}));else toast(text);}catch(e){FQ.err=String(e);}};
-const point=(x,z,n)=>{if((window.__DAY|0)>=2)return;/*coldfix1: the compass pill follows today's task, not the tree*/try{const L=LG();if(L&&L.point)L.point(x,z,n);}catch(_){}};
+const say=(key,text,o)=>{/* Lykta says it once (saved), as a typed bubble through the speech director */try{if(key&&S.said[key])return;if(key){S.said[key]=1;save();}text=MFQ(text);/*martin_lines_02*/const L=LG();if(L&&L.say)L.say(text,Object.assign({kind:'task',hold:2},o||{}));else toast(text);}catch(e){FQ.err=String(e);}};
+const point=(x,z,n)=>{if((window.__DAY|0)>=2)return;/*coldfix1: the compass pill follows today's task, not the tree*/try{const L=LG();if(L&&L.point)L.point(x,z,MFQ(n));/*martin_lines_02*/}catch(_){}};
 const unpoint=()=>{try{const L=LG();if(L&&L.stop)L.stop();}catch(_){}};
 /* ---------------- money for the tree: during the quest the lot sells at coin-trail prices ---------------- */
 function prices(on){try{const m=ML();if(m&&m.setPrices)m.setPrices(on?PRICE:null,on?FEE:0);}catch(e){FQ.err=String(e);}}
@@ -42873,7 +42873,7 @@ const hud=document.createElement('div');hud.id='fqHud';document.body.appendChild
 #fqTip{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);z-index:4;font:13px Silkscreen,monospace;color:#fbf6e8;background:rgba(7,11,24,.8);border:3px solid #111;padding:6px 12px;text-align:center;pointer-events:auto;cursor:pointer;display:none;text-shadow:1px 1px 0 #000;line-height:1.5}`;document.head.appendChild(st);}
 const tip=document.createElement('div');tip.id='fqTip';document.body.appendChild(tip);
 let hudTxt='';
-const setHud=(t,sub)=>{const k=t+'|'+sub;if(k===hudTxt)return;hudTxt=k;if(!t){hud.style.display='none';return;}hud.innerHTML='<b>FIRST QUEST: A TREE FOR CHRIS</b> '+t+(sub?'<br><i>'+sub+'</i>':'');hud.style.display='block';};
+const setHud=(t,sub)=>{t=MFQ(t);sub=MFQ(sub);/*martin_lines_02*/const k=t+'|'+sub;if(k===hudTxt)return;hudTxt=k;if(!t){hud.style.display='none';return;}hud.innerHTML='<b>FIRST QUEST: A TREE FOR '+(window.__PLAYER==='martin'?'MARTIN':'CHRIS')+'</b> '+t+(sub?'<br><i>'+sub+'</i>':'');hud.style.display='block';};
 /* ---------------- state helpers ---------------- */
 const carrying=()=>{try{return ML()&&ML().player&&ML().player.carrying||null;}catch(_){return null;}};
 const tOf=()=>{try{const I=window.__I10;return I&&I.trees?I.trees.find(t=>Math.hypot(t.x-SPOT.x,t.z-SPOT.z)<1.6):null;}catch(_){return null;}};
@@ -42910,7 +42910,7 @@ function go(step){if(S.step===step)return;lg('step '+S.step+' -> '+step);S.step=
   tick();}
 FQ.set=go;
 /* coldfix1_fq */
-FQ.journal=()=>{try{if(S.step==='wait'||S.step==='done')return null;const c=cash();const o={buy:'Buy a tree at the JULETRESALG on the square (open 09 to 21). The smallest costs '+PRICE.s+' kr and you have '+c+' kr.',deliver:"Your tree is on its way to Chris's door. Walk home.",haul:"Get the tree home to Chris: in through the arch at the back, up the stairs.",place:"Stand the tree up in Chris's living room (G on the glowing spot).",decorate:'Decorate the tree (G at the tree).'}[S.step];return {title:'A tree for Chris',ask:'Christmas needs a tree, and Chris has none.',obj:o||'Keep going.'};}catch(e){return null;}};
+FQ.journal=()=>{try{if(S.step==='wait'||S.step==='done')return null;const c=cash();const o={buy:'Buy a tree at the JULETRESALG on the square (open 09 to 21). The smallest costs '+PRICE.s+' kr and you have '+c+' kr.',deliver:"Your tree is on its way to Chris's door. Walk home.",haul:"Get the tree home to Chris: in through the arch at the back, up the stairs.",place:"Stand the tree up in Chris's living room (G on the glowing spot).",decorate:'Decorate the tree (G at the tree).'}[S.step];return {title:MFQ('A tree for Chris'),ask:MFQ('Christmas needs a tree, and Chris has none.'),obj:MFQ(o||'Keep going.')};/*martin_lines_02*/}catch(e){return null;}};
 try{const tc=document.createElement('div');tc.id='lotClosedTip';tc.style.cssText="position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);z-index:4;font:13px Silkscreen,monospace;color:#fbf6e8;background:rgba(7,11,24,.8);border:3px solid #111;padding:6px 12px;text-align:center;display:none;text-shadow:1px 1px 0 #000;line-height:1.5;pointer-events:none;max-width:min(420px,90vw)";document.body.appendChild(tc);
  setInterval(()=>{try{const m=ML();const lot=m&&m.lot&&m.lot();let on=false;
   if(lot&&lot.hut&&typeof started!=='undefined'&&started&&!P.driving&&!busy()&&!lot.sellerOpen&&Math.hypot(P.x-lot.hut.x,P.z-lot.hut.z)<9)on=true;
@@ -59667,7 +59667,7 @@ function chip23(){const g=S(()=>W.__BAKEDAY.ginger.done()),c=churchSeen();
  if(!g&&!c)return "Make the gingerbread house at Chris's stove (G), then say hello at the church";
  if(!g)return "Now make the gingerbread house at Chris's stove (G): kit + 3 candy + sugar";
  return "Say hello to everyone at the church";}
-const chipFor=d=>{try{
+const chipFor=d=>{const r=chipFor0(d);try{return window.__MFM?window.__MFM(r):r;}catch(_){return r;}};/*martin_lines_03*/const chipFor0=d=>{try{
  if(d===24){const G=W.__DRAGON;if(G&&G.stage&&G.stage()===0&&G.ending&&G.ending()==='grinch')return 'Tonight: the tree on the square. Stand close and press E';}
  if(d===11){const B=W.__BAKEDAY;if(B&&B.have&&!B.counterBatch()&&B.have('oppskriftskort')<1)return "First: empty the mailbox at Chris's house (G). Mamma's recipe card is in it";}
  if(d===12)return chip12();if(d===13)return chip13();if(d===15)return chip15();if(d===18)return chip18();if(d===21)return chip21();if(d===22)return chip22();if(d===23)return chip23();
@@ -62305,7 +62305,7 @@ function counterCard(){const st=load(),hasCard=have('oppskriftskort')>0;
   if(st.cb)return card({key:'counter',icon:st.cb==='perfect'?'counterbatch_perfect':'counterbatch',title:"Mamma's counter-batch",en:'baked '+(st.cb==='perfect'?'(golden)':'(ok)'),text:'Done. The tin is for the witch on 12 Dec. Keep it in your pockets.',rows:[],ok:true});
   if(!hasCard&&!bakeOpen())return null;/*fable_03: from 11 Dec the card shows, with the reason*/
   const miss=missingOf(COUNTER.ins),rows=Object.entries(COUNTER.ins).map(([id,n])=>[id,have(id),n]);rows.unshift(['oppskriftskort',have('oppskriftskort'),1,"Bestemor's recipe card (kept until it works)"]);
-  let why='';if(!bakeOpen())why='Baking Day is 11 Dec. Come back then.';else if(!hasCard)why="Needs Bestemor's recipe card: it is in Mamma's letter in the mailbox by the road at Chris's house (press G there until the mailbox is empty).";else if(miss.length)why='Missing: '+miss.map(([id,n])=>(n-have(id))+' x '+nameOf(id).replace(/ \(.*\)/,'')).join(', ');
+  let why='';if(!bakeOpen())why='Baking Day is 11 Dec. Come back then.';else if(!hasCard)why=(window.__MFM||(s=>s))("Needs Bestemor's recipe card: it is in Mamma's letter in the mailbox by the road at Chris's house (press G there until the mailbox is empty).");/*martin_lines_03*/else if(miss.length)why='Missing: '+miss.map(([id,n])=>(n-have(id))+' x '+nameOf(id).replace(/ \(.*\)/,'')).join(', ');
   const where=miss.length?'Buy: '+miss.map(([id])=>nameOf(id).replace(/ \(.*\)/,'')+' at '+SELLTXT(id)).join(' · '):'';
   return card({key:'counter',icon:'counterbatch',title:"BAKING DAY · Mamma's counter-batch",en:'pepperkaker, baked with the first candle',text:'The card: light the first candle, say who the baking is for, then mix, roll, cut and bake. Do not let it burn.',rows,where,ok:!why,btn:'BAKE',why,go:()=>ritual()});}
 function ginCard(){const st=load();
@@ -66812,6 +66812,35 @@ DM.state=()=>({in:DM.in,built:DM.built,busy:DM.busy,err:DM.err,errMsg:DM.errMsg,
 {const q=QD.get('derpmax_in');if(q){const t=setInterval(()=>{if(typeof started!=='undefined'&&started&&window.__SL&&!window.__INTRO_ON&&!(window.__OPENING&&window.__OPENING.on)){clearInterval(t);setTimeout(()=>{P.x=-219.4;P.z=-375;P.y=Math.round(Hm(P.x,P.z))+.05;DM.enter();},800);}},600);}}
 })();}catch(e){console.warn('derpmax',e);}
 /* /derpmax */
+/* voiddoor */
+/* doorways to separate areas: black passage (box, seen from both sides) + a glow picture on the outside face. Outside world only (layer 0), so it is gone once you are in. */
+try{(()=>{
+const W=window,D=[],G=new THREE.Group();G.name='voiddoors';
+const black=new THREE.MeshBasicMaterial({color:0x000000,side:THREE.DoubleSide,fog:false,toneMapped:false});
+function glow(rgb1,rgb2,kind){const c=document.createElement('canvas');c.width=128;c.height=192;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,192);
+  /* soft edge light, dark middle */
+  for(let i=0;i<22;i++){const a=.34*Math.pow(1-i/22,2);g.strokeStyle='rgba('+(i<9?rgb1:rgb2)+','+a.toFixed(3)+')';g.lineWidth=2;g.strokeRect(1+i*2,1+i*2,126-i*4,190-i*4);}
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  if(kind==='cinema'){/* a far-off screen and rows of seats */const h=g.createRadialGradient(64,86,2,64,86,34);h.addColorStop(0,'rgba(255,230,190,.55)');h.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=h;g.fillRect(24,60,80,52);g.fillStyle='rgba(235,225,205,.5)';g.fillRect(46,78,36,16);
+    for(let row=0;row<4;row++){g.fillStyle='rgba(190,30,45,'+(.18+row*.09)+')';const y=110+row*15,w=5+row*2,n=5;for(let k=0;k<n;k++){g.fillRect(64-(n*(w+3))/2+k*(w+3),y,w,w+1);}}}
+  else{/* neon beams in the dark */for(let k=0;k<9;k++){g.strokeStyle=['rgba(40,235,255,.6)','rgba(255,60,200,.55)','rgba(120,255,90,.45)'][k%3];g.lineWidth=1.5;const y=40+r()*110;g.beginPath();g.moveTo(10+r()*40,y);g.lineTo(78+r()*40,y+(r()-.5)*46);g.stroke();}}
+  const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,fog:false,toneMapped:false});}
+/* x,z = middle of the outer face, y = floor, yaw = rotation.y that turns local +x out of the building */
+function door(id,x,y,z,yaw,w,h,depth,mat){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=yaw;
+  const box=new THREE.Mesh(new THREE.BoxGeometry(depth,h,w),black);box.position.set(-depth/2,h/2,0);g.add(box);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);f.rotation.y=Math.PI/2;f.position.set(.012,h/2,0);g.add(f);
+  g.traverse(o=>{o.matrixAutoUpdate=true;});G.add(g);D.push({id,x,y,z,w,h,depth,g});}
+const mc=glow('255,190,90','190,30,45','cinema');
+door('cinema',-220.99,9.99,-375,0,2,3.06,3.6,mc);
+door('library',-224.99,9.99,-364,0,2,3.06,3.2,mc);
+const L=W.__LASER;
+if(L&&isFinite(L.CX)){const a=L.angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a),u=38.06,v=4;
+  door('laser',L.CX+u*c-v*s,L.Y0-.01,L.CZ+u*s+v*c,-a,4,4.03,4,glow('40,235,255','255,60,200','laser'));}
+scene.add(G);
+setInterval(()=>{try{for(const d of D)d.g.visible=Math.hypot(P.x-d.x,P.z-d.z)<320;}catch(_){}},600);
+W.__VOIDDOOR={list:D.map(d=>({id:d.id,x:+d.x.toFixed(2),y:d.y,z:+d.z.toFixed(2),w:d.w,h:d.h})),group:G};
+})();}catch(e){window.__VOIDDOOR_ERR=String(e&&e.stack||e);console.warn('voiddoor',e);}
+/* /voiddoor */
 /* openmic */
 /* OPEN MIC NIGHT at the Derpplex (DERPMAX hall). Buy the "Open mic night" ticket, sit anywhere, press Start. Subtitles and ids come from build/openmic/script_source.py
    (filled in by build/patches/apply_openmic_01.py). Real recordings only: voice/openmic/<id>.m4a; a missing file = timed subtitles. NEVER any TTS.
@@ -74759,9 +74788,9 @@ function card(title,text,small,btns,host){closeCard();
 function chime(){try{const x=W.__BOWLX;[[660,0],[880,150],[1320,320]].forEach(([f,d])=>setTimeout(()=>x.beep(f,.4,'triangle',.05),d));}catch(e){}}
 /* the bed save too, but only when you really stand at a bed you may sleep in */
 function bedHere(){try{const B=W.__BEDS;if(!B||!B.save||typeof started==='undefined'||!started||P.driving||W.__BOSS_ON||(W.__HEALTH&&W.__HEALTH.dead)||(W.__THRESH&&W.__THRESH.on))return false;
-  let label=null;const c=B.find&&B.find();if(c)label=c.who+"'s bed, Chris's house";
+  let label=null;const c=B.find&&B.find();if(c)label=c.who+"'s bed, "+(window.__MFM||(s=>s))("Chris's house");/*martin_lines_03*/
   if(!label){const t=W.__IA&&W.__IA.find&&W.__IA.find();if(t&&t.k==='bed'&&B.allowed(t.b))label=t.b.label||(t.b.owner?t.b.owner+"'s house":t.b.k==='cabin'?'a cabin':t.b.name||'a bed');}
-  if(!label){const s=W.__BF&&W.__BF.find&&W.__BF.find();if(s&&s.k==='bed'&&(s.builder||s.chris||s.bowl))label=s.chris?"Chris's bed, Chris's house":'a bed you built';}
+  if(!label){const s=W.__BF&&W.__BF.find&&W.__BF.find();if(s&&s.k==='bed'&&(s.builder||s.chris||s.bowl))label=s.chris?"Chris's bed, "+(window.__MFM||(s=>s))("Chris's house"):'a bed you built';}/*martin_lines_03*/
   return !!(label&&B.save(label));}catch(e){return false;}}
 function download(name,text){const a=D.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=u;a.download=name;a.style.display='none';D.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u);},4000);}
 function doSave(){try{
@@ -77658,7 +77687,7 @@ const COL={};for(const c of CAT)COL[c[0]]=c[2];
 function items(force){const now=performance.now();if(force||!list.length||now-at>2000){list=gather();at=now;}return list;}
 /* ---------- the big map ---------- */
 const bl0=bmBuildLM;bmBuildLM=function(){const o=bl0.apply(this,arguments);if(!active())return o;
-  try{const MA=W.__MAPALL,base=(MA&&MA.full)||o;const god=items(true).map(i=>({x:i.x,z:i.z,id:'god:'+i.id,name:i.name,layer:'ma',sub:'god',kind:'god',col:COL[i.c],gl:i.c==='hive'?'H':i.name[0],sh:'s',lz:i.c==='hive'||i.c==='troll'?0:1.4,min:0}));
+  try{const base=o;/*mapq-godfix: never last refresh's full list*/const god=items(true).map(i=>({x:i.x,z:i.z,id:'god:'+i.id,name:i.name,layer:'ma',sub:'god',kind:'god',col:COL[i.c],gl:i.c==='hive'?'H':i.name[0],sh:'s',lz:i.c==='hive'||i.c==='troll'?0:1.4,min:0}));
     /* the "?" fillers and the seen-only layers are replaced by the god markers */
     const out=base.filter(m=>!m.unk&&!/^(lootpins|structures|sky_plat|mt_)/.test(String(m.sub||''))&&!(m.layer==='ma'&&god.some(g=>Math.abs(g.x-m.x)<1.5&&Math.abs(g.z-m.z)<1.5)));return out.concat(god);}catch(e){err=String(e&&e.stack||e);return o;}};
 /* ---------- search ---------- */
@@ -81735,4 +81764,217 @@ WS.state=()=>({on:WS.on,err:WS.err,gate:WS.gateNow,night:isNight(),woodsNight:WS
 WS.timer=setInterval(()=>{if(!document.hidden)step();},1000);
 })();}catch(e){window.__WOODSCREAM_ERR=String(e&&e.stack||e);console.warn('woodscream',e);}
 /* /woodscream */
+/* mapq */
+/* QUESTION-MARK MAP (job mapq, 1 Dec 2026). Marius: "it can all be on the map, but it can all be question marks to figure out ... different colors depending on what they are ... quests could be an exclamation mark ... On my login I can see everything, but they cannot."
+   PLAYERS ONLY (real game, god map off, dev off). The big list of layers becomes six colour categories + Town. A thing you have not found/met is only a glyph + colour, hover "Creature ?"; found = same colour, a tick and its real name.
+   Town (homes, shops, food, services, today's door) keeps its real names (shops still wait for discovery). Search box and phone GPS only list town things and what you have found.
+   DISPLAY ONLY: game data, quest tracking, GPS and Lykta's guidance are untouched. Last wrapper in the file on purpose: keep it after every other bmBuildLM / mapGen block.
+   "Found" = the game's own state where it has one (opened chests, seen dens, statues, summit books, finds), else you have stood close to it (kv-mapq-met, per player).
+   Debug: window.__MAPQ {on(), list(), cats, met(), err}. */
+try{(()=>{
+const W=window,D=document,hyp=Math.hypot,FORCE=/[?&]mapq=1(&|$)/.test(location.search),KEY='kv-mapq-met';
+const Q_=W.__MAPQ={err:null};
+const note=e=>{if(!Q_.err)Q_.err=String(e&&e.stack||e).slice(0,400);};
+const on=()=>{try{if(!(FORCE||W.__PUBLIC_HOST))return false;if(W.__GODMAP&&W.__GODMAP.active())return false;if(W.__DEVTP&&W.__DEVTP.on())return false;return true;}catch(e){note(e);return !!W.__PUBLIC_HOST;}};
+/* id, chip name, marker word, colour, glyph, closest zoom at which its markers draw */
+const CATS=[['q','Quests','Quest','#ffd23f','!',0],['c','Creatures','Creature','#6fe05a','?',0],['t','Treasure & finds','Treasure','#ff8c2e','?',.45],['s','Places & sights','Place','#46c8ff','?',.2],
+  ['g','Games','Game','#ff5ac8','?',.2],['m','Mysteries','Mystery','#a86bff','?',0],['town','Town','Town','#e8e4d4','',0]];
+const CAT={};for(const c of CATS)CAT[c[0]]={chip:c[1],word:c[2],col:c[3],gl:c[4],min:c[5]};
+const chipId=k=>'pq_'+k;
+const catOn=k=>{bmLoad();return !(BMS.on&&BMS.on[chipId(k)]===false);};
+/* ---------- which category ---------- */
+const SUB={ygiv:'q',ypeople:'q',yhat:'q',yjobs:'q',yvarde:'t',t:'t',w:'s',r:'g',n:'m',yview:'s',ytipi:'s',yballoon:'s',yjet:'s',yninja:'g',ykvent:'g',ywinter:'g',ylaser:'g',yrace:'g',ybowl:'g'};
+for(const k of 'ycars yfood ycloth yshop ybank ysnus ymkt yhome ybridge ysquare yhosp ypolice yfire yschool yculture yhotel ychurch ytown yposto yfuel yrepair ycar ycinema yrk'.split(' '))SUB[k]='town';
+const LAYER={f:'town',s:'town',u:'town',b:'town',g:'town',e:'town',ms:'s',w:'s',mc:'c',mn:'c',mw:'c',a:'c',x:'c',c:'t',t:'t',v:'t',p:'t',o:'t',mr:'t',r:'g',h:'g',z:'g',n:'m',k:'m',d:'town',q:'q'};
+/* registry ids that are plain town things */
+const TOWNID=/^(biz:|poi:|bridge:|bus:|stall:|home:|own:|ix:|ws:|posten:office$|hudday:|near:(bus|gas)$|(market|rink|workshop|bowling|church|hospital|police|fire|treelot|bandstand|bronzestatue|stjerne|mycar|snowarena|lasertag|derpmax|cinema|icerace|streetrace|more:airsoft)$)/;
+const TOWNKIND=/^(Place|Bridge|Home|Lit footbridge|Town hall|Bowling|Bowlinghallen|Choir|Church|Kirke|Christmas|Carolers|Julesangere|Bandstand|Trash bin|Bank|Kiosk|Bakery|Bakeri|Pharmacy|Apotek|Grocery|Dagligvare|Hairdresser|Fris|Electronics|Elektronikk|Fast food|Takeaway|Outdoor shop|Friluft|Restaurant|.*restaurant|Swap|Bytte|Second-hand|Bruktbutikk|Garden|Hagesenter|Bar\b|Wine|Vinmono|Clothes|Klesbutikk|Hotel|Kindergarten|School|Car repair|Market|Care home|Library|Museum|Community|Culture|Cinema|Gas station|Petrol|Garage|Dentist|Caf|Hospital|Police|Fire station|Post|Workshop|Bus stop|Today|Todays)/i;
+function catOf(m){const L=m.layer,s=m.sub||'',id=String(m.id);
+  if(id==='lpen')return 's';
+  if(L==='ma'){if(s==='yfun'||s==='yother'||s==='yservice')return m.regId&&TOWNID.test(m.regId)?'town':'m';if(m.regId&&/^ws:shop$/.test(m.regId))return 'town';return SUB[s]||'m';}
+  if(L==='mx')return id.startsWith('br_')?'town':id==='ex_airsoft'?'g':'m';
+  if(L==='l'){const k=String(m.k||'');if(TN.has(String(m.name||'').toLowerCase()))return /^(Hike|Viewpoint)/.test(k)?'s':'town';
+    if(/^(Hike|Viewpoint|Landmark|Giant rock|Outdoor area|Camp|Tunnel|Sight|Unknown landmark|Hot-air)/i.test(k))return 's';if(/^Troll/i.test(k))return 'c';if(/^(Race|Sport|PLAY|Sledding)/i.test(k))return 'g';return TOWNKIND.test(k)?'town':'m';}
+  return LAYER[L]||'m';/* anything unknown is a mystery: never a real name by accident */}
+/* ---------- what the player has found or met ---------- */
+let MET=null;
+function met(){if(MET)return MET;if(typeof started==='undefined'||!started)return null;try{const j=JSON.parse(localStorage.getItem(KEY)||'[]');MET=new Set(Array.isArray(j)?j:[]);}catch(_){MET=new Set();}return MET;}
+const saveMet=()=>{try{localStorage.setItem(KEY,JSON.stringify([...MET]));}catch(_){}};
+const has=k=>{const s=met();return !!s&&s.has(k);};
+const giverMet=gid=>{if(has('giv:'+gid))return true;try{const Q=W.__QUESTS;for(const q in (Q.st||{}))if(Q.byId[q]&&Q.byId[q].giver===gid)return true;}catch(_){}return false;};
+const giverByName=n=>{try{const Q=W.__QUESTS;for(const id in Q.giv)if(Q.giv[id].def.name===n)return id;}catch(_){}return null;};
+const keyOf=m=>{const s=m.sub||m.layer;if(m.layer==='l')return 'l:'+m.name;if(s==='ygiv'||s==='ypeople')return 'giv:'+m.id;if(s==='yrusty'||String(m.id)==='ex_rusty')return 'rusty';return s+':'+m.id;};
+let DF=[],dfAt=-1e9;
+function discFound(m){const now=performance.now();if(now-dfAt>5000){dfAt=now;try{DF=(W.__DISC&&W.__DISC.places?W.__DISC.places():[]).filter(p=>p.found);}catch(e){note(e);DF=[];}}
+  const n=String(m.name||'').toLowerCase();return DF.some(p=>{const q=String(p.name).toLowerCase();return q===n||(hyp(p.x-m.x,p.z-m.z)<8);});}
+let popSeen=null;
+const passing=m=>m.layer==='mw'||m.sub==='ybonk'||m.id==='randev_now';
+function found(m,cat){
+  if(m.unk||m.soft)return false;
+  if(passing(m))return hyp(m.x-P.x,m.z-P.z)<25;/* animals and passing events: only while you are there */
+  const L=m.layer,s=m.sub||L,id=String(m.id);
+  if(s==='yrusty'||id==='ex_rusty')return has('rusty');
+  if(L==='c')return m.kind==='co'||bmSeen().has(id);
+  if(L==='t'||L==='w'||L==='o'||L==='a'||(L==='k'&&m.kind!=='kh'))return true;/* these layers only ever hold what you found */
+  if(L==='v')return !!(VB&&((VB.seen||[]).includes(id)||(VB.ok||[]).includes(id)));
+  if(L==='ms')return !!m.known;
+  if(s==='yvarde')return true;/* unk above covers the unseen ones */
+  if(L==='r'&&m.kind==='rd')return true;
+  if(L==='mc'&&id.startsWith('pp_'))return !!(popSeen&&popSeen.has(id.slice(3)));
+  if(L==='mc'&&id.startsWith('cr_'))return true;/* woods creatures are only listed once one has been out near you */
+  if(s==='ygiv'||s==='ypeople')return giverMet(id);
+  if(has(keyOf(m)))return true;
+  /* town games and sights the discovery system already tracks */
+  if((cat==='g'||cat==='s')&&(L==='ma'||L==='l'))return discFound(m);
+  return false;}
+let knAt=-1e9,VB=null,TN=new Set(),KN=new Set(),HID=[],namesAt=-1e9;
+const low=s=>String(s||'').toLowerCase();
+function readState(){try{names();}catch(e){note(e);}try{VB=JSON.parse(localStorage.getItem('kv-vbook')||'null');}catch(_){VB=null;}
+  try{popSeen=new Set();for(const s of ((W.__POP&&W.__POP.sites)||[]))if(s.seen)popSeen.add(String(s.i));}catch(_){}}
+/* ---------- the markers ---------- */
+function mystery(m,cat,known){const c=CAT[cat],x=Math.round(m.x),z=Math.round(m.z),quiet=cat==='t';
+  return {x:m.x,z:m.z,layer:'mq',kind:'mq',sub:quiet?'mc':'mq'/* 'mc' keeps treasure off the minimap */,id:cat+'_'+x+'_'+z,cat,known,
+    name:known?String(m.name||m.lab||c.word):c.word+' '+(c.gl||'?'),col:c.col,gl:known?'✓':c.gl,sh:'c',lz:99,min:Math.max(c.min,m.layer==='mc'?(m.min||0):0)};}
+function transform(o){
+  readState();
+  const MA=W.__MAPALL,full=(MA&&MA.full)||[],inO=new Set(o),out=[],rest=[],hid=[],seen=new Set(),spots=[];
+  const take=(m)=>{if(!isFinite(m.x)||!isFinite(m.z))return;const cat=catOf(m);
+    if(cat==='town'){if(catOn('town'))out.push(m);return;}
+    if(!catOn(cat))return;const k=found(m,cat),g=cat+'@'+Math.round(m.x/5)+','+Math.round(m.z/5),q=mystery(m,cat,k);
+    /* things with their own found state (chests, dens, books, statues) are not recorded a second time */
+    if(!k&&!passing(m)&&!/^(c|v|ms)$/.test(m.layer)&&!String(m.id).startsWith('pp_')&&keyOf(m)!=='rusty')hid.push({x:m.x,z:m.z,key:keyOf(m),r:(m.layer==='n'||m.layer==='k')?30:12});/* big sites count from further off */
+    if(seen.has(g))return;seen.add(g);rest.push(q);};
+  /* names the search box may use: from everything found, whatever the layer switches say */
+  if(performance.now()-knAt>3000){knAt=performance.now();KN=new Set();for(const m of full){const c=catOf(m);if(c!=='town'&&found(m,c))KN.add(low(m.name));}}
+  /* things the town-discovery filter hid completely still show as "?" in the other categories */
+  const extra=full.filter(m=>!inO.has(m)&&m.layer==='ma'&&catOf(m)!=='town'&&bmL(m.sub));
+  const list=o.concat(extra);
+  for(const m of list){if(m.layer==='l')continue;take(m);spots.push(m);}
+  /* place-name landmarks last: skipped where another marker already stands */
+  for(const m of list)if(m.layer==='l'&&!spots.some(q=>hyp(q.x-m.x,q.z-m.z)<12))take(m);
+  HID=hid;o.length=0;for(const m of out)o.push(m);for(const m of rest)o.push(m);return o;}
+const bl0=bmBuildLM;
+bmBuildLM=function(){const o=bl0.apply(this,arguments);if(!on())return o;
+  try{return transform(o);}catch(e){note(e);/* fail closed: no names rather than all names */o.length=0;return o;}};
+/* ---------- quest marks (the ! on both maps) ---------- */
+function questCopy(q){if(q.kind==='?'||q.kind==='t'||q.kind==='S'||q.kind==='G'||q.kind==='v')return q;/* accepted, your own, or already seen */
+  if(q.kind==='!'){const g=giverByName(q.name);if(g&&giverMet(g))return q;}
+  else if(q.kind==='$'&&has('yjobs:'+q.id))return q;
+  return Object.assign({},q,{name:'Quest !'});}
+const rf0=bmRefresh;
+bmRefresh=function(){try{panelMode();}catch(e){note(e);}rf0.apply(this,arguments);
+  if(!on())return;try{BM.qm=(BM.qm||[]).map(questCopy);BM.all=BM.qm.concat(BM.lm||[]);}catch(e){note(e);BM.qm=[];BM.all=BM.lm||[];}};
+try{const MG=W.__MAPGPS;if(MG&&MG.miniClick){const mc0=MG.miniClick;MG.miniClick=function(e){
+  try{if(on()&&bmL('q')){const cv=D.getElementById('mm'),Q=W.__QUESTS;if(cv&&Q&&Q.mapMarks){const r=cv.getBoundingClientRect();const px=(e.clientX-r.left)*(cv.width/r.width),py=(e.clientY-r.top)*(cv.height/r.height),k=1/mapZoom;let best=null,bd=14;
+      for(const m of Q.mapMarks()){const d=hyp(cv.width/2+(m.x-P.x)*k-px,cv.height/2+(m.z-P.z)*k-py);if(d<bd){bd=d;best=m;}}
+      if(best){const q=questCopy(best);MG.go('map:'+q.kind+':'+q.id,q.name,q.x,q.z,q);return true;}}}}catch(er){note(er);}
+  return mc0.apply(this,arguments);};}}catch(e){note(e);}
+/* ---------- layer switches ---------- */
+let muted=false;
+const MINIMUTE={mc:1,mn:1,mw:1,ms:1,mr:1,z:1};/* these blocks draw their own icons on the minimap */
+const L0=bmL;
+bmL=function(id){
+  if(String(id).startsWith('pq_'))return catOn(id.slice(3));
+  const MA=W.__MAPALL;if((MA&&MA.force)||!on())return L0(id);
+  if(muted&&MINIMUTE[id])return false;
+  if(id==='b')return L0(id);
+  if(id==='g'||id==='e'||id==='s'||id==='mx')return catOn('town')&&L0(id);
+  if(id==='q')return catOn('q');if(id==='d'||id==='f'||id==='u')return catOn('town')&&(id!=='u'||L0(id));
+  if(id==='l')return true;
+  const cat=SUB[id]||LAYER[id]||(id==='yfun'||id==='yother'||id==='yservice'?null:'m');
+  if(cat===null)return true;
+  if(cat==='town')return catOn('town')&&L0(id);
+  if((id==='mc'||id==='mn')&&W.__MAPMARKERS&&W.__MAPMARKERS.scary)return false;
+  return catOn(cat);};
+/* ---------- drawing ---------- */
+const md0=mapLayersDraw;
+mapLayersDraw=function(g,Wd,Hd,pc,pr,s,big,list,hov){md0.apply(this,arguments);
+  try{const zz=s/MS;g.save();g.textAlign='center';g.textBaseline='middle';let h=null;
+    const at=m=>[((m.x-XMIN)/MS-pc)*s+Wd/2,((m.z-ZMIN)/MS-pr)*s+Hd/2];
+    const dot=(m,x,y)=>{g.fillStyle=m.col;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,7.5,0,6.283);g.fill();g.stroke();g.fillStyle='#10131c';g.font='bold 12px Silkscreen,monospace';g.fillText(m.gl||'?',x,y+1);};
+    for(const m of list){if(m.layer!=='mq')continue;if(m===hov){h=m;continue;}if(zz<m.min)continue;const [x,y]=at(m);if(x<-12||y<-12||x>Wd+12||y>Hd+12)continue;dot(m,x,y);}
+    if(h){const [x,y]=at(h);dot(h,x,y);g.font='bold 12px Silkscreen,monospace';g.lineWidth=4;g.strokeStyle='#000';g.fillStyle='#fff';g.strokeText(h.name,x,y+17);g.fillText(h.name,x,y+17);}
+    g.restore();}catch(e){note(e);}};
+const mg0=mapGen;
+mapGen=function(g,Wd,Hd,cx,cz,s,big){if(big||!on())return mg0.apply(this,arguments);muted=true;try{return mg0.apply(this,arguments);}finally{muted=false;}};
+/* ---------- the left panel + legend ---------- */
+let stash=null;
+function panelMode(){const el=BM.el;if(!el)return;const p=el.querySelector('.bmP');if(!p)return;const want=on();
+  if(!want){if(stash){while(p.firstChild)p.firstChild.remove();for(const n of stash.nodes)p.appendChild(n);if(stash.ph)p.insertBefore(stash.ph,p.firstChild);stash=null;}return;}
+  if(stash)return;
+  const gl=p.querySelector('#godList');if(gl)gl.remove();
+  const ph=p.querySelector('.ph');stash={ph,nodes:[...p.childNodes].filter(n=>n!==ph)};for(const n of stash.nodes)n.remove();
+  const btn=(cls,html,attr)=>{const b=D.createElement('button');b.type='button';if(cls)b.className=cls;b.innerHTML=html;for(const k in attr)b.dataset[k]=attr[k];return b;};
+  for(const c of CATS){const k=c[0];const b=btn('chip','<i style="background:'+c[3]+';color:#10131c;font-style:normal;font-weight:bold;font-size:11px;line-height:12px;text-align:center">'+c[4]+'</i>'+(k==='town'?'Town & today\'s door':c[1]).replace(/&/g,'&amp;')+'<small></small>',{l:chipId(k)});b.setAttribute('aria-pressed','false');p.appendChild(b);}
+  const row=D.createElement('div');row.className='pr';
+  for(const [a,t,v] of [['on','SHOW ALL',true],['off','HIDE ALL',false]]){const b=btn('',t,{a});b.addEventListener('click',e=>{e.stopPropagation();for(const c of CATS)bmSetL(chipId(c[0]),v);bmSave();bmLegend();bmRefresh();bmDraw();});row.appendChild(b);}
+  p.appendChild(row);
+  const bins=btn('chip','<i style="background:#3fae5a"></i>Trash bins<small></small>',{l:'b'});p.appendChild(bins);
+  const MK=W.__MAPMARKERS;if(MK&&MK.setScary){const b=btn('chip'+(MK.scary?' on':''),'<i style="background:#6fe05a"></i>SCARY MODE: HIDE CREATURES',{a:'scary'});b.setAttribute('aria-pressed',MK.scary);b.addEventListener('click',e=>{e.stopPropagation();MK.setScary(!MK.scary);});p.appendChild(b);}}
+const lg0=bmLegend;
+bmLegend=function(){if(!BM.el||!on())return lg0.apply(this,arguments);
+  try{const sw=(col,gl,t)=>'<span><i style="color:'+col+';border-color:'+col+'">'+gl+'</i>'+t+'</span>';let h='';
+    if(catOn('q'))h+=sw('#ffd23f','!','quest')+sw('#9fe8a0','?','reward waiting')+'<span><b style="color:#ff8c3c">◆</b> tracked quest</span>';
+    h+='<span><b style="color:#8fd3ff">▲</b> you</span>';if(bmL('d')&&W.__DOORS)h+=W.__DOORS.legend();
+    for(const c of CATS)if(c[0]!=='q'&&c[0]!=='town'&&catOn(c[0]))h+=sw(c[3],'?',c[1].replace(/&/g,'&amp;'));
+    h+=sw('#fff','✓','you have found it');
+    const e=BM.el.querySelector('.bmL');if(e.innerHTML!==h)e.innerHTML=h;}catch(er){note(er);}};
+/* ---------- search box + phone GPS: town things and what you have found ---------- */
+const NAMES={at:-1e9,ids:null};
+function names(){const now=performance.now();if(now-namesAt<3000)return;namesAt=now;
+  const tn=new Set(),run=f=>{try{f();}catch(e){note(e);}};
+  const add=n=>{if(n)tn.add(low(n));};
+  run(()=>{for(const d of doors)if(d.name)add(d.name);});run(()=>{for(const b of world.bridges)add(b.name);});run(()=>{for(const p of (world.places||[]))add(p.name);});
+  run(()=>{add('Bowlinghallen');add('Bowling');add("Martin's tennis court");add('Stjerneporten');add('Fosselandstunnelen');});
+  run(()=>{for(const r of W.__PLACES.REG.values())if(!r.gone&&TOWNID.test(r.id)){add(r.name);add(r.short);for(const a of (r.aliases||[]))add(a);}});
+  TN=tn;}
+function regOk(r){const id=String(r.id||'');
+  if(W.__SPOIL&&W.__SPOIL.hide(r.name))return false;/* story places wait for their day */
+  if(TOWNID.test(id))return true;
+  if(id.startsWith('map:')||id.startsWith('search:')||id.startsWith('statue:')||id.startsWith('trv:')||id.startsWith('crt:'))return true;/* statues are "?" until found; lanterns and woods creatures are listed only once found */
+  if(id.startsWith('quest:')){const q=id.slice(6);try{const Q=W.__QUESTS,m=Q.mapMarks().find(v=>(v.id||v.name)===q);return !!m&&questCopy(m)===m;}catch(_){return false;}}
+  if(id.startsWith('ma:')){const p=id.split(':'),sub=p[1]==='near'?p[2]:p[1];if(SUB[sub]==='town')return true;if(p[1]==='near')return false;
+    if(sub==='ygiv'||sub==='ypeople')return giverMet(p.slice(2).join(':'));if(sub==='yrusty')return has('rusty');return has(sub+':'+p.slice(2).join(':'))||KN.has(low(r.name));}
+  if(id.startsWith('pop:')){const i=+id.slice(4);return !!((W.__POP&&W.__POP.sites)||[]).find(s=>s.i===i&&s.seen);}
+  const n=low(r.name);
+  if(id==='more:rusty'||/rusty/i.test(n))return has('rusty');
+  return KN.has(n)||KN.has(low(r.short));}
+function allowed(){const now=performance.now();if(NAMES.ids&&now-NAMES.at<3000)return NAMES.ids;
+  names();const s=new Set();
+  try{for(const r of W.__PLACES.REG.values()){if(r.gone||!regOk(r))continue;s.add(low(r.name));for(const a of (r.aliases||[]))s.add(low(a));}}catch(e){note(e);}
+  try{for(const n of KN)if(!/rusty/.test(n)||has('rusty'))s.add(n);}catch(_){}
+  NAMES.at=now;NAMES.ids=s;return s;}
+function entryOk(i){if(i.st||i.kind==='Street')return true;/* an unfound statue is listed as "Unknown landmark" */
+  const s=allowed(),n=low(i.name);if(/rusty/.test(n))return has('rusty');
+  if(/^(Home|Bridge|Trash bin|Choir|Christmas|Carolers|Town hall|Place$|TODAY|Today)/i.test(i.kind||'')&&!/witch|lair/i.test(n))return true;
+  return s.has(n)||TN.has(n);}
+const DS=W.__DISC;
+if(DS&&DS.hideEntry){const he=DS.hideEntry,hr=DS.hideReg;
+  DS.hideEntry=i=>{if(he(i))return true;if(!i||!on())return false;try{return !entryOk(i);}catch(e){note(e);return true;}};
+  DS.hideReg=r=>{if(hr(r))return true;if(!r||!on())return false;try{allowed();return !regOk(r);}catch(e){note(e);return true;}};}
+else note('no __DISC');
+/* ---------- walking up to something ---------- */
+let tick=0;
+setInterval(()=>{try{if(D.hidden||typeof started==='undefined'||!started||!on())return;
+  const MA=W.__MAPALL;if(!BM.open&&MA&&MA.mini&&++tick%3===0)MA.mini();
+  if(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__BUSY&&W.__BUSY('scene,dead,builder')))return;
+  const s=met();if(!s)return;let hit=false;
+  let rn=1e9;try{const RV=W.__RV;if(RV&&RV.nearRusty)rn=RV.nearRusty();if(RV&&RV.modal)rn=0;}catch(_){}
+  if(rn<6&&!s.has('rusty')){s.add('rusty');hit=true;}
+  for(const h of HID){if(s.has(h.key))continue;const dx=h.x-P.x,dz=h.z-P.z;if(dx*dx+dz*dz<h.r*h.r){s.add(h.key);hit=true;}}
+  if(hit){saveMet();namesAt=-1e9;knAt=-1e9;NAMES.ids=null;if(BM.open){bmRefresh();bmDraw();}}}catch(e){note(e);}},1000);
+/* ---------- the statue layer hooks itself on later (when its data has loaded), outside the wrappers above: a second thin skin for it ---------- */
+const late=setInterval(()=>{try{if(!BML.some(b=>b[0]==='ms'))return;clearInterval(late);
+  const bl1=bmBuildLM;bmBuildLM=function(){const o=bl1.apply(this,arguments);if(!on())return o;
+    try{for(let i=o.length-1;i>=0;i--){const m=o[i];if(m.layer!=='ms')continue;if(!catOn('s')){o.splice(i,1);continue;}if(m.known)KN.add(low(m.name));o[i]=mystery(m,'s',!!m.known);}}
+    catch(e){note(e);for(let i=o.length-1;i>=0;i--)if(o[i].layer==='ms')o.splice(i,1);}return o;};
+  const L1=bmL;bmL=function(id){if(id==='ms'&&on()){const MA=W.__MAPALL;if(!(MA&&MA.force))return !muted&&catOn('s');}return L1(id);};
+  const mg1=mapGen;mapGen=function(g,Wd,Hd,cx,cz,s,big){if(big||!on())return mg1.apply(this,arguments);muted=true;try{return mg1.apply(this,arguments);}finally{muted=false;}};
+  if(BM.open){bmRefresh();bmDraw();}}catch(e){note(e);clearInterval(late);}},300);
+Q_.on=on;Q_.cats=CATS;Q_.catOf=catOf;Q_.met=()=>[...(met()||[])];
+Q_.list=()=>((BM.lm)||[]).map(m=>({layer:m.layer,cat:m.cat||'town',known:!!m.known,name:m.name,x:Math.round(m.x),z:Math.round(m.z)}));
+Q_.names=()=>{names();};
+names();
+})();}catch(e){window.__MAPQ_ERR=String(e&&e.stack||e);console.warn('mapq',e);}
+/* /mapq */
 </script>
