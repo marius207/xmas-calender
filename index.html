@@ -1394,7 +1394,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='02 Dec 2026 07:54';
+const VRAW='02 Dec 2026 08:24';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -11154,7 +11154,7 @@ place({s:[[.26,.06,.26,0,.03,0,0xe8e2d4],[.07,.07,.07,-.05,.08,.03,0xf08a1a],[.0
 place({s:[[.18,.24,.16,0,.12,0,0x2a2a30],[.06,.1,.06,.12,.17,0,0x2a2a30]]},532.55,-715.7,0,FY+.92);
 place(washer(),534.68,-723.68,-HP);CF.washer={x:534.68,z:-723.68};solid([[534,-724]],1);
 place(hamper(),534.75,-721.25,-HP);
-place(towelRail(),532.0,-721.4,HP);
+place(towelRail(),534.0,-720.02,Math.PI);CF.towelRail={x:534.0,z:-720.02,wall:'south'};/*floorholes: towel rail on the south wall*/
 place(bathMat(),532.9,-725.4,0);
 place(plant(false),533.7,-727.6,0,FY+.0);
 place(bed(1.4,2.0),537.6,-723.0,0);solid([[537,-724],[537,-723],[538,-724],[538,-723]],1);
@@ -27129,6 +27129,36 @@ let t=0,fr=0;const step=(dt)=>{if(busy()){if(WD.on)stop();return;}
   gone+=dt;if(gone>8&&Math.hypot(nx-P_.x,nz-P_.z)>110||gone>60)stop();};
 let last=performance.now();const loop=()=>{requestAnimationFrame(loop);const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;try{if(started)step(dt);}catch(e){if(!WD.err){WD.err=String(e&&e.stack||e).slice(0,300);console.warn('weirdo',e);}}};requestAnimationFrame(loop);}
 /* /weirdo_01 */
+/* floorholes */
+/* FLOOR HOLES (job floorholes, 2 Dec 2026). Marius: a hole in the floor of the landing at Chris's own back door, and holes plus a green patch (the blocks under the floor showing) in Chris's ground-floor bathroom.
+   Cause: Marius's saved builder edits removed the floor blocks (y = LOT.base+2) at six cells; the flat's floor skin hid some of it but there was no collision, so you fell to the ground.
+   Fix on the lot side only (the saved edits are never touched): one merged opaque oak-plank mesh (6 full blocks) + XSOLID collision at those cells. Each cell is only filled while the saved edit still removes the block.
+   Off: ?floorholes=0. Debug: window.__FLOORHOLES (cells, filled, err). */
+try{(()=>{
+const FH=window.__FLOORHOLES={cells:[],filled:0,err:null};
+if(new URLSearchParams(location.search).get('floorholes')==='0')return;
+if(typeof LOT==='undefined'||!LOT||LOT.base===undefined)return;
+const B=LOT.base,Y=B+2;FH.y=Y;
+const WANT=[[525,-724],[526,-724],[534,-723],[533,-722],[534,-722],[535,-722]];/* landing at the back door x2; bathroom x4 (the last one is the foot of its east wall) */
+const WK=new Map();try{for(const e of (window.__WEDIT||{vox:[]}).vox)if(Array.isArray(e))WK.set(e[0],e[1]);}catch(_){}
+const cells=WANT.filter(([x,z])=>WK.get(x+','+Y+','+z)===0&&(LOT.V.get(x+',2,'+z)||0)>0);/* only where the saved edit really removed the floor block */
+FH.cells=cells;if(!cells.length)return;
+const cv=document.createElement('canvas');cv.width=cv.height=32;const g=cv.getContext('2d');
+[['#b0713f'],['#a8693a'],['#b97a47'],['#a06236']].forEach((b,p)=>{g.fillStyle=b[0];g.fillRect(0,p*8,32,8);g.fillStyle='#c08650';g.fillRect((p*11+3)%24,p*8+2,6,1);g.fillRect((p*7+14)%24,p*8+5,5,1);g.fillStyle='#5a361b';g.fillRect(0,p*8+7,32,1);g.fillStyle='#a0612f';g.fillRect((p*13+5)%32,p*8+3,2,2);});
+const tex=new THREE.CanvasTexture(cv);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+const P=[],N=[],U=[],I=[];
+const face=(a,b,c,d,n)=>{const o=P.length/3;for(const v of [a,b,c,d]){P.push(v[0],v[1],v[2]);N.push(n[0],n[1],n[2]);}U.push(0,0,1,0,1,1,0,1);I.push(o,o+1,o+2,o,o+2,o+3);};
+for(const [x,z] of cells){const x1=x+1,z1=z+1,y0=Y,y1=Y+1;
+  face([x,y1,z1],[x1,y1,z1],[x1,y1,z],[x,y1,z],[0,1,0]);/* top: this is the floor you stand on */
+  face([x,y0,z],[x1,y0,z],[x1,y0,z1],[x,y0,z1],[0,-1,0]);
+  face([x,y0,z],[x,y1,z],[x1,y1,z],[x1,y0,z],[0,0,-1]);face([x1,y0,z1],[x1,y1,z1],[x,y1,z1],[x,y0,z1],[0,0,1]);
+  face([x,y0,z1],[x,y1,z1],[x,y1,z],[x,y0,z],[-1,0,0]);face([x1,y0,z],[x1,y1,z],[x1,y1,z1],[x1,y0,z1],[1,0,0]);}
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.setIndex(I);
+const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex}));mesh.name='floorholes';mesh.receiveShadow=true;mesh.frustumCulled=true;scene.add(mesh);
+const XS=window.__XSOLID;if(XS)for(const [x,z] of cells)XS.add(x+','+Y+','+z);/* real collision: blockSolid() reads this set */
+FH.filled=cells.length;
+})();}catch(e){window.__FLOORHOLES_ERR=String(e&&e.stack||e).slice(0,300);console.warn('floorholes',e);}
+/* /floorholes */
 /* porchnote */
 /* PORCH NOTE (job porchnote, 1 Dec 2026). Marius: the sick and the microphones Julius and Kari left on Chris's porch disappear, and a note from Julius is left instead.
    Day 1: on Chris's porch a small mess: a sick puddle (flat boxes) and two desk microphones (Julius red foam, Kari yellow foam, knocked crooked).
