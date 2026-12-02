@@ -1395,7 +1395,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='02 Dec 2026 19:34';
+const VRAW='02 Dec 2026 20:55';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -22323,6 +22323,34 @@ if(QS.get('nobed')!=='1'&&!QS.has('shot')&&!QS.has('tod')){let n=0,ok=0;const iv
   clearInterval(iv);restore();}catch(e){BD.err=String(e);clearInterval(iv);}},700);}
 })();}catch(e){console.warn('beds_save',e);}
 /* /beds_save */
+/* jetgift */
+/* jetgift (2 Dec 2026): from day 3 a wrapped present waits under the tree on the square; G gives each player ONE jetpack (saved per player). Pure interaction block, nothing per frame (a 250 ms check, a few metres from the tree only). */
+try{(()=>{const W=window;const KEY='kv-sq-jetgift-v1';
+const ls=(k)=>{try{return localStorage.getItem(k);}catch(e){return null;}};const lw=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+const J=W.__JETGIFT={err:null,took:ls(KEY)==='1'};
+const X=()=>W.__BOWLX;
+const tp=()=>{try{const t=W.__TREEPOS;if(t)return {x:t[0],z:t[1]};}catch(e){}return {x:-0.5,z:15};};
+let mesh=null;
+function spot(){const t=tp();const a=.55,r=3.1;const x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;return {x,z,y:(typeof spawnY==='function'?spawnY(x,z):Hm(x,z))};}
+function build(){if(mesh||J.took)return;try{const s=spot();const g=new THREE.Group();
+  const bx=new THREE.Mesh(new THREE.BoxGeometry(.8,.62,.8),new THREE.MeshLambertMaterial({color:0xc8102e}));bx.position.y=.31;g.add(bx);
+  const gold=new THREE.MeshLambertMaterial({color:0xe8b830});
+  const r1=new THREE.Mesh(new THREE.BoxGeometry(.84,.64,.14),gold);r1.position.y=.31;g.add(r1);
+  const r2=new THREE.Mesh(new THREE.BoxGeometry(.14,.64,.84),gold);r2.position.y=.31;g.add(r2);
+  const b1=new THREE.Mesh(new THREE.BoxGeometry(.3,.16,.12),gold);b1.position.set(-.12,.7,0);b1.rotation.z=.5;g.add(b1);
+  const b2=b1.clone();b2.position.x=.12;b2.rotation.z=-.5;g.add(b2);
+  g.position.set(s.x,s.y,s.z);g.rotation.y=.4;scene.add(g);mesh=g;}catch(e){J.err=String(e&&e.stack||e);}}
+function gone(){if(mesh){try{scene.remove(mesh);}catch(e){}mesh=null;}}
+const near=()=>{const s=spot();return Math.hypot(P.x-s.x,P.z-s.z)<2.4&&Math.abs(P.y-s.y)<2.5;};
+const me={kind:'jetgift',label(){return 'A present under the tree, for you · <b>G</b> to open';},
+  act(){if(J.took)return;try{give('jetpack',1);}catch(e){J.err=String(e);return;}J.took=true;lw(KEY,'1');gone();
+    try{toast('A jetpack! Put it in your hotbar and press X to fly. It runs out of fuel, so land before it does.');}catch(e){}X()&&X().showHint(null);}};
+J.state=()=>({took:J.took,day:W.__DAY|0,mesh:!!mesh,err:J.err});
+setInterval(()=>{try{if(typeof started==='undefined'||!started)return;const day=W.__DAY|0;if(day<3||J.took){if(mesh)gone();if(X()&&X().hint===me)X().showHint(null);return;}
+  build();const xx=X();if(!xx||!xx.free)return;
+  if(near()&&xx.free()&&!(W.__THRESH&&W.__THRESH.on)&&!P.driving){if(xx.hint!==me&&!xx.hint)xx.showHint(me);}else if(xx.hint===me)xx.showHint(null);}catch(e){J.err=String(e&&e.stack||e);}},250);
+})();}catch(e){console.warn('jetgift',e);}
+/* /jetgift */
 /* interiors_builder */
 /* interiors_builder (job interiors2): the interiors interactions (interiors_act, beds_save) for the houses Marius BUILT, read-only.
    WHERE THE PIECES COME FROM (nothing here ever writes to WEDIT / LOT / the saved builder edits):
@@ -39998,13 +40026,13 @@ const uiOpen=()=>{if(window.__BUSY&&window.__BUSY('ui'))return true;/*janitor_48
   try{if(window.__QUESTS&&(window.__QUESTS.jOpen||window.__QUESTS.view))return true;if(window.__BIGMAP&&window.__BIGMAP.open)return true;if(window.__DEV&&window.__DEV.ED&&window.__DEV.ED.open)return true;}catch(e){}return false;};
 /* ---------- the catalogue ---------- */
 const CAT=[
- {id:'wings',n:'WINGS',k:'1',price:2800,d:'Fold-out wings. At 40 km/h press SPACE to take off. SPACE climbs, C dives, W/S throttle, A/D turn. A real flying car.'},
- {id:'rocket',n:'ROCKET BOOSTERS',k:'2',price:2200,d:'Press Z: 2.4 s of flame and a huge speed kick. 9 s to recharge. Thrusts the winged car too.'},
- {id:'chains',n:'SNOW CHAINS',k:'3',price:450,d:'Bite on ice and snow. A little less grippy on bare asphalt.'},
- {id:'armour',n:'ARMOUR PLATING',k:'4',price:1500,d:'Crash damage less than half, smaller dents. Heavy: top speed -3 %.'},
- {id:'plough',n:'SNOWPLOUGH BLADE',k:'5',price:900,d:'Push through snow drifts and soft slopes, sweep the roadside snow banks away. No damage from those.'},
- {id:'lights',n:'XMAS LIGHTS',k:'6',price:250,d:'A blinking string of lights over the roof and bumpers. Cosy. Pointless. Perfect.'},
- {id:'horn',n:'CAROL HORN',k:'7',price:350,d:'B plays a Christmas carol instead of the horn. A different one each press.'}];
+ {id:'wings',n:'WINGS',k:'1',price:1400,d:'Fold-out wings. At 40 km/h press SPACE to take off. SPACE climbs, C dives, W/S throttle, A/D turn. A real flying car.'},
+ {id:'rocket',n:'ROCKET BOOSTERS',k:'2',price:1100,d:'Press Z: 2.4 s of flame and a huge speed kick. 9 s to recharge. Thrusts the winged car too.'},
+ {id:'chains',n:'SNOW CHAINS',k:'3',price:250,d:'Bite on ice and snow. A little less grippy on bare asphalt.'},
+ {id:'armour',n:'ARMOUR PLATING',k:'4',price:700,d:'Crash damage less than half, smaller dents. Heavy: top speed -3 %.'},
+ {id:'plough',n:'SNOWPLOUGH BLADE',k:'5',price:450,d:'Push through snow drifts and soft slopes, sweep the roadside snow banks away. No damage from those.'},
+ {id:'lights',n:'XMAS LIGHTS',k:'6',price:120,d:'A blinking string of lights over the roof and bumpers. Cosy. Pointless. Perfect.'},
+ {id:'horn',n:'CAROL HORN',k:'7',price:170,d:'B plays a Christmas carol instead of the horn. A different one each press.'}];
 const PAINT=80,COLS=[0xc8102e,0x1d4f91,0x2f9a4a,0xe0b030,0xe8e8e8,0x2a2a2e,0x7a2ab0,0xe8731a,0xff6fa8,0x58c8ff];
 const PUB=1.2;const mh=b=>{try{window.__MUSDIR&&window.__MUSDIR.hint('jet',b);}catch(e){}};/*janitor_37*/
 GA.CAT=CAT;GA.COLS=COLS;
