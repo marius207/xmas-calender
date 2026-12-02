@@ -1394,7 +1394,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='02 Dec 2026 08:24';
+const VRAW='02 Dec 2026 12:29';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -48462,7 +48462,7 @@ function cardHtml(){const sc=S.tot,ti=tierOf(sc),td=today(),yd=yesterday(),e=err
   try{if(window.__SPIRIT&&__SPIRIT.cardBar)h+=__SPIRIT.cardBar();}catch(er){}/*spirit*/
   h+='<h4>THE ROAD TO THE 24TH</h4><div class="nlbar"><i style="width:'+Math.max(2,pct)+'%"></i><u>🎄</u></div><div class="nlsub" style="margin-top:4px">'+esc(dayLine())+'</div>';
   h+='<h4>TODAY’S KIND ERRAND (+5)</h4><div class="nlc">'+esc(e.t)+' · <b class="'+(done?'up':'')+'">'+(done?'done, +5':ep+' / '+e.n)+'</b></div>';
-  /*doorscore C*/h+='<h4>WHAT RAISES YOUR NICE POINTS</h4><div class="nlc">Feeding hungry animals · finishing jobs for the town · tipping carol singers and sharing cookies · helping neighbours (snow, groceries, litter, a dark lantern) · visiting someone lonely · paying back what you owe · opening each day’s door (+3, once a day)<small>Every kind of deed has a daily limit, so a little of everything beats a lot of one thing. Today’s kind errand is worth +5.</small></div>'
+  /*doorscore C*/h+='<h4>WHAT RAISES YOUR NICE POINTS</h4><div class="nlc">Feeding hungry animals · finishing jobs for the town · tipping carol singers and sharing cookies · helping neighbours (snow, groceries, litter, a dark lantern) · visiting someone lonely · paying back what you owe · opening each day’s door (+3, once a day; a missed door can still be opened later for a small −1, but doors left unopened by the evening of 24 Dec cost −2 each)<small>Every kind of deed has a daily limit, so a little of everything beats a lot of one thing. Today’s kind errand is worth +5.</small></div>'
   +'<h4>WHAT LOWERS THEM</h4><div class="nlc">Hurting people or animals · taking, denting or wrecking cars · running someone over · firing a gun in town · drunk driving · setting fires · not paying people back<small>Bad deeds have daily limits too. Santa writes it down, and then it is Christmas.</small></div>'
   +'<h4>HOW THE 24TH IS DECIDED</h4><div class="nlc">Nice points + Julestemning = your total. The highest total on Christmas Eve is the nicest in downtown. The lowest gets the lump of coal (a joke: it takes nothing away).<small>Right now: Nice '+esc(fmt(sc))+' + Julestemning '+(window.__SPIRIT&&__SPIRIT.get?Math.round(__SPIRIT.get()):0)+' = '+esc(fmt(tot({s:sc,sp:(window.__SPIRIT&&__SPIRIT.get)?__SPIRIT.get():0})))+'. A 0 early on is normal: nobody is born nice. Start with the errand.</small></div>';
   h+='<h4>THE RACE (EXACT SCORES)</h4>'+standHtml();
@@ -73063,19 +73063,22 @@ setTimeout(()=>{coalItem();hookCoal();},2500);setTimeout(()=>{coalItem();hookCoa
    Evening nudges (once per stage and session): Lykta names the next stop (Liland tower -> graveyard -> tree, press E) and points at it. Nothing per frame: one 2.5 s timer.
    API: window.__DOORSCORE = {door(d), state(), reset() (dev)}. ===== */
 try{(()=>{const W=window;
-const KEY='kv-sq-doorscore-v1';let ST={doors:{}};try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.doors)ST=j;}catch(e){}
+const KEY='kv-sq-doorscore-v1';let ST={doors:{},dates:{}};try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.doors){ST=j;if(!ST.dates)ST.dates={};}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}};
 const DS=W.__DOORSCORE={ver:1,err:null,said:{}};
 DS.door=function(d){try{d=d|0;if(d<1||d>24||ST.doors[d])return null;const NL=W.__NICELIST,SP=W.__SPIRIT;if(!NL||!NL.award||!NL.rules)return null;
-  ST.doors[d]=1;save();if(!NL.rules.door)NL.rules.door={p:3,cap:3,hookOnly:1,r:o=>o.r||'Opened a daily door'};
+  ST.doors[d]=1;ST.dates[d]=W.__DAY|0;save();if(!NL.rules.door)NL.rules.door={p:3,cap:3,hookOnly:1,r:o=>o.r||'Opened a daily door'};if(!NL.rules.doorlate)NL.rules.doorlate={p:-1,cap:3,r:o=>o.r||'Opened a door late'};if(!NL.rules.doormiss)NL.rules.doormiss={p:-2,cap:48,r:o=>o.r||'Left doors unopened'};
   const s0=SP&&SP.get?SP.get():0;const e=NL.award('door',{r:'Opened door '+d});const s1=SP&&SP.get?SP.get():0;
   const n=e&&e.p?e.p:0,j=Math.round(s1-s0);
+  /*doormiss: opening a missed door is allowed, it just costs a little*/try{if((W.__DAY|0)>d&&NL.rules.doorlate){const L=NL.award('doorlate',{r:'Opened door '+d+' late'});if(L&&L.p<0)toast('🚪 Door '+d+' was late: '+L.p+' Nice List');}}catch(_){}
   try{if(n||j>0)toast('🚪 Door '+d+': Nice List '+(n>0?'+':'')+n+(j>0?', Julestemning +'+j:''));}catch(_){}
   return {nice:n,spirit:j};}catch(er){DS.err=String(er&&er.stack||er);return null;}};
-DS.state=()=>({doors:Object.keys(ST.doors).length,done24:!!W.__DOOR24,err:DS.err});
-DS.reset=()=>{if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return false;ST={doors:{}};save();W.__DOOR24=false;DS.said={};return true;};
+DS.missed=()=>{const t=Math.min(23,W.__DAY|0),o=[];for(let d=1;d<=t;d++)if(!ST.doors[d])o.push(d);return o;};
+DS.state=()=>({missed:DS.missed(),doors:Object.keys(ST.doors).length,done24:!!W.__DOOR24,err:DS.err});
+DS.reset=()=>{if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return false;ST={doors:{},dates:{}};save();W.__DOOR24=false;DS.said={};return true;};
 const say=(k,t,pt)=>{if(DS.said[k])return;try{const L=W.__LANTERNGUIDE;if(!L||!L.say||(W.__BUSY&&W.__BUSY()))return;const s=L.state&&L.state();if(s&&s.bubble)return;DS.said[k]=1;L.say(t,{hold:8,kind:'tip'});if(pt&&L.point)setTimeout(()=>{try{L.point(pt.x,pt.z,pt.name);}catch(_){}},8500);}catch(_){}};
 setInterval(()=>{try{if(typeof started==='undefined'||!started)return;const day=W.__DAY|0;if(day<24)return;
+  /*doormiss: from the evening of 24 Dec every door still unopened costs 2 Nice List points, once*/try{const hh=W.__TOD&&isFinite(W.__TOD.h)?W.__TOD.h:0;if(!ST.pen&&(day>24||hh>=17)&&W.__NICELIST&&W.__NICELIST.award){const n=DS.missed().length;ST.pen=1;save();if(!W.__NICELIST.rules.doormiss)W.__NICELIST.rules.doormiss={p:-2,cap:48,r:o=>o.r||'Left doors unopened'};if(n>0){const e=W.__NICELIST.award('doormiss',{mult:n,r:'Left '+n+' daily door'+(n>1?'s':'')+' unopened'});try{toast('🚪 '+n+' unopened door'+(n>1?'s':'')+': '+(e&&e.p||0)+' Nice List');}catch(_){}}}}catch(_){}
   const R=W.__NLREVEAL,G=W.__DRAGON;let done=false;
   try{const s=R&&R.state&&R.state();if(s&&s.played)done=true;}catch(_){}
   try{if(G&&G.stage&&G.stage()>=3)done=true;}catch(_){}
