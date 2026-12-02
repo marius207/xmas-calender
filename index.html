@@ -1394,7 +1394,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='01 Dec 2026 20:51';
+const VRAW='02 Dec 2026 05:50';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -4444,25 +4444,26 @@ async function mcPerson(o){const g=new THREE.Group();const P=.06;// 1 px = 6 cm
 /* marius model */
 /* Marius: his own face on the same blocky rig. When Marius plays, this model is the player's body (the variable is still called martin so wings, armour and animation all keep working). */
 const MARIUS_LOOK={face:'marius-head.png',s:9,hair:'#b5703a',skin:'#eec3a3',hairRows:1,backHair:2,beard:'#b4693a',pants:'#23262e',sleeve:'#15161a',top:'#15161a',
-  bodyFront:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<8;x++)p(x,y,shade('#15161a',(hash(x,y+90)-.5)*.1));},
+  bodyFront:(p)=>{const M=new Set(['2,3','2,4','2,5','2,6','2,7','6,3','6,4','6,5','6,6','6,7','3,3','3,4','4,4','4,5','5,3','5,4']);/*mariusme_01: M on the sweater*/for(let y=0;y<12;y++)for(let x=0;x<8;x++)p(x,y,M.has(x+','+y)?shade('#e8e2cc',(hash(x,y+91)-.5)*.06):shade('#15161a',(hash(x,y+90)-.5)*.1));},
   bodySide:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<8;x++)p(x,y,shade('#15161a',(hash(x+5,y)-.5)*.1));},
   arm:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<4;x++)p(x,y,y>=10?'#eec3a3':shade('#15161a',(hash(x,y+95)-.5)*.1));},
   leg:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<4;x++)p(x,y,y>=10?'#2a221c':shade('#23262e',(hash(x,y+99)-.5)*.12));}};
 /* /marius model */
-const martin=await mcPerson(window.__PLAYER==='marius'?MARIUS_LOOK:{face:'martin-head.png',s:1,hair:'#6e401e',skin:'#e9b896',hairRows:3,backHair:7,curly:true,pants:'#2b3046',sleeve:'#8a2a24',top:'#e3b64a',
+const CHRIS_LOOK={face:'chris-head.png',s:5,hair:'#7a4a2a',skin:'#e4ae86',hairRows:2,backHair:5,beard:'#8c542c',pants:'#3a3c52',sleeve:'#2c3a4e',top:'#2c3a4e',
+  bodyFront:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<8;x++){let c=(x<2||x>5)?'#2c3a4e':((y%3===0)?'#a9a39a':'#efeadc');p(x,y,shade(c,(hash(x,y+60)-.5)*.08));}},
+  bodySide:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<8;x++)p(x,y,shade('#2c3a4e',(hash(x+7,y)-.5)*.1));},
+  arm:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<4;x++)p(x,y,y>=10?'#e4ae86':shade('#2c3a4e',(hash(x,y+70)-.5)*.1));},
+  leg:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<4;x++)p(x,y,y>=10?'#2a221c':shade('#3a3c52',(hash(x,y+80)-.5)*.12));}};/*chrisself_01*/
+const martin=await mcPerson(window.__PLAYER==='marius'?MARIUS_LOOK:window.__PLAYER==='chris'?CHRIS_LOOK:{face:'martin-head.png',s:1,hair:'#6e401e',skin:'#e9b896',hairRows:3,backHair:7,curly:true,pants:'#2b3046',sleeve:'#8a2a24',top:'#e3b64a',
   bodyFront:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<8;x++){let c='#8a2a24';if(y<2)c='#e3b64a';if(x===4&&y>=2)c='#5a1a16';p(x,y,shade(c,(hash(x,y+20)-.5)*.1));}},
   bodySide:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<8;x++)p(x,y,shade(y<2?'#e3b64a':'#8a2a24',(hash(x+4,y)-.5)*.1));},
   arm:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<4;x++)p(x,y,y>=10?shade('#e9b896',-.03):shade('#8a2a24',(hash(x,y+30)-.5)*.1));},
   leg:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<4;x++)p(x,y,y>=10?'#2a221c':shade('#2b3046',(hash(x,y+40)-.5)*.12));}});
 // candy cane in Martin's right hand
-if(window.__PLAYER!=='marius'){const cc=pxTex(2,16,(p)=>{for(let y=0;y<16;y++)for(let x=0;x<2;x++)p(x,y,((y+x)%4<2)?'#e02030':'#ffffff');});const cm=new THREE.MeshLambertMaterial({map:cc});
+if(window.__PLAYER!=='marius'&&window.__PLAYER!=='chris'){const cc=pxTex(2,16,(p)=>{for(let y=0;y<16;y++)for(let x=0;x<2;x++)p(x,y,((y+x)%4<2)?'#e02030':'#ffffff');});const cm=new THREE.MeshLambertMaterial({map:cc});
  const stick=new THREE.Mesh(new THREE.BoxGeometry(.08,.9,.08),cm);stick.position.set(0,-.62,.12);const hook=new THREE.Mesh(new THREE.BoxGeometry(.24,.08,.08),cm);hook.position.set(-.08,-.18,.12);const hook2=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,.08),cm);hook2.position.set(-.2,-.24,.12);
  martin.userData.arms[1].add(stick,hook,hook2);}
-const chris=await mcPerson({face:'chris-head.png',s:5,hair:'#7a4a2a',skin:'#e4ae86',hairRows:2,backHair:5,beard:'#8c542c',pants:'#3a3c52',sleeve:'#2c3a4e',top:'#2c3a4e',
-  bodyFront:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<8;x++){let c=(x<2||x>5)?'#2c3a4e':((y%3===0)?'#a9a39a':'#efeadc');p(x,y,shade(c,(hash(x,y+60)-.5)*.08));}},
-  bodySide:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<8;x++)p(x,y,shade('#2c3a4e',(hash(x+7,y)-.5)*.1));},
-  arm:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<4;x++)p(x,y,y>=10?'#e4ae86':shade('#2c3a4e',(hash(x,y+70)-.5)*.1));},
-  leg:(p)=>{for(let y=0;y<12;y++)for(let x=0;x<4;x++)p(x,y,y>=10?'#2a221c':shade('#3a3c52',(hash(x,y+80)-.5)*.12));}});
+const chris=await mcPerson(CHRIS_LOOK);
 scene.add(martin);/*nochristree: Chris is a player, no NPC copy at the tree*/
 chris.position.set(TRX+2.5,gAt(TRX+2.5,TRZ+5.5),TRZ+5.5);
 
@@ -7881,7 +7882,7 @@ xmas:[["xmas_1","I HATE Christmas. I hate the lights, I hate the singing, I hate
     WITCH_ST.hp=(WITCH_ST.hp??6)-1;g.position.x+=dx/dd*.8;g.position.z+=dz/dd*.8;g.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material.emissive.setRGB(.9,0,0);setTimeout(()=>o.material.emissive.setRGB(0,0,0),160);}});
     if(typeof thud==='function')thud(300,g.position.x,g.position.y+1,g.position.z);
     if(WITCH_ST.hp<=0){say('defeat',0);for(let i=0;i<40;i++)spark(g.position.x,g.position.y+1,g.position.z,i%2?0x7cff4a:0x2a1a3a,(Math.random()-.5)*8,Math.random()*7,(Math.random()-.5)*8,1.2);
-      /* knocked out, not gone (Marius): she drops where she stands, sees stars and snores until she wakes up */WITCH_ST.downLeft=1800;WITCH_ST.raid=0;KO.start();toast('The witch is knocked out cold… for now');}
+      /* knocked out, not gone (Marius): she drops where she stands, sees stars and snores until she wakes up */WITCH_ST.downLeft=5400;/*witchko_01: 3x longer*/WITCH_ST.raid=0;KO.start();toast('The witch is knocked out cold… for now');}
     else if(Math.random()<.6)say('ouch',0);},true);
   /* knocked-out witch: lying on her back, a ring of little stars and a floating Zzz over her head, snoring when you are near */
   const KO=(()=>{const K={on:false};const grp=new THREE.Group();grp.visible=false;scene.add(grp);
@@ -8453,7 +8454,7 @@ const HEALTH=(()=>{const H={hp:20,max:20,eye:0,dmgT:0,regenT:0,dead:false};
     const m=$('eyeMeter');m.style.opacity=H.eye>.01?1:0;m.querySelector('.fill').style.width=(H.eye*100)+'%';}
   function thump(){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(140,ac.currentTime);o.frequency.exponentialRampToValueAtTime(50,ac.currentTime+.18);g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.22);o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+.25);}
   H.hurt=(n,src)=>{if(H.dead)return;if(window.__GF&&window.__GF.check(n,src))return;/*gamefeel_01*/H.src=src||'other';H.hp=Math.max(0,H.hp-n);H.regenT=0;thump();const f=$('hurtFlash');f.style.opacity=1;setTimeout(()=>f.style.opacity=0,180);draw();
-    if(H.hp<=0){H.dead=true;{const D={eye:['THE EYE HAS FOUND YOU','You wake up somewhere safer…'],witch:['THE WITCH GOT YOU','Somewhere below, she is cackling…'],poison:['POISONED','Never touch the witch\'s gifts…'],hollow:['THE HOLLOW GOT YOU','Don\'t let them see you…'],snow:['SNOWED UNDER','Never start a snowball fight with a Norwegian…'],other:['YOU DIED','You wake up somewhere safer…']}[H.src]||['YOU DIED','You wake up somewhere safer…'];const dv=$('deathScr').firstElementChild;if(dv)dv.innerHTML=D[0]+'<small>'+D[1]+'</small>';}$('deathScr').hidden=false;setTimeout(()=>{const home=(window.__LFRESPAWN&&window.__LFRESPAWN())||((window.__MYSPAWN_ME&&window.__MYSPAWN_ME()&&window.__MYSPAWN&&window.__MYSPAWN.spot())?(s=>[s.x,s.z])(window.__MYSPAWN.spot()):(PLAYER_NAME==='chris'&&CHRISH&&CHRISH.front)?CHRISH.front:/* player login */(PLAYER_NAME==='martin'&&MARTINH&&MARTINH.front)?MARTINH.front:[SPAWN.x,SPAWN.z]);if(P.driving&&typeof exitCar==='function')try{exitCar();}catch(e){}
+    if(H.hp<=0){H.dead=true;{const D={eye:['THE EYE HAS FOUND YOU','You wake up somewhere safer…'],witch:['THE WITCH GOT YOU','Somewhere below, she is cackling…'],poison:['POISONED','Never touch the witch\'s gifts…'],hollow:['THE HOLLOW GOT YOU','Don\'t let them see you…'],snow:['SNOWED UNDER','Never start a snowball fight with a Norwegian…'],other:['YOU DIED','You wake up somewhere safer…']}[H.src]||['YOU DIED','You wake up somewhere safer…'];const dv=$('deathScr').firstElementChild;if(dv)dv.innerHTML=D[0]+'<small>'+D[1]+'</small>';}$('deathScr').hidden=false;setTimeout(()=>{const home=(window.__LFRESPAWN&&window.__LFRESPAWN())||((window.__MYSPAWN_ME&&window.__MYSPAWN_ME()&&window.__MYSPAWN&&window.__MYSPAWN.spot())?(s=>[s.x,s.z])(window.__MYSPAWN.spot()):(PLAYER_NAME==='chris'&&CHRISH&&CHRISH.front)?CHRISH.front:(PLAYER_NAME==='marius'&&MARIUSH&&MARIUSH.front)?MARIUSH.front:/*mariusme_01*//* player login */(PLAYER_NAME==='martin'&&MARTINH&&MARTINH.front)?MARTINH.front:[SPAWN.x,SPAWN.z]);if(P.driving&&typeof exitCar==='function')try{exitCar();}catch(e){}
       P.x=home[0];P.z=home[1];P.y=spawnY(P.x,P.z);if(home[0]===SPAWN.x&&SPAWN.yaw!=null)P.yaw=SPAWN.yaw;P.vx=P.vy=P.vz=0;H.hp=H.max;H.eye=0;H.dead=false;try{window.__GF&&window.__GF.respawned();}catch(e){}/*gamefeel_01*/$('deathScr').hidden=true;draw();},3200);}};
   H.step=(dt,seen)=>{const safe=typeof filmMode!=='undefined'&&filmMode||INV.mode==='creative'||window.__RACE;
     H.eye=Math.max(0,Math.min(1,H.eye+(seen?dt/9:-dt/14)));
@@ -27116,7 +27117,7 @@ function start(){setF();for(let k=0;k<14;k++){const a=Math.random()*6.283,r=55+M
 function stop(){if(g)g.visible=false;WD.on=false;WD.wait=45+Math.random()*100;hush();}
 WD.now=()=>{WD.wait=0;if(WD.on)stop();WD.wait=0;return start();};
 let t=0,fr=0;const step=(dt)=>{if(busy()){if(WD.on)stop();return;}
-  if(!WD.on){WD.wait-=dt/((window.__DAY|0)===2?5:1);if(WD.wait<=0&&!P_.driving&&!start())WD.wait=12;return;}
+  if(!WD.on){WD.wait-=dt/((window.__DAY|0)===2?100:10);if(WD.wait<=0&&!P_.driving&&!start())WD.wait=12;return;}
   t+=dt;const sp=6.6;let nx=g.position.x+dx*sp*dt,nz=g.position.z+dz*sp*dt;
   if(!land(nx,nz)){const a=Math.atan2(dx,dz)+(Math.random()<.5?1.1:-1.1);dx=Math.sin(a);dz=Math.cos(a);nx=g.position.x;nz=g.position.z;}
   else if(Math.random()<dt*.5){const a=Math.atan2(dx,dz)+(Math.random()-.5)*.7;dx=Math.sin(a);dz=Math.cos(a);}
@@ -27128,6 +27129,67 @@ let t=0,fr=0;const step=(dt)=>{if(busy()){if(WD.on)stop();return;}
   gone+=dt;if(gone>8&&Math.hypot(nx-P_.x,nz-P_.z)>110||gone>60)stop();};
 let last=performance.now();const loop=()=>{requestAnimationFrame(loop);const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;try{if(started)step(dt);}catch(e){if(!WD.err){WD.err=String(e&&e.stack||e).slice(0,300);console.warn('weirdo',e);}}};requestAnimationFrame(loop);}
 /* /weirdo_01 */
+/* porchnote */
+/* PORCH NOTE (job porchnote, 1 Dec 2026). Marius: the sick and the microphones Julius and Kari left on Chris's porch disappear, and a note from Julius is left instead.
+   Day 1: on Chris's porch a small mess: a sick puddle (flat boxes) and two desk microphones (Julius red foam, Kari yellow foam, knocked crooked).
+   From day 2: the mess is gone; a little paper note lies on the porch step: G / tap reads it ("I'm so sorry about Kari, she doesn't do well with alcohol." - Julius).
+   For all three players (it is Chris's house, anyone passing by sees it). A few opaque boxes, built lazily within 150 m, hidden beyond 90 m, one 1 s poll, nothing per frame.
+   Off: ?porchnote=0. Debug: window.__PORCHNOTE (state, refresh(), read()). */
+try{(()=>{
+const PN=window.__PORCHNOTE={on:false,mode:'',err:null,x:0,y:0,z:0,nx:0,ny:0,nz:0,reads:0,near:false,state:()=>({mode:PN.mode,built:!!PN.built,at:[PN.x,PN.y,PN.z],note:[PN.nx,PN.ny,PN.nz],err:PN.err,reads:PN.reads})};
+if(new URLSearchParams(location.search).get('porchnote')==='0')return;
+const TEXT="I'm so sorry about Kari, she doesn't do well with alcohol.",SIGN='- Julius';
+let grp=null,mess=null,note=null,card=null,btn=null,css=false;
+const lam=c=>new THREE.MeshLambertMaterial({color:c});
+const bx=(par,w,h,d,x,y,z,c,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lam(c));m.position.set(x,y,z);if(ry)m.rotation.y=ry;par.add(m);return m;};
+const cy=(par,r0,r1,h,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,8),lam(c));m.position.set(x,y,z);par.add(m);return m;};
+const blocked=()=>{try{const inv=document.getElementById('inv');if(inv&&!inv.hidden)return true;const se=document.getElementById('search');if(se&&!se.hidden)return true;if(window.__SPEECH_BLOCK)return true;if(window.__BUSY&&window.__BUSY('scene,dead'))return true;if(window.__INTRO_ON)return true;}catch(_){}return false;};
+const touchy=()=>typeof TOUCH!=='undefined'&&!!TOUCH;
+/* the porch: a few metres in front of the door, towards the house; the mess to one side, the note on the step to the other */
+function spot(){/* Chris's OWN door: the wooden door up the outside stairs at the back (level 1), NOT the witch's ground-floor front door. Inside his flat is +z, so the landing is at smaller z. */
+  try{if(typeof LOT==='undefined'||!LOT||!LOT.doors||LOT.base===undefined)return null;const d=LOT.doors.find(q=>q.level===1&&q.type==='door_wood');if(!d)return null;const y=LOT.base+3;
+    return {mx:d.x+.95,mz:d.z-1.25,nx:d.x-.85,nz:d.z-1.05,my:y,ny:y,yaw:0};}catch(_){return null;}}
+function buildMess(S){const g=new THREE.Group();g.position.set(S.mx,S.my,S.mz);g.rotation.y=S.yaw;
+  /* sick: flat, opaque, irregular */
+  const sc=0xa9a552,sd=0x8f8a3e,ch=0xc9a24a;bx(g,.72,.035,.5,0,.02,0,sc);bx(g,.4,.03,.36,.3,.02,.18,sd);bx(g,.3,.03,.3,-.33,.02,-.2,sc);bx(g,.2,.03,.5,.5,.02,-.12,sd);bx(g,.16,.028,.12,-.55,.02,.1,sc);
+  for(const [x,z] of [[.1,.05],[-.12,-.08],[.34,.2],[-.3,-.22],[.46,-.14]])bx(g,.07,.045,.07,x,.04,z,ch,x*3);
+  /* two desk microphones, leaning towards each other: Julius red foam, Kari yellow foam knocked over (the drink is not the only thing that fell) */
+  const mic=(x,z,foam,ry,lay)=>{const m=new THREE.Group();m.position.set(x,0,z);m.rotation.y=ry;cy(m,.1,.12,.03,0,.02,0,0x1c1c20);cy(m,.014,.014,.26,0,.16,0,0x2a2a30);const h=new THREE.Group();h.position.set(0,.31,0);cy(h,.04,.04,.1,0,0,0,0x6a6a72);cy(h,.055,.055,.1,0,.1,0,foam);bx(h,.02,.02,.02,0,.17,0,foam);m.add(h);if(lay){m.rotation.z=1.35;m.position.y=.09;}else m.rotation.z=.18;g.add(m);return m;};
+  mic(-.95,.15,0xc8262a,.4,false);mic(-1.25,-.3,0xe8c230,2.2,true);
+  return g;}
+function paperTex(){const c=document.createElement('canvas');c.width=128;c.height=96;const q=c.getContext('2d');q.fillStyle='#f3ecd6';q.fillRect(0,0,128,96);q.strokeStyle='#6a6048';q.lineWidth=2;q.lineCap='round';
+  for(let i=0;i<5;i++){q.beginPath();q.moveTo(12,18+i*13);let x=12;while(x<104-i*6){x+=7;q.lineTo(x,18+i*13+((x*7+i*3)%5)-2);}q.stroke();}q.fillStyle='#3a3226';q.font='italic 15px Georgia,serif';q.fillText(SIGN,70,88);
+  const t=new THREE.CanvasTexture(c);return t;}
+function buildNote(S){const g=new THREE.Group();g.position.set(S.nx,S.ny,S.nz);g.rotation.y=S.yaw+.3;
+  const top=new THREE.MeshLambertMaterial({map:paperTex(),emissive:0x2a2618}),side=lam(0xe9e0c4);const m=new THREE.Mesh(new THREE.BoxGeometry(.36,.012,.27),[side,side,top,side,side,side]);m.position.y=.03;g.add(m);
+  bx(g,.1,.05,.08,.28,.03,.12,0x6a645c,.6);/* a small stone on the corner, as a person would */return g;}
+function ensure(){const S=spot();if(!S)return false;PN.x=S.mx;PN.z=S.mz;PN.nx=S.nx;PN.nz=S.nz;PN.y=S.my;PN.ny=S.ny;return S;}
+function refresh(){try{const day=window.__DAY|0,want=day===1?'mess':day>=2?'note':'';const S=ensure();if(!S){return;}
+  const d=Math.hypot(S.mx-P.x,S.mz-P.z);if(d>150&&!PN.built&&!PN.force)return;
+  if(!grp){grp=new THREE.Group();grp.name='porchnote';scene.add(grp);PN.built=true;}
+  if(want==='mess'&&!mess){mess=buildMess(S);grp.add(mess);}if(want!=='mess'&&mess){grp.remove(mess);mess=null;}
+  if(want==='note'&&!note){note=buildNote(S);grp.add(note);}if(want!=='note'&&note){grp.remove(note);note=null;}
+  PN.mode=want;grp.visible=d<90;PN.on=!!want;
+  /* the prompt */
+  let near=false;if(note&&grp.visible&&!P.driving&&!blocked()){near=Math.hypot(S.nx-P.x,S.nz-P.z)<2.3&&Math.abs(P.y-PN.ny)<3;}PN.near=near;if(!near&&card&&card.style.display==='block')close();setPrompt(near?(touchy()?'Tap':'G'):'');
+ }catch(e){PN.err=String(e&&e.stack||e).slice(0,300);}}
+function cssOnce(){if(css)return;css=true;const st=document.createElement('style');st.id='pnCss';st.textContent='#pnPrompt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22% + 46px);transform:translateX(-50%);z-index:60;display:none;background:rgba(24,16,10,.8);color:#ffe9b8;border:1px solid #e0b060;border-radius:14px;padding:9px 16px;font:600 16px -apple-system,Segoe UI,Helvetica,Arial,sans-serif !important;letter-spacing:0;cursor:pointer}#pnPrompt .pk{display:inline-block;min-width:22px;padding:2px 7px;margin-right:8px;border-radius:5px;background:#f6cf7a;color:#241608;font:800 16px -apple-system,Segoe UI,Helvetica,Arial,sans-serif !important;text-align:center;box-shadow:0 2px 0 #b88a3a}'
+ +'#pnCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1.2deg);z-index:80;display:none;width:min(86vw,360px);background:#f3ecd6;color:#2e281c;padding:26px 26px 18px;border-radius:3px;box-shadow:0 10px 40px rgba(0,0,0,.6);font:italic 20px/1.45 Georgia,serif;cursor:pointer}#pnCard b{display:block;text-align:right;margin-top:14px;font-weight:600}#pnCard small{display:block;margin-top:12px;font:12px sans-serif;color:#8a7e62;text-align:center}';document.head.appendChild(st);}
+function mkBtn(){if(btn)return;cssOnce();btn=document.createElement('button');btn.id='pnPrompt';btn.type='button';document.body.appendChild(btn);btn.addEventListener('click',e=>{e.preventDefault();read();});
+  try{const H=window.__HUDLAYOUT;if(H&&H.register)H.register(btn,{priority:50,anchor:'bottom'});}catch(_){}
+  try{const bu=document.getElementById('bUse');if(bu)bu.addEventListener('pointerdown',()=>{if(PN.near&&!blocked())read();});}catch(_){}}
+function setPrompt(t){if(!t){if(btn&&btn.style.display!=='none')btn.style.display='none';return;}mkBtn();if(btn.dataset.k!==t){btn.dataset.k=t;btn.innerHTML='<span class="pk">'+t+'</span>Read the note';}if(btn.style.display!=='block')btn.style.display='block';}
+function close(){if(card)card.style.display='none';}
+function read(){if(!PN.near||blocked())return false;cssOnce();if(!card){card=document.createElement('div');card.id='pnCard';document.body.appendChild(card);card.addEventListener('click',close);}
+  card.innerHTML=TEXT.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'<b>'+SIGN+'</b><small>'+(touchy()?'tap':'G / E / click / Esc')+' to close</small>';card.style.display='block';PN.reads++;clearTimeout(card._t);card._t=setTimeout(close,45000);return true;}
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const k=(e.key||'').toLowerCase();const tg=e.target;if(tg&&/INPUT|TEXTAREA|SELECT/.test(tg.tagName))return;
+  if(card&&card.style.display==='block'&&(k==='g'||k==='e'||k==='escape'||k==='enter'||k===' ')){e.stopImmediatePropagation();e.preventDefault();close();return;}
+  if(k==='g'&&PN.near&&!blocked()){e.stopImmediatePropagation();e.preventDefault();read();}},true);
+addEventListener('keyup',e=>{if(card&&card.style.display==='block'&&(e.key||'').toLowerCase()==='escape')close();},true);/* Esc may be eaten by the pause menu on keydown */
+PN.has=()=>({mess:!!mess,note:!!note,kids:grp?grp.children.length:0,vis:grp?grp.visible:false});PN.refresh=refresh;PN.read=()=>{PN.near=true;const r=read();return r;};PN.closeCard=close;
+setInterval(()=>{try{if(typeof started==='undefined'||!started||document.hidden)return;refresh();}catch(e){PN.err=String(e&&e.stack||e).slice(0,300);}},1000);
+})();}catch(e){window.__PORCHNOTE_ERR=String(e&&e.stack||e).slice(0,300);}
+/* /porchnote */
 /* town_01 */
 const TWN={data:null};window.__TOWNLINES=TWN;
 fetch('data/town_lines.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{TWN.data=j;}).catch(()=>{});
@@ -39751,6 +39813,134 @@ PR.reset=()=>{PR.S={own:{},cars:{},pres:{}};PR.out=[];save();for(const id of PR.
 PR.resolve=()=>{if(!ready){ready=true;resolve();}return PR.order.slice();};
 })();}catch(e){console.warn('property',e);}
 /* /property */
+/* carshop */
+/* CAR DEALER (1 Dec 2026): Kverneland Bil: a glass showroom (big windows, lit at night, solid frames) on the paved forecourt against the west wall of the real Kverneland Bil building (OSM building 81, downtown, Austerdalsvegen). Eight cars inside behind the glass with price tags, two more outside, an order desk at the south end. G at the desk opens a menu: BUY a car with kroner (wallet, then bank), it is delivered to the forecourt, unlocked and yours (kv-carshop-v1 remembers what you own;
+   if it is lost or towed away you can have it brought round again for a delivery fee, one car of each kind at most). Open in grocery shop hours (realism). On the map + search. ?carshop=0 turns it off.
+   Collision: XSOLID cells (removed never; the building stays). Display cars are plain meshes, not drivable. window.__CARSHOP */
+try{(()=>{
+const CS=window.__CARSHOP={on:!/[?&]carshop=0/.test(location.search),err:null,built:false,force:null,KEY:'kv-carshop-v1',x:512,z:-815,booth:[513.2,-801.4],spawn:[502,-800],gy:0,solid:0,cost:{n:0,sum:0,max:0}};
+if(!CS.on)return;
+const hyp=Math.hypot;
+const CARS=[ /* kind, name, price, colour, blurb */
+ ['small','Small car',2400,0xd8442f,'Cheap, tiny, always finds a spot.'],
+ ['hatch','Hatchback',3200,0x2f6fb0,'Quick round the corners.'],
+ ['sedan','Sedan',4200,0x3a8a4a,'Four doors and a proper boot.'],
+ ['van','Van',5600,0xe8dcc0,'Room for everyone and the Christmas tree.'],
+ ['estate','Estate car',5200,0x7a4a8a,'The family car. Skis fit inside.'],
+ ['pickup','Pickup',6000,0xe0a030,'Bed in the back for anything heavy.'],
+ ['suv','SUV',7400,0x2a2e38,'High up, heavy, snow does not scare it.'],
+ ['sport','Sports car',12500,0xc8102e,'Loud, low, and very quick.']];
+CS.cars=CARS.map(c=>({kind:c[0],name:c[1],price:c[2],col:c[3],blurb:c[4]}));
+const DELIVERY=150;CS.delivery=DELIVERY;
+const fmt=n=>{try{return MONEY.fmt(n);}catch(e){return String(n);}};
+const say=t=>{try{toast(t);}catch(e){}};
+const ls={g(){try{const v=JSON.parse(localStorage.getItem(CS.KEY)||'null');return v&&typeof v==='object'&&v.own&&typeof v.own==='object'?v:{own:{}};}catch(e){return {own:{}};}},s(v){try{localStorage.setItem(CS.KEY,JSON.stringify(v));}catch(e){}}};
+const owned=k=>!!ls.g().own[k];CS.owned=owned;
+const cash=()=>{try{return MONEY.cash+(MONEY.acct?MONEY.bank:0);}catch(e){return 0;}};
+function beep(f,d,ty,v,at){try{if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return;const T=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=ty||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,T);g.gain.exponentialRampToValueAtTime(v||.06,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(master);o.start(T);o.stop(T+d+.05);}catch(e){}}
+/* opening hours: the grocery's (realism). Off / unknown = open. */
+CS.isOpen=()=>{if(CS.force!==null)return !!CS.force;try{const R=window.__REALT;if(R&&R.carShop)return R.carShop()>=1;}catch(e){}return true;};
+/* ---------- the building: a glass showroom against the west wall of the Kverneland Bil building (OSM building 81, the big L-shaped retail block), on its paved forecourt ---------- */
+const mats={},mt=(c)=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
+const bx=(par,w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt(c));m.position.set(x,y,z);par.add(m);return m;};
+function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const q=cv.getContext('2d');draw(q,w,h);const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;return t;}
+function addSolid(x0,x1,z0,z1,h,k0){const iy0=Math.floor(CS.gy+.01)+(k0||0);for(let ix=Math.floor(x0);ix<Math.ceil(x1);ix++)for(let iz=Math.floor(z0);iz<Math.ceil(z1);iz++)for(let k=0;k<h;k++){const key=ix+','+(iy0+k)+','+iz;if(!window.__XSOLID.has(key)){window.__XSOLID.add(key);CS.solid++;}}}
+const PX0=508,PX1=519.6,PZ0=-824,PZ1=-804,TILT=.0503;
+function build(){if(CS.built)return;const gy=spawnY(CS.x,CS.z);CS.gy=gy;const g=new THREE.Group();g.name='kverneland_bil_showroom';g.userData.keep=true;
+  const cx=(PX0+PX1)/2,cz=(PZ0+PZ1)/2,W=PX1-PX0,L=PZ1-PZ0;
+  bx(g,W,.2,L,cx,gy+.1,cz,0xcfc8b8);/* showroom floor */
+  bx(g,W+.6,.5,L+.6,cx,gy+4.85,cz,0x30343c);/* roof */
+  bx(g,.3,.7,L+.6,PX0-.3,gy+4.6,cz,0xc8102e);bx(g,W+.6,.7,.3,cx,gy+4.6,PZ0-.3,0xc8102e);bx(g,W+.6,.7,.3,cx,gy+4.6,PZ1+.3,0xc8102e);/* red fascia */
+  /* glass: west front (20 m) and the two ends; opaque frames every 5 m, a low sill, a transom */
+  const gm=new THREE.MeshBasicMaterial({color:0x9fc8e8,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});CS.glassMat=gm;
+  const gW=new THREE.Mesh(new THREE.PlaneGeometry(L,3.7),gm);gW.position.set(PX0,gy+2.35,cz);gW.rotation.y=Math.PI/2;g.add(gW);
+  for(const zz of [PZ0,PZ1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(W,3.7),gm);p.position.set(cx,gy+2.35,zz);g.add(p);}
+  bx(g,.3,.5,L,PX0,gy+.45,cz,0x30343c);bx(g,.3,.25,L,PX0,gy+4.2,cz,0x30343c);/* sill + transom, west */
+  for(const zz of [PZ0,PZ1]){bx(g,W,.5,.3,cx,gy+.45,zz,0x30343c);bx(g,W,.25,.3,cx,gy+4.2,zz,0x30343c);}
+  for(let i=0;i<=4;i++)bx(g,.3,4.3,.3,PX0,gy+2.3,PZ0+i*5,0x30343c);for(const px of [PX0+W/2,PX1])for(const zz of [PZ0,PZ1])bx(g,.3,4.3,.3,px,gy+2.3,zz,0x30343c);
+  /* ceiling lights (glow shows from outside, brighter at night) */
+  const lm=new THREE.MeshBasicMaterial({color:0xfff2cc,toneMapped:false});CS.lightMat=lm;for(let i=0;i<5;i++)bx(g,W-2,.1,.6,cx,gy+4.55,PZ0+2+i*4,0xfff2cc).material=lm;
+  /* the order desk (kiosk) in front of the south end */
+  bx(g,1.3,1.1,.7,CS.booth[0],gy+.55,CS.booth[1],0xb43a30);bx(g,1.4,.1,.8,CS.booth[0],gy+1.15,CS.booth[1],0xd8cdb4);bx(g,1.0,.7,.1,CS.booth[0],gy+1.6,CS.booth[1]-.25,0x1a2430).rotation.x=-.3;
+  const ds=new THREE.Mesh(new THREE.PlaneGeometry(.9,.55),new THREE.MeshBasicMaterial({map:canvasTex(128,80,(q,w,h)=>{q.fillStyle='#10202c';q.fillRect(0,0,w,h);q.fillStyle='#ffd23f';q.font='bold 18px Silkscreen,monospace,sans-serif';q.textAlign='center';q.fillText('BIL',w/2,34);q.fillText('G = BUY',w/2,60);}),toneMapped:false}));ds.position.set(CS.booth[0],gy+1.6,CS.booth[1]-.31);ds.rotation.set(-.3,Math.PI,0);g.add(ds);
+  /* sign on the building's wall above the roof, tilted with the wall */
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(10,1.5),new THREE.MeshBasicMaterial({map:canvasTex(512,77,(q,w,h)=>{q.fillStyle='#c8102e';q.fillRect(0,0,w,h);q.fillStyle='#fff';q.fillRect(0,0,w,5);q.fillRect(0,h-5,w,5);q.font='bold 38px Silkscreen,monospace,sans-serif';q.textAlign='center';q.fillText('KVERNELAND BIL',w/2,40);q.font='bold 18px Silkscreen,monospace,sans-serif';q.fillStyle='#ffd23f';q.fillText('CAR DEALER · NEW CARS FOR KRONER',w/2,66);}),toneMapped:false}));
+  sg.position.set(519.4-.06,gy+6.6,cz);sg.rotation.y=-Math.PI/2+TILT;g.add(sg);
+  /* eight cars inside, nose to the glass, price tag on a stand just behind the glass; two more on the forecourt */
+  const inside=CARS.map((c,i)=>[c,PZ0+1.3+i*2.5]);
+  inside.forEach(([c,sz])=>{let m=null;try{m=makeCar(c[3],c[0]);}catch(e){}if(m){m.position.set(512.8,gy+.2,sz);m.rotation.y=-Math.PI/2;m.userData.keep=true;m.userData.display=1;m.updateMatrix();g.add(m);}
+    addSolid(510.5,515.1,sz-1.05,sz+1.05,2);
+    const tag=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.6),new THREE.MeshBasicMaterial({map:canvasTex(128,70,(q,w,h)=>{q.fillStyle='#fbf6e8';q.fillRect(0,0,w,h);q.fillStyle='#c8102e';q.fillRect(0,0,w,15);q.fillStyle='#111';q.font='bold 13px Silkscreen,monospace,sans-serif';q.textAlign='center';q.fillText(c[1].toUpperCase().slice(0,14),w/2,34);q.font='bold 18px Silkscreen,monospace,sans-serif';q.fillText(fmt(c[2])+' kr',w/2,60);}),toneMapped:false,side:THREE.DoubleSide}));
+    tag.position.set(509.4,gy+.95,sz);tag.rotation.y=-Math.PI/2;g.add(tag);bx(g,.08,.8,.08,509.4,gy+.5,sz,0x30343c);});
+  for(const [kind,col,zz] of [['small',0xe8dcc0,-810.5],['pickup',0x2a2e38,-818.5]]){let m=null;try{m=makeCar(col,kind);}catch(e){}if(m){m.position.set(502.6,spawnY(502.6,zz)+.0,zz);m.rotation.y=-Math.PI/2;m.userData.keep=true;m.userData.display=2;m.updateMatrix();g.add(m);}addSolid(500.3,505,zz-1.05,zz+1.05,2);}
+  g.traverse(o=>{if(o.isMesh){o.matrixAutoUpdate=false;o.updateMatrix();}});
+  scene.add(g);CS.group=g;CS.built=true;
+  /* collision: glass walls + frames (2 cells thick), the kiosk */
+  addSolid(PX0-.2,PX0+.2,PZ0-.2,PZ1+.2,4);addSolid(PX0,PX1,PZ0-.2,PZ0+.2,4);addSolid(PX0,PX1,PZ1-.2,PZ1+.2,4);
+  addSolid(CS.booth[0]-.7,CS.booth[0]+.7,CS.booth[1]-.4,CS.booth[1]+.4,2);
+}
+CS.build=build;
+/* night: warmer, brighter glass */
+CS.lit=0;function litTick(){if(!CS.built)return;let h=12;try{h=window.__TOD&&typeof __TOD.h==='number'?__TOD.h:12;}catch(e){}const n=(h>=16||h<8)?1:0;if(n===CS.lit)return;CS.lit=n;CS.glassMat.color.setHex(n?0xffe2a0:0x9fc8e8);CS.glassMat.opacity=n?.17:.2;CS.lightMat.color.setHex(n?0xfff8e0:0xcfc8a8);}
+CS.litTick=litTick;
+/* ---------- the menu ---------- */
+const UI=(()=>{const st=document.createElement('style');st.textContent=`
+#csUI{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:rgba(0,0,0,.5)}#csUI.on{display:grid}
+#csUI .sb{background:#c6c6c6;border:4px solid #111;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555;padding:14px 16px 12px;width:min(500px,94vw);max-height:90vh;overflow:auto;font-family:'Silkscreen',monospace;color:#222}
+#csUI h3{margin:0 0 3px;font-size:16px;font-weight:normal;letter-spacing:1px}#csUI .ln{font-size:11px;color:#444;margin-bottom:8px;line-height:1.45}
+#csUI .bal{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin:8px 0;padding:7px 8px;background:#373737;color:#fff}#csUI .bal b{color:#ffe36e;font-weight:normal}
+#csUI .it{display:flex;align-items:center;gap:8px;padding:7px 8px;margin:4px 0;background:#8b8b8b;border:2px solid #373737;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #555;color:#fff;cursor:pointer;width:100%;font:12px 'Silkscreen',monospace;text-align:left;text-shadow:1px 1px 0 #333}
+#csUI .it:hover,#csUI .it:focus-visible{background:#7f95e6;outline:none}#csUI .it span{flex:1}#csUI .it em{font-style:normal;color:#ffe36e}#csUI .it kbd{font:10px 'Silkscreen',monospace;color:#ddd;background:#555;padding:1px 4px}#csUI .it[disabled]{opacity:.5;cursor:default}
+#csUI .it small{display:block;font-size:9px;color:#e0e0e0;text-shadow:none}#csUI .x{margin-top:8px;background:#5a5a5a;justify-content:center}
+#csHint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:5;display:none;font:12px 'Silkscreen',monospace;color:#fff;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.6);border:2px solid #111;padding:5px 12px;pointer-events:none;white-space:nowrap}#csHint.on{display:block}#csHint b{color:#ffd23f;font-weight:normal}`;document.head.appendChild(st);
+  const ui=document.createElement('div');ui.id='csUI';document.body.appendChild(ui);const hint=document.createElement('div');hint.id='csHint';document.body.appendChild(hint);
+  try{const H=window.__HUDLAYOUT;if(H&&H.register)H.register(hint,{priority:50,anchor:'bottom'});}catch(e){}return {ui,hint};})();
+let acts=[],dlg=false;
+function show(html,list){acts=list;dlg=true;UI.ui.innerHTML='<div class="sb">'+html+'</div>';UI.ui.classList.add('on');try{document.exitPointerLock();}catch(e){}
+  UI.ui.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=acts[+b.dataset.a];if(a&&!b.disabled)a.f();}));}
+function close(){dlg=false;UI.ui.classList.remove('on');}CS.close=close;
+UI.ui.addEventListener('click',e=>{if(e.target===UI.ui)close();});
+const btn=(i,txt,sub,em,dis)=>'<button class="it" data-a="'+i+'"'+(dis?' disabled':'')+'><kbd>'+(i+1)+'</kbd><span>'+txt+(sub?'<small>'+sub+'</small>':'')+'</span>'+(em?'<em>'+em+'</em>':'')+'</button>';
+const wallet=()=>'<div class="bal"><span>Wallet <b>'+fmt(MONEY.cash)+' kr</b></span>'+(MONEY.acct?'<span>Bank <b>'+fmt(MONEY.bank)+' kr</b></span>':'<span>No bank account</span>')+'</div>';
+const alive=k=>{const id=(ls.g().own[k]||{}).id;return id?cars.find(c=>c.csId===id):null;};
+function menu(){if(!CS.isOpen()){say('The dealer is closed. Come back in shop hours.');return;}const A=[];
+  let h='<h3>KVERNELAND BIL · CAR DEALER</h3><div class="ln">New cars for kroner. Paid from your wallet first, then your account. Your car is brought round to the forecourt, keys in the lock. One of each kind is plenty: if you lose it or it is towed away, the dealer brings it round again for '+DELIVERY+' kr.</div>'+wallet();
+  CARS.forEach(c=>{const o=owned(c[0]);if(!o){const can=cash()>=c[2];A.push({f:()=>buy(c[0])});h+=btn(A.length-1,'BUY '+c[1].toUpperCase(),can?c[4]:'You are '+fmt(c[2]-cash())+' kr short',fmt(c[2])+' kr',!can);}
+    else{const out=alive(c[0]);const can=cash()>=DELIVERY;A.push({f:()=>bring(c[0])});h+=btn(A.length-1,'YOUR '+c[1].toUpperCase(),out?'It is out there, somewhere in town':'Bring it round to the forecourt',out?'':DELIVERY+' kr',!!out||!can);}});
+  A.push({f:close});h+=btn(A.length-1,'Close','','').replace('class="it"','class="it x"');show(h,A);}
+CS.menu=menu;
+function forecourt(){const cand=[[503,-800.5],[499,-804],[507,-799],[503,-796],[498,-800]];for(const [x,z] of cand){let ok=false;try{ok=!buildingAt(x,z)&&typeAt(x,z)!==3&&!(window.__PHYS&&__PHYS.overlaps(x,spawnY(x,z),z));if(ok)for(const c of cars)if(hyp(c.x-x,c.z-z)<3.6){ok=false;break;}}catch(e){}if(ok)return [x,z];}return cand[0];}
+function deliver(k,id,col){const f=forecourt();const c=addCar(f[0],f[1],Math.PI/2,col,k);c.unlocked=true;c.drove=true;c.csId=id;c.y=groundTop(f[0],f[1],spawnY(f[0],f[1])+1);c.m.position.set(c.x,c.y,c.z);return c;}
+function buy(k){if(!CS.isOpen()){say('The dealer is closed.');return false;}const e=CARS.find(c=>c[0]===k);if(!e||owned(k))return false;if(!MONEY.pay(e[2])){say('Not enough money for the '+e[1].toLowerCase()+'.');return false;}
+  const id=Date.now().toString(36)+k,v=ls.g();v.own[k]={id,at:Date.now(),price:e[2]};ls.s(v);deliver(k,id,e[3]);
+  beep(523,.14,'triangle',.07);beep(659,.14,'triangle',.07,.12);beep(784,.14,'triangle',.07,.24);beep(1047,.3,'triangle',.07,.36);say('SOLGT! The '+e[1].toLowerCase()+' is yours, waiting at the forecourt.');
+  try{window.__STATS&&__STATS.send('carshop',{name:String(window.__PLAYER||''),kind:k,price:e[2],tags:'carshop'});}catch(_){}
+  if(dlg)close();return true;}
+function bring(k){const e=CARS.find(c=>c[0]===k);if(!e||!owned(k))return false;if(alive(k)){say('Your '+e[1].toLowerCase()+' is already out there.');return false;}if(!CS.isOpen()){say('The dealer is closed.');return false;}
+  if(!MONEY.pay(DELIVERY)){say('Not enough money for the delivery.');return false;}const v=ls.g();const id=Date.now().toString(36)+k;v.own[k].id=id;ls.s(v);deliver(k,id,e[3]);beep(520,.08,'triangle',.06);beep(780,.1,'triangle',.06,.08);say('Your '+e[1].toLowerCase()+' is brought round.');if(dlg)close();return true;}
+CS.buy=buy;CS.bring=bring;CS.reset=()=>{ls.s({own:{}});};
+/* ---------- keys, hint, build when near ---------- */
+const busy=()=>{try{if(typeof started==='undefined'||!started)return true;if(window.__BUSY&&window.__BUSY())return true;if(window.__INTRO_ON||window.__BOSS_ON||window.__ITEMGET_ON||window.__BACKROOMS_IN||window.__LASER_IN||window.__ARENA_IN)return true;const O=window.__OPENING;if(O&&O.on)return true;return false;}catch(e){return false;}};
+const otherUi=()=>{try{if(window.__BUSY&&window.__BUSY('ui'))return true;for(const id of['inv','search','shopUI','lfPage','lfBook','padMenu','mailUI','intro','login','deathScr','prUI','gaUI']){const e=document.getElementById(id);if(e&&!e.hidden&&getComputedStyle(e).display!=='none')return true;}}catch(e){}return false;};
+let near=false,ready=false;const dist=()=>hyp(P.x-CS.booth[0],P.z-CS.booth[1]);
+addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();
+  if(dlg){if(k==='escape'||k==='g'){if(!e.repeat)close();}else if(/^[1-9]$/.test(k)){if(!e.repeat){const a=acts[+k-1];if(a)a.f();}}else return;e.stopImmediatePropagation();e.preventDefault();return;}
+  if(k!=='g'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;
+  if(!near||busy()||otherUi()||P.driving)return;e.stopImmediatePropagation();e.preventDefault();menu();},true);
+setInterval(()=>{const t0=performance.now();try{if(document.hidden||typeof started==='undefined'||!started||window.__INTRO_ON)return;
+  litTick();const d=dist();if(!CS.built&&d<300&&!busy()){const C3=window.__CARS3;if(!C3||!C3.on||C3.ready||C3.failed||CS._wait>20){build();}else CS._wait=(CS._wait||0)+1;}
+  const n=CS.built&&d<4.2&&!P.driving&&!busy()&&!otherUi()&&!dlg;if(n!==near){near=n;UI.hint.classList.toggle('on',n);}
+  if(n)UI.hint.innerHTML=CS.isOpen()?'<b>G</b> · KVERNELAND BIL · CAR DEALER':'CAR DEALER · closed, open in shop hours';
+  }catch(e){if(!CS.err)CS.err=String(e&&e.stack||e);}
+  const c=CS.cost;c.n++;const d2=performance.now()-t0;c.sum+=d2;if(d2>c.max)c.max=d2;},700);
+/* ---------- map ---------- */
+CS.marks=()=>[{x:CS.booth[0],z:CS.booth[1],kind:'G',id:'cs-dealer',name:'Kverneland Bil · Car dealer'}];
+function hookMap(){const Q=window.__QUESTS;if(!Q||!Q.mapMarks||Q._csHooked)return false;Q._csHooked=true;const orig=Q.mapMarks;let lb=null,cache=null;
+  Q.mapMarks=function(f){const base=orig.call(Q,f);if(base!==lb||!cache){lb=base;cache=(base||[]).concat(CS.marks());}return cache;};return true;}
+let hk=0;const hki=setInterval(()=>{try{if(hookMap()||++hk>80)clearInterval(hki);}catch(e){clearInterval(hki);}},1500);
+CS.state=()=>({err:CS.err,built:CS.built,solid:CS.solid,gy:CS.gy,open:CS.isOpen(),own:ls.g().own,near,dlg,cost:CS.cost});
+})();}catch(e){console.warn('carshop',e);try{window.__CARSHOP=window.__CARSHOP||{};window.__CARSHOP.err=String(e&&e.stack||e);}catch(_){}}
+/* /carshop */
 /* garage */
 /* ===== GARAGE UPGRADES (job garage). A shop where a car gets: WINGS (fold-out, real glide/flight: Space at 12 m/s to take off, Space climbs, C dives, W/S throttle, A/D turn,
    lands on its wheels), ROCKET BOOSTERS (Z: 2.4 s of flame and a big speed kick, 9 s to recharge; also thrusts the winged car), SNOW CHAINS (grip on ice and snow, a little less on asphalt),
@@ -52471,6 +52661,33 @@ try{if(/[?&]witchlook=1/.test(location.search)&&typeof LOT!=='undefined'&&LOT){(
   tryLoad().catch(e=>console.warn('[witchlook] load failed',e));
 })();}}catch(e){console.warn('witchlook',e);}
 /* /witchlook */
+/* witchhead */
+/* WITCH HEAD GUARD (job witchhead, 1 Dec 2026). Marius: "make sure the witch's head doesn't disappear".
+   Her head, nose, wart, eyes, glow, hat and hands are loose box meshes in __WITCH.g. Nothing in the game is meant to hide them, but several systems touch
+   figures (people LOD/imposters, dress-up, dev skin, clone for the opening/cutscenes, tier cull). So: (1) none of her parts may be frustum-culled (a bad
+   bounding sphere near the camera or after a clone cannot drop the head), (2) the head parts always stay visible while she is in the world, unless the dev
+   Blender skin is on (then the skin owns them), (3) head scale/material that something zeroed is put back. Cheap: one pass over ~20 meshes every 400 ms.
+   Does not change her look. Debug: window.__WITCHHEAD {n, fixed, err}. */
+try{(()=>{
+const WH=window.__WITCHHEAD={n:0,fixed:0,err:null,last:''};
+const headPart=(g,c)=>c.isMesh&&!c.userData.witchSkin&&!c.userData.mouth&&c.position.y>=1.25&&c.position.y<=2.7;
+function fixOne(o,why){try{if(o.frustumCulled!==false){o.frustumCulled=false;WH.fixed++;WH.last=why;}}catch(_){}}
+function guard(){try{const WI=window.__WITCH;if(!WI||!WI.g)return;const g=WI.g;const SK=window.__WITCHSKIN;const skinned=!!(SK&&SK.mode&&SK.of&&SK.of(g));
+  let n=0;
+  for(const c of g.children){if(!(c.isMesh||c.isSprite||c.isLight))continue;if(c.userData&&c.userData.witchSkin)continue;n++;
+    if(!c.isLight)fixOne(c,'cull');
+    if(!skinned&&(c===WI.head||headPart(g,c)||c.isSprite)){
+      if(c.visible===false&&!c.userData.keepHidden){c.visible=true;WH.fixed++;WH.last='visible';}
+      if(c.scale.x<=.001||c.scale.y<=.001||c.scale.z<=.001){if(c!==WI.mouth&&!c.userData.mouth){c.scale.set(Math.max(c.scale.x,1),Math.max(c.scale.y,1),Math.max(c.scale.z,1));WH.fixed++;WH.last='scale';}}
+      const m=c.material;if(m&&!Array.isArray(m)&&m.visible===false){m.visible=true;WH.fixed++;WH.last='material';}}}
+  /* hat, hands, broom group children are meshes too */
+  for(const c of g.children){if(!c.isGroup||(c.userData&&c.userData.witchSkin))continue;c.traverse(o=>{if(o.isMesh)fixOne(o,'cull2');});}
+  WH.n=n;}catch(e){WH.err=String(e&&e.stack||e).slice(0,300);}}
+setInterval(guard,400);guard();
+/* the clones made for the opening / cutscenes copy frustumCulled=false from her, and are covered by the same rule: nothing else to do */
+window.__WITCHHEAD.guard=guard;
+})();}catch(e){window.__WITCHHEAD_ERR=String(e&&e.stack||e).slice(0,300);}
+/* /witchhead */
 /* fasttravel */
 /* ---------- fast-travel signposts (wooden wegviser) ----------
    16 signposts at real places; walk up to one to discover it (toast + chime + the lantern on it lights up). Press G (tap on phones) at a discovered post
@@ -53784,6 +54001,7 @@ try{(()=>{
   function dyn(full){
     statics();mirror();
     try{const GA=window.__GARAGE;if(GA&&GA.ws&&isFinite(GA.ws.x))put('workshop',{name:'Åmot Bil · Verksted',aliases:['Verksted · Car workshop','Åmot Bil AS','Workshop · Verksted','Mechanic · Mekaniker','Upgrade shop · Wings and rockets'],kind:'Workshop at Åmot Bil, Industrigata · drive in: repairs, wings, rockets, paint',cat:'car',gl:'W',x:GA.ws.x,z:GA.ws.z,short:'Verksted',major:true});drop('poi:Åmot bil');drop('poi:Åmot Bil');/*verksted: one entry for the real building*/}catch(_){}
+    try{const CSH=window.__CARSHOP;if(CSH&&CSH.booth)drop('poi:Kverneland bil Kvinesdal');put('cardealer',{name:'Kverneland Bil · Car dealer',aliases:['Kverneland Bil','Car dealer','Bilforhandler','Car shop · Buy a car','Car dealership','Cars for sale','Dealer · Biler'],kind:'Kverneland Bil, downtown · buy a car with kroner, on Austerdalsvegen',cat:'car',gl:'C',x:CSH.booth[0],z:CSH.booth[1],short:'Car dealer',major:true});}catch(_){}
     try{let p=null;const ML=window.__MARKET;const l=ML&&ML.lot&&ML.lot();if(l&&isFinite(l.x))p={x:l.x,z:l.z};else{const pl=window.__SQPLAN&&window.__SQON!==false?window.__SQPLAN.lot:null;if(pl&&pl.removed)p=null;else p=pl?{x:pl.x,z:pl.z}:{x:-15,z:38.5};}
       if(p)put('treelot',{name:'Christmas tree lot · Juletresalg',aliases:['Juletresalg','Tree lot · Buy a Christmas tree'],kind:'Christmas tree lot · buy a tree',cat:'fun',gl:'T',x:p.x,z:p.z,short:'Tree lot',major:true});else drop('treelot');}catch(_){}
     try{const g=window.__bandstand;if(g&&g.position)put('bandstand',{name:'Bandstand · Musikkpaviljong',aliases:['Bandstand','Musikkpaviljongen','Scene · Stage'],kind:'Bandstand on the square',cat:'fun',gl:'♪',x:g.position.x,z:g.position.z,short:'Bandstand',major:true});else if(typeof SQBAND!=='undefined')put('bandstand',{name:'Bandstand · Musikkpaviljong',aliases:['Bandstand','Musikkpaviljongen','Scene · Stage'],kind:'Bandstand on the square',cat:'fun',gl:'♪',x:SQBAND[0],z:SQBAND[1],short:'Bandstand',major:true});}catch(_){}
