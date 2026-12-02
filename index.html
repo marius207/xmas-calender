@@ -1395,7 +1395,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='02 Dec 2026 21:26';
+const VRAW='02 Dec 2026 21:55';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -6238,6 +6238,8 @@ const TRAFK=['sedan','hatch','estate','suv','van','pickup','small','sport'];cons
 const trafficMesh={setColorAt(i,c){trafficMeshes[traffic[i]?traffic[i].k:0].setColorAt(i,c);},getColorAt(i,c){trafficMeshes[traffic[i].k].getColorAt(i,c);},setMatrixAt(i,m){trafficMeshes[traffic[i].k].setMatrixAt(i,m);if(traffic[i].ev&&window.__EVB)window.__EVB(i,m);},set needsUp(v){for(const im of trafficMeshes)im.instanceMatrix.needsUpdate=true;if(window.__EVBIM)window.__EVBIM.instanceMatrix.needsUpdate=true;}};/*carsound*/
 const lightsGeo=new THREE.BufferGeometry();const LP=new Float32Array(NC*4*3),LC=new Float32Array(NC*4*3);lightsGeo.setAttribute('position',new THREE.BufferAttribute(LP,3));lightsGeo.setAttribute('color',new THREE.BufferAttribute(LC,3));
 const carLights=new THREE.Points(lightsGeo,new THREE.PointsMaterial({size:.45,vertexColors:true,toneMapped:false}));carLights.frustumCulled=false;scene.add(carLights);
+/*blinkers: a bigger additive orange glow on the indicator side only (black = invisible)*/const indGeo=new THREE.BufferGeometry();const IP=new Float32Array(NC*4*3),IC=new Float32Array(NC*4*3);indGeo.setAttribute('position',new THREE.BufferAttribute(IP,3));indGeo.setAttribute('color',new THREE.BufferAttribute(IC,3));
+const indLights=new THREE.Points(indGeo,new THREE.PointsMaterial({size:1.15,vertexColors:true,toneMapped:false,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));indLights.frustumCulled=false;scene.add(indLights);
 const CARC=[0xc8102e,0x1d4f91,0xe8e8e8,0x2a2a2e,0x4a7a3a,0xe0b030,0x7a7d84,0xffffff,0x5a2a6a,0x0f6a7a];const traffic=[];
 for(let i=0;i<NC;i++){traffic.push({r:null,d:0,dir:1,v:0,vmax:9+Math.random()*5,x:0,y:-999,z:0,yaw:0,k:i%TRAFK.length});trafficMesh.setColorAt(i,new THREE.Color(CARC[i%CARC.length]));}
 const LIFE_R=TOUCH?220:320;
@@ -7666,7 +7668,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   if(started){if(window.__PCH&&__PCH.open)__PCH.steer(dt,fwd,str);else{P.vx+=(tx-P.vx)*Math.min(1,dt*acc);P.vz+=(tz-P.vz)*Math.min(1,dt*acc);}}
   const jumpKey=keys[' ']||btnIn.jump;
   if(P.fly){const up=(jumpKey||keys['arrowup'])?1:0,dn=(keys['shift']&&false)||keys['c']||keys['arrowdown']||btnIn.down?1:0;const film=document.body.classList.contains('film');P.vy+=(((up-dn)*(P.run?16:(film?5:8))*Math.min(window.__SPD||1,8))-P.vy)*Math.min(1,dt*(film?2.5:10));}
-  else{if(window.__PCH&&__PCH.open)P.vy=__PCH.vy(P.vy,dt);else{P.vy-=28*dt;if(P.vy<-60)P.vy=-60;}const J=window.__JET;if(J&&J.on&&jumpKey&&started&&J.fuel>0){P.vy=Math.min(11,P.vy+52*dt);P.onGround=false;J.fuel=Math.max(0,J.fuel-dt);J.thrust=true;}else{if(J)J.thrust=false;if(jumpKey&&P.onGround&&started){P.vy=window.__MOVE?__MOVE.jump(tx,tz,dt):8.6;P.onGround=false;}}}
+  else{if(window.__PCH&&__PCH.open)P.vy=__PCH.vy(P.vy,dt);else{P.vy-=28*dt;if(P.vy<-60)P.vy=-60;}const J=window.__JET;if(J&&J.on&&jumpKey&&started&&J.fuel>0){P.vy=Math.min(11,P.vy+52*dt);P.onGround=false;J.fuel=J.max;/*infjet: the jetpack never runs out of fuel*/J.thrust=true;}else{if(J)J.thrust=false;if(jumpKey&&P.onGround&&started){P.vy=window.__MOVE?__MOVE.jump(tx,tz,dt):8.6;P.onGround=false;}}}
   try{if(window.__RIVSWIM)window.__RIVSWIM(dt);}catch(_){}/*riverice*/
   if(window.__MOVE)__MOVE.edge(dt);/*mcmove*/const hitX=moveAxis(0,P.vx*dt),hitZ=moveAxis(2,P.vz*dt);if(hitX)P.vx=0;if(hitZ)P.vz=0;
   if(AUTOJUMP&&!P.fly&&!(window.__RIVICE&&__RIVICE.sw)/*riverice: no auto-hop while swimming*/&&(P.onGround||(P.vy<=0&&P.vy>-4))&&(hitX||hitZ)&&im>.2){// step up kerbs, road lips, deck ends and 1-block steps: small lips instantly, bigger ones with a jump just high enough
@@ -13582,26 +13584,26 @@ function bossDraw(S,t){const B=S.boss;const x=B.x,y=B.y;
    Three keys in all, to be set in the plinth to save Christmas (keys 2-3 and the plinth come later). Saved per player in kv-hunt-keys. */
 const HUNT={k:'kv-hunt-keys',get(){try{const v=JSON.parse(localStorage.getItem(this.k)||'{}');return v&&typeof v==='object'?v:{};}catch(_){return {};}},
   has(n){return !!this.get()['k'+n];},give(n,src){const h=this.get();if(h['k'+n])return false;h['k'+n]={src,day:window.__DAY|0,at:Date.now()};try{localStorage.setItem(this.k,JSON.stringify(h));}catch(_){}return true;},
-  who(){return String(window.__PLAYER||'marius');},open(){return (window.__DAY|0)>=3;},mine(g){const w=this.who();return w==='marius'||(g==='audi'?w==='martin':w==='chris');}};
+  who(){return String(window.__PLAYER||'marius');},gates:[3,9,16],count(){const h=this.get();return (h.k1?1:0)+(h.k2?1:0)+(h.k3?1:0);},next(){const d=window.__DAY|0,h=this.get();for(let n=1;n<=3;n++){if(!h['k'+n])return d>=this.gates[n-1]?n:0;}return -1;},open(){return this.next()>0;},mine(g){const w=this.who();return w==='marius'||(g==='audi'?w==='martin':w==='chris');}};
 window.__HUNT=HUNT;
 const HEADS={martin:new Image(),chris:new Image()};HEADS.martin.src='martin-head.png';HEADS.chris.src='chris-head.png';
 const hdraw=(n,x,y,s)=>{const h=HEADS[n];if(h&&h.naturalWidth)cx.drawImage(h,Math.round(x),Math.round(y),s,s);};
 function huntSay(S,t,c,l){S.msg.push({t,c:c||'#ffd23f',l:l||2.2});if(S.msg.length>3)S.msg.shift();}
 /* what the secret does when you reach it: the key itself, a 'not yet' or a 'not yours' */
 function huntReach(S,g){if(S.won)return;if(!HUNT.mine(g)){huntSay(S,g==='audi'?'THIS IS MARTIN’S RACE.':'THIS IS CHRIS’S RUN.','#ff8fd8');huntSay(S,'FIND YOUR OWN CABINET.','#fff');S.won=-1;return;}
-  if(!HUNT.open()){huntSay(S,'IT HUMS... BUT NOT YET.','#9fd0ff');huntSay(S,'COME BACK ON 3 DECEMBER.','#fff');S.won=-1;return;}
-  if(HUNT.has(1)){huntSay(S,'KEY 1 IS ALREADY YOURS.','#ffd23f');S.won=-1;return;}
+  if(HUNT.next()<0){huntSay(S,'ALL THREE KEYS ARE YOURS.','#ffd23f');S.won=-1;return;}if(!HUNT.open()){huntSay(S,'IT HUMS... BUT NOT YET.','#9fd0ff');huntSay(S,'COME BACK ON '+HUNT.gates[HUNT.count()]+' DECEMBER.','#fff');S.won=-1;return;}
+  /*keyplinth: handled above*/
   S.won=1;S.wt=3;S.score+=1000;sfx.coin();setTimeout(()=>sfx.coin(),180);setTimeout(()=>sfx.big(),360);}
 function huntKeyMesh(){try{const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xf2c23a,metalness:.85,roughness:.3,emissive:0x3a2800});
   const add=(geo,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);};add(new THREE.BoxGeometry(.05,.42,.05),0,-.05,0);add(new THREE.TorusGeometry(.1,.03,8,20),0,.25,0);
   add(new THREE.BoxGeometry(.09,.04,.04),.06,-.2,0);add(new THREE.BoxGeometry(.06,.04,.04),.05,-.11,0);return g;}catch(_){return null;}}
-function huntAward(g,score){const src=g==='audi'?"Martin's Audi":"Chris's Jog";if(!HUNT.give(1,src))return;
+function huntAward(g,score){const src=g==='audi'?"Martin's Audi":"Chris's Jog";const kn=HUNT.next();if(!(kn>0)||!HUNT.give(kn,src))return;
   try{close();}catch(_){}
   try{const w=HUNT.who(),nm=['MARIUS','CHRIS','MARTIN'][Math.max(0,['marius','chris','martin'].indexOf(w))];if(qualifies(g,score))hsPut(g,nm,score);}catch(_){}
-  try{window.__RK&&window.__RK.reward('rocket_m',1,'Key 1');}catch(_){}
-  try{window.__STATS&&__STATS.send('hunt',{name:HUNT.who(),key:1,game:g,tags:'hunt'});}catch(_){}
-  setTimeout(()=>{try{const IG=window.__ITEMGET;if(IG&&IG.show)IG.show({id:'hunt_key1',pre:'You found ',name:'Key 1 of 3',post:'!',color:'#f2c23a',big:true,mesh:huntKeyMesh(),
-    desc:'It was hidden inside '+src+'. All three keys belong in the plinth. That is how Christmas gets saved, but nobody knows where the plinth is yet. The next key will show itself on another day.'});}catch(e){console.warn('hunt itemget',e);}},400);}
+  try{window.__RK&&window.__RK.reward('rocket_m',1,'Key '+kn);}catch(_){}
+  try{window.__STATS&&__STATS.send('hunt',{name:HUNT.who(),key:kn,game:g,tags:'hunt'});}catch(_){}
+  setTimeout(()=>{try{const IG=window.__ITEMGET;if(IG&&IG.show)IG.show({id:'hunt_key'+kn,pre:'You found ',name:'Key '+kn+' of 3',post:'!',color:'#f2c23a',big:true,mesh:huntKeyMesh(),
+    desc:'It was hidden inside '+src+'. All three keys belong in the plinth by the Christmas tree on the square. That is how Christmas gets saved. '+(kn<3?'The next key will show itself on '+HUNT.gates[kn]+' December.':'That is all three!')});}catch(e){console.warn('hunt itemget',e);}},400);}
 
 /* ---------- MARTIN'S AUDI: drive the night town. Coins + fuel cans, Easter eggs, and Key 1 behind the riddle ---------- */
 const AU_T=26,AU_N=36,AU_B=6,AU_TREE={x:16*AU_T,y:16*AU_T};
@@ -13614,7 +13616,7 @@ const AU_BLK={'2,2':'tree','4,1':'bowl','1,4':'church','4,4':'park','0,5':'park'
 const auRand=()=>{for(let k=0;k<999;k++){const x=Math.random()*AU_N|0,y=Math.random()*AU_N|0;if(auRoad(x,y))return {x:(x+.5)*AU_T,y:(y+.5)*AU_T};}return {x:AU_T,y:AU_T};};
 function auMove(o,dt,S){const fx=Math.cos(o.a),fy=Math.sin(o.a);for(const ax of ['x','y']){const old=o[ax];o[ax]+=(ax==='x'?o.vx:o.vy)*dt;
   if([[0,0],[fx*6,fy*6],[-fx*6,-fy*6],[-fy*3,fx*3],[fy*3,-fx*3]].some(p=>auSolid(o.x+p[0],o.y+p[1],S))){o[ax]=old;const v=ax==='x'?'vx':'vy';const hit=Math.abs(o[v]);o[v]*=-.25;if(hit>52){S.shake=3;S.combo=1;S.dp=0;sfx.blip();}}}}
-const AUDI={init(S){S.car={x:7*AU_T,y:30.5*AU_T,a:-Math.PI/2,vx:0,vy:0,st:0,dt:0};S.coins=[];S.cans=[];S.pt=[];S.sk=[];S.combo=1;S.dp=0;S.tm=0;S.fuel=100;S.shake=0;S.msg=[];S.lap=0;S.lastA=null;S.gate=false;S.eggs={};
+const AUDI={init(S){S.car={x:7*AU_T,y:30.5*AU_T,a:-Math.PI/2,vx:0,vy:0,st:0,dt:0};S.coins=[];S.cans=[];S.pt=[];S.sk=[];S.combo=1;S.dp=0;S.tm=0;S.fuel=100;S.shake=0;S.msg=[];S.lap=0;S.lastA=null;S.gate=false;S.eggs={};try{if(HUNT.open()&&HUNT.mine('audi')&&HUNT.next()>0)huntSay(S,'TIP: DRIVE ONCE AROUND THE GLOWING TREE.','#ffd23f',8);}catch(_){}/*keyeasy*/
     S.chris={x:3*AU_T,y:24.5*AU_T,d:1};for(let i=0;i<30;i++)S.coins.push(auRand());for(let i=0;i<5;i++)S.cans.push(auRand());
     huntSay(S,'THREE LAPS ROUND THE TREE OF LIGHT,','#9fd0ff',5);huntSay(S,'THEN THE CORNER WHERE THE WORLD ENDS.','#9fd0ff',5);},
   key(S,k){},
@@ -13634,7 +13636,7 @@ const AUDI={init(S){S.car={x:7*AU_T,y:30.5*AU_T,a:-Math.PI/2,vx:0,vy:0,st:0,dt:0
     /* the riddle: laps round the tree block, counted on the ring of roads around it */
     const tx=Math.floor(c.x/AU_T),ty=Math.floor(c.y/AU_T);const ring=tx>=12&&tx<=19&&ty>=12&&ty<=19&&!(tx>=14&&tx<=17&&ty>=14&&ty<=17);
     if(ring&&!S.gate){const a=Math.atan2(c.y-AU_TREE.y,c.x-AU_TREE.x);if(S.lastA!==null){let d=a-S.lastA;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;S.lap+=d;}S.lastA=a;
-      const n=Math.floor(Math.abs(S.lap)/(Math.PI*2));if(n>(S.lapN||0)){S.lapN=n;sfx.coin();huntSay(S,n<3?'THE TREE GLOWS... '+n+'/3':'SOMETHING OPENED, FAR AWAY...',n<3?'#ffd23f':'#ff8fd8',2.5);if(n>=3)S.gate=true;}}
+      const n=Math.floor(Math.abs(S.lap)/(Math.PI*2));if(n>(S.lapN||0)){S.lapN=n;sfx.coin();huntSay(S,'SOMETHING OPENED! DRIVE TO THE GOLD GATE, TOP RIGHT.','#ff8fd8',6);S.gate=true;/*keyeasy: one lap is enough, and it says where to go*/}}
     else if(!ring){S.lastA=null;if(!S.gate&&S.lap!==0){S.lap=0;S.lapN=0;}}
     if(S.gate&&!S.won&&tx>=AU_N+1)huntReach(S,'audi');
     /* Easter eggs */
@@ -13675,7 +13677,7 @@ const AUDI={init(S){S.car={x:7*AU_T,y:30.5*AU_T,a:-Math.PI/2,vx:0,vy:0,st:0,dt:0
     if(S.won===1){cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(0,96,W,48);txt('KEY 1 FOUND!',W/2,122,(t*6|0)%2?'#ffd23f':'#fff',16);txt('THE FIRST OF THREE',W/2,138,'#9fd0ff',8);}
     cx.restore();
     cx.fillStyle='#222';cx.fillRect(W-110,8,50,6);cx.fillStyle=S.fuel>25?'#7aff8a':'#ff3b30';cx.fillRect(W-110,8,S.fuel/2,6);txt('FUEL',W-114,14,'#aaa',8,'right');
-    txt('x'+S.combo,W-50,14,S.combo>1?'#7fe3ff':'#888',8,'left');if(HUNT.has(1))txt('⚿',W-14,14,'#ffd23f',8,'left');
+    txt('x'+S.combo,W-50,14,S.combo>1?'#7fe3ff':'#888',8,'left');if(HUNT.count()>0)txt('⚿',W-14,14,'#ffd23f',8,'left');
     if(S.dp>1)txt('+'+Math.round(S.dp),W/2,40,'#7fe3ff',8);S.msg.forEach((m,i)=>txt(m.t,W/2,64+i*12,m.c,8));}};
 
 /* ---------- CHRIS'S JOG: run the trails before dark. Trail markers, water bottles, Easter eggs, and Key 1 at the cairn ---------- */
@@ -13694,7 +13696,7 @@ const jgAt=(x,y)=>x<0||y<0||x>=JG_N||y>=JG_N?1:JG.M[y*JG_N+x];
 const jgSolid=(px,py)=>{const v=jgAt(Math.floor(px/JG_T),Math.floor(py/JG_T));return v===1||v===3;};
 const jgSpot=()=>{const p=JG.spots[Math.random()*JG.spots.length|0];return {x:(p[0]+.5)*JG_T,y:(p[1]+.5)*JG_T};};
 const CAIRN={x:20.5*JG_T,y:4.5*JG_T},STONE={x:11.5*JG_T,y:8.6*JG_T},AUDI_P={x:17.5*JG_T,y:36.5*JG_T},PIN={x:33.5*JG_T,y:6.5*JG_T},NISSE={x:6.5*JG_T,y:31.5*JG_T};
-const JOG={init(S){S.p={x:21*JG_T,y:37*JG_T,dx:0,dy:-1,st:100};S.tm=0;S.day=150;S.msg=[];S.eggs={};S.carry=false;S.marks=[];S.bot=[];S.cairn=0;
+const JOG={init(S){S.p={x:21*JG_T,y:37*JG_T,dx:0,dy:-1,st:100};S.tm=0;S.day=150;S.msg=[];S.eggs={};S.carry=false;S.marks=[];S.bot=[];S.cairn=0;try{if(HUNT.open()&&HUNT.mine('jog')&&HUNT.next()>0)huntSay(S,'TIP: FIND THE WHITE STONE. CARRY IT TO THE CAIRN ON THE HILL.','#ffd23f',8);}catch(_){}/*keyeasy*/
     for(let i=0;i<22;i++)S.marks.push(jgSpot());for(let i=0;i<4;i++)S.bot.push(jgSpot());
     huntSay(S,'A STONE FROM THE WATER’S EDGE,','#9fd0ff',5);huntSay(S,'CARRIED TO THE CAIRN ON THE TOP.','#9fd0ff',5);},
   key(S,k){},
@@ -13707,7 +13709,7 @@ const JOG={init(S){S.p={x:21*JG_T,y:37*JG_T,dx:0,dy:-1,st:100};S.tm=0;S.day=150;
     p.run=m?(p.run||0)+dt*(sprint?14:9):0;
     for(const k of S.marks)if(Math.hypot(k.x-p.x,k.y-p.y)<7){S.score+=10;Object.assign(k,jgSpot());sfx.brick();}
     for(const k of S.bot)if(Math.hypot(k.x-p.x,k.y-p.y)<7){p.st=100;S.day=Math.min(150,S.day+12);Object.assign(k,jgSpot());sfx.eat();huntSay(S,'WATER! +12 S OF DAYLIGHT','#7fe3ff',1.4);}
-    if(!S.carry&&!S.won&&Math.hypot(STONE.x-p.x,STONE.y-p.y)<8){S.carry=true;sfx.coin();huntSay(S,'A SMOOTH WHITE STONE.','#fff',3);}
+    if(!S.carry&&!S.won&&Math.hypot(STONE.x-p.x,STONE.y-p.y)<14){S.carry=true;sfx.coin();huntSay(S,'A SMOOTH WHITE STONE.','#fff',3);}
     if(Math.hypot(CAIRN.x-p.x,CAIRN.y-p.y)<18){if(S.carry&&!S.won){S.carry=false;S.cairn=1;huntReach(S,'jog');}else if(!S.eggs.top){S.eggs.top=1;S.score+=50;huntSay(S,'THE TOP! THE CAIRN WANTS SOMETHING.','#9fd0ff',3);}}
     const egg=(k,pt,lines,pts)=>{if(!S.eggs[k]&&Math.hypot(pt.x-p.x,pt.y-p.y)<12){S.eggs[k]=1;S.score+=pts;lines.forEach(l=>huntSay(S,l[0],l[1],3));sfx.coin();}};
     egg('audi',AUDI_P,[['MARTIN’S AUDI. GOLD RIMS, EVEN HERE.','#f2c23a'],['EASTER EGG +50','#fff']],50);
@@ -13734,7 +13736,7 @@ const JOG={init(S){S.p={x:21*JG_T,y:37*JG_T,dx:0,dy:-1,st:100};S.tm=0;S.day=150;
     if(S.won===1){cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(0,96,W,48);txt('KEY 1 FOUND!',W/2,122,(t*6|0)%2?'#ffd23f':'#fff',16);txt('THE FIRST OF THREE',W/2,138,'#9fd0ff',8);}
     cx.restore();
     cx.fillStyle='#222';cx.fillRect(W-110,8,50,6);cx.fillStyle='#ffd23f';cx.fillRect(W-110,8,S.day/3,6);txt('DAY',W-114,14,'#aaa',8,'right');
-    cx.fillStyle='#222';cx.fillRect(W-54,8,30,6);cx.fillStyle='#7fe3ff';cx.fillRect(W-54,8,p.st*.3,6);if(HUNT.has(1))txt('⚿',W-14,14,'#ffd23f',8,'left');
+    cx.fillStyle='#222';cx.fillRect(W-54,8,30,6);cx.fillStyle='#7fe3ff';cx.fillRect(W-54,8,p.st*.3,6);if(HUNT.count()>0)txt('⚿',W-14,14,'#ffd23f',8,'left');
     S.msg.forEach((m,i)=>txt(m.t,W/2,64+i*12,m.c,8));}};
 const GAMES={snake:SNAKE,breakout:BRK,sauron:SAU,audi:AUDI,jog:JOG};
 /* ---------- the cabinet ---------- */
@@ -13752,7 +13754,7 @@ function render(t){cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   if(A.g==='snake'){for(let i=0;i<6;i++){cx.fillStyle=i?'#3ad04a':'#9aff6a';cx.fillRect(40-i*9,110,8,8);}}
   if(A.g==='audi'){hdraw('martin',22,90,44);cx.fillStyle='#1f3fb8';cx.fillRect(262,104,30,14);cx.fillStyle='#f2c23a';for(const wx of [266,284])for(const wy of [101,118])cx.fillRect(wx,wy,5,3);}
   if(A.g==='jog'){hdraw('chris',22,90,44);cx.fillStyle='#8a8a90';cx.fillRect(266,116,26,8);cx.fillRect(270,108,18,8);cx.fillRect(274,100,10,8);}
-  if((A.g==='audi'||A.g==='jog')&&A.mode==='attract')txt(HUNT.has(1)?'\u26bf KEY 1 FOUND':'SOMETHING IS HIDDEN IN HERE',W/2,214,HUNT.has(1)?'#ffd23f':'#9fd0ff',8);
+  if((A.g==='audi'||A.g==='jog')&&A.mode==='attract')txt(HUNT.count()>0&&HUNT.next()<=0?'\u26bf '+HUNT.count()+' OF 3 KEYS':'SOMETHING IS HIDDEN IN HERE',W/2,214,HUNT.count()>0&&HUNT.next()<=0?'#ffd23f':'#9fd0ff',8);
   if(A.g==='breakout'){const cs=['#e8202a','#ffd23f','#3ad04a'];for(let i=0;i<3;i++){cx.fillStyle=cs[i];cx.fillRect(268,90+i*12,28,9);}}
   txt('CREDITS '+A.credits,W/2,170,'#fff',8);
   if(A.credits>0)txt('PRESS SPACE TO START',W/2,196,(t*2|0)%2?'#ffe36e':'#fff',10);else txt('INSERT COIN · ENTER / C · 5 KR',W/2,196,(t*2|0)%2?'#ff3b6b':'#fff',9);
@@ -22344,13 +22346,47 @@ function gone(){if(mesh){try{scene.remove(mesh);}catch(e){}mesh=null;}}
 const near=()=>{const s=spot();return Math.hypot(P.x-s.x,P.z-s.z)<2.4&&Math.abs(P.y-s.y)<2.5;};
 const me={kind:'jetgift',label(){return 'A present under the tree, for you · <b>G</b> to open';},
   act(){if(J.took)return;try{give('jetpack',1);}catch(e){J.err=String(e);return;}J.took=true;lw(KEY,'1');gone();
-    try{toast('A jetpack! Put it in your hotbar and press X to fly. It runs out of fuel, so land before it does.');}catch(e){}X()&&X().showHint(null);}};
+    try{toast('A jetpack! Put it in your hotbar and press X to fly. It never runs out of fuel.');}catch(e){}X()&&X().showHint(null);}};
 J.state=()=>({took:J.took,day:W.__DAY|0,mesh:!!mesh,err:J.err,spot:spot(),near:near(),py:P.y});
 setInterval(()=>{try{if(typeof started==='undefined'||!started)return;const day=W.__DAY|0;if(day<3||J.took){if(mesh)gone();if(X()&&X().hint===me)X().showHint(null);return;}
   build();const xx=X();if(!xx||!xx.free)return;
   if(near()&&xx.free()&&!(W.__THRESH&&W.__THRESH.on)&&!P.driving){if(xx.hint!==me&&!xx.hint)xx.showHint(me);}else if(xx.hint===me)xx.showHint(null);}catch(e){J.err=String(e&&e.stack||e);}},250);
 })();}catch(e){console.warn('jetgift',e);}
 /* /jetgift */
+/* keyplinth */
+/* keyplinth (2 Dec 2026): the plinth for the three hunt keys, by the tree on the square. G places the keys you own (saved per player).
+   All three placed + day 24 = one-off reward: Nice List +20 (which nudges Julestemning too) and "Christmas is saved". Nothing per frame: a 250 ms check near the tree. */
+try{(()=>{const W=window;const KEY='kv-sq-plinth-v1';
+const ld=()=>{try{return Object.assign({placed:0,paid:0},JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){return {placed:0,paid:0};}};
+const sv=s=>{try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}};
+const PL=W.__KEYPLINTH={err:null,S:ld()};
+const X=()=>W.__BOWLX;
+const tp=()=>{try{const t=W.__TREEPOS;if(t)return {x:t[0],z:t[1]};}catch(e){}return {x:-0.5,z:15};};
+let g=null,keys=[];
+function spot(){const t=tp();const a=-.9,r=3.4;const x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;return {x,z,y:Hm(x,z)};}
+function build(){if(g)return;try{const s=spot();g=new THREE.Group();
+  const stone=new THREE.MeshLambertMaterial({color:0x8a8d94}),dark=new THREE.MeshLambertMaterial({color:0x4a4c52});
+  const b=new THREE.Mesh(new THREE.BoxGeometry(1.5,.5,1.5),stone);b.position.y=.25;g.add(b);
+  const c=new THREE.Mesh(new THREE.BoxGeometry(1.0,.7,1.0),stone);c.position.y=.85;g.add(c);
+  const t=new THREE.Mesh(new THREE.BoxGeometry(1.3,.14,1.3),dark);t.position.y=1.27;g.add(t);
+  const gold=new THREE.MeshLambertMaterial({color:0xf2c23a,emissive:0x3a2800});
+  for(let i=0;i<3;i++){const sl=new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.5),dark);sl.position.set(-.35+i*.35,1.36,0);g.add(sl);
+    const k=new THREE.Mesh(new THREE.BoxGeometry(.1,.4,.1),gold);k.position.set(-.35+i*.35,1.55,0);k.visible=false;g.add(k);keys.push(k);}
+  g.position.set(s.x,s.y,s.z);scene.add(g);}catch(e){PL.err=String(e&&e.stack||e);}}
+function show(){for(let i=0;i<3;i++)if(keys[i])keys[i].visible=i<PL.S.placed;}
+const near=()=>{const s=spot();return Math.hypot(P.x-s.x,P.z-s.z)<2.6&&Math.abs(P.y-s.y)<2.5;};
+const have=()=>{try{return W.__HUNT?W.__HUNT.count():0;}catch(e){return 0;}};
+function pay(){if(PL.S.paid||PL.S.placed<3||(W.__DAY|0)<24)return;PL.S.paid=1;sv(PL.S);
+  try{const NL=W.__NICELIST;if(NL&&NL.rules){if(!NL.rules.plinth)NL.rules.plinth={p:20,cap:20,hookOnly:1,r:o=>o.r||'Saved Christmas'};NL.award('plinth',{r:'Saved Christmas with the three keys'});}}catch(e){PL.err=String(e);}
+  try{toast('🔑 CHRISTMAS IS SAVED! All three keys are in the plinth. Nice List +20.');}catch(e){}}
+const me={kind:'keyplinth',label(){const h=have(),p=PL.S.placed;return h>p?'The plinth · <b>G</b> to place your keys ('+h+' of 3)':(p>=3?'The plinth · all three keys are in':'The plinth · '+p+' of 3 keys placed. The rest will turn up.');},
+  act(){const h=have();if(h>PL.S.placed){PL.S.placed=h;sv(PL.S);show();try{toast(h>=3?((W.__DAY|0)>=24?'ALL THREE KEYS ARE IN!':'ALL THREE KEYS ARE IN. It waits for Christmas Eve.'):h+' of 3 keys placed.');}catch(e){}pay();}}};
+PL.state=()=>({S:PL.S,have:have(),err:PL.err});
+setInterval(()=>{try{if(typeof started==='undefined'||!started)return;const day=W.__DAY|0;if(day<3){if(g)g.visible=false;return;}build();if(g){g.visible=true;show();}pay();
+  const xx=X();if(!xx||!xx.free)return;
+  if(near()&&xx.free()&&!P.driving&&!(W.__THRESH&&W.__THRESH.on)){if(!xx.hint)xx.showHint(me);}else if(xx.hint===me)xx.showHint(null);}catch(e){PL.err=String(e&&e.stack||e);}},250);
+})();}catch(e){console.warn('keyplinth',e);}
+/* /keyplinth */
 /* interiors_builder */
 /* interiors_builder (job interiors2): the interiors interactions (interiors_act, beds_save) for the houses Marius BUILT, read-only.
    WHERE THE PIECES COME FROM (nothing here ever writes to WEDIT / LOT / the saved builder edits):
@@ -38540,7 +38576,7 @@ function grsPlace(sp){if(P.driving&&typeof exitCar==='function')try{exitCar();}c
 GRS.deathOk=()=>{try{if(!GRS.on||grsBusy())return false;const H=window.__HEALTH;const src=H&&H.src||'other';if(src==='witch'||src==='eye'||src==='hollow'||src==='poison')return false;return true;}catch(e){return false;}};
 {const prev=window.__LFRESPAWN;
  window.__LFRESPAWN=function(){try{const r=prev&&prev.apply(this,arguments);if(r)return r;}catch(e){}
-  try{if(!GRS.deathOk())return null;const sp=GRS.spot('hospital');if(!sp)return null;const fee=GRS.fee(GRS.fees.hospital);GRS.last={kind:'hospital',fee,t:Date.now(),spot:[sp.x,sp.z]};
+  try{if(!GRS.deathOk())return null;const sp=GRS.spot('hospital');if(!sp)return null;const fee=GRS.fee((window.__RIVICE&&window.__RIVICE.diedAt&&Date.now()-window.__RIVICE.diedAt<10000)?100:GRS.fees.hospital);/*icefix: falling through the ice costs 100 kr*/GRS.last={kind:'hospital',fee,t:Date.now(),spot:[sp.x,sp.z]};
     try{if(window.__POLICE){window.__POLICE.done();}}catch(e){}
     setTimeout(()=>{grsFade('KVINESDAL LEGESENTER','You wake up in a hospital bed. '+(fee?'The bill: '+fee+' kr.':'Luckily, no money to take.'),1900);},30);
     return [sp.x,sp.z];}catch(e){if(!GRS.err){GRS.err=String(e&&e.stack||e);console.warn('respawn',e);}return null;}};}
@@ -39180,7 +39216,7 @@ function ui(){if(UI)return UI;const st=document.createElement('style');st.textCo
   document.head.appendChild(st);const mk=id=>{const e=document.createElement('div');e.id=id;document.body.appendChild(e);return e;};UI={frost:mk('riceFrost'),tint:mk('riceTint'),count:mk('riceCount'),hint:mk('riceHint'),k:-1,txt:'',hot:false,hintOn:false};return UI;}
 /* ---------- swimming + falling in ---------- */
 const SW={in:false,climbT:0,pvx:0,pvz:0,pvOk:false,bail:0,hint:null,edge:null,sink:0};
-const FA=RI.fa;const FREEZE=10;
+const FA=RI.fa;const FREEZE=15;/*icefix: 15 s*/
 const isSafe=()=>{try{return (typeof INV!=='undefined'&&INV.mode==='creative')||(typeof filmMode!=='undefined'&&filmMode);}catch(e){return false;}};
 function enterWater(why){if(SW.in)return;SW.in=true;RI.sw=1;SW.climbT=0;
   if(!FA.active){FA.active=true;FA.t=0;FA.why=why||'walk';RI.falls++;splashSfx(1);noiseHit(900,2400,.5,.2,'bandpass');
@@ -39194,7 +39230,7 @@ function leaveWater(reason){if(!SW.in)return;RI.hist.push({r:reason,t:+FA.t.toFi
 RI.fallIn=()=>{const s=surfAt(P.x,P.z);P.y=s-1.2;P.vy=0;enterWater('dev');};
 function floorOk(x,z){const ix=Math.floor(x),iz=Math.floor(z);if(DECK.get(ix+','+iz)!==undefined)return false;const w=waterCol(ix,iz);if(!w){let b=null;try{b=buildingAt(x,z);}catch(e){}return b?false:1;}const v=val(x,z);return v>=.58?2:false;}
 function findEdge(){const fw=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-input.z,sd=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+input.x;const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let dirx=-sy*fw+cy*sd,dirz=-cy*fw-sy*sd;const ml=Math.hypot(dirx,dirz);const wantMove=ml>.2;if(wantMove){dirx/=ml;dirz/=ml;}let best=null,bs=-1e9;
-  for(let r=.7;r<=1.55;r+=.4)for(let a=0;a<16;a++){const an=a/16*6.2832,cx=Math.cos(an),cz=Math.sin(an),x=P.x+cx*r,z=P.z+cz*r;const k=floorOk(x,z);if(!k)continue;
+  for(let r=.7;r<=2.3;r+=.4)for(let a=0;a<16;a++){/*icefix: reach 2.3 m*/const an=a/16*6.2832,cx=Math.cos(an),cz=Math.sin(an),x=P.x+cx*r,z=P.z+cz*r;const k=floorOk(x,z);if(!k)continue;
     const sc=-r*1.5+(wantMove?.9*(cx*dirx+cz*dirz):0);if(sc>bs){bs=sc;best={x,z,cx,cz,r,k};}}
   return best;}
 function climbOut(e){const dx=e.x+e.cx*.55,dz=e.z+e.cz*.55;let tx=e.x,tz=e.z;if(floorOk(dx,dz)){tx=dx;tz=dz;}
@@ -43970,8 +44006,9 @@ const LA=[2.15,2.15,-2.15,-2.15],LB=[.6,-.6,.65,-.65];
 function put(c,i){dummy2.position.set(c.x,c.y,c.z);dummy2.rotation.set(0,c.yaw,0);dummy2.updateMatrix();trafficMesh.setMatrixAt(i,dummy2.matrix);
   const s=Math.sin(c.yaw),co=Math.cos(c.yaw),fx=-s,fz=-co,rx=co,rz=-s;const off=c.lt>=1||c.y<-900;const blink=(((T.t*3.2)|0)&1)===1;const ind=c.indT>0?c.indK:c.ind;
   for(let k=0;k<4;k++){const o=(i*4+k)*3;LP[o]=c.x+fx*LA[k]+rx*LB[k];LP[o+1]=c.y+.85;LP[o+2]=c.z+fz*LA[k]+rz*LB[k];
+    IP[o]=LP[o];IP[o+1]=LP[o+1]+.05;IP[o+2]=LP[o+2];IC[o]=0;IC[o+1]=0;IC[o+2]=0;
     if(off){LC[o]=0;LC[o+1]=0;LC[o+2]=0;continue;}
-    if(ind!==0&&blink&&((ind>0)===(LB[k]>0))){LC[o]=2;LC[o+1]=1;LC[o+2]=.05;continue;}
+    if(ind!==0&&blink&&((ind>0)===(LB[k]>0))){LC[o]=2;LC[o+1]=1;LC[o+2]=.05;IC[o]=1.6;IC[o+1]=.8;IC[o+2]=.0;continue;}
     if(k<2){LC[o]=1.4;LC[o+1]=1.3;LC[o+2]=1.1;}else if(c.brk){LC[o]=2.3;LC[o+1]=.12;LC[o+2]=.08;}else{LC[o]=1.1;LC[o+1]=.1;LC[o+2]=.07;}}
   T.dirty=true;}
 function hide(c,i,why){if(c.st>0&&why)lg(c,i,why);c.st=HID;c.r=null;c.y=-999;c.v=0;c.dest=null;c.lt=1;c.cat=-1;put(c,i);}
@@ -43981,7 +44018,7 @@ function enter(c,ri,ov,keep){const s=c.route[ri];c.ri=ri;c.s=s;const lk=s>>1;c.l
   if(ri<c.rn-1){const t=c.route[ri+1];const nd=arr(s);c.jstop=NDEG[nd]>=3?1:0;
     ptAt(r,c.dir>0?c.hi:c.lo,SC);const tx=UX*c.dir,tz=UZ*c.dir;const lk2=t>>1,d2=(t&1)?-1:1;ptAt(E[LR[lk2]],d2>0?L0[lk2]:L1[lk2],SC);const nx=UX*d2,nz=UZ*d2;
     const cr=tx*nz-tz*nx,dt_=tx*nx+tz*nz;const ang=Math.atan2(cr,dt_);const aa=Math.abs(ang);
-    if(lk2===lk){c.utn=1;c.vT=1.7;c.ind=0;}else{c.vT=aa<.25?c.vlim:Math.max(2.6,c.vlim*(1-Math.min(1,aa/1.5)*.8));c.ind=aa>.45?(ang>0?1:-1):0;}}
+    if(lk2===lk){c.utn=1;c.vT=1.7;c.ind=0;}else{c.vT=aa<.25?c.vlim:Math.max(2.6,c.vlim*(1-Math.min(1,aa/1.5)*.8));c.ind=aa>.3?(ang>0?1:-1):0;}}
   else{c.vT=0;}}
 /* a trip: plan from the car's current state to dst */
 function startTrip(c,s0,d0,dst,keepPos){if(!plan(c,s0,d0,dst))return false;
@@ -44037,7 +44074,7 @@ function drive(c,i,dt,near,dist){
   const pv=c.v;if(tgt<c.v){c.v=Math.max(tgt,c.v-DC*dt);}else c.v=Math.min(tgt,c.v+AC*dt);c.brk=(c.v<pv-.02&&tgt<pv-.4)||c.v<.2?1:0;
   if(c.indT>0)c.indT-=dt;
   /* indicators: before a turn, and when pulling in to park */
-  if(last&&c.cat!==CX)c.ind=rem<32?1:0;else if(!last)c.ind=(c.ind!==0&&distEnd>30)?0:c.ind; /* c.ind stays set from enter(); only shown near the end (below) */
+  if(last&&c.cat!==CX)c.ind=rem<45?1:0;else if(!last)c.ind=(c.ind!==0&&distEnd>50)?0:c.ind; /* c.ind stays set from enter(); only shown near the end (below) */
   c.d+=c.v*dir*dt;
   /* link end -> next link of the route */
   for(let g=0;g<4;g++){if(dir>0?c.d<=c.hi:c.d>=c.lo)break;if(c.ri>=c.rn-1){c.d=c.dir>0?c.hi:c.lo;break;}const ov=c.dir>0?c.d-c.hi:c.lo-c.d;const ik=c.ind;enter(c,c.ri+1,ov,false);if(ik!==0){c.indK=ik;c.indT=1.1;}if(c.dir!==dir)break;}
@@ -44052,7 +44089,7 @@ function drive(c,i,dt,near,dist){
   const yaw=Math.atan2(-UX*dir2,-UZ*dir2);let dy=yaw-c.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));c.yaw+=dy*Math.min(1,dt*(c.utn?3:6));
   if(((T.fr+i)&1)===0||c.y<-900)c.ty=gY(c.x,c.z);c.y+=(c.ty-c.y)*(c.y<-900?1:Math.min(1,dt*8));
   /* show the indicator only close to the turn */
-  if(c.st===DRIVE){const showInd=(!last&&c.ind!==0&&distEnd<28)||(last&&c.cat!==CX&&c.ind!==0);if(!showInd&&!(c.indT>0)){const keep=c.ind;c.ind=0;put(c,i);c.ind=keep;return;}}
+  if(c.st===DRIVE){const showInd=(!last&&c.ind!==0&&distEnd<48)||(last&&c.cat!==CX&&c.ind!==0);if(!showInd&&!(c.indT>0)){const keep=c.ind;c.ind=0;put(c,i);c.ind=keep;return;}}
   put(c,i);}
 /* ---------- per-frame ---------- */
 function reset(c,i){slot(c);if(c.st>0){c.st=HID;}c.r=null;c.y=-999;c.v=0;c.dest=null;c.lt=1;}
@@ -44073,7 +44110,7 @@ function step(dt,big){
     const near=dist<150;let dtc=dt;if(!near){c.acc+=dt;if((T.fr+i)%5!==0)continue;dtc=Math.min(.3,c.acc);c.acc=0;}
     if(c.st===PARK){c.dw-=dtc;if(c.lt<1){c.tl-=dtc;if(c.tl<=0){c.lt=1;put(c,i);}}if(c.dw<=0)depart(c,i);continue;}
     drive(c,i,dtc,near,dist);}
-  if(T.dirty){T.dirty=false;trafficMesh.needsUp=true;lightsGeo.attributes.position.needsUpdate=true;lightsGeo.attributes.color.needsUpdate=true;}
+  if(T.dirty){T.dirty=false;trafficMesh.needsUp=true;lightsGeo.attributes.position.needsUpdate=true;lightsGeo.attributes.color.needsUpdate=true;indGeo.attributes.position.needsUpdate=true;indGeo.attributes.color.needsUpdate=true;}
   const ms=performance.now()-t0;const C=T.cost;C.n++;C.sum+=ms;if(ms>C.max)C.max=ms;
   return true;}
 window.__TRIPSTEP=step;
