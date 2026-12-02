@@ -1395,7 +1395,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='02 Dec 2026 21:55';
+const VRAW='02 Dec 2026 22:38';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -33835,9 +33835,27 @@ const MOM={
    K('c2'),X(()=>{sThud();hap('bump');Q.shake=.3;}),
    QP('mash',{win:3.4,need:13,title:'THEY ARE LEANING TOWARD TOWN! Mash to push them back',ok:'Back where they were. Mostly. One of them winked.',no:'They leaned anyway. Very committed stones.'})],
   win:'A red ribbon for the finder, and {kr} kr tucked under the top stone.',
-  lose:'The cairn keeps your stone now. It keeps everyone\'s.'}
+  lose:'The cairn keeps your stone now. It keeps everyone\'s.'},
+ bowl:{name:'Bowlinghallen: the cable',kr:30,
+  cond:()=>{if((window.__DAY|0)<3||P.driving||P.fly)return 0;return Math.hypot(P.x-47,P.z+498)<22&&Math.abs(P.y-groundH(P.x,P.z))<4;},
+  stand:()=>null,
+  focus:c=>[c.px,c.py,c.pz],
+  shots:{b1:{on:'p',a:.3,r:[9,6],h:[1.6,2.4],ly:[1.6,2.2],fov:[54,46],av:1,dur:6},b2:{on:'p',a:Math.PI+.6,r:[5.2,4],h:[2.8,2.3],ly:1.6,fov:[54,48],av:1,dur:6},b3:{on:'p',a:-.4,r:[5,2.6],h:[1.2,.8],ly:1.2,roll:[0,.07],fov:[50,40],av:1,dur:6},b4:{on:'p',a:.9,r:[3.4,2.2],h:1.5,ly:1.5,fov:[48,40],av:1,dur:5}},
+  script:()=>[K('b1'),S('Bowlinghallen. Twelve lanes, a snack counter, and the only room downtown where it is allowed to be loud.',4.2),
+   X(()=>{sSiren();hap('bump');Q.shake=.18;}),S('Did you hear that click? That was the loudspeaker. It is pointing at you. "Enjoyment is monitored."',4.4),
+   K('b2'),S('Every lane light just dimmed together. Something is drinking the power out of this building. Flip the breaker!',3.6),
+   QP('ring',{win:2.2,title:'FLIP THE BREAKER as the ring closes',ok:'Click. Lights up. The building exhales.',no:'Wrong switch. You turned on the popcorn machine. Nobody asked for popcorn.'}),
+   K('b3'),X(()=>{sThud();hap('hit');Q.shake=.35;}),
+   QP('mash',{win:3.4,need:12,title:'THE FUSE BOX IS JUMPING! Mash to hold it shut',ok:'Shut. It is sulking, but it is shut.',no:'It burst open and sparked, then politely closed itself. Weird.'}),
+   X(()=>{try{const k='kv-mayor-thread',o=JSON.parse(localStorage.getItem(k)||'{}');o.bowlCable=o.bowlCable||Date.now();localStorage.setItem(k,JSON.stringify(o));}catch(_){}}),
+   S('There. Behind the box. A black cable as thick as your arm. It is warm. It is not on any plan.',4),
+   K('b4'),QP('hold',{win:4.2,need:1.6,title:'Hold still. Feel which way it hums.',ok:'Toward the town hall. It hums toward the town hall.',no:'You sneezed. It hummed toward the town hall anyway, offended.'}),
+   X(()=>{sSiren();hap('bump');Q.shake=.2;}),
+   QP('press',{win:1.6,title:'FEEDBACK! Cover your ears!',ok:'Ears saved. The loudspeaker whispers: "Smile."',no:'Ow. The loudspeaker whispers: "Smile." You smiled. Of course you smiled.'})],
+  win:'That cable leaves this hall and runs under the road toward the town hall, humming. Somebody is feeding it. Somebody is drinking. I found {kr} kr in the ball return. Tomorrow, listen at the church. Something goes quiet when the Mayor speaks.',
+  lose:'The lights came back. The hum did not stop. Ask me again next time we pass.'}
 };
-const ORDER=['ncc','trap','th','cairn'];
+const ORDER=['ncc','trap','th','cairn','bowl'];
 /* ---------- the overlay (built the first time a moment plays) ---------- */
 let UI=null;
 function ui(){if(UI)return UI;
@@ -33895,7 +33913,14 @@ function ptsFree(){if(!PT)return;try{scene.remove(PT.m);PT.g.dispose();PT.m.mate
 const V_=()=>new THREE.Vector3();let vD=null,vR=null;
 function applyCam(C,now){const sh=Q.shot,cx=Q.ctx;if(!sh)return;const u=ease(clamp(Q.shotT/(sh.dur||6),0,1));
   const onP=sh.on==='p',F=onP?[cx.px,cx.py,cx.pz]:cx.F;const ang=(onP?cx.angP:cx.angF)+lv(sh.a||0,u);const r=lv(sh.r,u);
-  let x=F[0]+Math.cos(ang)*r,z=F[2]+Math.sin(ang)*r,y=F[1]+lv(sh.h,u);const g=Math.min(groundH(x,z)+1.1,cx.py+2.2);if(y<g)y=g;
+  let x=F[0]+Math.cos(ang)*r,z=F[2]+Math.sin(ang)*r,y=F[1]+lv(sh.h,u);const g=Math.min(groundH(x,z)+1.3,cx.py+2.4);if(y<g)y=g;
+  /*qtecam: never film through a wall: march from the head to the lens and pull the camera in before the first solid block or outside building; then ease it so cuts are clean and drifts are smooth*/
+  try{const hx=F[0],hy=F[1]+1.5,hz=F[2];const dx=x-hx,dy=y-hy,dz=z-hz,len=Math.hypot(dx,dy,dz)||1;let pb=null;try{pb=buildingAt(hx,hz);}catch(_){}let free=len;
+    for(let s=.7;s<=len;s+=.35){const sx=hx+dx*s/len,sy=hy+dy*s/len,sz=hz+dz*s/len;let hit=false;try{hit=blockSolid(Math.floor(sx),Math.floor(sy),Math.floor(sz));}catch(_){}
+      if(!hit){try{const b=buildingAt(sx,sz);if(b&&b!==pb&&!b.gone&&sy<b.base+(b.ridgeH||b.eaveH||6))hit=true;}catch(_){}}
+      if(hit){free=Math.max(1.5,s-.8);break;}}
+    if(free<len){const k=free/len;x=hx+dx*k;y=hy+dy*k+.35*(1-k);z=hz+dz*k;}}catch(_){}
+  {const nw=now||performance.now();if(Q.camSnap||!Q.cp){Q.cp=[x,y,z];Q.camSnap=0;}else{const dt=Math.min(.1,(nw-(Q.cpT||nw))/1000),a=1-Math.exp(-dt*9);Q.cp[0]+=(x-Q.cp[0])*a;Q.cp[1]+=(y-Q.cp[1])*a;Q.cp[2]+=(z-Q.cp[2])*a;}Q.cpT=nw;x=Q.cp[0];y=Q.cp[1];z=Q.cp[2];}
   const t=now/1000,sk=Q.shake*.4+.012;x+=Math.sin(t*23.1)*sk;y+=Math.sin(t*19.7+1)*sk;z+=Math.sin(t*27.3+2)*sk;
   const L=sh.lk==='F'?cx.F:F;
   C.cam.position.set(x,y,z);C.cam.up.set(0,1,0);C.cam.lookAt(L[0],F[1]+lv(sh.ly==null?1.5:sh.ly,u),L[2]);if(sh.roll)C.cam.rotateZ(lv(sh.roll,u));
@@ -33904,7 +33929,7 @@ function applyCam(C,now){const sh=Q.shot,cx=Q.ctx;if(!sh)return;const u=ease(cla
   if(!vD){vD=V_();vR=V_();}C.cam.getWorldDirection(vD);vR.set(-vD.z,0,vD.x).normalize();
   const side=Q.q?-1.05:1.05,bob=Math.sin(t*2.3)*.08,pulse=Q.lineT<.4?1.8-Q.lineT*2:1.1;
   try{window.__LANTERNGUIDE&&__LANTERNGUIDE.cine&&__LANTERNGUIDE.cine(x+vD.x*4+vR.x*side*1.2,y+vD.y*4+vR.y*side*1.2-.45+bob,z+vD.z*4+vR.z*side*1.2,pulse,true);}catch(_){}}
-function setShot(n){const sh=Q.ctx.M.shots[n];if(!sh)return;Q.shot=sh;Q.shotT=0;try{thirdPerson=!!sh.av;}catch(_){}}
+function setShot(n){const sh=Q.ctx.M.shots[n];if(!sh)return;Q.shot=sh;Q.shotT=0;Q.camSnap=1;try{thirdPerson=!!sh.av;}catch(_){}}
 /* ---------- the prompt ---------- */
 const keyLabel=()=>(typeof TOUCH!=='undefined'&&TOUCH)?'TAP':(padOn()?'✕':'E');
 function openQ(o){const u=ui();Q.q={o,t:0,prog:0,res:null,end:0,fb:0,t1:0,pressed:false};hideLine();u.t.textContent=o.title;u.k.textContent=keyLabel();
@@ -39686,8 +39711,8 @@ addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();
   if(k==='backspace'&&MS.A&&!uiOpen()){MS.cancel('You gave up the job.');return;}
   if(k==='g'&&BD.mesh&&BD.spot&&hyp(P.x-BD.spot.x,P.z-BD.spot.z)<3.6&&!P.driving&&!busy()&&!uiOpen()&&!MS.A){e.stopImmediatePropagation();e.preventDefault();openBoard();}},true);
 /* ---------- phone calls ---------- */
-let callOn=null,callT=0,nextCall=performance.now()+110000+Math.random()*60000,hintOn=false;
-function nextCallSoon(){nextCall=performance.now()+70000+Math.random()*60000;}
+let callOn=null,callT=0,nextCall=performance.now()+600000+Math.random()*300000,hintOn=false;/*phonequiet: first job call after 10-15 min*/
+function nextCallSoon(){nextCall=performance.now()+420000+Math.random()*240000;}
 function ringUp(m){if(callOn||MS.A||!m||window.__RACE||(window.__RACES&&window.__RACES.mode))return;if(window.__STORYQUIET&&!window.__STORYQUIET(3000))return;/*playphone*//*coldfix1: not during a race*/const g=GV[m.giver]||{n:'Someone'};callOn=m;if(phoneCall(m,g))return;ring();UI.call.className='on';UI.call.innerHTML='<b></b><div></div><small>P (or click) = answer and take the job · ignore it to decline</small>';UI.call.querySelector('b').textContent='RING RING · '+g.n+' calls';UI.call.querySelector('div').textContent='"'+m.call+'"  ('+payFor(m)+' kr)';
   clearTimeout(callT);callT=setTimeout(hangup,14000);}
 function hangup(){callOn=null;UI.call.className='';}
@@ -39702,7 +39727,7 @@ MS.answer=answer;
 setInterval(()=>{const t0=performance.now();try{if(document.hidden||typeof started==='undefined'||!started)return;
   const s=boardSpot();const d=hyp(P.x-s.x,P.z-s.z);if(d<260&&!BD.mesh&&!busy())buildBoard();
   const near=!!BD.mesh&&d<3.6&&!P.driving&&!busy()&&!uiOpen()&&!bOpen&&!MS.A;if(near!==hintOn){hintOn=near;UI.hint.classList.toggle('on',near);if(near)UI.hint.innerHTML='<b>G</b> · JOBS BOARD (delivery, race, taxi, escape, odd jobs)';}
-  if(!MS.A&&!callOn&&performance.now()>nextCall&&!busy()&&!uiOpen()&&!P.fly&&!(window.__STORYQUIET&&!window.__STORYQUIET(3000))/*playphone*/){nextCall=performance.now()+120000+Math.random()*120000;const ok=MS.list.filter(m=>m.type!=='odd'||Math.random()<.6);ringUp((globalThis.__BAG?__BAG.n(ok):ok[(Math.random()*ok.length)|0]));}
+  if(!MS.A&&!callOn&&performance.now()>nextCall&&!busy()&&!uiOpen()&&!P.fly&&!(window.__STORYQUIET&&!window.__STORYQUIET(3000))/*playphone*/){nextCall=performance.now()+720000+Math.random()*480000;/*phonequiet: 12-20 min between job calls*/const ok=MS.list.filter(m=>m.type!=='odd'||Math.random()<.6);ringUp((globalThis.__BAG?__BAG.n(ok):ok[(Math.random()*ok.length)|0]));}
   }catch(e){if(!MS.err)MS.err=String(e&&e.stack||e);}
   const c=MS.cost;c.n++;const dd=performance.now()-t0;c.sum+=dd;if(dd>c.max)c.max=dd;},1000);
 /* ---------- the big map and minimap: goal, board and givers on the quest layer ---------- */
