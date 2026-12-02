@@ -1395,7 +1395,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='02 Dec 2026 16:19';
+const VRAW='02 Dec 2026 18:00';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -22266,7 +22266,7 @@ const say=t=>{try{toast(t);}catch(e){}};
 const beep=(f,d,ty,v,sl)=>{try{X().beep(f,d,ty,v,sl);}catch(e){}};
 /* ---- who may save where ---- */
 const NAMEOK=/hotel|hotell|pensjon|overnatt|herberge|vertshus|camping|hytte|\binn\b|lodge/i;
-function allowed(b){try{return !!(b&&(b.owner||b.k==='cabin'||NAMEOK.test(b.name||'')||(window.__PROPERTY&&window.__PROPERTY.owns&&window.__PROPERTY.owns(b))));}catch(e){return false;}}
+function allowed(b){try{if(b)return true;/*anybed: every bed saves*/return !!(b&&(b.owner||b.k==='cabin'||NAMEOK.test(b.name||'')||(window.__PROPERTY&&window.__PROPERTY.owns&&window.__PROPERTY.owns(b))));}catch(e){return false;}}
 function labelOf(b){if(!b)return 'a bed';if(b.label)return b.label;try{const pl=window.__PROPERTY&&window.__PROPERTY.label&&window.__PROPERTY.label(b);if(pl)return pl;}catch(e){}if(b.owner)return b.owner+"'s house";if(b.k==='cabin')return 'a cabin';return b.name||'a bed';}
 /* ---- the banner ---- */
 let banner=null,bannerT=0;
@@ -22449,7 +22449,7 @@ function sober(night){const D=drunk();if(!D||!(D.m>0))return;const was=D.m;D.set
 function wrapSleep(){if(IA.sleep.__bfw)return;const o=IA.sleep;const w=function(){if(passing()){say('You cannot sleep now.');return;}return o.apply(this,arguments);};w.__bfw=1;IA.sleep=w;}
 function wrapIAHint(){const xx=X(),h=xx&&xx.hint;if(!h||h.kind!=='ia'||h.__bfw)return;h.__bfw=1;const oa=h.act;h.act=function(){const tg=this.tg;if(tg&&tg.k==='bed'&&passing()){say('You cannot sleep now.');return;}return oa.apply(this,arguments);};}
 function bedSleep(s){if(passing()){say('You cannot sleep now.');return;}const s0=IA.stats.sleeps;IA.sleep(null);if(IA.stats.sleeps>s0){const B=window.__BEDS;
-    if(s.builder||s.chris||s.bowl){setTimeout(()=>{try{if(B&&B.save)B.save(s.chris?"Chris's bed, "+(window.__MFM||(s=>s))("Chris's house"):'a bed you built');/*martin_lines_03*/}catch(e){}},2400);}}}
+    if(true/*anybed*/){setTimeout(()=>{try{if(B&&B.save)B.save(s.chris?"Chris's bed, "+(window.__MFM||(s=>s))("Chris's house"):(s.builder?'a bed you built':(s.label||s.name||'a bed')));/*martin_lines_03*/}catch(e){}},2400);}}}
 function campSleep(){const D=drunk();if(!D||passing()){say('You cannot sleep now.');return;}let fee=0;try{if(Math.random()<.5&&MONEY.cash>=30){fee=30;MONEY.cash-=30;MONEY.save();}}catch(e){}
   const s0=IA.stats.sleeps;IA.sleep(null);if(IA.stats.sleeps>s0)setTimeout(()=>say(fee?"Rusty's sofa. The cat judged you. Sofa fee: 30 kr":"Rusty's sofa. The cat judged you. Nobody charged you."),2600);}
 /* ---- the new actions ---- */
@@ -75042,7 +75042,7 @@ function chime(){try{const x=W.__BOWLX;[[660,0],[880,150],[1320,320]].forEach(([
 function bedHere(){try{const B=W.__BEDS;if(!B||!B.save||typeof started==='undefined'||!started||P.driving||W.__BOSS_ON||(W.__HEALTH&&W.__HEALTH.dead)||(W.__THRESH&&W.__THRESH.on))return false;
   let label=null;const c=B.find&&B.find();if(c)label=c.who+"'s bed, "+(window.__MFM||(s=>s))("Chris's house");/*martin_lines_03*/
   if(!label){const t=W.__IA&&W.__IA.find&&W.__IA.find();if(t&&t.k==='bed'&&B.allowed(t.b))label=t.b.label||(t.b.owner?t.b.owner+"'s house":t.b.k==='cabin'?'a cabin':t.b.name||'a bed');}
-  if(!label){const s=W.__BF&&W.__BF.find&&W.__BF.find();if(s&&s.k==='bed'&&(s.builder||s.chris||s.bowl))label=s.chris?"Chris's bed, "+(window.__MFM||(s=>s))("Chris's house"):'a bed you built';}/*martin_lines_03*/
+  if(!label){const s=W.__BF&&W.__BF.find&&W.__BF.find();if(s&&s.k==='bed')label=s.chris?"Chris's bed, "+(window.__MFM||(s=>s))("Chris's house"):(s.builder?'a bed you built':(s.label||s.name||'a bed'));}/*martin_lines_03*/
   return !!(label&&B.save(label));}catch(e){return false;}}
 function download(name,text){const a=D.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=u;a.download=name;a.style.display='none';D.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u);},4000);}
 function doSave(){try{
