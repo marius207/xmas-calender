@@ -1,4 +1,29 @@
 <meta charset="utf-8">
+<script>/*skyhush*/
+/* THE HARD GATE (3 Dec, Marius: "make everyone but the north star shut up - ALL"). While it is on, only the sky's own audio nodes (marked __skyOK) reach the speakers:
+   every other node of every AudioContext goes through a per-context gain that is shut, every <audio>/<video> is muted (new ones as they start), and speechSynthesis says nothing.
+   This script runs before everything else, so no part of the game can get past it. Off = exactly as before. Driven by the sky temple (window.__SKYHUSH.set). */
+(function(){try{var W=window,H=W.__SKYHUSH={on:false,ctxs:[],media:[],log:[],blocked:0};
+var AN=W.AudioNode&&AudioNode.prototype,c0=AN&&AN.connect,d0=AN&&AN.disconnect;
+var isDest=function(d){return !!(d&&W.AudioDestinationNode&&d instanceof AudioDestinationNode);};
+function gateOf(ctx){if(!ctx.__hushG){var g=ctx.createGain();g.gain.value=H.on?0:1;ctx.__hushG=g;c0.call(g,ctx.destination);H.ctxs.push(ctx);}return ctx.__hushG;}
+if(AN){AN.connect=function(d){try{if(isDest(d)&&!this.__skyOK&&this!==d.context.__hushG&&!(W.OfflineAudioContext&&d.context instanceof OfflineAudioContext))arguments[0]=gateOf(d.context);}catch(e){}return c0.apply(this,arguments);};
+  AN.disconnect=function(d){try{if(isDest(d)&&!this.__skyOK&&d.context.__hushG)arguments[0]=d.context.__hushG;}catch(e){}return d0.apply(this,arguments);};}
+var HM=W.HTMLMediaElement&&HTMLMediaElement.prototype;
+var md=HM&&Object.getOwnPropertyDescriptor(HM,'muted'),mset=function(el,v){if(md&&md.set)md.set.call(el,v);else el.muted=v;};
+/* while shut, nothing in the game can switch a clip's sound back on: what it asks for is remembered and given afterwards */
+if(md&&md.set&&md.configurable)Object.defineProperty(HM,'muted',{configurable:true,enumerable:md.enumerable,get:function(){return md.get.call(this);},set:function(v){if(H.on&&this.__hushed){this.__was=!!v;md.set.call(this,true);return;}md.set.call(this,v);}});
+function shut(el){if(!el.__hushed){el.__was=el.muted;el.__hushed=1;if(H.media.indexOf(el)<0)H.media.push(el);}if(!el.muted)mset(el,true);}
+if(HM){var p0=HM.play;HM.play=function(){try{if(H.media.indexOf(this)<0)H.media.push(this);if(H.on){shut(this);H.blocked++;}}catch(e){}return p0.apply(this,arguments);};}
+if(W.speechSynthesis&&speechSynthesis.speak){var s0=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){if(H.on){H.blocked++;return;}return s0(u);};}
+function all(){var l=H.media.slice();try{var q=document.querySelectorAll('audio,video');for(var i=0;i<q.length;i++)if(l.indexOf(q[i])<0)l.push(q[i]);}catch(e){}return l;}
+function ramp(v){for(var i=0;i<H.ctxs.length;i++){var c=H.ctxs[i];try{c.__hushG.gain.cancelScheduledValues(c.currentTime);c.__hushG.gain.setTargetAtTime(v,c.currentTime,v?.35:.05);}catch(e){}}}
+H.set=function(on){on=!!on;if(on===H.on){if(on)all().forEach(shut);return;}H.on=on;ramp(on?0:1);
+  if(on){try{speechSynthesis&&speechSynthesis.cancel();}catch(e){}all().forEach(shut);}
+  else{all().forEach(function(el){if(el.__hushed){el.__hushed=0;/* a clip that was only started to be dropped does not carry on afterwards */try{if(!el.loop&&!el.paused&&el.__was===false)el.pause();}catch(e){}mset(el,!!el.__was);}});}};
+setInterval(function(){if(H.on)all().forEach(shut);},120);
+}catch(e){console.warn('skyhush',e);}})();
+</script>
 <script>/* godsandbox_boot */
 /* godsandbox_boot (job godsandbox): MUST stay the first script. If a god mode copy of the progress is waiting, it is put back here,
    before anything reads storage. Never touched or copied: kv-login, builder / world-edit data, kv-backup*, owner notes, other players' kv-p-* keys,
@@ -1400,7 +1425,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='03 Dec 2026 16:50';
+const VRAW='03 Dec 2026 17:38';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -1721,6 +1746,26 @@ fetch('data/online.json',{cache:'no-store'}).then(function(r){return r.ok?r.json
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>/*callchoice-early*/addEventListener('keydown',function(e){var C=window.__CALLCHOICE;if(C&&C.on&&C.key)C.key(e);},true);</script>
 <script>/*statuekey-early*/addEventListener('keydown',function(e){var S=window.__STATUES;if(S&&S.key)S.key(e);},true);</script>
+<script>/*wkclean*/
+/* Safari (WebKit) dithers canvas gradients in premultiplied colour: handed to WebGL, the faint edges come out as multicoloured speckles (lamp halos, clouds, glows).
+   Only there: when a canvas that used a gradient is uploaded as a texture, its faint pixels get the local colour back (alpha-weighted average), and the clean copy is uploaded instead. */
+(function(){try{var ua=navigator.userAgent;if(!/AppleWebKit/.test(ua)||/Chrome|Chromium|Edg|CriOS|Android/.test(ua))return;
+var C2=CanvasRenderingContext2D.prototype;['createRadialGradient','createLinearGradient'].forEach(function(k){var f=C2[k];C2[k]=function(){try{this.canvas.__grad=1;}catch(e){}return f.apply(this,arguments);};});
+var R=4;
+function clean(c){var w=c.width,h=c.height;if(!w||!h||w*h>1100000)return c;var x=c.getContext('2d');if(!x)return c;var im=x.getImageData(0,0,w,h),d=im.data,i,j,k,faint=0;
+  for(i=3;i<d.length;i+=4)if(d[i]>0&&d[i]<250){faint=1;break;}if(!faint)return c;
+  var W1=w+1,S=[new Float64Array(W1*(h+1)),new Float64Array(W1*(h+1)),new Float64Array(W1*(h+1)),new Float64Array(W1*(h+1))];
+  for(j=0;j<h;j++){var r0=0,r1=0,r2=0,r3=0;for(i=0;i<w;i++){k=(j*w+i)*4;var a=d[k+3];r0+=d[k]*a;r1+=d[k+1]*a;r2+=d[k+2]*a;r3+=a;var p=(j+1)*W1+i+1,q=j*W1+i+1;S[0][p]=S[0][q]+r0;S[1][p]=S[1][q]+r1;S[2][p]=S[2][q]+r2;S[3][p]=S[3][q]+r3;}}
+  var out=new Uint8ClampedArray(d);
+  for(j=0;j<h;j++)for(i=0;i<w;i++){k=(j*w+i)*4;if(d[k+3]>=250)continue;var x0=i-R<0?0:i-R,x1=i+R+1>w?w:i+R+1,y0=j-R<0?0:j-R,y1=j+R+1>h?h:j+R+1,A=y1*W1+x1,B=y0*W1+x1,Cc=y1*W1+x0,D=y0*W1+x0,sa=S[3][A]-S[3][B]-S[3][Cc]+S[3][D];
+    if(sa>0){out[k]=(S[0][A]-S[0][B]-S[0][Cc]+S[0][D])/sa;out[k+1]=(S[1][A]-S[1][B]-S[1][Cc]+S[1][D])/sa;out[k+2]=(S[2][A]-S[2][B]-S[2][Cc]+S[2][D])/sa;}}
+  return new ImageData(out,w,h);}
+window.__WKCLEAN={n:0,err:null};
+[window.WebGL2RenderingContext,window.WebGLRenderingContext].forEach(function(G){if(!G)return;['texImage2D','texSubImage2D'].forEach(function(k){var f=G.prototype[k];G.prototype[k]=function(){var a=arguments,last=a[a.length-1];
+  if(last&&last.__grad&&typeof HTMLCanvasElement!=='undefined'&&last instanceof HTMLCanvasElement){try{var c=clean(last);if(c!==last){a=Array.prototype.slice.call(a);a[a.length-1]=c;window.__WKCLEAN.n++;}}catch(e){window.__WKCLEAN.err=String(e);}}
+  return f.apply(this,a);};});});
+}catch(e){console.warn('wkclean',e);}})();
+</script>
 <script type="module">
 import * as THREE from 'three';
 /*overrides_01*/{const _f=window.fetch.bind(window),RX=/(?:^|\/)data\/(statues_pos2|chests|bonkers_spots|trail_finds_extra|trail_finds|nisse_hats|vardebooks)\.json(?:\?|$)/;
@@ -23469,7 +23514,7 @@ const liftMe={kind:'skylift',label:()=>'The light of the <b>Temple of the North 
 /* ---------------- short camera scenes: text only, once (seen saved at the START), skippable, hold → 4x, double tap → jumps ahead ---------------- */
 let cine=null;
 const V3=(a)=>new THREE.Vector3(a[0],a[1],a[2]);
-function endScene(){const c=cine;if(!c)return;cine=null;try{if(!c.ran&&W.__STAR)W.__STAR.cut();}catch(_){}T.revealing=false;T.scene=null;const C=W.__CINE;if(C){C.f=null;C.fogFar=C.fogNear=undefined;}
+function endScene(){const c=cine;if(!c)return;cine=null;try{const q=W.__CINE.cam;if(c.fov0&&q.fov!==c.fov0){q.fov=c.fov0;q.updateProjectionMatrix();}}catch(_){}try{if(!c.ran&&W.__STAR)W.__STAR.cut();}catch(_){}T.revealing=false;T.scene=null;const C=W.__CINE;if(C){C.f=null;C.fogFar=C.fogNear=undefined;}
   removeEventListener('keydown',c.kd,true);removeEventListener('keyup',c.ku,true);if(c.pd){removeEventListener('pointerdown',c.pd,true);removeEventListener('pointerup',c.pu,true);removeEventListener('pointercancel',c.pu,true);}c.ov.remove();document.body.classList.remove('cineOn','film');
   if(c.lantern)try{W.__LANTERNGUIDE.cineEnd();}catch(_){}try{c.end&&c.end();}catch(e){er(e);}try{W.__STAR&&c.name!=='reveal'&&W.__STAR.stop();}catch(_){}}
 try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('skytemple','scene',()=>!!cine);}catch(_){}
@@ -23480,7 +23525,7 @@ function play(name,shots,opts){const C=W.__CINE;if(!C||cine)return false;opts=op
   ov.innerHTML='<div class="fl" style="position:absolute;inset:0;background:#05040c;opacity:1"></div><div style="position:absolute;left:0;right:0;top:0;height:7%;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:7%;background:#000"></div><div class="ln" style="position:absolute;left:50%;bottom:10%;transform:translateX(-50%);width:min(86vw,760px);text-align:center;color:#ffe9a0;font-size:clamp(15px,2.2vw,22px);line-height:1.45;background:rgba(16,10,34,.82);border:3px solid #f2c23a;padding:12px 18px;opacity:0;transition:opacity .5s"></div><button type="button" style="position:absolute;right:16px;top:9%;pointer-events:auto;font:inherit;font-size:13px;color:#fff;background:rgba(16,10,34,.75);border:2px solid #8a86a8;padding:8px 12px;cursor:pointer">SKIP (Esc) · hold → to hurry</button>';
   document.body.appendChild(ov);document.body.classList.add('cineOn','film');
   const total=()=>shots.reduce((a,s)=>a+s.d,0),fl=ov.querySelector('.fl'),ln=ov.querySelector('.ln');
-  const c=cine={name,ov,ls:-1,lantern:!!opts.lantern,hold:!!opts.hold,born:performance.now(),escAt:0,down:new Set(),padHeld:false,touch:false,padFree:false,t:0,last:performance.now(),fast:false,tap:0,shot:-1,text:null,keep:[P.x,P.y,P.z],end:opts.end};
+  const c=cine={name,ov,fov0:C.cam.fov,ls:-1,lantern:!!opts.lantern,hold:!!opts.hold,born:performance.now(),escAt:0,down:new Set(),padHeld:false,touch:false,padFree:false,t:0,last:performance.now(),fast:false,tap:0,shot:-1,text:null,keep:[P.x,P.y,P.z],end:opts.end};
   const btn=ov.querySelector('button');
   if(c.hold){btn.style.display='none';btn.innerHTML='HOLD Esc (or ○) TO SKIP<div style="height:4px;margin-top:6px;background:#443f5c"><div style="height:4px;width:0;background:#ffd23f"></div></div>';btn.onpointerdown=e=>{e.stopPropagation();c.escAt=c.escAt||performance.now();};btn.onpointerup=btn.onpointerleave=()=>{c.escAt=0;};}
   else btn.onclick=e=>{e.stopPropagation();endScene();};
@@ -23509,6 +23554,7 @@ function play(name,shots,opts){const C=W.__CINE;if(!C||cine)return false;opts=op
     if(i!==c.shot){c.shot=i;if(s.on)try{s.on();}catch(x){er(x);}}
     if(s.orbit){const o=s.orbit,a=o.a0+(o.a1-o.a0)*e;tmp.set(o.c[0]+Math.sin(a)*o.r,o.y0+(o.y1-o.y0)*e,o.c[2]+Math.cos(a)*o.r);}else tmp.copy(V3(s.p[0])).lerp(V3(s.p[1]),e);
     tmp2.copy(V3(s.l[0])).lerp(V3(s.l[1]),e);C2.cam.position.copy(tmp);C2.cam.lookAt(tmp2);
+    {const f_=s.fov?s.fov[0]+(s.fov[1]-s.fov[0])*e:c.fov0;if(Math.abs(C2.cam.fov-f_)>.01){C2.cam.fov=f_;C2.cam.updateProjectionMatrix();}}
     const fade=s.fade||.8;fl.style.opacity=String(Math.max(0,1-lt/fade,1-(s.d-lt)/(fade*.7)));
     const txt=lt>(s.at===undefined?.8:s.at)&&lt<s.d-.4?s.text:null;if(txt!==c.text){c.text=txt;if(txt){ln.innerHTML='<div style="color:#ffd23f;font-size:.65em;letter-spacing:.25em">LYKTA</div>';const d=document.createElement('div');d.textContent=txt;ln.appendChild(d);ln.style.opacity='1';chime([880,1175],110,.03);}else ln.style.opacity='0';}
     if(opts.lantern){try{const L=W.__LANTERNGUIDE;if(L&&L.cine){const f=C2.cam.getWorldDirection(new THREE.Vector3()),r=new THREE.Vector3(-f.z,0,f.x).normalize();L.cine(C2.cam.position.x+f.x*3.2+r.x*1.45,C2.cam.position.y+f.y*3.2-.35+Math.sin(t*2.4)*.06,C2.cam.position.z+f.z*3.2+r.z*1.45,1.1,i!==c.ls);c.ls=i;}}catch(_){}}
@@ -23530,7 +23576,7 @@ function fxMake(){const low=weak(),f={g:new THREE.Group(),dis:[],low};f.g.userDa
   const pts=(n,size,opac)=>{const pos=new Float32Array(n*3),col=new Float32Array(n*3),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
     const m=new THREE.PointsMaterial(add({map:glowTex(),size,vertexColors:true,opacity:opac}));return keep(new THREE.Points(g,m));};
   const c=new THREE.Color(),rn=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);};
-  f.star=[cx,top+(T3?122:46),cz];
+  f.star=[cx,top+(T3?300:46),cz];/* the new temple: the light gathers into HER, high over the island */
   /* aurora streamers that will gather into the star */
   const NA=low?220:900;f.au=pts(NA,low?16:12,.9);f.auS=[];
   for(let i=0;i<NA;i++){const band=i%7,a=band*.9+rn(i,1)*.55,r=240+band*55+rn(i,2)*60,y=top+40+Math.sin(a*3+band)*60+rn(i,3)*90;f.auS.push([a,r,y,rn(i,4)*.45]);c.setHex([0x58ffb0,0x48d8ff,0xa878ff,0xff8ad8][(band+(i%3===0?1:0))%4]);f.au.geometry.attributes.color.array.set([c.r,c.g,c.b],i*3);}
@@ -23570,7 +23616,8 @@ function fxStep(t){const f=FX;if(!f)return;const low=f.low;
   /* 5.6: ignition, and the call */
   {const ig=smooth(5.2,6,t),calm=smooth(6,9,t),call=t>6&&t<13?Math.max(0,Math.sin((t-6)*2.4))*.35:0,fl=t>30.8?smooth(30.8,31.3,t)*(1-smooth(31.6,34,t)):0;
     const sz=ig*(260-calm*180)+call*90+fl*520;f.flare.scale.set(sz||.001,sz||.001,1);f.flare.material.opacity=Math.min(1,ig*(1-.6*smooth(14,20,t))+fl);const hz=ig*70+call*60+fl*220+Math.sin(t*3)*3;f.halo.scale.set(hz||.001,hz||.001,1);f.halo.material.opacity=.7*ig*(1-.7*smooth(15,22,t))+fl*.6;
-    f.flare.position.y=f.halo.position.y=f.star[1]+smooth(23,31,t)*8;
+    f.flare.position.y=f.halo.position.y=f.star[1]+(T3?0:smooth(23,31,t)*8);
+    if(T3){f.flare.material.opacity*=.3;f.halo.material.opacity*=.2;}/* her own light is enough */
     const sv=(W.__STAR&&W.__STAR.level)?W.__STAR.level():0;if(sv>.01&&ig>.01){f.flare.scale.multiplyScalar(1+.45*sv);f.halo.scale.multiplyScalar(1+.7*sv);f.flare.material.opacity=Math.min(1,f.flare.material.opacity+.45*sv);f.halo.material.opacity=Math.min(1,f.halo.material.opacity+.3*sv);}}
   /* 7-13: light draws the shape */
   {const n=f.O.length,head=smooth(6.8,12.6,t)*n,a=f.out.geometry.attributes.position.array;for(let i=0;i<n;i++){const o=f.O[i],k=Math.max(0,Math.min(1,(head-i)/12));
@@ -23595,7 +23642,7 @@ function fxStep(t){const f=FX;if(!f)return;const low=f.low;
   /* the colours warm up as the lights come on */
   setLit(smooth(15,24,t),smooth(16,27,t));
   /* 31-36: the shrine flares and the ring rolls out over the town */
-  {const k=Math.max(0,Math.min(1,(t-31.3)/4.6));for(let i=0;i<2;i++){const m=f.rings[i],r=18+(i?420:1500)*Math.pow(k,.75);m.scale.set(r,r,r);m.material.opacity=k>0&&k<1?(1-k)*(i?.8:.55):0;}}
+  {const k=Math.max(0,Math.min(1,(t-31.3)/4.6));for(let i=0;i<2;i++){const m=f.rings[i],r=18+(i?420:1500)*Math.pow(k,.75);m.scale.set(r,r,r);m.material.opacity=k>0&&k<1?(1-k)*(i?.8:.55)*(T3?.12:1):0;}}
   if(crown){crown.visible=t>30.8;const st=crown.userData.star;if(st){const sz=15+(t>30.8?(1-smooth(31.4,34,t))*90:0);st.scale.set(sz,sz,1);}}
   /* 36-40: the pillar of light reaches down */
   {const s=smooth(36,40,t),from=1-s;for(const m of pillar){const u0=m.userData.u0,u1=m.userData.u1,k=Math.max(0,Math.min(1,(u1-Math.max(u0,from))/(u1-u0))),n=m.geometry.index.count,c=Math.floor(k*n/72)*72;m.visible=c>0;m.geometry.setDrawRange(n-c,c);}
@@ -23644,6 +23691,18 @@ function revealRun(home){
     {d:5,fade:.5,p:[A(300,230,430),A(345,285,500)],l:[[cx,top-30,cz],[cx,top-90,cz]]},
     {d:6.5,fade:.6,p:[A(175,-70,355),A(150,-100,320)],l:[[cx,top-30,cz+R],[lift.x,ground+70,lift.z]]},
     {d:8.5,fade:.9,p:[e1,e2],l:[[hx,hy+.05,hz],[hx,hy+.4,hz]]}];
+  /* 3 Dec, Marius: just focus on her. After he is out of the door every view is taken from the ground beside him, looking UP at the star; only the lens moves, slowly. */
+  if(T3){const hers=[cx,top+300,cz],below=[cx,top+235,cz],eye=(s_,h,f)=>[hx+sp.ux*f+sp.uz*s_,sp.y+h,hz+sp.uz*f-sp.ux*s_];
+    const up=(d,fade,a,b,la,lb,f0,f1)=>({d,fade,p:[a,b],l:[la,lb],fov:[f0,f1]});
+    shots.splice(2,shots.length-2,
+      up(5.8,.6,eye(.6,1.0,2.2),eye(.5,1.05,2.6),hers,hers,66,52),
+      up(6.5,.7,eye(.5,1.05,2.6),eye(.2,1.1,3.2),hers,hers,44,32),
+      up(6,.5,eye(-.8,1.0,2.4),eye(-.5,1.05,2.8),hers,hers,28,24),
+      up(10,.6,eye(-1.2,1.2,2),eye(1.2,1.2,2.6),hers,below,30,44),
+      up(8,.5,eye(1.2,1.1,3),eye(.4,1.1,3.4),below,below,44,38),
+      up(5,.5,eye(.4,1.0,2.4),eye(.2,1.0,2.8),hers,hers,27,23),
+      up(6.5,.6,eye(-.6,1.1,2.2),eye(-.6,1.2,2.6),below,below,40,48),
+      up(8.5,.9,eye(0,1.1,2.4),eye(0,1.2,3.4),hers,hers,42,28));}
   const AT=[1.0,12,20.6,28.8,37.6,56.6],CUE=new Set();let nextLine=0;try{W.__STAR.preload('reveal');}catch(e){}
   const cue=(k,fn)=>{if(!CUE.has(k)){CUE.add(k);try{fn();}catch(e){er(e);}}};
   const say=i=>{try{W.__STAR.show('reveal',i);}catch(e){}};
@@ -23655,7 +23714,7 @@ function revealRun(home){
   T.revealing=false;if(!play('reveal',shots,{hold:true,fogFar:7000,fogNear:1800,end:()=>{clean();try{W.__STAR.stop();}catch(e){}
       const watched=!!(c0&&(c0.ran||c0.held));if(!watched&&T.tries<3){T.cutAt=performance.now();darkSet(0);return;}/* cut short: it will play again */
       RV.seen=1;js(RKEY,RV);darkSet(have()>S.placed?1:0);
-      setTimeout(()=>{try{ownToast('★ New on your map: the Temple of the North Star');sayBox(who()==='chris'?'The light stands on your own roof. Land up there and it will lift you.':'The light stands on Chris\'s roof. Land up there and it will lift you.');}catch(e){}},500);},
+      setTimeout(()=>{try{ownToast('★ New on your map: the Temple of the North Star');/* no spoken hint after the scene (Marius: nobody but her): the goal chip and the map say it */}catch(e){}},500);},
     tick:(t,i,lt)=>{const A_=W.__SKYAUDIO,C2=W.__CINE;
       fxStep(t-14);
       const WT=4.8,walking=t<WT+.4,w_=walking?walkAt(smooth(0,WT,t)*.5+Math.min(1,t/WT)*.5):null;if(w_){cine.keep=[w_.x,sp.y,w_.z];P.x=w_.x;P.y=sp.y;P.z=w_.z;}else cine.keep=[sp.x,sp.y,sp.z];
@@ -23715,7 +23774,7 @@ function beamMake(){const roof=9/BLEN;/* the first metres, where you stand: a sl
   for(const [r,col,op] of [[1,0xfff2c0,.26],[2.6,0xffc860,.11],[5,0xa070ff,.05]]){const m=beamTube(roof,1,r,col,op);G.add(m);pillar.push(m);}}
 /* ---- the ride ---- */
 const RIDE=W.__SKYRIDE={on:false,dir:1,s:0,v:0,ov:null,cf:null,camP:null,armedUp:true,armedDown:true,dwell:0,count:0};
-function rideStart(dir){if(RIDE.on||cine||P.driving)return false;RIDE.on=true;RIDE.dir=dir;RIDE.s=0;RIDE.v=2;RIDE.count++;RIDE.camP=null;
+function rideStart(dir){if(RIDE.on||cine||P.driving)return false;RIDE.on=true;RIDE.dir=dir;RIDE.s=0;RIDE.v=2;RIDE.count++;RIDE.camP=null;RIDE.fov=W.__CINE&&W.__CINE.cam.fov;
   try{if(W.__JET&&W.__JET.on)W.__JET.toggle();}catch(_){}P.glide=false;P.fly=false;
   const ov=RIDE.ov=document.createElement('div');ov.id='skyRide';ov.style.cssText='position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#fffdf2 0%,#ffe6a0 55%,#e8b85a 100%)';document.body.appendChild(ov);
   const C=W.__CINE;RIDE.cf=C2=>rideCam(C2);if(C&&!C.f)C.f=RIDE.cf;
@@ -23731,8 +23790,35 @@ RIDE.step=dt=>{if(!RIDE.on)return;try{const left=BLEN-RIDE.s;RIDE.v=Math.min(30,
     const h=P.y-lift.y,k=1-Math.max(0,Math.min(1,h/10));if(RIDE.ov)RIDE.ov.style.opacity=String(.45*k*Math.min(1,RIDE.dir>0?RIDE.s/2.2:1));
     if(RIDE.s>=BLEN-.05)rideEnd();}catch(e){er(e);rideEnd();}};
 RIDE.skip=rideEnd;
-function rideCam(C){const h=P.y-lift.y;
-  const side=Math.min(1,Math.max(0,h)/30),want=new THREE.Vector3(P.x+7*side,P.y+3.6,P.z+10);if(!RIDE.camP)RIDE.camP=want.clone();RIDE.camP.lerp(want,.12);C.cam.position.copy(RIDE.camP);C.cam.lookAt(P.x,P.y+.9,P.z-1.2*side);C.martin.visible=true;C.martin.position.set(P.x,P.y,P.z);}
+/* 3 Dec, Marius: no jagged following, never looking down. The camera hangs a little below and behind him and looks up past him at the island;
+   it is worked out directly from where he is (no easing per frame), so it is the same smooth line at 30 frames a second as at 120. */
+function rideCam(C){const u=RIDE.dir>0?RIDE.s/BLEN:1-RIDE.s/BLEN,h=Math.max(0,P.y-lift.y);
+  const out=smooth(0,45,h),near=smooth(.8,.93,u);
+  let y=P.y+(.9-4.4*out);y+=near*Math.max(0,top+2.2-y);
+  C.cam.position.set(P.x+3*out,y,P.z+9.5);C.cam.lookAt(P.x+.6*out,P.y+3.2+1.3*out-1.6*near,P.z-3);
+  if(C.cam.fov!==RIDE.fov&&RIDE.fov){C.cam.fov=RIDE.fov;C.cam.updateProjectionMatrix();}
+  C.martin.visible=true;C.martin.position.set(P.x,P.y,P.z);}
+/* when she speaks to him in the temple the view goes to her, slowly, and is given back when she has finished or he walks off.
+   It is laid over his own camera at the end of the frame (not a cut scene: nothing else in the game changes because of it). */
+const HER={on:false,k:0,last:0,quiet:0,from:null,t0:0,walked:false,still:0,px:0,pz:0,v:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3()};
+function herFrame(){const C=W.__CINE;if(!C||C.f||(!HER.on&&HER.k<=0)){HER.k=0;HER.on=false;return;}
+  const now=performance.now(),dt=Math.min(.1,(now-HER.last)/1000);HER.last=now;
+  HER.k=HER.on?Math.min(1,HER.k+dt/1.4):Math.max(0,HER.k-dt/1.4);
+  const e=HER.k*HER.k*(3-2*HER.k),T_=(now-HER.t0)/1000;
+  HER.a.copy(C.cam.position);C.cam.getWorldDirection(HER.b);HER.b.multiplyScalar(8).add(HER.a);
+  herCam([.07*Math.sin(T_*.16),1.14-.12*smooth(0,14,T_),-.8],HER.v);
+  C.cam.position.lerpVectors(HER.a,HER.v,e);HER.v.set(cx,HERY,cz-6);HER.b.lerp(HER.v,e);C.cam.lookAt(HER.b);C.cam.updateMatrixWorld();
+  if(e>.3){if(C.arm)C.arm.visible=false;if(C.martin)C.martin.visible=false;}}
+{const st=document.createElement('style');st.textContent='html body.skyher :is(#prompt,#toast,#tnRead,#hud,#hotbar,#crosshair,#bxHint,#bxHint *,#hudToast,#hudToast *){visibility:hidden!important}';document.head.appendChild(st);}
+{const f0=W.__ONF;W.__ONF=(dt,tm)=>{if(f0)f0(dt,tm);try{if(T3){herFrame();document.body.classList.toggle('skyher',HER.k>.05);}}catch(x){er(x);}};}
+T.herView=()=>+HER.k.toFixed(2);
+setInterval(()=>{try{if(!T.on||!T3)return;
+  const now=performance.now(),spk=!!(W.__STAR&&W.__STAR.speaking&&W.__STAR.speaking());if(spk)HER.quiet=now;
+  if(Math.hypot(P.x-HER.px,P.z-HER.pz)>.05)HER.still=now;HER.px=P.x;HER.pz=P.z;
+  const talking=now-HER.quiet<3500,here=Math.hypot(P.x-cx,P.z-(cz-6))<15&&P.y>top+16&&P.y<top+30&&!cine&&!RIDE.on&&!P.driving&&!(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'));
+  if(!talking)HER.walked=false;
+  if(HER.on){if(!here||!talking)HER.on=false;else if(Math.hypot(P.x-HER.from[0],P.z-HER.from[1])>2.5){HER.on=false;HER.walked=true;}}
+  else if(here&&spk&&(!HER.walked||now-HER.still>4000)){HER.on=true;HER.walked=false;HER.from=[P.x,P.z];if(HER.k<=0){HER.t0=now;HER.last=now;}}}catch(e){er(e);}},100);
 addEventListener('keydown',e=>{if(RIDE.on&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();rideEnd();}},true);
 /* step into it: a moment's stillness in the light starts the ride; you must step out again before it can start once more */
 setInterval(()=>{try{if(RIDE.on){RIDE.dwell=0;return;}if(typeof started==='undefined'||!started||!T.on||!RV.seen||cine||P.driving)return;
@@ -23803,10 +23889,12 @@ SH.pose=t=>{if(t===null){SH.posed=null;for(const q of SH.pool){q.on=false;q.o.vi
 /* the town counts as "under the sky's spell" from the moment a key is found until it is placed (and during the two scenes) */
 T.keyHeld=()=>T.on&&(have()>S.placed||!!GS.pend);
 /* nobody else may start talking: on the island, during the reveal and during the ride */
-T.silent=()=>!!(T.quiet&&T.quiet.on)||T.on&&(T.revealing||T.scene==='reveal'||(W.__SKYRIDE&&W.__SKYRIDE.on)||onIsland());
+T.silent=()=>!!(W.__SKYHUSH&&W.__SKYHUSH.on)||!!(T.quiet&&T.quiet.on)||T.on&&(T.revealing||T.scene==='reveal'||(W.__SKYRIDE&&W.__SKYRIDE.on)||onIsland());
 /* ---------------- the whole key-to-reveal sequence (and the relight): no HUD at all, and the world holds its tongue (Marius, 3 Dec) ----------------
    Left on screen: the game picture, the letterbox, the Star's words, and the "You found" card of the key itself. Calls, texts and toasts wait until it is over. */
-const QS={on:false,until:0,had:-1,toasts:[],calls:[],cards:[],island:false};W.__SKYQUIETUP=()=>QS.island;T.quiet=QS;T.testToast=t=>toast(t);
+const QS={on:false,until:0,had:-1,toasts:[],calls:[],cards:[],island:false};W.__SKYQUIETUP=()=>QS.island;
+/* no banner of any kind over a cut scene or the filling meter, god mode's red one included */
+{const st=document.createElement('style');st.textContent='html body.cineOn :is(#godBanner,#godBtn,#godPanel,#gmbox,#gmbtn,#gmnews,#filmHint),html body.film :is(#godBanner,#godBtn,#gmbox,#gmbtn,#gmnews,#filmHint),html body.skyquiet :is(#godBanner,#godBtn,#godPanel,#gmbox,#gmbtn,#gmnews,#filmHint),html body.skyjm #godBanner{display:none!important}';document.head.appendChild(st);}T.quiet=QS;T.testToast=t=>toast(t);
 {const st=document.createElement('style');st.textContent='body.skyquiet #filmHint{display:none!important}body.skyquiet *{visibility:hidden!important}body.skyquiet :is(.skykeep,#skyScene,#skyScene *,#starSub,#starSub *,#igBox,#igBox *,#igFlash){visibility:visible!important}';document.head.appendChild(st);}
 function quietCore(){const IG_=W.__ITEMGET;return !!(W.__ITEMGET_ON&&IG_&&IG_.cur&&/^hunt_key/.test(IG_.cur.id||''))||!!T.revealing||T.scene==='reveal'||T.scene==='relight'||String(T.scene||'').indexOf('story')===0||!!T.explaining||!!placing||DK.scene==='hold'||DK.scene==='relight';}
 /* at the temple and on the island the town is silent: calls, texts, pop-ups and toasts wait until you are down again */
@@ -23817,17 +23905,35 @@ function quietWraps(){try{const IG_=W.__ITEMGET;if(IG_&&IG_.show&&!IG_.show.__sk
   const ph=W.__PHONEUI;if(ph&&ph.call&&!ph.call.__skyq){const c0=ph.call,f=function(o){if(held()){if(QS.calls.length<6)QS.calls.push(['call',[o]]);return true;}return c0.apply(this,arguments);};f.__skyq=true;ph.call=f;}
   if(ph&&ph.sms&&!ph.sms.__skyq){const m0=ph.sms,f=function(){if(held()){if(QS.calls.length<6)QS.calls.push(['sms',[...arguments]]);return true;}return m0.apply(this,arguments);};f.__skyq=true;ph.sms=f;}}
 setInterval(()=>{try{if(typeof started==='undefined')return;quietWraps();const now=performance.now(),n=have();
-  if(QS.had<0){if(started)QS.had=n;}else if(n>QS.had){QS.had=n;QS.until=now+12000;}else QS.had=n;
+  if(QS.had<0){if(started)QS.had=n;}else if(n>QS.had){QS.had=n;QS.until=now+12000;if(T.on||unlocked())latchStart();}else QS.had=n;
   if(n>S.placed&&!T.on&&unlocked())activate();/* the key card pauses the game: switch the temple on here, so its music starts with the key */
   /* up at the temple (or in the dome round it, past the beam): the town holds its tongue */
   const isl_=!!(T.on&&RV.seen&&!(cine&&cine.name==='reveal')&&(onIsland()||(SH.inside&&shOn())));
   if(isl_!==QS.island){QS.island=isl_;if(!isl_&&!QS.on)release();}
   if(isl_){W.__WQUIET=now+1500;banish();}
+  /* the hard gate: from the key in his hand to the end of the reveal, in the beam, in every sky scene and all the time up there: her and the sky's music, nothing else */
+  hushGate(!!(latched(isl_,now)||quietCore()||RIDE.on||isl_||(T.on&&!RV.seen&&n>S.placed&&now<QS.until)));
   const core=quietCore();if(core&&!RV.seen)QS.until=Math.max(QS.until,now+6000);/* bridges the breath between the card and the scene */
   const on=core||(!RV.seen&&n>S.placed&&now<QS.until);
   if(on){if(cabMark)cabMark.visible=false;try{const cv_=W.__CINE&&W.__CINE.r.domElement;if(cv_&&!cv_.classList.contains('skykeep'))cv_.classList.add('skykeep');}catch(_){}}
   if(on===QS.on)return;QS.on=on;document.body.classList.toggle('skyquiet',on);
   if(!on&&!QS.island)release();}catch(e){er(e);}},60);
+let hushed_=false;
+/* 3 Dec, Marius: from the moment the key is picked up until he has been up and come down again, only her and the sky's music, the walk through town included.
+   Kept across a reload. Nobody is left in silence for ever: if he has not gone up within 10 minutes it lets go. */
+const LK='kv-sky-hush-v1',LATCH={v:null,down:0};try{LATCH.v=JSON.parse(localStorage.getItem(LK)||'null');}catch(_){}
+const latchSave=()=>{try{if(LATCH.v)localStorage.setItem(LK,JSON.stringify(LATCH.v));else localStorage.removeItem(LK);}catch(_){}};
+function latchStart(){LATCH.v={at:Date.now(),up:0};LATCH.down=0;latchSave();}
+function latched(up,now){const L=LATCH.v;if(!L)return false;
+  if(up){if(!L.up){L.up=1;latchSave();}LATCH.down=0;return true;}
+  const busy=!!(cine||RIDE.on||T.revealing||placing||T.explaining||quietCore());
+  if(L.up){if(busy)LATCH.down=0;else if(!LATCH.down)LATCH.down=now;else if(now-LATCH.down>3000){LATCH.v=null;latchSave();return false;}}
+  else if(!busy&&Date.now()-L.at>600000){LATCH.v=null;latchSave();return false;}
+  return true;}
+T.hushLatch=()=>LATCH.v;
+function hushGate(on){try{const H=W.__SKYHUSH;if(H)H.set(on);if(on!==hushed_){hushed_=on;document.body.classList.toggle('skyhush',on);}
+    if(on){/* whatever was waiting to be said is dropped, never played later */const S_=W.__SPEECH;if(S_){if(S_.q&&S_.q.length)for(const e of S_.q.slice())try{S_.cancel(e.id);}catch(_){}if(S_.cur&&S_.cancel)try{S_.cancel(S_.cur.id);}catch(_){}}}}catch(e){er(e);}}
+{const st=document.createElement('style');st.textContent='body.skyhush :is(#lgBubble,#lyLine,#lySub,#voLine,#voLineB,#witchLine,#eyeLine,#blSub,#tlLine,#qsSub,#phoneSub,#skySub,#radioSub,#tvSub,#mpaSub,#npcSay){display:none!important}';document.head.appendChild(st);}
 function release(){const t_=QS.toasts.splice(0),c_=QS.calls.splice(0),k_=QS.cards.splice(0);setTimeout(()=>{t_.forEach((x,i)=>setTimeout(()=>{try{toast(x);}catch(_){}},i*2600));},1800);
   c_.forEach((x,i)=>setTimeout(()=>{try{W.__PHONEUI[x[0]](...x[1]);}catch(_){}},9000+i*6000));k_.forEach((x,i)=>setTimeout(()=>{try{W.__ITEMGET.show(x);}catch(_){}},3000+i*500));}
 /* no witch, no monster, nothing hostile inside the dome, from any side or through any floor */
@@ -24002,7 +24108,7 @@ T.relight=relight;
 T.seen=()=>!!RV.seen;T.arrived=()=>{if(!GS.arrived&&RV.seen&&onIsland()&&!cine){see('arrived');}return !!GS.arrived;};T.heard=k=>seen('heard_'+k);T.hear=k=>see('heard_'+k);
 T.shrineLabel=()=>label();T.stepNow=()=>step();T.keysSeen=()=>keyParts.map(k=>k.map(o=>o.visible));
 /* hooks for the new Star (test flag only): turn the hall down round her, and put the old centre glow away */
-T.hallTint=(stone,flame)=>{if(stone===null){setLit(T.k===undefined?1:T.k,litNow);for(const f of flames)f.visible=true;return;}setLit(T.k===undefined?1:T.k,litNow);for(const k of['temple','shrine']){const m=MT[k];if(m){m.solid.color.multiplyScalar(stone);m.glow.color.multiplyScalar(flame);}}for(const f of flames)f.material.opacity=.6*flame;};
+T.hallTint=(stone,flame)=>{if(stone===null){setLit(T.k===undefined?1:T.k,litNow);for(const f of flames)f.visible=true;return;}setLit(T.k===undefined?1:T.k,litNow);for(const k of['temple','shrine']){const m=MT[k];if(m){if(Array.isArray(stone)){m.solid.color.r*=stone[0];m.solid.color.g*=stone[1];m.solid.color.b*=stone[2];}else m.solid.color.multiplyScalar(stone);m.glow.color.multiplyScalar(flame);}}for(const f of flames)f.material.opacity=.6*flame;};
 T.oldStar=on=>{if(heart){heart.visible=on;if(heart.userData.beam)heart.userData.beam.visible=on;if(heart.userData.rays)heart.userData.rays.visible=on;}};
 T.tpos=v=>{if(v===undefined)return GS.temple_i|0;GS.temple_i=v;js(GK,GS);return v;};
 T.speechDone=()=>{try{chime([784,1047,1319,1568],180,.09);ownToast('★ The shrine is waiting. Walk up to it and press G to give it your key.');}catch(e){er(e);}};
@@ -24105,7 +24211,16 @@ const sayBox=(text)=>{try{if(W.__LYSUB){W.__LYSUB(text);return;}}catch(e){}let b
 /* THE EXPLANATION (3 Dec, approved by Marius): when the first key is in its place she says all of it, line by line, while the camera drifts round the shrine and out over the dark town.
    Only a HOLD skips it. It counts as heard only when it ran to the end; cut short or not, the shrine offers to say it again. Then the light returns. */
 const camOut=(x,y,z)=>{const k=T3?2.15:1;return [cx+x*k,Math.max(top+y*(T3?1.7:1),Hm(cx+x*k,cz+z*k)+30),cz+z*k];};
-function explainShots(m,L){const t=treeAt(),ty=Math.round(Hm(t.x,t.z)),C=[cx,top+4.6,cz],io=[[cx,top,cz],[cx,top+10,cz]];
+/* the framing of her in the shrine: the whole star, the pillars and the three slots, from straight in front; fits any window shape */
+const HERY=top+22.55;
+function herDist(fov,asp){const t_=Math.tan((fov||70)*Math.PI/360);return Math.max(4.35/(t_*.86),4.4/(t_*(asp||1.7)));}
+/* v: [sideways angle, distance factor, camera height above the aim] */
+function herCam(v,out){const C=W.__CINE.cam,d=Math.min(15,herDist(C.fov,C.aspect))*v[1];out.set(cx+Math.sin(v[0])*d,HERY+v[2]-.4,cz-6+Math.cos(v[0])*d);return out;}
+function explainShots(m,L){
+  if(T3){const V_=[[0,1.12,-.9],[.16,1.02,-.7],[-.14,.98,-.8],[.06,1.2,-1],[-.2,1.1,-.6],[.2,1.12,-.8],[0,1.0,-.9],[-.1,1.06,-.7],[.12,.96,-.8],[-.16,1.14,-1],[0,1.05,-.8]],q=new THREE.Vector3();
+    const at=v=>{herCam(v,q);return [q.x,q.y,q.z];},aim=[cx,HERY,cz-6];
+    return L.map((l,n)=>{const v=V_[n%V_.length],dur=(W.__STAR&&W.__STAR.dur(m,n))||4;return {p:[at([v[0],v[1]+.05,v[2]]),at([v[0]*.7,v[1]-.04,v[2]])],l:[aim,aim],d:dur+.75,fade:.45,line:n};});}
+  const t=treeAt(),ty=Math.round(Hm(t.x,t.z)),C=[cx,top+4.6,cz],io=[[cx,top,cz],[cx,top+10,cz]];
   const orb=(r,y0,y1,a0,a1,l0,l1)=>({orbit:{c:[cx,top,cz],r,y0:top+y0,y1:top+y1,a0,a1},l:[l0||C,l1||C]});
   const over=(a,b,la,lb)=>({p:[a,b],l:[la,lb]});
   const list=[orb(10.5,5.2,5.6,-.55,-.2,[cx,top+4.4,cz],[cx,top+4.8,cz]),
@@ -24231,12 +24346,12 @@ const volVoice=()=>sv('voicesOn',true)===false?0:volMaster()*(+sv('voices',100))
 let G=null;
 function graph(){if(G)return G;const X=W.__KVAUD;if(typeof ac==='undefined'||!ac||!X||!X.out||X.ctx!==ac)return null;try{
   const gate=ac.createGain();X.rawOff(X.out);X.raw(X.out,gate);X.raw(gate,ac.destination);
-  const bus=()=>{const g=ac.createGain();g.gain.value=0;X.raw(g,ac.destination);return g;};
+  const bus=()=>{const g=ac.createGain();g.gain.value=0;g.__skyOK=1;/* the sky's own: these alone pass the hard gate */X.raw(g,ac.destination);return g;};
   const music=bus(),choir=bus(),voice=bus(),fx=bus(),beam=bus();
   /* one soft echo for everything of ours */
   const dl=ac.createDelay(1.5),fb=ac.createGain(),lp=ac.createBiquadFilter(),wet=ac.createGain();dl.delayTime.value=.47;fb.gain.value=.42;lp.type='lowpass';lp.frequency.value=2600;wet.gain.value=.5;
   dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);
-  const send=g=>{g.connect(dl);};const wets=ac.createGain();wets.gain.value=0;wet.connect(wets);X.raw(wets,ac.destination);
+  const send=g=>{g.connect(dl);};const wets=ac.createGain();wets.gain.value=0;wets.__skyOK=1;wet.connect(wets);X.raw(wets,ac.destination);
   send(fx);
   G={gate,music,choir,voice,fx,wets,beam};return G;}catch(e){er(e);return null;}}
 function note(dest,f,at,dur,vol,type,att,det){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;if(det)o.detune.value=det;
@@ -24307,8 +24422,10 @@ ST.musicSources=()=>{const S_=W.SMIX,els=[...new Set([...MEDIA,...document.query
   mediaPlaying:els.map(e=>({src:String(e.currentSrc||e.src||'').split('/').slice(-2).join('/'),muted:e.muted,vol:+e.volume.toFixed(2),loop:e.loop})),groundGate:G?+G.gate.gain.value.toFixed(3):null,sky:{way:WAY.info().gain,temple:TEMPLE.info().gain,beam:BEAM.info().gain,bus:G?+G.music.gain.value.toFixed(2):0}};};
 function where(){const T=sky(),o={k:0,duck:0,choir:0,near:0};if(T&&W.__SKYRIDE&&W.__SKYRIDE.on){o.k=.9;o.duck=1;o.near=1;if(!T.arrived())o.choir=.8;return o;}if(!T||!T.cx&&T.cx!==0)return o;
   if(T.scene==='reveal'){o.k=.25;o.duck=1;return o;}
-  if(T.scene==='relight'){o.k=.6;o.duck=.15;return o;}
-  if(!T.on||!T.seen())return o;
+  if(T.scene==='relight'){o.k=.6;o.duck=1;return o;}
+  if(!T.on)return o;
+  /* standing on the island (however you got there: god mode, a loaded save) the town is silent below, reveal watched or not */
+  if(!T.seen()&&!(P.y>T.top-70&&hyp(P.x-T.cx,P.z-T.cz)<T.R+40))return o;
   const flat=hyp(P.x-T.cx,P.z-T.cz),beam=T.beamDist?T.beamDist(P.x,P.y+1,P.z):99,alt=P.y-T.ground;
   const high=cl((alt-50)/170)*cl((700-flat)/200);                               /* climbing, gliding or falling near the island */
   const isle=flat<T.R+40&&P.y>T.top-70?cl((P.y-(T.top-70))/40):0;
@@ -24414,7 +24531,7 @@ setInterval(()=>{try{if(typeof started==='undefined'||!started||!ST.lines)return
 /* the speech in the temple. A line counts only when it has been spoken to its end; walk away, get interrupted or reload, and she takes that line again.
    The shrine takes no key until the last one is done (T.heard('temple_done')). Timing comes from the recordings, so it holds with the sound off too. */
 const TS={cur:null,end:0,next:0,wait:0};ST.temple=TS;
-setInterval(()=>{try{if(typeof started==='undefined'||!started||!ST.lines)return;const T=sky();if(!T||!T.on||!T.seen||!T.seen()||T.heard('temple_done'))return;
+setInterval(()=>{try{if(typeof started==='undefined'||!started||!ST.lines)return;const T=sky();if(!T||!T.on||T.heard('temple_done'))return;
   const now=performance.now(),a=get('temple').filter(l=>l&&l.text),here=!T.scene&&!(W.__SKYRIDE&&W.__SKYRIDE.on)&&!W.__ITEMGET_ON&&T.inTemple();
   if(!here){if(TS.cur){if(ST.cur===TS.cur){run++;hide();cut();}TS.cur=null;}TS.wait=0;TS.next=now+1200;return;}
   if(!a.length)return;
@@ -24428,18 +24545,14 @@ setInterval(()=>{try{if(typeof started==='undefined'||!started||!ST.lines)return
 })();}catch(e){console.warn('skystar',e);}
 /* /skystar */
 /* skylady */
-/* THE NEW STAR (3 Dec): the Veiled Lady inside the Living Star's two rune rings, after Marius's pick of the Blender look (build/shrine/star_presence.py, look D).
-   NOT LIVE. Nothing happens unless the page is opened with ?newstar=1 (test copies only). ?starform=sun shows the one-flag fallback, a big radiant star.
-   She is built in code (no model file): all her light is additive, she drifts and her rings turn, and her blaze follows the real loudness of the Star's voice (window.__STAR.level()).
-   Units: the three-times temple of the Blender pictures (floor = 0, her middle at 31); the group is scaled to whatever hall she stands in. Debug: window.__SKYLADY {preview(x,y,z,s), set(p), state()}. */
+/* THE LIVING STAR (3 Dec, Marius's final pick: option A, build/shrine/star_presence.py look_A, picture star_presence/older/look_A.png). No figure.
+   A blazing white-gold core, long and fine rays, large thin rings (violet and gold, with runes) turning slowly, drifting sparks. She sits INSIDE the shrine, between the pillars,
+   above the three key slots; in the reveal the very same star stands in the sky over Chris's house. Speaking adds a gentle swell and faint outer rings, smooth, never per syllable.
+   All light is additive and built in code. Units: core radius about 1; rings 5 to 6.7. Debug: window.__SKYLADY {set(p), state(), preview(x,y,z,s)}. */
 try{(()=>{const W=window,qs_=new URLSearchParams(location.search);
-const STARFORM_LIVE=false;/* the switch for the real game: stays off until Marius says so */
+const STARFORM_LIVE=false;
 if(!(STARFORM_LIVE||W.__SKY3||qs_.get('newstar')==='1')||W.__SKYLADY)return;
-const FORM=qs_.get('starform')==='sun'?'sun':'lady';
-/* HOW HUMAN SHE IS (one number, 0..1; test: ?starhuman=0.7): 1 = a clear figure always, 0 = only a core of light in drifting veils.
-   Marius's choice (3 Dec): HALF-FORMED. Quiet she is nearly dissolved, a core of light in veils; as she speaks the figure comes clearer. */
-const HUMAN=Math.max(0,Math.min(1,qs_.has('starhuman')?+qs_.get('starhuman'):.35));
-const NS=W.__SKYLADY={form:FORM,human:HUMAN,err:null,p:0,force:null,list:[],low:false,waves:0};
+const NS=W.__SKYLADY={form:'living-star',err:null,p:0,force:null,list:[],low:false};
 const er=e=>{NS.err=String(e&&e.stack||e);console.warn('skylady',e);};
 const low=()=>{try{return /low|potato/i.test(String(QTIER.tier));}catch(_){return false;}};
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI,TAU=PI*2;
@@ -24447,19 +24560,20 @@ let rs_=7;const rnd=()=>{rs_=(rs_*16807)%2147483647;return rs_/2147483647;},uni=
 /* ---------- what every material shares: time and the voice ---------- */
 function kit(){
 const U={uT:{value:0},uK:{value:.4},uP:{value:0}},UF={value:.5},ONE={value:1};
-const COOL='vec3 tint(vec3 c,float p){float l=dot(c,vec3(.3,.55,.15));return mix(mix(c,vec3(l)*vec3(.55,.74,1.25),.7),c,clamp(p*1.6,0.,1.));}';
+const COOL='vec3 tint(vec3 c,float p){return c;}';/* the picture's own violet and gold, never washed towards grey */
 const FR_END='\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const mk=(vs,fs,extra,opt)=>new THREE.ShaderMaterial(Object.assign({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false,uniforms:Object.assign({},U,extra),vertexShader:vs,fragmentShader:'uniform float uT,uK,uP;'+COOL+fs},opt));
 /* veils: faint face on, bright at the edges; uv.y = how much of the cloth is there; they drift */
 /* underwater: slow, deep waves that travel down the cloth, and they flare open when she speaks (flare = how much, fig = part of the human shape) */
 const veil=(col,s,base,pw,drift,fade,flare,fig)=>mk('uniform float uT,uP;attribute vec3 normal2;varying vec2 vU;varying vec3 vN,vV;void main(){vU=uv;vec3 p=position;float w=(1.-uv.y)*.85+.15;p+=normal2*('+drift.toFixed(4)+')*w*(1.+uP*.8)*(1.9*sin(uT*.62+uv.x*12.6+uv.y*5.)+1.1*sin(uT*.41-uv.x*25.13+uv.y*9.)+.5*sin(uT*1.7+uv.x*37.7-uv.y*15.));p.xy*=1.+'+(flare||0).toFixed(3)+'*(1.-uv.y)*(uP+.12*sin(uT*.5+uv.x*6.28318));p.x+='+(flare||0).toFixed(3)+'*.9*(1.-uv.y)*sin(uT*.33+uv.y*3.);vec4 mv=modelViewMatrix*vec4(p,1.);vN=normalize(normalMatrix*normal2);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}',
-  'uniform vec3 col;uniform float s,base,pw,fd,uM;varying vec2 vU;varying vec3 vN,vV;void main(){float f=1.-abs(dot(normalize(vN),normalize(vV)));float a=(pow(f,pw)+base)*mix(1.,vU.y,fd)*(.86+.14*sin(vU.y*23.-uT*1.4+vU.x*9.));gl_FragColor=vec4(tint(col,uP)*s*uK*a*uM,1.);'+FR_END+'}',
+  'uniform vec3 col;uniform float s,base,pw,fd,uM;varying vec2 vU;varying vec3 vN,vV;void main(){float f=clamp(1.-abs(dot(vN/max(length(vN),1e-4),vV/max(length(vV),1e-4))),0.,1.);/* never a bad number: Safari turns one into a black box */float a=(pow(max(f,1e-4),pw)+base)*mix(1.,vU.y,fd)*(.86+.14*sin(vU.y*23.-uT*1.4+vU.x*9.));gl_FragColor=vec4(tint(col,uP)*s*uK*a*uM,1.);'+FR_END+'}',
   {col:{value:new THREE.Color(col)},s:{value:s},base:{value:base},pw:{value:pw},fd:{value:fade===false?0:1},uM:fig?UF:ONE});
 /* plain light of one colour (solid glows and flat sheets); it never fades below `floor` of the quiet form */
 const GC={};const glowM=(col,s,twinkle,fig)=>{const key=col+'_'+s+'_'+!!twinkle+'_'+!!fig;return GC[key]||(GC[key]=glowM_(col,s,twinkle,fig));};
 const glowM_=(col,s,twinkle,fig)=>mk('uniform float uT;varying float vTw;void main(){vec4 wp=vec4(position,1.);vTw='+(twinkle?'.7+.3*sin(uT*2.3+position.x*9.+position.y*5.+position.z*7.)':'1.')+';gl_Position=projectionMatrix*modelViewMatrix*wp;}',
   'uniform vec3 col;uniform float s,uM;varying float vTw;void main(){gl_FragColor=vec4(tint(col,uP)*s*uK*vTw*uM,1.);'+FR_END+'}',{col:{value:new THREE.Color(col)},s:{value:s},uM:fig?UF:ONE});
-return {U,UF,veil,glowM,mk,COOL,FR_END};}
+const US={value:2};const starM=(col,s)=>{const m=glowM_(col,s,false,false);m.uniforms.uM=US;return m;};
+return {U,UF,US,veil,glowM,starM,mk,COOL,FR_END};}
 /* ---------- textures for sprites and rays ---------- */
 const texC={};
 function tex(kind,pw){const k=kind+pw;if(texC[k])return texC[k];const n=128,c=document.createElement('canvas');c.width=c.height=n;const q=c.getContext('2d'),im=q.createImageData(n,n);
@@ -24482,236 +24596,97 @@ const ICO=(()=>{const f=(1+Math.sqrt(5))/2,a=[];for(const [x,y,z] of[[0,1,f],[0,
 function dots(pts,r){const base=new THREE.OctahedronGeometry(1,0),bp=base.attributes.position.array,P=[];for(const [p,s] of pts)for(let i=0;i<bp.length;i+=3)P.push(p.x+bp[i]*r*s,p.y+bp[i+1]*r*s,p.z+bp[i+2]*r*s);base.dispose();return geo(P);}
 const bez=(a,b,c,d,t)=>{const s=1-t;return V(0,0,0).addScaledVector(a,s*s*s).addScaledVector(b,3*s*s*t).addScaledVector(c,3*s*t*t).addScaledVector(d,t*t*t);};
 const interp=(tab,z)=>{for(let i=0;i<tab.length-1;i++){const [z0,a]=tab[i],[z1,b]=tab[i+1];if(z>=z0&&z<=z1){let t=(z-z0)/(z1-z0);t=t*t*(3-2*t);return a+(b-a)*t;}}return tab[tab.length-1][1];};
-/* ---------- the star herself ---------- */
-function build(){const K=kit(),LOW=low(),G=new THREE.Group();G.name='skylady';G.userData.noHide=1;G.userData.skyKeep=1;rs_=7;NS.low=LOW;
-  const root=new THREE.Group();root.rotation.x=-PI/2;G.add(root);/* Blender coordinates (z up) from here on */
+/* ---------- the star ---------- */
+function build(wide){const W_=wide||1,K=kit(),LOW=low(),G=new THREE.Group();G.name='skylady';G.userData.noHide=1;G.userData.skyKeep=1;rs_=7;NS.low=LOW;
   const dyn={K,sprites:[],bills:[],spin:[],rays:[],camr:[],drift:[]};
-  const keep=(o,par)=>{o.frustumCulled=false;o.userData.noHide=1;o.userData.skyKeep=1;o.renderOrder=2;(par||root).add(o);return o;};
+  const keep=(o,par)=>{o.frustumCulled=false;o.userData.noHide=1;o.userData.skyKeep=1;o.renderOrder=2;(par||G).add(o);return o;};
   const M=(g,m,par)=>keep(new THREE.Mesh(g,m),par);
-  /* what the frame guard may take away on a struggling machine: 1 = first to go (motes, dust, big soft sprites), 2 = second (inner veils, extra ribbons) */
-  const lv=(n,o)=>{o.userData.lg=n;return o;};
-  const sprite=(p,size,col,s,pw,par,sy,beat,fig)=>{const m=new THREE.SpriteMaterial({map:tex('radial',pw||2.2),color:new THREE.Color(col),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,opacity:0});const o=keep(new THREE.Sprite(m),par);o.position.copy(p);o.scale.set(size,sy||size,1);dyn.sprites.push({m,s,o,sx:size,sy:sy||size,col:new THREE.Color(col),beat:beat||0,fig:!!fig});return o;};
-  /* flat things that always face the camera (rings of light, the great rays) */
-  const bill=(p,par)=>{const o=new THREE.Group();o.position.copy(p);o.userData.noHide=1;(par||root).add(o);dyn.bills.push(o);return o;};
-  /* rays of the same colour and strength share one mesh */
-  const RB=[];const rayMesh=(b,ang,len,wid,col,s,pw,r0,voice)=>{const key=col+'_'+s+'_'+pw+'_'+!!voice;let r=RB.find(q=>q.b===b&&q.key===key);if(!r){r={b,key,col,s,pw,voice,list:[]};RB.push(r);}r.list.push([ang,len,wid,r0]);};
-  const rayBuild=()=>{for(const r of RB){const P=[],U=[],I=[];let n=0;for(const [ang,len,wid,r0] of r.list){const c=Math.cos(ang),s_=Math.sin(ang),px=-s_*wid/2,py=c*wid/2;
-        for(const [x,y,u,v] of[[c*r0-px,s_*r0-py,0,0],[c*r0+px,s_*r0+py,1,0],[c*(r0+len)+px,s_*(r0+len)+py,1,1],[c*(r0+len)-px,s_*(r0+len)-py,0,1]]){P.push(x,y,0);U.push(u,v);}I.push(n,n+1,n+2,n,n+2,n+3);n+=4;}
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
-      const m=new THREE.MeshBasicMaterial({map:tex('ray',r.pw),color:new THREE.Color(r.col),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,opacity:0});const o=M(g,m,r.b);dyn.rays.push({o,m,s:r.s,ang:dyn.rays.length,voice:r.voice});}};
-  const camring=(b,R,th,col,s,onlyVoice,phase)=>{const m=new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,opacity:0});const o=M(new THREE.RingGeometry(R-th,R+th,LOW?64:120),m,b);dyn.camr.push({o,m,s,onlyVoice,phase:phase||0});return o;};
-  /* a rune ring: two bright circles, a faint band, rune strokes and small stars riding on it */
-  function glyphRing(c,R,tilt,col,n,seed,band,stars,spin){const g=new THREE.Group();g.position.copy(c);g.rotation.set(tilt[0],tilt[1],tilt[2],'ZYX');g.userData.noHide=1;root.add(g);const r=new THREE.Group();r.userData.noHide=1;g.add(r);
-    const P=(a,q)=>V(Math.cos(a)*q,Math.sin(a)*q,0);
-    for(const [q,th] of[[R,.11],[R-band,.06]])M(new THREE.TorusGeometry(q,th,5,LOW?90:180),K.glowM(col,.95),r);
-    M(new THREE.RingGeometry(R-band,R,LOW?72:128),K.glowM(col,.05),r);
-    const Q=[],I=[];let k=0,sd=seed*977+13;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-    const stroke=(a,b,w)=>{const d=b.clone().sub(a).normalize(),s=V(-d.y,d.x,0).multiplyScalar(w/2);for(const v of[a.clone().sub(s),a.clone().add(s),b.clone().add(s),b.clone().sub(s)])Q.push(v.x,v.y,v.z);I.push(k,k+1,k+2,k,k+2,k+3);k+=4;};
-    for(let i=0;i<n;i+=LOW?2:1){const a=i/n*TAU,da=.42/R;stroke(P(a,R-band*.82),P(a,R-band*.2),.13);for(let j=rr()<.5?1:0;j<2;j++)stroke(P(a,R-(.25+.5*rr())*band),P(a+(rr()<.5?-1:1)*da,R-(.25+.5*rr())*band),.11);}
-    M(geo(Q,I),K.glowM(col,1.05),r);
-    for(let i=0;i<stars;i++){const p=P(i/stars*TAU+seed,R);M(spikesG(p,ICO,ICO.map((_,j)=>j%2?1.1:.65),.16),K.glowM(0xfff4d0,2.2,true),r);sprite(p,3.4,col,.55,2.2,r);}
+  const sprite=(col,size,s,pw)=>{const m=new THREE.SpriteMaterial({map:tex('radial',pw||2),color:new THREE.Color(col),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,opacity:0});const o=keep(new THREE.Sprite(m));o.scale.set(size,size,1);dyn.sprites.push({m,o,s,size});return o;};
+  const bill=()=>{const o=new THREE.Group();o.userData.noHide=1;G.add(o);dyn.bills.push(o);return o;};
+  /* rays of one colour share a mesh */
+  const rays=(par,list,col,s,pw)=>{const P_=[],U=[],I=[];let n=0;for(const [ang,len,wid,r0] of list){const c=Math.cos(ang),sn=Math.sin(ang),px=-sn*wid/2,py=c*wid/2;
+      for(const [x,y,u,v] of[[c*r0-px,sn*r0-py,0,0],[c*r0+px,sn*r0+py,1,0],[c*(r0+len)+px,sn*(r0+len)+py,1,1],[c*(r0+len)-px,sn*(r0+len)-py,0,1]]){P_.push(x,y,0);U.push(u,v);}I.push(n,n+1,n+2,n,n+2,n+3);n+=4;}
+    const g=geo(P_,I);g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));const m=new THREE.MeshBasicMaterial({map:tex('ray',pw),color:new THREE.Color(col),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,opacity:0});const o=M(g,m,par);dyn.rays.push({o,m,s});return o;};
+  const camring=(par,R,th,col,s)=>{const m=new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,opacity:0});const o=M(new THREE.RingGeometry(R-th,R+th,LOW?72:128),m,par);dyn.camr.push({o,m,s});return o;};
+  /* a thin ring, with or without runes and little stars riding on it */
+  function ring(R,tilt,col,spin,runes,seed,stars){const g=new THREE.Group();g.rotation.set(tilt[0],tilt[1],tilt[2],'ZYX');g.userData.noHide=1;G.add(g);const r=new THREE.Group();r.userData.noHide=1;g.add(r);
+    const P_=(a,q)=>V(Math.cos(a)*q,Math.sin(a)*q,0);
+    M(new THREE.TorusGeometry(R,.028*W_,4,LOW?90:180),K.glowM(col,.85),r);
+    if(runes){const band=.52;M(new THREE.TorusGeometry(R-band,.016*W_,4,LOW?90:180),K.glowM(col,.6),r);
+      const Q=[],I=[];let k=0,sd=seed*977+13;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+      const stroke=(a,b,w)=>{const d=b.clone().sub(a).normalize(),sv=V(-d.y,d.x,0).multiplyScalar(w*W_/2);for(const v of[a.clone().sub(sv),a.clone().add(sv),b.clone().add(sv),b.clone().sub(sv)])Q.push(v.x,v.y,v.z);I.push(k,k+1,k+2,k,k+2,k+3);k+=4;};
+      for(let i=0;i<runes;i+=LOW?2:1){const a=i/runes*TAU,da=.13/R;stroke(P_(a,R-band*.84),P_(a,R-band*.18),.04);for(let j=rr()<.5?1:0;j<2;j++)stroke(P_(a,R-(.2+.55*rr())*band),P_(a+(rr()<.5?-1:1)*da,R-(.2+.55*rr())*band),.034);}
+      M(geo(Q,I),K.glowM(col,1),r);}
+    for(let i=0;i<(stars||0);i++){const p=P_(i/stars*TAU+seed,R);M(spikesG(p,ICO,ICO.map((_,j)=>j%2?.3:.17),.04),K.glowM(0xfff4d0,1.1,true),r);}
     dyn.spin.push({r,g,spin,tilt});return g;}
-  /* a ribbon of aurora winding upward */
-  const helix=(z0,z1,r0,r1,turns,ph,wmax,col,s)=>M(surf((u,v)=>{const a=ph+v*turns*TAU,q=r0+(r1-r0)*v,w=wmax*Math.sin(PI*Math.min(1,v*.94+.03));return V(Math.cos(a)*q,Math.sin(a)*q,z0+(z1-z0)*v+(u-.5)*w);},3,Math.round((LOW?26:56)*turns),(u,v)=>Math.sin(PI*Math.min(1,v*.9+.05))),K.veil(col,s,.75,2,.35));
-  /* dust of light drifting round her */
-  function dust(n,c,r0,r1,size,col,s){const pts=[];for(let i=0;i<n;i++){const d=V(gau(),gau(),gau()).normalize().multiplyScalar(uni(r0,r1)).add(c);pts.push([d,uni(.4,1.6)]);}const o=M(dots(pts,size),K.glowM(col,s,true));o.userData.noMerge=1;dyn.drift.push({o,c});return o;}
-  /* motes that spiral up round her, for ever */
-  function spiral(n){const P=[],A=[];for(let i=0;i<n;i++){P.push(0,0,0);A.push(rnd()*TAU,uni(3,19),rnd(),uni(.5,1.5));}const g=geo(P);g.setAttribute('a',new THREE.Float32BufferAttribute(A,4));
-    const m=K.mk('uniform float uT,uP,uS;attribute vec4 a;varying float vA;void main(){float h=fract(a.z+uT*.026*a.w*(1.+uP*1.2));float ang=a.x+uT*.34*(1.4-a.y/26.)+h*7.;float r=a.y*(1.-.45*h)*(1.+.22*uP);vec3 p=vec3(cos(ang)*r,sin(ang)*r,2.+h*50.);vA=sin(h*3.14159)*(.6+.4*sin(uT*3.*a.w+a.x*7.));vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(uS*a.w*(1.+uP)/max(-mv.z,1.),1.,14.);}',
-      'varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float f=max(0.,1.-d);gl_FragColor=vec4(tint(vec3(1.,.93,.75),uP)*f*f*vA*(.8+1.6*uK),1.);'+K.FR_END+'}',{uS:{value:70}});
-    const o=keep(new THREE.Points(g,m));return o;}
-  /* the light falling from her into the basin */
-  function pour(core,out,top,k){const z0=1.1*1.7;for(const [r0,r1,col,s,base] of[[.14,.3,core,1.1,.8],[.9*k,2.2*k,out,.1,.35],[2*k,4.2*k,0x7a5cff,.045,.12]].slice(0,LOW?1:3))
-      M(surf((u,v)=>V(Math.cos(u*TAU)*(r0+(r1-r0)*v),Math.sin(u*TAU)*(r0+(r1-r0)*v),z0+(top-z0)*v),LOW?20:40,LOW?6:10,(u,v)=>.4+.6*v),K.veil(col,s,base,1.2,.04));
-    sprite(V(0,0,z0+.8),9,core,.4,2.2);M(new THREE.TorusGeometry(1.25*1.7,.07,5,72),K.glowM(core,1.6)).position.z=z0+.1;}
-  if(FORM==='lady'){
-    /* ===== the Veiled Lady (her own units: hem at 1.12, head at 7.28), 6.48 times, hem five metres over the floor ===== */
-    const L=new THREE.Group();L.userData.noHide=1;L.scale.setScalar(6.48);L.position.set(0,1.2,5-6.48*1.12);root.add(L);dyn.lady=L;
-    const GOWN=[[1.12,1.6],[1.9,1.02],[3,.66],[4.6,.36],[5.35,.29],[6.15,.52],[6.55,.64],[6.8,.36],[6.98,.13]];
-    const gown=(k,amp,folds,tw)=>(u,v)=>{const z=1.12+5.86*v,a=u*TAU,r=interp(GOWN,z)*k*(1+amp*Math.sin(folds*a+z*tw)*Math.max(0,(5.2-z)/4)),flat=z>5.4?.6:.6+.4*(5.4-z)/4.3;return V(Math.cos(a)*r,Math.sin(a)*r*flat+.06*Math.sin(z*1.3),z);};
-    const hem=(u,v)=>Math.min(1,.1+v*1.9),nu=LOW?72:144,nv=LOW?28:56;
-    M(surf(gown(1,.22,11,1.4),nu,nv,hem),K.veil(0xaac0ff,.78,.07,2,.055,true,.24),L);
-    if(!LOW)lv(2,M(surf(gown(.68,.18,7,-1.9),96,44,hem),K.veil(0xfff0d8,.55,.09,1.6,.034,true,.12,true),L));
-    {const f=gown(1.01,.22,11,1.4),seg=[];for(let i=0;i<22;i+=LOW?2:1){const u=i/22+.01;for(let j=2;j<17;j++){const a=f(u,j/20),b=f(u,(j+1)/20);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);}}
-      keep(new THREE.LineSegments(geo(seg),new THREE.LineBasicMaterial({color:0xc8d8ff,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})),L);
-      const st=[];for(let i=0;i<(LOW?30:120);i++)st.push([f(rnd(),uni(.08,.95)),uni(.4,1)]);lv(1,M(dots(st,.022),K.glowM(0xffffff,2.41,true),L));dyn.pleats=L.children[L.children.length-2];lv(2,dyn.pleats);}
-    const CW=[[1.3,2.9],[2.6,2.2],[4.2,1.3],[6,.98],[6.9,.68],[7.55,.52],[7.95,.05]];
-    const cape=(k,back,col,s,edge)=>{const fn=(u,v)=>{const z=1.3+6.65*v,a=(-36+252*u)*PI/180,r=interp(CW,z)*k*(1+.11*Math.sin(u*38+z*.8)*Math.max(0,(6.8-z)/5));return V(Math.cos(a)*r,Math.sin(a)*r*.66+back*(1-v),z+.25*(1-v)*Math.sin(u*17));};
-      M(surf(fn,LOW?64:128,LOW?26:52,(u,v)=>Math.min(1,.08+v*1.6)*Math.min(1,.25+5*Math.min(u,1-u))),K.veil(col,s,.055,1.8,.08,true,.3),L);};
-    cape(1,.55,0x8c78ff,.6,.02);if(!LOW){const n0=L.children.length;cape(.78,.2,0xd8e4ff,.34,.012);for(const o of L.children.slice(n0))lv(2,o);}
-    const hands=[];dyn.arms=[];
-    for(const sg of[-1,1]){const shoulder=new THREE.Group(),inner=new THREE.Group();shoulder.userData.noHide=1;inner.userData.noHide=1;shoulder.position.set(sg*.48,-.05,6.45);inner.position.set(-sg*.48,.05,-6.45);shoulder.add(inner);L.add(shoulder);dyn.arms.push({g:shoulder,sg});const A=V(sg*.48,-.05,6.45),B=V(sg*1.3,-.3,5.1),C=V(sg*2.4,-1,5.55),axis=v=>V(0,0,0).addScaledVector(A,(1-v)*(1-v)).addScaledVector(B,2*v*(1-v)).addScaledVector(C,v*v);
-      const sleeve=(u,v)=>{const q=axis(v),a=u*TAU,r=.13+.3*v*v,droop=Math.max(0,-Math.sin(a))*1.9*v*v;return q.add(V(0,Math.cos(a)*r*.8,Math.sin(a)*r-droop));};
-      M(surf(sleeve,LOW?24:40,LOW?16:28,(u,v)=>1-.35*v),K.veil(0xcfdcff,.62,.09,1.7,.045,true,0,true),inner);
-      {const p=[];for(let j=0;j<=10;j++)p.push(axis(j/10));M(tubeG(p,.035,20),K.glowM(0xfff0d0,.55,false,true),inner);const c=[];for(let j=0;j<=16;j++)c.push(sleeve(j/16,1));M(tubeG(c,.014,28),K.glowM(0xffe2a8,.6,false,true),inner);}
-      const h=C.clone().add(V(sg*.1,-.1,0)),fg=[];for(let k=0;k<4;k++)fg.push(tubeG([h.clone(),h.clone().add(V(sg*(.16+.02*k),-.04,-.02+k*.045)),h.clone().add(V(sg*(.27+.02*k),-.05,.03+k*.07))],.028,8));M(merge(fg),K.glowM(0xfff6e4,1.5,false,true),inner);
-      const q=h.clone().add(V(sg*.12,-.12,.47));M(spikesG(q,ICO,ICO.map((_,k)=>k%2?.28:.17),.04),K.glowM(0xfff4d0,2.6,true),inner);sprite(q,1.4,0xffd080,.7,2.2,inner,0,.3);hands.push(q);}
-    /* her face: the shape of one in pure light, no features, deep in the hood */
-    const H=V(0,-.08,7.28);
-    M(surf((u,v)=>{const a=u*TAU,b=(v-.5)*PI,tp=1-.22*Math.max(0,-Math.sin(b));return H.clone().add(V(Math.cos(a)*Math.cos(b)*.26*tp,Math.sin(a)*Math.cos(b)*.23*tp,Math.sin(b)*.39));},32,22),K.veil(0xfff4e0,.95,.3,1.7,0,false,0,true),L);
-    for(const [k,col,th] of[[1,0xfff0d8,.02],[1.22,0xb8a8ff,.013]])M(tubeG([V(-.5*k,-.12,6.62),V(-.46*k,-.22,7.12),V(-.34*k,-.28,7.55),V(0,-.2,7.28+.62*k),V(.34*k,-.28,7.55),V(.46*k,-.22,7.12),V(.5*k,-.12,6.62)],th,48),K.glowM(col,.8,false,true),L);
-    sprite(H.clone().add(V(0,-.3,0)),.95,0xfff0d8,.8,2,L,0,.25,true);
-    /* the north star behind her head */
-    const S0=H.clone().add(V(0,.75,.18)),sb=bill(S0,L);
-    camring(sb,1,.026,0xffcc60,1);camring(sb,1.17,.01,0xc9a0ff,.85);camring(sb,1.72,.007,0xffdc90,.7);
-    for(let i=0;i<48;i+=LOW?2:1){const a=i/48*TAU+PI/2,len=i%12===0?3.2:i%6===0?2.3:i%3===0?1.75:1.45;rayMesh(sb,a,len,i%6===0?.2:.09,0xffdc98,i%6===0?.95:.55,1.2,1.02);}
-    sprite(S0.clone().add(V(0,.3,0)),6.4,0xffbc60,.3,2,L,0,.2);
-    {const T_=V(0,-.25,7.82);M(spikesG(T_,ICO,ICO.map((_,k)=>k%3===0?.3:.17),.04),K.glowM(0xfff4d0,2.4,true),L);sprite(T_,1.1,0xffcc70,.7,2.2,L,0,.3);}
-    {const h=V(0,-.55,5.75);M(spikesG(h,ICO,ICO.map((_,k)=>k%3===0?1.25:.52),.095),K.glowM(0xfff6dc,2.6,true),L);sprite(h,3.5,0xffc860,.92,2.2,L,0,.5);
-      /* the core of light: always there, even when the figure is only a hint */
-      sprite(h,2.2,0xffffff,.8,1.6,L,0,.55);sprite(h,LOW?5:6.4,0xfff0c8,.36,2,L,0,.45);}
-    /* hair and ribbons of aurora streaming out like wings */
-    for(const sg of[-1,1])for(let k=0;k<5;k+=LOW?2:1){const n0=L.children.length;const P0=V(sg*.22,.25,7.5-.14*k),P1=V(sg*(1.4+.4*k),.8,8.9-.55*k),P2=V(sg*(2.2+.3*k),.5,6.9-.95*k),P3=V(sg*(3.6+.22*k),.1,8.65-1.2*k);
-      const rib=(u,v)=>bez(P0,P1,P2,P3,v).add(V(0,0,(u-.5)*.6*Math.sin(PI*Math.min(1,v*.93+.05))));const col=[0x9c88ff,0x6ad8ff,0xffe2b0,0x70f0c8,0xb890ff][k];
-      const sheet=surf(rib,4,LOW?24:48,(u,v)=>1-.35*v);{const n2=sheet.attributes.normal2.array;for(let i=0;i<n2.length;i+=3){n2[i]=0;n2[i+1]=.4;n2[i+2]=1;}}M(sheet,K.veil(col,k%2?.19:.15,1,1,.15*(.6+k*.12),true,.14),L);
-      if(!LOW){const p=[];for(let j=0;j<=24;j++)p.push(rib(.5,j/24));M(tubeG(p,.007,40),K.glowM(col,.55),L);}if(k%2)for(const o of L.children.slice(n0))lv(2,o);}
-    sprite(V(0,1.7,5.4),8,0x5a40d8,.2,1.7,L);
-    /* ===== round her: the light that pours down, the ribbons from the shrine, the low ring ===== */
-    pour(0xf4f6ff,0xaab8ff,18,.8);
-    if(!LOW)[0x70ffd8,0x80a0ff,0xb890ff].forEach((col,k)=>lv(1,helix(5,30+4*k,9+k,13+2*k,1+.15*k,k*TAU/3,2,col,.09)));
-    if(!LOW)lv(1,dust(260,V(0,0,26),8,28,.12,0xfff0d0,1.6));lv(1,spiral(LOW?90:420));
-    glyphRing(V(0,0,6.5),11.5,[4*PI/180,0,0],0xffcc66,52,3,1,6,-.11);
-    /* the light inside her, so that she has a body against the dark */
-    for(const [z,w,h,c,s] of(LOW?[[36,12,18,0xdfe6ff,.26]]:[[22,17,34,0x8a9cff,.2],[36,12,18,0xdfe6ff,.24],[43,9,9,0xffe0a8,.3]]))lv(2,sprite(V(0,1.5,z),w,c,s,1.8,root,h,.2));
-    if(!LOW)lv(1,sprite(V(0,8,34),58,0x4a34b0,.2,1.6));
-    /* her two rune rings */
-    glyphRing(V(0,0,31),24,[76*PI/180,22*PI/180,0],0xffbe44,96,2,1.8,5,.075);
-    glyphRing(V(0,0,31),27.5,[104*PI/180,-28*PI/180,18*PI/180],0xb68cff,110,5,1.7,5,-.055);
-    /* the eight great rays of the North Star behind her head */
-    {const b=bill(V(0,3,43.5));for(let i=0;i<8;i++){const a=i/8*TAU+PI/2;let len=i%2===0?22:13;if(i===4)len*=1.3;rayMesh(b,a,len,i%2===0?1.8:1.1,0xffe6ac,i%2===0?.8:.5,1.4,5.5);}}
-    dyn.head=V(0,0,43.5);dyn.heart=V(0,-2.4,5+6.48*(5.75-1.12));
-  }else{
-    /* ===== the fallback: one great radiant star (look A) ===== */
-    const C=V(0,0,31),eul=new THREE.Euler(.35,.25,.4,'ZYX'),rot=d=>d.clone().applyEuler(eul);
-    const mids=[];for(let i=0;i<ICO.length;i++)for(let j=i+1;j<ICO.length;j++){const m=ICO[i].clone().add(ICO[j]);if(ICO[i].distanceTo(ICO[j])<1.2)mids.push(m.normalize());}
-    M(spikesG(C,ICO.map(rot),ICO.map(()=>12.5),1.25),K.glowM(0xffc25a,.75));M(spikesG(C,mids.map(rot),mids.map(()=>8),1.1),K.glowM(0xffe6ac,1));
-    {const d=[],len=[];for(let i=0;i<(LOW?140:420);i++){d.push(V(gau(),gau(),gau()).normalize());len.push(uni(7,17));}M(spikesG(C,d,len,.07),K.glowM(0xffd488,.28));}
-    M(new THREE.IcosahedronGeometry(3,3),K.glowM(0xffffff,2.6)).position.copy(C);
-    const b=bill(C);for(let i=0;i<8;i++){const a=i/8*TAU+PI/2,len=i===4?30:i%2===0?27:19;rayMesh(b,a,len,i%2===0?2.6:1.7,0xffe6ac,i%2===0?.9:.6,1.5,1);rayMesh(b,a,len*1.05,.45,0xffffff,1,1.2,1);}
-    for(let i=0;i<32;i+=LOW?2:1)rayMesh(b,i/32*TAU+.1,uni(11,18),.5,0xc9a6ff,.45,1.4,3);
-    sprite(C,15,0xffffff,.8,2.2,root,0,.3);sprite(C,30,0xffc258,.35,2,root,0,.35);sprite(C,54,0x7444ff,.16,1.7);
-    glyphRing(C,17,[78*PI/180,20*PI/180,0],0xffbe44,70,2,1.3,5,.09);glyphRing(C,20,[103*PI/180,-30*PI/180,20*PI/180],0xb68cff,80,5,1.3,5,-.07);
-    [0x6affd0,0x7aa8ff,0xc080ff,0xffd080].slice(0,LOW?2:4).forEach((col,k)=>helix(6,37-k,4.5+k,15.5+1.4*k,1.1+.12*k,k*TAU/4,2.4,col,.11));
-    pour(0xfff0c8,0xffbe50,28,1);dust(LOW?150:400,C,6,26,.13,0xffe8b0,1.7);spiral(LOW?100:300);
-    dyn.head=C;}
-  /* ===== the blaze that comes with her voice ===== */
-  {const b=bill(dyn.head);dyn.blaze=b;[[31,.26],[36,.22],[43,.16]].forEach(([R,th],i)=>camring(b,R*(FORM==='lady'?.72:.8),th,0xffe8bc,.8-.2*i,true,i));
-    if(!LOW)for(let i=0;i<24;i++)rayMesh(b,i/24*TAU+.13,i%2?20:34,i%2?.9:1.6,0xfff2d0,0,1.3,4,true);}
-  rayBuild();
-  /* a ring of light for every syllable */
-  dyn.waves=[];{const wb=bill(dyn.heart||dyn.head);for(let i=0;i<(LOW?2:6);i++){const m=new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,opacity:0});const o=M(new THREE.RingGeometry(.955,1,LOW?56:96),m,wb);o.visible=false;dyn.waves.push({o,m,t:-9,a:0});}}
-  dyn.state={slow:0,next:0,wi:0,turn:0,spin:[],last:0};
-  sprite(dyn.head,26,0xfff6e0,0,2,root,0,0).userData.flood=1;if(!LOW)lv(1,sprite(dyn.head,70,0xffd9a0,0,1.8,root,0,0)).userData.flood=1;
-  if(!LOW){dyn.light=new THREE.PointLight(0xdfe2ff,0,40,1.2);dyn.light.position.copy(dyn.head).add(V(0,-9,-8));root.add(dyn.light);}
-  /* one draw call for everything that shares a material and a parent (only still parts: meshes with the shared glow materials) */
-  {const shared=m=>m.isShaderMaterial&&m.uniforms&&m.uniforms.s&&!m.uniforms.base;const groups=[];root.traverse(o=>{if(o.isGroup||o===root)groups.push(o);});
-    for(const par of groups){const by=new Map();for(const o of par.children){if(!o.isMesh||o.userData.noMerge||!shared(o.material))continue;const k=o.material.uuid+'_'+(o.userData.lg||0);(by.get(k)||by.set(k,[]).get(k)).push(o);}
-      for(const list of by.values()){if(list.length<2)continue;const gs=list.map(o=>{o.updateMatrix();let g=o.geometry;g=g.clone();g.applyMatrix4(o.matrix);for(const a of Object.keys(g.attributes))if(a!=='position')g.deleteAttribute(a);return g;});
-        const m=keep(new THREE.Mesh(merge(gs),list[0].material),par);if(list[0].userData.lg)m.userData.lg=list[0].userData.lg;for(const o of list){par.remove(o);o.geometry.dispose();}}}}
+  /* the core */
+  M(new THREE.IcosahedronGeometry(.62,3),K.glowM(0xffffff,1.15));
+  sprite(0xffffff,2.4,.7,1.8);sprite(0xffe2a0,5.4,.32,2);sprite(0xffb84a,10,W_>2?.42:.2,2);sprite(0x7444ff,16,W_>2?.3:.12,1.7);
+  /* faceted gold needles, and the fine corona round them */
+  const mids=[];for(let i=0;i<ICO.length;i++)for(let j=i+1;j<ICO.length;j++){const m=ICO[i].clone().add(ICO[j]);if(ICO[i].distanceTo(ICO[j])<1.2)mids.push(m.normalize());}
+  const faceted=new THREE.Group();faceted.userData.noHide=1;faceted.rotation.set(.35,.25,.4);G.add(faceted);dyn.faceted=faceted;
+  M(spikesG(V(0,0,0),ICO,ICO.map(()=>4.3),.36),K.glowM(0xffc25a,.5),faceted);M(spikesG(V(0,0,0),mids,mids.map(()=>2.7),.3),K.glowM(0xffe6ac,.7),faceted);
+  {const d=[],len=[];for(let i=0;i<(LOW?130:420);i++){d.push(V(gau(),gau(),gau()).normalize());len.push(uni(2.4,6));}M(spikesG(V(0,0,0),d,len,.016),K.glowM(0xffd488,.34),faceted);}
+  /* the long fine rays, always facing you: the North Star's own cross first (the downward one kept short so the keys stay clear) */
+  {const b=bill(),big=[],core_=[],violet=[];for(let i=0;i<8;i++){const a=i/8*TAU+PI/2,len=i===4?6.2:i===0?9.2:i%2===0?8:5.6;big.push([a,len,i%2===0?.55:.36,.3]);core_.push([a,len*1.08,.11,.3]);}
+    for(let i=0;i<32;i+=LOW?2:1)violet.push([i/32*TAU+.1,uni(3.4,5.6),.12,.9]);
+    rays(b,big,W_>2?0xffcf6a:0xffe6ac,.9,1.4);rays(b,core_,0xffffff,1,1.2);rays(b,violet,0xc9a6ff,.55,1.4);}
+  /* the rings */
+  ring(6.7,[104*PI/180,-28*PI/180,20*PI/180],0x9a5cff,-.06,64,5,5);ring(5.6,[78*PI/180,20*PI/180,0],0xffaa22,.085,54,2,5);
+  ring(6.1,[88*PI/180,38*PI/180,-30*PI/180],0xb89cff,.04,0,0,3);ring(5,[64*PI/180,-40*PI/180,12*PI/180],0xffc866,-.05,0,0,2);
+  /* drifting sparks */
+  {const pts=[];for(let i=0;i<(LOW?70:260);i++){const d=V(gau(),gau(),gau()).normalize().multiplyScalar(uni(1.6,7.4));pts.push([d,uni(.4,1.5)]);}const o=M(dots(pts,.045),K.glowM(0xffe8b0,1.25,true));dyn.drift.push(o);}
+  if(!LOW){const pts=[];for(let i=0;i<90;i++){const d=V(gau(),gau(),gau()).normalize().multiplyScalar(uni(3,8.2));pts.push([d,uni(.5,1.3)]);}const o=M(dots(pts,.04),K.glowM(0xd8c4ff,1.15,true));dyn.drift.push(o);}
+  /* her thread of light down into the shrine */
+  {const t=M(new THREE.CylinderGeometry(.035,.09,7,6,1,true),K.glowM(0xfff0c8,.5));t.position.y=-4.2;dyn.thread=t;}
+  /* only when she speaks: faint rings outward */
+  {const b=bill();camring(b,7.4,.045,0xffe8bc,.55);camring(b,8.4,.04,0xe8d8ff,.38);if(!LOW)camring(b,9.6,.035,0xffe8bc,.24);}
+  if(!LOW){dyn.light=new THREE.PointLight(0xffd890,0,30,1.4);G.add(dyn.light);}
   G.userData.dyn=dyn;return G;}
-/* ---------- LOW and POTATO (Martin's computer): the same star painted once, a handful of draw calls ----------
-   Two soft cards (veils; the figure that comes clear as she speaks), the star in her chest, her two rune rings (one mesh each), one wave ring. LOW adds motes and a halo. */
-let PAINT=null;
-function paint(){if(PAINT)return PAINT;const mk=draw=>{const c=document.createElement('canvas');c.width=256;c.height=384;const q=c.getContext('2d');q.globalCompositeOperation='lighter';draw(q);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};
-  /* picture units: x -17..17, height 4..55 (the three-times temple), drawn 7.5 px a unit */
-  const X=x=>128+x*7.5,Y=z=>384-(z-4)*7.5;let sd=11;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-  const blob=(q,x,z,rx,rz,c,a)=>{q.save();q.translate(X(x),Y(z));q.scale(rx*7.5,rz*7.5);const g=q.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');q.fillStyle=g;q.beginPath();q.arc(0,0,1,0,6.3);q.fill();q.restore();};
-  const path=(q,pts,c,a,w)=>{q.strokeStyle='rgba('+c+','+a+')';q.lineWidth=w;q.lineCap='round';q.beginPath();q.moveTo(X(pts[0]),Y(pts[1]));q.bezierCurveTo(X(pts[2]),Y(pts[3]),X(pts[4]),Y(pts[5]),X(pts[6]),Y(pts[7]));q.stroke();};
-  const veils=mk(q=>{blob(q,0,24,9,24,'130,150,255',.2);blob(q,0,36,7,10,'220,230,255',.2);
-    for(let i=0;i<46;i++){const u=i/45*2-1,top=36+r()*4;path(q,[u*1.2,top,u*2.5+(r()-.5)*3,26,u*6+(r()-.5)*4,17,u*(9+r()*3),5+r()*5],i%3?'170,190,255':'255,240,216',.07+r()*.09,2+r()*9);}
-    for(const s of[-1,1])for(let k=0;k<5;k++)path(q,[s,43-k,s*(7+k),52-k*3,s*(11+k),38-k*5,s*(14+k),49-k*7],['156,136,255','106,216,255','255,226,176','112,240,200','184,144,255'][k],.22,3+(k%2)*4);});
-  const figure=mk(q=>{for(const s of[-1,1]){path(q,[s*1.6,40,s*4,37,s*6,31,s*13,33.5],'210,222,255',.5,7);path(q,[s*1.6,39,s*3,33,s*5,28,s*12,29],'207,220,255',.25,12);blob(q,s*14,34.5,1.6,1.6,'255,210,130',.9);
-      path(q,[s*.8,40,s*2.5,30,s*4.5,18,s*9,5],'205,215,255',.45,2);path(q,[s*2.6,41,s*3.4,45,s*2.4,49,0,49.5],'255,240,216',.75,2.5);}
-    for(let i=0;i<9;i++){const u=i/8*2-1;path(q,[u*.8,34,u*1.6,26,u*4,15,u*8,5],'200,216,255',.2,1.4);}
-    blob(q,0,45,1.7,2.4,'255,244,224',1);blob(q,0,45,4,4.6,'255,236,205',.4);
-    for(let i=0;i<24;i++){const a=i/24*6.283+1.5708,L=i%6===0?9:i%3===0?6.5:4.6;q.strokeStyle='rgba(255,220,152,'+(i%6===0?.75:.35)+')';q.lineWidth=i%6===0?2:1;q.beginPath();q.moveTo(X(Math.cos(a)*3.4),Y(45+Math.sin(a)*3.4));q.lineTo(X(Math.cos(a)*L),Y(45+Math.sin(a)*L));q.stroke();}});
-  const star=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.globalCompositeOperation='lighter';q.translate(64,64);const g=q.createRadialGradient(0,0,0,0,0,60);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.16,'rgba(255,246,220,.85)');g.addColorStop(.45,'rgba(255,200,96,.28)');g.addColorStop(1,'rgba(255,190,80,0)');q.fillStyle=g;q.beginPath();q.arc(0,0,62,0,6.3);q.fill();
-    for(let i=0;i<8;i++){q.save();q.rotate(i*Math.PI/4);const L=i%2?36:63,h=q.createLinearGradient(0,0,L,0);h.addColorStop(0,'rgba(255,255,240,1)');h.addColorStop(1,'rgba(255,230,170,0)');q.fillStyle=h;q.beginPath();q.moveTo(0,-4);q.lineTo(L,0);q.lineTo(0,4);q.fill();q.restore();}
-    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
-  return PAINT={veils,figure,star};}
-function buildCheap(){const POT=(()=>{try{return /potato/i.test(String(QTIER.tier));}catch(_){return false;}})(),T_=paint(),G=new THREE.Group();G.name='skylady';G.userData.noHide=1;G.userData.skyKeep=1;NS.low=true;
-  const keep=o=>{o.userData.noHide=1;o.userData.skyKeep=1;o.renderOrder=2;o.frustumCulled=false;G.add(o);return o;};
-  const card=(map,w,h,y)=>{const m=new THREE.SpriteMaterial({map,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,opacity:0});const o=keep(new THREE.Sprite(m));o.position.set(0,y,0);o.scale.set(w,h,1);return {o,m,w,h,y};};
-  const veils=card(T_.veils,34,51.2,29.6),fig=card(T_.figure,34,51.2,29.6),star=card(T_.star,9,9,35),halo=POT?null:card(tex('radial',1.8),46,52,34);if(halo)halo.m.color.set(0x7a63e0);
-  /* a rune ring = one mesh: two thin bands and the strokes, flat in its own plane */
-  const ring=(R,tilt,col,n,seed,spin)=>{const P_=[],I=[];let k=0,sd=seed*977+13;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-    const quad=(a,b,c,d)=>{for(const v of[a,b,c,d])P_.push(v[0],v[1],0);I.push(k,k+1,k+2,k,k+2,k+3);k+=4;},at=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
-    const N=POT?48:80;for(const [r,th] of[[R,.2],[R-1.7,.13]])for(let i=0;i<N;i++){const a=i/N*6.283,b=(i+1)/N*6.283;quad(at(a,r-th),at(a,r+th),at(b,r+th),at(b,r-th));}
-    for(let i=0;i<n;i++){const a=i/n*6.283,w=.11/R;quad(at(a-w,R-1.45),at(a+w,R-1.45),at(a+w,R-.3),at(a-w,R-.3));if(rr()<.7){const b=a+(rr()<.5?-1:1)*.5/R;quad(at(a-w,R-.9),at(a+w,R-.9),at(b+w,R-.4),at(b-w,R-.4));}}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setIndex(I);const m=new THREE.MeshBasicMaterial({color:col,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,opacity:.5});
-    const q=keep(new THREE.Mesh(g,m));q.position.set(0,31,0);/* Blender (z up) tilt, then laid into the game's y up */
-    const base=new THREE.Quaternion().setFromAxisAngle(V(1,0,0),-PI/2).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt[0],tilt[1],tilt[2],'ZYX')));q.quaternion.copy(base);return {q,m,base,spin,a:0};};
-  const rings=[ring(24,[76*PI/180,22*PI/180,0],0xffbe44,POT?40:64,2,.075),ring(27.5,[104*PI/180,-28*PI/180,18*PI/180],0xb68cff,POT?44:72,5,-.055)];
-  const wm=new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,opacity:0});const wave=keep(new THREE.Mesh(new THREE.RingGeometry(.95,1,48),wm));wave.position.set(0,35,0);wave.visible=false;
-  let motes=null;if(!POT){const n=70,a=new Float32Array(n*3);for(let i=0;i<n;i++){const t=i*2.399,r=7+(i%11)*1.4;a[i*3]=Math.cos(t)*r;a[i*3+1]=(i*.731%1)*46;a[i*3+2]=Math.sin(t)*r;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
-    motes=keep(new THREE.Points(g,new THREE.PointsMaterial({map:tex('radial',2.2),color:0xffe9c0,size:.32,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})));}
-  G.userData.cheap={veils,fig,star,halo,rings,wave,wm,motes,slow:0,next:0,wt:-9,wa:0,last:0,spinQ:new THREE.Quaternion()};return G;}
-function liveCheap(G,t,p){const d=G.userData.cheap,dt=Math.max(0,Math.min(.1,t-(d.last||t)));d.last=t;const br=Math.sin(t*.85),clear=Math.min(1,HUMAN*(.25+1.7*p));
-  const up=br*.7+p*.9;
-  d.veils.m.opacity=Math.min(1,.34+.05*br+.66*p);d.veils.m.rotation=.025*Math.sin(t*.37);d.veils.o.scale.set(d.veils.w*(1+.035*Math.sin(t*.62)+.12*p),d.veils.h*(1+.015*br),1);d.veils.o.position.y=d.veils.y+up;
-  d.fig.m.opacity=Math.min(1,clear*(.35+.8*p));d.fig.o.scale.set(d.fig.w*(1+.015*br+.05*p),d.fig.h*(1+.01*br),1);d.fig.o.position.y=d.fig.y+up;
-  d.star.m.opacity=Math.min(1,.55+.08*br+.45*p);const ss=d.star.w*(1+.08*br+1.1*p);d.star.o.scale.set(ss,ss,1);d.star.o.position.y=d.star.y+up;d.star.m.rotation=.05*Math.sin(t*.4);
-  if(d.halo){d.halo.m.opacity=.1+.34*p;d.halo.o.position.y=d.halo.y+up;}
-  for(const r of d.rings){r.a+=dt*r.spin*(1+3*p);r.q.quaternion.copy(r.base).multiply(d.spinQ.setFromAxisAngle(V(0,0,1),r.a));r.m.opacity=Math.min(1,.28+.6*p);}
-  d.slow+=(p-d.slow)*Math.min(1,dt*5);if(p-d.slow>.07&&t>d.next&&t-d.wt>.7){d.wt=t;d.wa=Math.min(1,(p-d.slow)*4+p*.4);d.next=t+.16;NS.waves++;}
-  const a=(t-d.wt)/1.3;if(a>=0&&a<=1){d.wave.visible=true;d.wave.scale.setScalar(4+26*a);d.wave.position.y=35+up;d.wm.opacity=d.wa*(1-a)*(1-a)*.8;const cam=W.__CINE&&W.__CINE.cam;if(cam){cam.getWorldQuaternion(qa);G.getWorldQuaternion(qb);d.wave.quaternion.copy(qb.invert().multiply(qa));}}else d.wave.visible=false;
-  if(d.motes){d.motes.rotation.y=t*.12;d.motes.position.y=(t*.8)%4;d.motes.material.opacity=.45+.5*p;}}
-/* ---------- life ---------- */
-const smoothV={p:0,t:0};
-const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),c1=new THREE.Color(),COOLC=new THREE.Color(.62,.76,1);
-function live(G,t,p){const d=G.userData.dyn,K=d.K,breath=.5+.5*Math.sin(t*.9);
-  /* quiet: a faint cool shape in a dark hall. speaking: a blaze */
-  const S=d.state,dt=Math.max(0,Math.min(.1,t-(S.last||t)));S.last=t;
-  K.U.uT.value=t;K.U.uP.value=p;const k=.3+.07*breath+.95*p;K.U.uK.value=k;/* a blaze, never a white wall */
-  const clear=Math.min(1,HUMAN*(.25+1.7*p)+Math.max(0,HUMAN-.75)*2);K.UF.value=.06+.94*clear;/* the figure comes clear as she speaks */
-  /* a syllable = the loudness jumping above its own recent level: send a wave out */
-  S.slow+=(p-S.slow)*Math.min(1,dt*5);if(p-S.slow>.07&&t>S.next&&d.waves.length){const w=d.waves[S.wi++%d.waves.length];w.t=t;w.a=Math.min(1,(p-S.slow)*4+p*.4);S.next=t+.16;NS.waves++;}
-  if(d.pleats&&d.pleats.isLineSegments)d.pleats.material.opacity=.3*(.12+.88*clear)*(.4+p);
-  for(const w of d.waves){const a=(t-w.t)/1.5;if(a<0||a>1){w.o.visible=false;continue;}w.o.visible=true;w.o.scale.setScalar((FORM==='lady'?3:4)+30*a);w.m.opacity=w.a*(1-a)*(1-a)*.5;}
-  const warm=Math.min(1,p*1.6);
-  for(const s of d.sprites){const fl=s.o.userData.flood;const v=(fl?p*p*(s.sx>50?.12:.3):s.s*(.34+.05*breath+.72*p))*(s.fig?.12+.88*clear:1);s.m.opacity=Math.min(1,v);s.m.color.copy(s.col).lerp(c1.copy(s.col).multiply(COOLC),1-warm);const g=1+(fl?.35*p:s.beat*p);s.o.scale.set(s.sx*g,s.sy*g,1);}
-  for(const r of d.rays){r.m.opacity=Math.min(1,r.voice?p*p*.3:r.s*(.2+.04*breath+.65*p));r.o.scale.setScalar(1+.32*p+(r.voice?.1*Math.sin(t*5+r.ang)*p:.025*Math.sin(t*1.3+r.ang*3)));r.o.visible=r.m.opacity>.01;if(r.voice)r.o.rotation.z=t*.09;}
-  for(const c of d.camr){if(c.onlyVoice){const w=(t*.55+c.phase/3)%1;c.o.scale.setScalar(.8+.4*w);c.m.opacity=Math.min(1,c.s*p*(1-w)*.7);c.o.visible=p>.04;}else{c.m.opacity=Math.min(1,c.s*(.28+1.1*p));c.o.scale.setScalar(1+.07*p);}}
-  for(let i=0;i<d.spin.length;i++){const s=d.spin[i];if(S.spin[i]===undefined)S.spin[i]=s.spin*9;S.spin[i]+=dt*s.spin*(1+3*p);s.r.rotation.z=S.spin[i];s.g.rotation.x=s.tilt[0]+.06*Math.sin(t*.23+s.spin*20);s.g.rotation.y=s.tilt[1]+.07*Math.sin(t*.17+s.spin*33);s.g.scale.setScalar(1+.035*p);}
-  for(const q of d.drift){q.o.rotation.z=t*.04;q.o.position.z=Math.sin(t*.35)*.5;}
-  if(d.lady){const L=d.lady;/* she breathes, rising and falling, turns slowly to whoever is there and leans to them; her arms open as she speaks */
-    L.position.z=5-6.48*1.12+Math.sin(t*.85)*.9+Math.sin(t*.37)*.4+p*1.1;
-    let want=0,near=0;try{const dx=P.x-G.position.x,dz=P.z-G.position.z,r=Math.hypot(dx,dz);if(r>1.2&&r<60){want=Math.atan2(dx,dz);near=1;}}catch(_){}
-    let diff=Math.atan2(Math.sin(want-S.turn),Math.cos(want-S.turn));S.turn+=diff*Math.min(1,dt*.55);
-    L.rotation.order='ZYX';L.rotation.z=S.turn+Math.sin(t*.21)*.07;L.rotation.x=.035*near+.015*Math.sin(t*.53)+.075*p*near;L.rotation.y=.025*Math.sin(t*.31);
-    L.scale.setScalar(6.48*(1+.018*Math.sin(t*.85)+.03*p));
-    for(const a of d.arms){const idle=.07*Math.sin(t*.57+a.sg)+.04*Math.sin(t*1.1+a.sg*2);a.g.rotation.y=-a.sg*(idle+.5*p);a.g.rotation.z=a.sg*(.05*Math.sin(t*.43)-.22*p);}}
-  const cam=W.__CINE&&W.__CINE.cam;if(cam){cam.getWorldQuaternion(qa);for(const b of d.bills){b.parent.getWorldQuaternion(qb);b.quaternion.copy(qb.invert().multiply(qa));}}
-  if(d.light){d.light.intensity=(2+34*p)*G.scale.x*3;d.light.color.setRGB(.75+.25*warm,.8+.12*warm,1-.2*warm);}}
-function voice(){if(NS.force!==null&&NS.force!==undefined)return NS.force;const S=W.__STAR;const v=S&&S.level?S.level():0;return Math.min(1,Math.pow(v,.75)*1.1);}
-/* ---------- where she stands ---------- */
-let home=null,hid=[],dimmed=false;
-NS.preview=(x,y,z,s)=>{const G=(low()&&FORM==='lady')?buildCheap():build();G.position.set(x,y,z);G.scale.setScalar(s||.31);scene.add(G);NS.list.push(G);return G;};
+/* ---------- life: slow and smooth, she breathes; her voice only swells her ---------- */
+const qa=new THREE.Quaternion(),qb=new THREE.Quaternion();
+function live(G,t,p){const d=G.userData.dyn,K=d.K,breath=.5+.5*Math.sin(t*.8);
+  const dt=Math.max(0,Math.min(.1,t-(d.last||t)));d.last=t;
+  K.U.uT.value=t;K.U.uP.value=1;K.U.uK.value=.72+.06*breath+.3*p;K.US.value=1;
+  for(const s of d.sprites){s.m.opacity=Math.min(1,s.s*(.62+.06*breath+.34*p));const g=1+.025*breath+.1*p;s.o.scale.set(s.size*g,s.size*g,1);}
+  for(const r of d.rays){r.m.opacity=Math.min(1,r.s*(.6+.07*breath+.34*p));r.o.scale.setScalar(1+.02*breath+.08*p);}
+  for(const c of d.camr){c.m.opacity=c.s*p;c.o.visible=p>.02;c.o.scale.setScalar(.96+.05*p);}
+  for(let i=0;i<d.spin.length;i++){const s=d.spin[i];if(s.a===undefined)s.a=s.spin*9;s.a+=dt*s.spin*(1+.5*p);s.r.rotation.z=s.a;s.g.rotation.x=s.tilt[0]+.05*Math.sin(t*.19+i*2);s.g.rotation.y=s.tilt[1]+.06*Math.sin(t*.14+i*3);}
+  d.faceted.rotation.y=.25+t*.035;d.faceted.rotation.z=.4+t*.02;
+  for(let i=0;i<d.drift.length;i++){const q=d.drift[i];q.rotation.y=t*(i?-.03:.045);q.position.y=Math.sin(t*.3+i)*.15;}
+  G.scale.setScalar(G.userData.size*(1+.012*breath+.02*p));
+  const cam=W.__CINE&&W.__CINE.cam;if(cam){cam.getWorldQuaternion(qa);for(const b of d.bills){G.getWorldQuaternion(qb);b.quaternion.copy(qb.invert().multiply(qa));}}
+  if(d.light)d.light.intensity=3+5*p;}
+function voice(){if(NS.force!==null&&NS.force!==undefined)return NS.force;const S=W.__STAR;const v=S&&S.level?S.level():0;return (W.__STAR&&W.__STAR.speaking&&W.__STAR.speaking())?Math.min(1,.45+.7*v):Math.min(1,v);}
+/* ---------- where she is ---------- */
+const SHRINE_Y=23.4,SHRINE_S=.42,SKY_Y=300,SKY_S=10;
+let home=null,sky_=null,hid=[],dimmed=false;
+NS.preview=(x,y,z,s,wide)=>{const G=build(wide);G.position.set(x,y,z);G.userData.size=s||SHRINE_S;G.scale.setScalar(G.userData.size);scene.add(G);NS.list.push(G);return G;};
 NS.set=p=>{NS.force=p;};
-NS.state=()=>({guard:FG.lv,frameMs:NS.frameMs||0,form:FORM,low:NS.low,p:+NS.p.toFixed(2),inTemple:!!home,hidden:hid.length,err:NS.err,draws:(()=>{let n=0;for(const G of NS.list)if(G.visible)G.traverseVisible(o=>{if(o.isMesh||o.isSprite||o.isPoints||o.isLine)n++;});return n;})(),tris:(()=>{let n=0;for(const G of NS.list)G.traverse(o=>{const g=o.geometry;if(g&&o.isMesh)n+=(g.index?g.index.count:g.attributes.position.count)/3;});return n|0;})()});
-/* the hall goes nearly dark round her: the temple's own colours are turned down and come up again with her voice */
-function hall(p){const T=W.__SKYTEMPLE;if(!T||!T.hallTint)return;
-  if(W.__SKY3){/* the new hall is already deep dusk (baked); when she speaks the whole temple lifts with her */
-    const near_=Math.hypot(P.x-T.cx,P.z-T.cz)<60&&P.y>T.top-4||!!T.scene;if(near_&&p>.02){T.hallTint(1+.7*p,1);dimmed=true;}else if(dimmed){T.hallTint(null);dimmed=false;}return;}
-  T.hallTint(.2+.7*p,.45+.55*p);dimmed=true;}
-function temple(){const T=W.__SKYTEMPLE;if(!T||!T.on||!T.loaded||!T.loaded.shrine)return;const near=W.__SKY3?Math.hypot(P.x-T.cx,P.z-T.cz)<39&&P.y>T.top+16&&P.y<T.top+90/* from the sanctuary only: she is hidden from the door */:Math.hypot(P.x-T.cx,P.z-T.cz)<34&&P.y>T.top-8&&P.y<T.top+45;/* only drawn when you are by her (or a cut scene looks at her) */
-  if(home&&home.userData.lowBuilt!==low()){scene.remove(home);NS.list.splice(NS.list.indexOf(home),1);home=null;}
-  if(!home){home=W.__SKY3?NS.preview(T.cx,T.top+17.4,T.cz-6,+qs_.get('starscale')||1):NS.preview(T.cx,T.top+1.8,T.cz,+qs_.get('starscale')||.31);home.userData.lowBuilt=low();home.visible=false;}
-  const cam_=W.__CINE&&W.__CINE.cam,camNear=!!T.scene&&cam_&&Math.hypot(cam_.position.x-T.cx,cam_.position.z-T.cz)<90&&Math.abs(cam_.position.y-T.top)<70;
-  const show=T.seen&&T.seen()&&(near||camNear)&&T.scene!=='reveal';home.visible=show;
-  /* the old centrepiece (crystal, spinning hoops, hanging lamps, its glows) makes way for her; the key stands stay */
+NS.SHRINE=[0,SHRINE_Y,-6];NS.SKY_Y=SKY_Y;
+NS.state=()=>({form:NS.form,low:NS.low,p:+NS.p.toFixed(2),inTemple:!!(home&&home.visible),inSky:!!(sky_&&sky_.visible),size:home?home.userData.size:0,err:NS.err,
+  draws:(()=>{let n=0;for(const G of NS.list)if(G.visible)G.traverseVisible(o=>{if(o.isMesh||o.isSprite||o.isPoints)n++;});return n;})()});
+/* the hall: its own deep dusk, a little warmer and brighter when she speaks */
+function hall(p){const T=W.__SKYTEMPLE;if(!T||!T.hallTint)return;const near=Math.hypot(P.x-T.cx,P.z-T.cz)<39&&P.y>T.top+15||!!T.scene;
+  if(near){T.hallTint([1+.55*p,1+.3*p,1+.05*p],1);dimmed=true;}else if(dimmed){T.hallTint(null);dimmed=false;}}
+function drop(){for(const G of[home,sky_])if(G){scene.remove(G);NS.list.splice(NS.list.indexOf(G),1);}home=sky_=null;}
+function temple(){const T=W.__SKYTEMPLE;if(!T||!T.on||!T.loaded||!T.loaded.shrine)return;
+  if(home&&home.userData.low!==low())drop();
+  if(!home){home=NS.preview(T.cx,T.top+SHRINE_Y,T.cz-6,SHRINE_S,1.8);home.userData.low=low();home.visible=false;}
+  const near=Math.hypot(P.x-T.cx,P.z-T.cz)<39&&P.y>T.top+16&&P.y<T.top+60;/* from the sanctuary only: hidden from the door */
+  const cam=W.__CINE&&W.__CINE.cam,camNear=!!T.scene&&cam&&Math.hypot(cam.position.x-T.cx,cam.position.z-T.cz)<39&&cam.position.y>T.top+16&&cam.position.y<T.top+60;
+  home.visible=!!((near||camNear)&&T.scene!=='reveal');
   if(!hid.length){const g=scene.getObjectByName('skytemple');if(g)g.traverse(o=>{if(/^(float_(core|heart|lamp|shard)|spin_)/.test(o.name||''))hid.push(o);});}
   for(const o of hid)o.visible=false;if(T.oldStar)T.oldStar(false);
-  if(show)hall(NS.p);else if(dimmed){T.hallTint(null);dimmed=false;}}
-/* THE FRAME GUARD: while she is on screen, if frames stay slow she gets thinner (two steps); never thicker again in the same visit */
-const FG={lv:0,sum:0,n:0,at:0};NS.guard=FG;
-function guard(step,seen){if(!seen){FG.sum=0;FG.n=0;return;}FG.sum+=step;FG.n++;if(FG.sum<2.5)return;const ms=FG.sum/FG.n*1000;NS.frameMs=+ms.toFixed(1);FG.sum=0;FG.n=0;
-  if(ms>29&&FG.lv<2){FG.lv++;apply_();}}
-function apply_(){for(const G of NS.list)G.traverse(o=>{if(o.userData.lg&&o.userData.lg<=FG.lv)o.visible=false;});}
-NS.thin=n=>{FG.lv=n;apply_();};
+  if(home.visible)hall(NS.p);else if(dimmed){T.hallTint(null);dimmed=false;}}
+/* in the reveal she stands in the sky over Chris's house, the same star, growing as she wakes */
+function inSky(){const T=W.__SKYTEMPLE;if(!T)return;const t=T.scene==='reveal'&&T.cineT?T.cineT():-1;
+  if(t<0){if(sky_)sky_.visible=false;return;}
+  if(!sky_){sky_=NS.preview(T.cx,T.top+SKY_Y,T.cz,SKY_S,3);sky_.userData.low=low();}
+  const k=Math.max(0,Math.min(1,(t-2)/12)),e=k*k*(3-2*k);sky_.userData.size=SKY_S*(.18+.82*e);sky_.visible=t>1.6;sky_.userData.dyn.thread.visible=false;}
 let last=0;
-{const f0=window.__ONF;window.__ONF=(dt,tm)=>{if(f0)f0(dt,tm);try{const now=performance.now()/1000,step=Math.min(.1,now-(last||now));last=now;const v=voice();NS.p+=(v-NS.p)*Math.min(1,step*(v>NS.p?14:3.2));
-  temple();let seen=false;for(const G of NS.list)if(G.visible){seen=true;(G.userData.cheap?liveCheap:live)(G,now,NS.p);}if(step<.099)guard(step,seen&&!document.hidden);}catch(e){er(e);}};}
+{const f0=window.__ONF;window.__ONF=(dt,tm)=>{if(f0)f0(dt,tm);try{const now=performance.now()/1000,step=Math.min(.1,now-(last||now));last=now;const v=voice();NS.p+=(v-NS.p)*Math.min(1,step*(v>NS.p?2.6:1.2));
+  temple();inSky();for(const G of NS.list)if(G.visible)live(G,now,NS.p);}catch(e){er(e);}};}
 })();}catch(e){console.warn('skylady',e);window.__SKYLADY_ERR=String(e&&e.stack||e);}
 /* /skylady */
 /* interiors_builder */
