@@ -1425,7 +1425,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='03 Dec 2026 18:38';
+const VRAW='03 Dec 2026 18:47';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -23552,10 +23552,10 @@ function play(name,shots,opts){const C=W.__CINE;if(!C||cine)return false;opts=op
     const s=shots[i],lt=Math.max(0,Math.min(s.d,t-t0)),k=lt/s.d,e=k*.7+k*k*(3-2*k)*.3;
     if(s.star&&!s.said&&lt>(s.at===undefined?.8:s.at)){s.said=1;try{W.__STAR.show(s.star[0],s.star[1]);s.d=Math.max(s.d,(s.at===undefined?.8:s.at)+W.__STAR.dur(s.star[0],s.star[1])+1.2);}catch(_){}}
     if(i!==c.shot){c.shot=i;if(s.on)try{s.on();}catch(x){er(x);}}
-    if(s.orbit){const o=s.orbit,a=o.a0+(o.a1-o.a0)*e;tmp.set(o.c[0]+Math.sin(a)*o.r,o.y0+(o.y1-o.y0)*e,o.c[2]+Math.cos(a)*o.r);}else tmp.copy(V3(s.p[0])).lerp(V3(s.p[1]),e);
-    tmp2.copy(V3(s.l[0])).lerp(V3(s.l[1]),e);C2.cam.position.copy(tmp);C2.cam.lookAt(tmp2);
+    if(s.cam)s.cam(t,tmp,tmp2);else{if(s.orbit){const o=s.orbit,a=o.a0+(o.a1-o.a0)*e;tmp.set(o.c[0]+Math.sin(a)*o.r,o.y0+(o.y1-o.y0)*e,o.c[2]+Math.cos(a)*o.r);}else tmp.copy(V3(s.p[0])).lerp(V3(s.p[1]),e);
+    tmp2.copy(V3(s.l[0])).lerp(V3(s.l[1]),e);}C2.cam.position.copy(tmp);C2.cam.lookAt(tmp2);
     {const f_=s.fov?s.fov[0]+(s.fov[1]-s.fov[0])*e:c.fov0;if(Math.abs(C2.cam.fov-f_)>.01){C2.cam.fov=f_;C2.cam.updateProjectionMatrix();}}
-    const fade=s.fade||.8;fl.style.opacity=String(Math.max(0,1-lt/fade,1-(s.d-lt)/(fade*.7)));
+    const fade=s.fade||.8;fl.style.opacity=String(Math.max(0,s.cam&&!s.fin?0:1-lt/fade,s.cam&&!s.fout?0:1-(s.d-lt)/(fade*.7)));
     const txt=lt>(s.at===undefined?.8:s.at)&&lt<s.d-.4?s.text:null;if(txt!==c.text){c.text=txt;if(txt){ln.innerHTML='<div style="color:#ffd23f;font-size:.65em;letter-spacing:.25em">LYKTA</div>';const d=document.createElement('div');d.textContent=txt;ln.appendChild(d);ln.style.opacity='1';chime([880,1175],110,.03);}else ln.style.opacity='0';}
     if(opts.lantern){try{const L=W.__LANTERNGUIDE;if(L&&L.cine){const f=C2.cam.getWorldDirection(new THREE.Vector3()),r=new THREE.Vector3(-f.z,0,f.x).normalize();L.cine(C2.cam.position.x+f.x*3.2+r.x*1.45,C2.cam.position.y+f.y*3.2-.35+Math.sin(t*2.4)*.06,C2.cam.position.z+f.z*3.2+r.z*1.45,1.1,i!==c.ls);c.ls=i;}}catch(_){}}
     if(opts.tick)try{opts.tick(t,i,lt);}catch(x){er(x);}
@@ -23800,25 +23800,39 @@ function rideCam(C){const u=RIDE.dir>0?RIDE.s/BLEN:1-RIDE.s/BLEN,h=Math.max(0,P.
   C.martin.visible=true;C.martin.position.set(P.x,P.y,P.z);}
 /* when she speaks to him in the temple the view goes to her, slowly, and is given back when she has finished or he walks off.
    It is laid over his own camera at the end of the frame (not a cut scene: nothing else in the game changes because of it). */
+/* camswoop_01 */
+/* one flowing circle round her: eased start and end, a little wider and higher behind her (over the shrine's posts). Angle 0 = straight in front. */
+function swoopU(t,T_){const r=Math.min(5,T_*.3),v=1/(T_-r);t=Math.max(0,Math.min(T_,t));return t<r?v*t*t/(2*r):t<T_-r?v*(t-r/2):1-v*(T_-t)*(T_-t)/(2*r);}
+function swoopAt(a){const C=W.__CINE.cam,D=Math.min(15,herDist(C.fov,C.aspect)*1.14),k=(1-Math.cos(a))/2;return {a,r:Math.min(18,D+3*k),y:HERY-1.2+4.9*k};}
+const swoopArc=T_=>Math.PI*2*Math.min(1,T_/30);
+const angW=a=>Math.atan2(Math.sin(a),Math.cos(a));
+/* how long she still has to say */
+function swoopLen(){try{const S_=W.__STAR;if(!T.heard('temple_done')){const a=S_.get('temple').filter(l=>l&&l.text);let s=0;for(let i=T.tpos();i<a.length;i++)s+=(S_.dur('temple',i)||5)+1.65;if(s>0)return Math.max(8,s);}return Math.max(8,(S_.secs||6)+3);}catch(_){return 30;}}
+/* /camswoop_01 */
 const HER={on:false,k:0,last:0,quiet:0,from:null,t0:0,walked:false,still:0,px:0,pz:0,v:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3()};
 function herFrame(){const C=W.__CINE;if(!C||C.f||(!HER.on&&HER.k<=0)){HER.k=0;HER.on=false;return;}
   const now=performance.now(),dt=Math.min(.1,(now-HER.last)/1000);HER.last=now;
-  HER.k=HER.on?Math.min(1,HER.k+dt/1.4):Math.max(0,HER.k-dt/1.4);
-  const e=HER.k*HER.k*(3-2*HER.k),T_=(now-HER.t0)/1000;
+  HER.k=HER.on?Math.min(1,HER.k+dt/3):Math.max(0,HER.k-dt/1.8);
+  const e=HER.k*HER.k*(3-2*HER.k);
   HER.a.copy(C.cam.position);C.cam.getWorldDirection(HER.b);HER.b.multiplyScalar(8).add(HER.a);
-  herCam([.07*Math.sin(T_*.16),1.14-.12*smooth(0,14,T_),-.8],HER.v);
-  C.cam.position.lerpVectors(HER.a,HER.v,e);HER.v.set(cx,HERY,cz-6);HER.b.lerp(HER.v,e);C.cam.lookAt(HER.b);C.cam.updateMatrixWorld();
+  /* camswoop: blended in round her (never straight through her), starting at the side he is standing on */
+  const px=HER.a.x-cx,pz=HER.a.z-(cz-6),pr=Math.hypot(px,pz),pa=Math.atan2(px,pz);
+  let o=HER.o;if(!o){let a0=pa;for(const q of[1.0472,3.14159,-1.0472]){const d_=angW(a0-q);if(Math.abs(d_)<.26)a0=q+(d_<0?-.26:.26);}const len=swoopLen();o=HER.o={a0,t:0,T:len,A:swoopArc(len),da:angW(a0-pa)};}
+  if(HER.on)o.t+=dt;
+  const s_=swoopAt(o.a0+o.A*swoopU(o.t,o.T));o.da+=angW(s_.a-pa-o.da);o.a=s_.a;
+  const r_=pr+(s_.r-pr)*e,an=pa+o.da*e;
+  C.cam.position.set(cx+Math.sin(an)*r_,HER.a.y+(s_.y-HER.a.y)*e,cz-6+Math.cos(an)*r_);HER.v.set(cx,HERY,cz-6);HER.b.lerp(HER.v,e);C.cam.lookAt(HER.b);C.cam.updateMatrixWorld();
   if(e>.3){if(C.arm)C.arm.visible=false;if(C.martin)C.martin.visible=false;}}
 {const st=document.createElement('style');st.textContent='html body.skyher :is(#prompt,#toast,#tnRead,#hud,#hotbar,#crosshair,#bxHint,#bxHint *,#hudToast,#hudToast *){visibility:hidden!important}';document.head.appendChild(st);}
 {const f0=W.__ONF;W.__ONF=(dt,tm)=>{if(f0)f0(dt,tm);try{if(T3){herFrame();document.body.classList.toggle('skyher',HER.k>.05);}}catch(x){er(x);}};}
-T.herView=()=>+HER.k.toFixed(2);
+T.herView=()=>+HER.k.toFixed(2);T.swoop=()=>HER.o&&{t:+HER.o.t.toFixed(2),T:+HER.o.T.toFixed(1),a:+(HER.o.a||0).toFixed(3),a0:+HER.o.a0.toFixed(3),A:+HER.o.A.toFixed(3),on:HER.on};
 setInterval(()=>{try{if(!T.on||!T3)return;
   const now=performance.now(),spk=!!(W.__STAR&&W.__STAR.speaking&&W.__STAR.speaking());if(spk)HER.quiet=now;
   if(Math.hypot(P.x-HER.px,P.z-HER.pz)>.05)HER.still=now;HER.px=P.x;HER.pz=P.z;
   const talking=now-HER.quiet<3500,here=Math.hypot(P.x-cx,P.z-(cz-6))<15&&P.y>top+16&&P.y<top+30&&!cine&&!RIDE.on&&!P.driving&&!(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'));
   if(!talking)HER.walked=false;
   if(HER.on){if(!here||!talking)HER.on=false;else if(Math.hypot(P.x-HER.from[0],P.z-HER.from[1])>2.5){HER.on=false;HER.walked=true;}}
-  else if(here&&spk&&(!HER.walked||now-HER.still>4000)){HER.on=true;HER.walked=false;HER.from=[P.x,P.z];if(HER.k<=0){HER.t0=now;HER.last=now;}}}catch(e){er(e);}},100);
+  else if(here&&spk&&(!HER.walked||now-HER.still>4000)){HER.on=true;HER.walked=false;HER.from=[P.x,P.z];if(HER.k<=0){HER.o=null;HER.t0=now;HER.last=now;}}}catch(e){er(e);}},100);
 addEventListener('keydown',e=>{if(RIDE.on&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();rideEnd();}},true);
 /* step into it: a moment's stillness in the light starts the ride; you must step out again before it can start once more */
 setInterval(()=>{try{if(RIDE.on){RIDE.dwell=0;return;}if(typeof started==='undefined'||!started||!T.on||!RV.seen||cine||P.driving)return;
@@ -24217,9 +24231,9 @@ function herDist(fov,asp){const t_=Math.tan((fov||70)*Math.PI/360);return Math.m
 /* v: [sideways angle, distance factor, camera height above the aim] */
 function herCam(v,out){const C=W.__CINE.cam,d=Math.min(15,herDist(C.fov,C.aspect))*v[1];out.set(cx+Math.sin(v[0])*d,HERY+v[2]-.4,cz-6+Math.cos(v[0])*d);return out;}
 function explainShots(m,L){
-  if(T3){const V_=[[0,1.12,-.9],[.16,1.02,-.7],[-.14,.98,-.8],[.06,1.2,-1],[-.2,1.1,-.6],[.2,1.12,-.8],[0,1.0,-.9],[-.1,1.06,-.7],[.12,.96,-.8],[-.16,1.14,-1],[0,1.05,-.8]],q=new THREE.Vector3();
-    const at=v=>{herCam(v,q);return [q.x,q.y,q.z];},aim=[cx,HERY,cz-6];
-    return L.map((l,n)=>{const v=V_[n%V_.length],dur=(W.__STAR&&W.__STAR.dur(m,n))||4;return {p:[at([v[0],v[1]+.05,v[2]]),at([v[0]*.7,v[1]-.04,v[2]])],l:[aim,aim],d:dur+.75,fade:.45,line:n};});}
+  if(T3){let acc=0;const shots=L.map((l,n)=>{const d=((W.__STAR&&W.__STAR.dur(m,n))||4)+.75;acc+=d;return {d,fade:.45,line:n,fin:n===0,fout:n===L.length-1};});
+    const cam=(t,pos,look)=>{const s_=swoopAt(swoopArc(acc)*swoopU(t,acc));pos.set(cx+Math.sin(s_.a)*s_.r,s_.y,cz-6+Math.cos(s_.a)*s_.r);look.set(cx,HERY,cz-6);};
+    for(const s of shots)s.cam=cam;return shots;}
   const t=treeAt(),ty=Math.round(Hm(t.x,t.z)),C=[cx,top+4.6,cz],io=[[cx,top,cz],[cx,top+10,cz]];
   const orb=(r,y0,y1,a0,a1,l0,l1)=>({orbit:{c:[cx,top,cz],r,y0:top+y0,y1:top+y1,a0,a1},l:[l0||C,l1||C]});
   const over=(a,b,la,lb)=>({p:[a,b],l:[la,lb]});
