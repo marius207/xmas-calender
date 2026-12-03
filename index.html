@@ -3,7 +3,7 @@
 /* THE HARD GATE (3 Dec, Marius: "make everyone but the north star shut up - ALL"). While it is on, only the sky's own audio nodes (marked __skyOK) reach the speakers:
    every other node of every AudioContext goes through a per-context gain that is shut, every <audio>/<video> is muted (new ones as they start), and speechSynthesis says nothing.
    This script runs before everything else, so no part of the game can get past it. Off = exactly as before. Driven by the sky temple (window.__SKYHUSH.set). */
-(function(){try{var W=window,H=W.__SKYHUSH={on:false,ctxs:[],media:[],log:[],blocked:0};
+(function(){return;/*skyhush off 3 Dec: all sound was missing*/try{var W=window,H=W.__SKYHUSH={on:false,ctxs:[],media:[],log:[],blocked:0};
 var AN=W.AudioNode&&AudioNode.prototype,c0=AN&&AN.connect,d0=AN&&AN.disconnect;
 var isDest=function(d){return !!(d&&W.AudioDestinationNode&&d instanceof AudioDestinationNode);};
 function gateOf(ctx){if(!ctx.__hushG){var g=ctx.createGain();g.gain.value=H.on?0:1;ctx.__hushG=g;c0.call(g,ctx.destination);H.ctxs.push(ctx);}return ctx.__hushG;}
@@ -1425,7 +1425,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='03 Dec 2026 17:38';
+const VRAW='03 Dec 2026 18:20';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -23924,14 +23924,14 @@ let hushed_=false;
 const LK='kv-sky-hush-v1',LATCH={v:null,down:0};try{LATCH.v=JSON.parse(localStorage.getItem(LK)||'null');}catch(_){}
 const latchSave=()=>{try{if(LATCH.v)localStorage.setItem(LK,JSON.stringify(LATCH.v));else localStorage.removeItem(LK);}catch(_){}};
 function latchStart(){LATCH.v={at:Date.now(),up:0};LATCH.down=0;latchSave();}
-function latched(up,now){const L=LATCH.v;if(!L)return false;
+function latched(up,now){return false;/*skyhush off*/const L=LATCH.v;if(!L)return false;
   if(up){if(!L.up){L.up=1;latchSave();}LATCH.down=0;return true;}
   const busy=!!(cine||RIDE.on||T.revealing||placing||T.explaining||quietCore());
   if(L.up){if(busy)LATCH.down=0;else if(!LATCH.down)LATCH.down=now;else if(now-LATCH.down>3000){LATCH.v=null;latchSave();return false;}}
   else if(!busy&&Date.now()-L.at>600000){LATCH.v=null;latchSave();return false;}
   return true;}
 T.hushLatch=()=>LATCH.v;
-function hushGate(on){try{const H=W.__SKYHUSH;if(H)H.set(on);if(on!==hushed_){hushed_=on;document.body.classList.toggle('skyhush',on);}
+function hushGate(on){on=false;/*skyhush off*/try{const H=W.__SKYHUSH;if(H)H.set(on);if(on!==hushed_){hushed_=on;document.body.classList.toggle('skyhush',on);}
     if(on){/* whatever was waiting to be said is dropped, never played later */const S_=W.__SPEECH;if(S_){if(S_.q&&S_.q.length)for(const e of S_.q.slice())try{S_.cancel(e.id);}catch(_){}if(S_.cur&&S_.cancel)try{S_.cancel(S_.cur.id);}catch(_){}}}}catch(e){er(e);}}
 {const st=document.createElement('style');st.textContent='body.skyhush :is(#lgBubble,#lyLine,#lySub,#voLine,#voLineB,#witchLine,#eyeLine,#blSub,#tlLine,#qsSub,#phoneSub,#skySub,#radioSub,#tvSub,#mpaSub,#npcSay){display:none!important}';document.head.appendChild(st);}
 function release(){const t_=QS.toasts.splice(0),c_=QS.calls.splice(0),k_=QS.cards.splice(0);setTimeout(()=>{t_.forEach((x,i)=>setTimeout(()=>{try{toast(x);}catch(_){}},i*2600));},1800);
