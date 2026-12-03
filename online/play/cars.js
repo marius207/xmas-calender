@@ -46,7 +46,9 @@ export default function init(N, ONL) {
     const x = near ? p.x : c.x, y = near ? p.y : c.y, z = near ? p.z : c.z;
     if (idleT < .6 && Math.abs(x - lx) + Math.abs(y - ly) + Math.abs(z - lz) < .03 && Math.abs(q.y - lqy) < .005) return;
     idleT = 0; lx = x; ly = y; lz = z; lqy = q.y; was = true;
-    N.send('car', { t: Math.round(performance.now()), p: [r2(x), r2(y), r2(z)], q: [r4(q.x), r4(q.y), r4(q.z), r4(q.w)], d: desc, a: airborne(c) });
+    const msg = { t: Math.round(performance.now()), p: [r2(x), r2(y), r2(z)], q: [r4(q.x), r4(q.y), r4(q.z), r4(q.w)], d: desc, a: airborne(c) };
+    if (c.ga && c.ga.bt > 0) msg.b = 1; /* rocket boosters burning: friends see the flames */
+    N.send('car', msg);
   }
 
   /* ---------- building the friend's vehicle (once per look) ---------- */
@@ -105,8 +107,9 @@ export default function init(N, ONL) {
       g = hk.ws(d.w); if (!g) return null; driver = 1;
     } else {
       const kind = String(d.k);
+      if (!/^[a-z0-9_]{1,16}$/.test(kind) || kind in {}) return null; /* never trust a remote client */
       if (kind === 'police') g = hk.police();
-      else g = hk.make(d.c >= 0 ? d.c : 0x888888, kind);
+      else g = hk.make(Number.isInteger(d.c) && d.c >= 0 && d.c <= 0xffffff ? d.c : 0x888888, kind);
       if (!g) return null;
       const drop = []; g.traverse((o) => { if (o.isLight) drop.push(o); }); for (const l of drop) l.parent.remove(l); /* a new light would recompile every shader */
       const nw = g.userData.nw; if (nw && nw.flames) for (const f of nw.flames) f.visible = false;
@@ -171,7 +174,7 @@ export default function init(N, ONL) {
     r.head = (r.head + 1) % SLOTS; if (r.n < SLOTS) r.n++;
     const s = r.buf[r.head];
     s.t = m.t; s.x = m.p[0]; s.y = m.p[1]; s.z = m.p[2]; s.qx = m.q[0]; s.qy = m.q[1]; s.qz = m.q[2]; s.qw = m.q[3];
-    r.got = now; r.a = m.a | 0;
+    r.got = now; r.a = m.a | 0; r.b = m.b === 1;
     if (!ONL.started()) return;
     setLook(r, m.d, av);
   });
@@ -210,6 +213,7 @@ export default function init(N, ONL) {
     g.position.set(x, y, z);
     if (r.shown && ds < 5) { const fx = -(2 * (g.quaternion.x * g.quaternion.z + g.quaternion.w * g.quaternion.y)), fz = -(1 - 2 * (g.quaternion.x * g.quaternion.x + g.quaternion.y * g.quaternion.y)); wheels(g, dx * fx + dz * fz < 0 ? -ds : ds); }
     wings(g, r.a);
+    const fl = g.userData.gup && g.userData.gup.userData.flames; if (fl) for (let i = 0; i < fl.length; i++) { fl[i].visible = !!r.b; if (r.b) fl[i].scale.set(.24, .24, 2.2 + 1.6 * Math.random()); }
     g.visible = true; r.shown = true;
     if (av.tag) av.tag.position.set(x, y + g.userData.top + .35, z);
   }
