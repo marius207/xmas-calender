@@ -1395,7 +1395,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='03 Dec 2026 08:02';
+const VRAW='03 Dec 2026 08:23';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -59845,7 +59845,7 @@ const ku=e=>{if(!DO.on)return;if(e.code==='ArrowRight'){e.stopImmediatePropagati
 const pd=e=>{if(!DO.on)return;if(e.target&&e.target.closest&&e.target.closest('#dnRoot .skip,#dnRoot .fb'))return;const n=performance.now();if(n-T.tapP<380){T.jump=999;}T.tapP=n;};
 function listen(on){const f=on?addEventListener:removeEventListener;f('keydown',kd,true);f('keyup',ku,true);f('pointerdown',pd,true);}
 /* ---------- play / finish ---------- */
-function cleanup(){const C=C0();DO.on=false;T.started=false;listen(false);
+function cleanup(){const C=C0();DO.on=false;T.started=false;listen(false);try{if(!(window.__DAYSCENE&&window.__DAYSCENE.pending))cover(false);}catch(_){}
   try{if(C&&C.f===frame)C.f=T.prevF||null;}catch(_){}
   document.body.classList.remove('dnOn');document.body.classList.remove('cineOn');document.body.classList.remove('dnTouch');W.__CINE_MUTE=false;W.__DAYOPEN_ON=false;
   killAll(.3);pplFree();T.vh=null;if(UI.root){UI.ly.classList.remove('on');UI.lt.classList.remove('on');UI.loc.classList.remove('on');UI.ff.textContent='';UI.ffV='';}
@@ -59867,13 +59867,17 @@ function newsBar(t){const B=NB.data&&NB.data[String(T.d)];if(!B||T.spd!==1||DO.p
     const dist=(lane.clientWidth||700)+(tx.offsetWidth||500),dur=Math.max(6,dist/170);
     setTimeout(()=>{tx.style.transition='transform '+dur+'s linear';tx.style.transform='translateX(-'+dist+'px)';},500);
     setTimeout(()=>{bar.style.opacity='0';setTimeout(()=>bar.remove(),900);},500+dur*1000);}}
+/*newsjoin: a black cover so the game never shows through between the parts of the news; it always takes itself away*/
+let COV=null,covT=0;
+const cover=on=>{clearTimeout(covT);if(on){if(!COV){COV=document.createElement('div');COV.id='dnCover';COV.style.cssText='position:fixed;inset:0;z-index:2147481000;background:#000;pointer-events:none;transition:opacity .5s';document.body.appendChild(COV);}COV.style.opacity='1';covT=setTimeout(()=>cover(false),12000);}else if(COV){const c=COV;COV=null;c.style.opacity='0';setTimeout(()=>c.remove(),600);}};
+window.__NEWSCOVER=cover;
 /* the title sequence and the outro: full-screen clips, Esc / Space / click skips */
 const CL=DO.clip={now:null,log:[]};
 function clip(name){return new Promise(res=>{try{
   const w=document.createElement('div');w.id='dnClip';w.style.cssText='position:fixed;inset:0;z-index:2147482000;background:#000;cursor:pointer';
   const v=document.createElement('video');v.src='video/news/'+name+'.mp4';v.playsInline=true;v.style.cssText='width:100%;height:100%;object-fit:contain';
   v.volume=typeof W.__MASTER_V==='number'&&W.__MASTER_V>0?Math.min(1,W.__MASTER_V):.9;w.appendChild(v);document.body.appendChild(w);CL.now=name;CL.log.push(name);
-  let done=false;const end=()=>{if(done)return;done=true;removeEventListener('keydown',key,true);try{v.pause();}catch(_){}w.remove();CL.now=null;res();};
+  let done=false;const end=()=>{if(done)return;done=true;removeEventListener('keydown',key,true);try{v.pause();}catch(_){}if(name==='intro')cover(true);w.remove();CL.now=null;res();};
   const key=e=>{e.stopImmediatePropagation();e.preventDefault();if(e.code==='Escape'||e.code==='Space'||e.code==='Enter')end();};
   CL.end=end;addEventListener('keydown',key,true);w.addEventListener('click',end);v.onended=end;v.onerror=end;setTimeout(end,28000);
   const q=v.play();if(q&&q.catch)q.catch(end);}catch(_){res();}});}
@@ -59892,7 +59896,7 @@ DO.play=async function(d,opt){opt=opt||{};d=d|0;if(DO.on)return false;
   buildUI();listen(true);
   try{if(typeof audioInit==='function')audioInit();if(typeof ac!=='undefined'&&ac&&ac.state==='suspended')ac.resume().catch(()=>{});}catch(_){}
   try{const ae=document.activeElement;if(ae&&ae!==document.body&&ae.blur)ae.blur();}catch(_){}
-  const ok=await loadAll();if(T.abort||!DO.on)return false;NB.shown={};T.outroDay=null;DO.paused=false;if(ok&&newsDay(d)&&!opt.noClip){W.__CINE_MUTE=true;await clip('intro');W.__CINE_MUTE=false;if(T.abort||!DO.on)return false;}/*news_01*//*newsonce: the intro clip was called twice*/
+  const ok=await loadAll();if(T.abort||!DO.on)return false;NB.shown={};T.outroDay=null;DO.paused=false;if(ok){try{const q0=timeline(d);if(q0){q0.row.lines.forEach(l=>aLoad(((DO.dur._real||[]).indexOf(l.id)>=0?'voice/dayopen/real/':'voice/dayopen/')+l.id+'.m4a'));aLoad('sfx/wind_soft.m4a');}}catch(_){}/*newsjoin: load while the intro plays*/}if(ok&&newsDay(d)&&!opt.noClip){W.__CINE_MUTE=true;await clip('intro');W.__CINE_MUTE=false;if(T.abort||!DO.on)return false;}/*news_01*//*newsonce: the intro clip was called twice*/
   const q=ok?timeline(d):null;if(!q){lg('no row '+d);cleanup();return false;}
   try{await Promise.race([Promise.all(q.row.lines.map(l=>aLoad(((DO.dur._real||[]).indexOf(l.id)>=0?'voice/dayopen/real/':'voice/dayopen/')+l.id+'.m4a'))),sleep(3500)]);}catch(_){}
   aLoad('sfx/wind_soft.m4a');if(T.abort||!DO.on)return false;
@@ -59907,6 +59911,7 @@ DO.play=async function(d,opt){opt=opt||{};d=d|0;if(DO.on)return false;
   try{const Wx=W.__WEATHER;if(Wx){Wx.set(q.row.wx,true);wxSnap(WXV[q.row.wx]);}}catch(_){}
   setFade(1);
   T.prevF=C.f;C.f=frame;T.last=performance.now();T.started=true;
+  if(COV){DO.paused=true;setTimeout(()=>{DO.paused=false;cover(false);},900);}/*newsjoin: the first picture is built before he starts talking*/
   try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
   setTimeout(()=>{if(DO.on)UI.lt.classList.add('on');},700);jingle();
   const wind=aPlay('sfx/wind_soft.m4a',{gain:.1,loop:true,in:1.5});void wind;
@@ -60243,8 +60248,9 @@ function hook(){const D0=W.__DAYOPEN;if(!D0||!D0.play)return false;if(D0._ds)ret
     DS.pending=true;buildUI();let sealed=false,black=false;
     const iv=setInterval(()=>{let st=null;try{st=D0.state();}catch(_){}
       if(!st||!st.on){clearInterval(iv);const skipped=(D0.log||[]).slice(-3).some(x=>/finish skip/.test(x));if(!black){UI.fade.style.transition='';setFade(1);}
-        document.body.classList.remove('dsMont');DS.pending=true;
-        DS.play(d,{afterMontage:true,skipped:skipped}).then(r=>{if(!r){DS.pending=false;setFade(0);}}).catch(e=>{DS.err='play '+e;DS.pending=false;setFade(0);});return;}
+        document.body.classList.remove('dsMont');DS.pending=true;try{window.__NEWSCOVER&&window.__NEWSCOVER(true);}catch(_){}/*newsjoin*/
+        const unc=()=>setTimeout(()=>{try{window.__NEWSCOVER&&window.__NEWSCOVER(false);}catch(_){}},800);
+        DS.play(d,{afterMontage:true,skipped:skipped}).then(r=>{unc();if(!r){DS.pending=false;setFade(0);}}).catch(e=>{unc();DS.err='play '+e;DS.pending=false;setFade(0);});return;}
       if(!sealed&&tl&&st.t>=tl.lyAt+.05&&st.t<st.len-.7){sealed=true;D0.seek(st.len-.7);}
       if(st.t>=st.len-.06&&!black){black=true;UI.fade.style.transition='';setFade(1);}},30);
     return true;};return true;}
@@ -76336,7 +76342,7 @@ function candidates(){const set=new Set();const vw=W.innerWidth,vh=W.innerHeight
  try{for(const e of D.querySelectorAll('.credit,.hud>*'))set.add(e);}catch(_){}
  for(const e of D.body.children){if(set.has(e))continue;const t=e.tagName;if(t==='CANVAS'||t==='SCRIPT'||t==='STYLE'||t==='LINK'||e.getAttribute('data-hud')==='off')continue;
   const cs=getComputedStyle(e);if(cs.position!=='fixed'&&cs.position!=='absolute')continue;if(cs.display==='none'||cs.visibility==='hidden')continue;
-  const r=e.getBoundingClientRect();if(r.width<4||r.height<4||r.width*r.height>.6*vw*vh)continue;
+  const r=e.getBoundingClientRect();if(r.width<4||r.height<4||r.width*r.height>.6*vw*vh)continue;if(r.width>=vw*.96&&cs.backgroundColor==='rgb(0, 0, 0)')continue;/*letterboxfix: cut scene bars stay at the edges*/
   const edge=Math.min(r.left,r.top,vw-r.right,vh-r.bottom);const z=parseInt(cs.zIndex,10)||0;
   if(edge<=220||z>=60)set.add(e);}
  return set;}
