@@ -1399,7 +1399,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='03 Dec 2026 14:46';
+const VRAW='03 Dec 2026 15:40';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -7722,7 +7722,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   else if(P.driving){const c=P.driving;const bx=Math.sin(c.yaw),bz=Math.cos(c.yaw);const want=new THREE.Vector3(c.x+bx*9,c.y+3.6,c.z+bz*9);cam.position.lerp(want,Math.min(1,dt*5));cam.lookAt(c.x-bx*3,c.y+1.4,c.z-bz*3);arm.visible=false;}
   else if(thirdPerson){const back=new THREE.Vector3(0,0,1).applyEuler(cam.rotation);let dd=4.5;for(let s2=.2;s2<=4.5;s2+=.2){const q=eye.clone().addScaledVector(back,s2);if(ncCamHit(q)){dd=Math.max(.1,s2-.35);break;}}/* noclip: back against a wall the lens comes all the way in (into your own head, whose faces cull) rather than poking through the wall */cam.position.copy(eye).addScaledVector(back,dd);}
   else cam.position.copy(eye);
-  target=(started&&!P.driving)?raycast():null;if(target){outline.visible=true;outline.position.set(target.x+.5,target.y+.5,target.z+.5);}else outline.visible=false;
+  target=(started&&!P.driving)?raycast():null;if(target&&!(window.__SKYQUIETUP&&window.__SKYQUIETUP())){outline.visible=true;outline.position.set(target.x+.5,target.y+.5,target.z+.5);}else outline.visible=false;/*skytemple-nooutline*/
   {const ib=buildingAt(P.x,P.z);const inside=!!ib&&!P.driving&&P.y<ib.base+ib.eaveH;indoorLight.visible=inside;if(inside){indoorLight.position.set(P.x,P.y+(ib.gh?2.6:1.7),P.z);indoorLight.distance=ib.gh?16:9;indoorLight.intensity=ib.gh?3.2:5;indoorLight.color.setHex(ib.gh?0xfff4ea:0xffe0b0);}}
   window.__sky.position.copy(cam.position);SKYU.t.value=t;if(window.__stars)window.__stars.position.copy(cam.position);WU.t.value=t;WU.cam.value.copy(cam.position);try{RFSTEP();RFU.t.value=performance.now()/1000;}catch(_){}/*riverflow*/WU.fogN.value=scene.fog.near;WU.fogF.value=scene.fog.far;
   stepLife(dt,t);updateGuide();updateFX(dt);const eD_=!!(EYE&&window.__EYEDORM&&window.__EYEDORM());if(EYE&&eD_!==!!EYE._dorm){EYE._dorm=eD_;try{window.__EYEDORMVIS&&window.__EYEDORMVIS(EYE,eD_);}catch(_){}}/*eyeday17*/if(EYE&&(window.__eyeOff||eD_||window.__NLR_ON/*finale24*/)){EYE.lock=false;EYE.beamG.visible=false;EYE.spot.visible=false;EYE.spotL.intensity=0;EYE.laser.visible=false;for(const id of['eyeWarn','eyeGlare','eyeVign']){const e=$(id);if(e){e.style.opacity=0;if(id==='eyeWarn')e.hidden=true;}}if(window.__HEALTH)window.__HEALTH.step(dt,false);}else if(EYE){EYE.halo.material.opacity=.18+.1*Math.sin(t*1.7);{const ex=EYE.g.position;const dx=P.x-ex.x,dy=(P.y+1.6)-ex.y,dz=P.z-ex.z;const D=Math.hypot(dx,dz);
@@ -23190,7 +23190,7 @@ setInterval(()=>{try{if(typeof started==='undefined'||!started)return;const day=
 try{(()=>{const W=window;if(!W.__SKYON||W.__SKYTEMPLE)return;/* off = nothing loads, nothing changes */
 const TEMPLE_PICK='A';/* 'A' Rotunda of Dawn, 'B' Stave Hall of the North, 'C' Aurora Crown */
 /* THE NEW TEMPLE (3 Dec, stage 2): temple A three times the size on its own island held by slings of light. Off unless T3_LIVE or ?temple3=1; false = everything below is exactly as before. */
-const T3_LIVE=false,T3=W.__SKY3=T3_LIVE||/[?&]temple3=1/.test(location.search),NEW3='models/temple/new/';
+const T3_LIVE=true,T3=W.__SKY3=T3_LIVE||/[?&]temple3=1/.test(location.search),NEW3='models/temple/new/';
 let ownMsg=0;const ownToast=m=>{ownMsg++;try{toast(m);}finally{ownMsg--;}};
 const R=T3?156:95,HIGH=350,DOCK=T3?0:14,KEY='kv-sq-plinth-v1',RKEY='kv-sky-temple-v2'/* v2: v1 was saved at the start, so a cut reveal was lost for good: everyone gets it once more */,hyp=Math.hypot;
 const jl=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'));}catch(e){return d;}};
@@ -23234,7 +23234,7 @@ function voxels(){TV.clear();const sp=T.spec;
   if(IS){for(const t of IS.tubes){const pts=t.p;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[i+1]||a,d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=d>6?1:Math.max(1,Math.ceil(d/1.2));for(let k=0;k<n;k++){const f=k/n;ball(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f);}}}
     for(const q of IS.pines)cylv(q[0],q[1],1.25*q[2],0,Math.ceil(6*q[2]));
     for(const q of IS.lamps)if(!q[3])cylv(q[0],q[2],.45,0,Math.ceil(q[1]));}
-  if(!T3)furnishVox();
+  if(!T3)furnishVox();else gardenSolid();
   if(!sp)return;const M=T3?72:40;
   for(let ix=-M;ix<M;ix++)for(let iz=-M;iz<M;iz++){const x=OX+ix+.5-cx,z=OZ+iz+.5-cz;
     const fv=floorH(x,z),fh=Math.floor(fv+1e-3),cb_=inCarve(x,z);for(let y=cb_&&fv!==0?Math.floor(carveBox().y0):0;y<fh;y++)mark(ix,y,iz);
@@ -23309,10 +23309,61 @@ function adopt(sceneIn,kind){const o=sceneIn.clone(true),m=mats(kind);o.traverse
 const loading={};
 function load(name,url,kind,done){if(loading[name])return;loading[name]=1;const go=W.__PERF2&&W.__PERF2.loadGLB?W.__PERF2.loadGLB(url):GLTFL().then(l=>new Promise((res,rej)=>l.load(url,res,undefined,rej)));
   go.then(r=>{const o_=adopt(r.scene,kind);done(o_);if(FX&&kind!=='shrine'){const m=mats(kind);for(const q of[m.solid,m.glow]){q.clippingPlanes=kind==='isle'?[FX.lo,FX.hi]:[FX.th];q.needsUpdate=true;}}T.loaded[name]=true;}).catch(e=>{loading[name]=0;er(e);});}
+/* ---- the garden of the new island: plants (instanced), paths, the star mirror pool, the star beings, moss glow and drifting petals; unlit, additive where it shines ---- */
+let GJ=null,GARDEN=null;
+function gardenLoad(dockG){if(!GJ||GARDEN)return;const low=weak(),G_=GARDEN=new THREE.Group();G_.userData.noHide=1;dockG.add(G_);const beings=[];
+  const solidM=mats('isle').solid,addM=new THREE.MeshBasicMaterial(add({vertexColors:true,side:THREE.DoubleSide}));
+  let PM=null;const plantM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false,color:new THREE.Color(.66,.7,.86)});/* night tint: the gold leaves read as lit, not as paper */
+  const f=k=>NEW3+GJ.files[k][low?1:0];
+  const stoneM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false,color:new THREE.Color(.11,.13,.24)});
+  const dress=o=>{o.traverse(n=>{n.userData.noHide=1;if(n.isMesh){const nm=n.name||(n.parent&&n.parent.name)||'';n.material=/_add/.test(nm)?(/nebula/.test(nm)?new THREE.MeshBasicMaterial(add({map:glowTex(),color:0x7a5cff,opacity:.85,side:THREE.DoubleSide})):addM):/basin|paths/.test(nm)?stoneM:solidM;n.castShadow=n.receiveShadow=false;}});return o;};
+  plainGLB(f('plants')).then(r=>{const geo={};r.scene.traverse(n=>{if(n.isMesh)geo[n.name||n.parent.name]=n.geometry;});const list=GJ[low?'low':'high'],mx=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
+    for(const k in list){const g=geo[k]||geo[Object.keys(geo).find(n=>n.indexOf(k)===0)];if(!g||!list[k].length)continue;const im=new THREE.InstancedMesh(g,plantM,list[k].length);
+      const fl_=/^fl_|^tuft/.test(k);if(fl_){/* blossoms: smaller, and light shines through them */im.material=PM||(PM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false,color:new THREE.Color(.7,.76,.95),transparent:true,opacity:.62,depthWrite:false}));}
+      list[k].forEach((v,i)=>{q.setFromAxisAngle(up,v[4]);const sc=v[3]*(fl_?.68:1);im.setMatrixAt(i,mx.compose(new THREE.Vector3(v[0],v[1],v[2]),q,new THREE.Vector3(sc,sc,sc)));});im.userData.noHide=1;im.frustumCulled=false;G_.add(im);}}).catch(er);
+  plainGLB(f('paths')).then(r=>G_.add(dress(r.scene.clone(true)))).catch(er);
+  plainGLB(f('pool')).then(r=>{const o=dress(r.scene.clone(true));o.position.set(GJ.pool.p[0],GJ.pool.p[1],GJ.pool.p[2]);G_.add(o);}).catch(er);
+  plainGLB(f('beings')).then(r=>{const by={};r.scene.traverse(n=>{if(n.isMesh)by[n.name||n.parent.name]=n;});
+    for(const [i,b] of (low?GJ.beingsLow:GJ.beings).entries()){const nm=by['being'+b.pose]?'being'+b.pose:'being0';if(!by[nm])continue;const h=new THREE.Group(),a=new THREE.Mesh(by[nm].geometry,solidM);h.add(a);if(by[nm+'_add'])h.add(new THREE.Mesh(by[nm+'_add'].geometry,addM));
+      h.position.set(b.p[0],b.p[1],b.p[2]);h.rotation.y=b.yaw;h.scale.setScalar(b.scale);h.traverse(n=>{n.userData.noHide=1;});G_.add(h);beings.push({h,y:b.p[1],i});}}).catch(er);
+  /* halos in the trees and over the blossoms, so the garden shines instead of lying flat (one point cloud per size) */
+  {const L_=GJ[low?'low':'high'],mk_=(list,size,op,cols)=>{const n=list.length;if(!n)return;const P_=new Float32Array(n*3),C_=new Float32Array(n*3),c=new THREE.Color();list.forEach((q,i)=>{P_.set(q,i*3);c.setHex(cols[i%cols.length]);C_.set([c.r,c.g,c.b],i*3);});
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P_,3));g.setAttribute('color',new THREE.BufferAttribute(C_,3));const pt=new THREE.Points(g,new THREE.PointsMaterial(add({map:glowTex(),vertexColors:true,size,opacity:op})));pt.userData.noHide=1;pt.frustumCulled=false;G_.add(pt);};
+    const tr=[],bl=[],core=[];let k_=0;
+    for(const k in L_){const list=L_[k];if(/^tree/.test(k)){for(const v of list){const n=low?2:6;for(let i=0;i<n;i++){const a=i*2.39996+v[4],r=(1.2+(i%3))*v[3];tr.push([v[0]+Math.cos(a)*r,(4.2+(i%4)*1.1)*v[3],v[2]+Math.sin(a)*r]);}core.push([v[0],5.2*v[3],v[2]]);}}
+      else if(/^fl_/.test(k))for(const v of list){if(!low||(k_++%3===0))bl.push([v[0],.95*v[3],v[2]]);}}
+    mk_(tr,1.7,.75,[0xbfe8ff,0xd8c8ff,0xfff0c8]);if(!low)mk_(core,11,.16,[0x6a8cff,0x9a6cff,0x4fd8c8]);mk_(bl,low?1.3:1.5,.5,[0xffd878,0x8fe8ff,0xd09cff,0x6affc8]);
+    const walk=[];for(let z=70;z<=146;z+=low?9:4.5)for(const sx of[-4.6,4.6])if(Math.hypot(sx,z-108)>19)walk.push([sx,.4,z]);mk_(walk,1.8,.55,[0xffd27a]);
+    /* a ring of light round the star mirror pool */
+    const pc=GJ.pool.p,pr=[];for(let i=0;i<(low?26:70);i++){const a=i/(low?26:70)*6.283;pr.push([pc[0]+Math.cos(a)*(GJ.pool.radius+1.6),.5,pc[2]+Math.sin(a)*(GJ.pool.radius+1.6)]);}mk_(pr,2.2,.6,[0x8fb8ff,0xd8c0ff]);}
+  /* soft light in the moss */
+  {const m=GJ.mossGlows||[],n=low?Math.min(40,m.length):m.length,P_=new Float32Array(n*3);for(let i=0;i<n;i++){P_[i*3]=m[i][0];P_[i*3+1]=.35;P_[i*3+2]=m[i][1];}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P_,3));
+    const pt=new THREE.Points(g,new THREE.PointsMaterial(add({map:glowTex(),color:0x5fe8c0,size:low?5:7,opacity:.35})));pt.userData.noHide=1;G_.add(pt);}
+  /* petals of light drifting down */
+  const N=(GJ.petals&&GJ.petals.count[low?'low':'high'])||80,base=new Float32Array(N*3),pos=new Float32Array(N*3),col=new Float32Array(N*3),c=new THREE.Color();
+  for(let i=0;i<N;i++){const a=i*2.39996,r=66+(i*37%97)*.95;base[i*3]=Math.cos(a)*r;base[i*3+1]=(i*.6180339%1)*14;base[i*3+2]=Math.sin(a)*r;c.setHex(GJ.petals.colors[i%GJ.petals.colors.length]);col.set([c.r,c.g,c.b],i*3);}
+  pos.set(base);const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));pg.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const petals=new THREE.Points(pg,new THREE.PointsMaterial(add({map:glowTex(),vertexColors:true,size:.24,opacity:.85})));petals.userData.noHide=1;petals.frustumCulled=false;G_.add(petals);
+  let last=0;const live=()=>{requestAnimationFrame(live);const now=performance.now()/1000;if(!sky.visible||now-last<.033||hyp(P.x-cx,P.z-cz)>260||Math.abs(P.y-top)>130)return;last=now;
+    for(const b of beings)b.h.position.y=b.y+Math.sin(now*.8+b.i)*.15;
+    for(let i=0;i<N;i++){pos[i*3]=base[i*3]+Math.sin(now*.31+i)*1.6;pos[i*3+1]=((base[i*3+1]-now*.45*(.6+(i%5)*.12))%14+14)%14+.2;pos[i*3+2]=base[i*3+2]+Math.cos(now*.27+i*1.7)*1.6;}pg.attributes.position.needsUpdate=true;};requestAnimationFrame(live);}
+/* what you cannot walk through in the garden */
+function gardenSolid(){if(!GJ)return;const list=GJ.high;for(const k in list)if(/^tree/.test(k))for(const v of list[k])cylv(v[0],v[2],1.0*v[3],0,6);
+  const pc=GJ.pool.p,r0=GJ.pool.radius;for(let a=0;a<360;a+=2){const t=a*Math.PI/180;for(const r of[r0+.3,r0+.9])if(Math.abs(a-90)>9&&Math.abs(a-270)>9)cylv(pc[0]+Math.cos(t)*r,pc[2]+Math.sin(t)*r,.6,0,1);}
+  const se=GJ.seat.p;for(let x=-3.5;x<=3.5;x+=1)cylv(se[0]+x,se[2],.7,0,3);}
+function duskBake(root){const lamps=(T.spec&&T.spec.lamps)||[];root.traverse(n=>{if(!n.isMesh||/^glow|float_/.test(n.name||''))return;const g=n.geometry=n.geometry.clone(),pos=g.attributes.position,src=g.attributes.color,N=pos.count,out=new Float32Array(N*3);
+    const el=n.matrix.elements;for(let i=0;i<N;i++){let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);const wx=el[0]*x+el[4]*y+el[8]*z+el[12],wy=el[1]*x+el[5]*y+el[9]*z+el[13],wz=el[2]*x+el[6]*y+el[10]*z+el[14];
+      let r=src.getX(i),gg=src.getY(i),b=src.getZ(i);const d=Math.hypot(wx,wz);
+      if(d<40.8&&wy>5.2&&wy<100){const up=wy>16.4,ar=up?.026:.04,ag=up?.03:.047,ab=up?.075:.11;let L=0;
+        for(let k=0;k<lamps.length;k++){const q=lamps[k],dx=wx-q[0],dy=(wy-q[1])*.8,dz=wz-q[2],dd=(dx*dx+dy*dy+dz*dz)/(q[4]*q[4]*2.2);if(dd<9)L+=1/((1+dd)*(1+dd));}
+        if(L>1.5)L=1.5;r*=ar+.95*L*L+.12*L;gg*=ag+.55*L*L+.07*L;b*=ab+.2*L*L+.03*L;}
+      else if(wy<6.1&&wy>-.5){r*=.2;gg*=.23;b*=.38;}/* terrace, steps and walks in the open: night stone */
+      out[i*3]=r;out[i*3+1]=gg;out[i*3+2]=b;}
+    g.setAttribute('color',new THREE.BufferAttribute(out,3));});}
 /* new island: the rock itself, then its floating rocks (instanced), the slings of light that hold it (they pulse) and the landing ring */
 const SLT={value:0};
 function plainGLB(url){return W.__PERF2&&W.__PERF2.loadGLB?W.__PERF2.loadGLB(url):GLTFL().then(l=>new Promise((res,rej)=>l.load(url,res,undefined,rej)));}
-function island3Extras(){const dockG=sky.children.find(o=>o.name==='skytemple-dock');if(!dockG)return;const low=weak();
+function island3Extras(){const dockG=sky.children.find(o=>o.name==='skytemple-dock');if(!dockG)return;const low=weak();gardenLoad(dockG);
   plainGLB(NEW3+'rocks3.glb').then(r=>{const by={};r.scene.traverse(n=>{if(n.isMesh){const k=n.name||(n.parent&&n.parent.name);by[k]=n.geometry;}});const list=(IS.rocks&&(low?IS.rocks.low:IS.rocks.high))||[];const names=Object.keys(by),m=mats('isle').solid,mx=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
     for(const nm of names){const mine_=list.filter(v=>v[0]===nm);if(!mine_.length)continue;const im=new THREE.InstancedMesh(by[nm],m,mine_.length);mine_.forEach((v,i)=>{q.setFromAxisAngle(up,v[5]);im.setMatrixAt(i,mx.compose(new THREE.Vector3(v[1],v[2],v[3]),q,new THREE.Vector3(v[4],v[4],v[4])));});im.userData.noHide=1;im.frustumCulled=false;dockG.add(im);}}).catch(er);
   plainGLB(NEW3+(low?'slings3_low.glb':'slings3.glb')).then(r=>{const o=r.scene.clone(true);o.traverse(n=>{if(!n.isMesh)return;const nm=n.name||(n.parent&&n.parent.name)||'',info=((IS.slings||[]).find(v=>nm.indexOf(v.name)===0))||{};
@@ -23325,9 +23376,21 @@ function island3Extras(){const dockG=sky.children.find(o=>o.name==='skytemple-do
   const L_=IS.landing.p;for(const [r0,r1,o_] of [[9,10.4,.7],[5.5,6.3,.55]]){const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,64),new THREE.MeshBasicMaterial(add({color:0xffd060,opacity:o_,side:THREE.DoubleSide})));m.rotation.x=-Math.PI/2;m.position.set(L_[0],L_[1]+.1,L_[2]);m.userData.noHide=1;dockG.add(m);}
   const lg_=glow(0xffc860,14,L_[0],3,L_[2],.35);dockG.add(lg_);glows.push(lg_);}
 {const spin=()=>{requestAnimationFrame(spin);if(T3&&sky&&sky.visible)SLT.value=performance.now()/1000;};if(T3)requestAnimationFrame(spin);}
-function loadIsland(){load('island',T3?NEW3+(weak()?'island3_low.glb':'island3.glb'):'models/temple/island.glb','isle',o=>{isl=o;isl.position.set(cx,top,cz);sky.add(isl);if(T3)island3Extras();});}
-function loadTemple(){load('temple',T3?NEW3+(weak()?'temple3_low.glb':'temple3.glb'):'models/temple/temple_'+TEMPLE_PICK+'.glb','temple',o=>{tmpl=o;tmpl.position.set(cx,top,cz);sky.add(tmpl);
-  const sp=T.spec;if(sp&&sp.lamps&&!(T3&&weak()))for(const q of sp.lamps){const f=glow(q[3],q[4],cx+q[0],top+q[1],cz+q[2],.6);sky.add(f);flames.push(f);glows.push(f);}});}
+let ISLM=null;
+function islandGround(o){const low=weak();if(!ISLM){ISLM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false,color:new THREE.Color(.5,.56,.66)});
+    if(!low){ISLM.onBeforeCompile=sh=>{sh.uniforms.uVT=SLT;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vIP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvIP=position;');
+        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uVT;varying vec3 vIP;float ih(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float in_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}')
+          .replace('#include <color_fragment>','#include <color_fragment>\n{float top_=smoothstep(-3.,-.4,vIP.y);vec2 q=vIP.xz;float m=in_(q*.045)*.65+in_(q*.17)*.35;diffuseColor.rgb*=mix(1.,.55+.8*m,top_);float w=in_(q*.06+vec2(in_(q*.11),in_(q*.09+7.))*1.7);float v=1.-smoothstep(0.,.028,abs(w-.5));float pulse=.65+.35*sin(uVT*.8+q.x*.06+q.y*.045);vec3 vc=mix(vec3(.08,.55,.48),vec3(.34,.2,.75),in_(q*.02+3.));diffuseColor.rgb+=vc*v*pulse*.55*top_;}');};
+      ISLM.customProgramCacheKey=()=>'skyisland-veins';}}
+  o.traverse(n=>{if(n.isMesh)n.material=ISLM;});}
+function loadIsland(){load('island',T3?NEW3+(weak()?'island3_low.glb':'island3.glb'):'models/temple/island.glb','isle',o=>{isl=o;isl.position.set(cx,top,cz);sky.add(isl);if(T3){islandGround(isl);island3Extras();}});}
+function loadTemple(){load('temple',T3?NEW3+'temple3.glb':'models/temple/temple_'+TEMPLE_PICK+'.glb','temple',o=>{tmpl=o;tmpl.position.set(cx,top,cz);sky.add(tmpl);
+  if(T3)duskBake(o);
+  const sp=T.spec;if(T3&&sp&&sp.lamps){/* the halos of the lamps: one point cloud, whatever the machine */
+    const n=sp.lamps.length,P_=new Float32Array(n*3),C_=new Float32Array(n*3),c=new THREE.Color();sp.lamps.forEach((q,i)=>{P_.set([cx+q[0],top+q[1],cz+q[2]],i*3);c.setHex(q[3]);C_.set([c.r,c.g,c.b],i*3);});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P_,3));g.setAttribute('color',new THREE.BufferAttribute(C_,3));
+    for(const [size,op] of(weak()?[[6,.7]]:[[3.2,.95],[11,.34]])){const pt=new THREE.Points(g,new THREE.PointsMaterial(add({map:glowTex(),vertexColors:true,size,opacity:op})));pt.userData.noHide=1;pt.userData.skyKeep=1;pt.frustumCulled=false;sky.add(pt);}}
+  if(!T3&&sp&&sp.lamps)for(const q of sp.lamps){const f=glow(q[3],q[4],cx+q[0],top+q[1],cz+q[2],.6);sky.add(f);flames.push(f);glows.push(f);}});}
 function loadShrine(){load('shrine',T3?NEW3+'shrine3.glb':'models/temple/shrine.glb','shrine',o=>{shr=o;shG.add(shr);anims=[];keyParts=[[],[],[]];
   if(T3){const sl=T.spec.shrine.slots;shGlow=[];for(let i=0;i<3;i++){const q=sl[i],h=new THREE.Group();h.position.set(q.p[0],q.p[1],q.p[2]);h.rotation.set(0,q.yaw,0);h.scale.setScalar(q.height);
       const on=W.__KEYMODEL.make(i+1),off=new THREE.Group();on.visible=i<S.placed;off.visible=false;h.add(on,off);shG.add(h);keyParts[i]=[on,off];anims.push({n:h,k:'key',i,y:q.p[1],r:q.yaw});
@@ -23742,7 +23805,7 @@ T.keyHeld=()=>T.on&&(have()>S.placed||!!GS.pend);
 T.silent=()=>!!(T.quiet&&T.quiet.on)||T.on&&(T.revealing||T.scene==='reveal'||(W.__SKYRIDE&&W.__SKYRIDE.on)||onIsland());
 /* ---------------- the whole key-to-reveal sequence (and the relight): no HUD at all, and the world holds its tongue (Marius, 3 Dec) ----------------
    Left on screen: the game picture, the letterbox, the Star's words, and the "You found" card of the key itself. Calls, texts and toasts wait until it is over. */
-const QS={on:false,until:0,had:-1,toasts:[],calls:[],cards:[],island:false};T.quiet=QS;T.testToast=t=>toast(t);
+const QS={on:false,until:0,had:-1,toasts:[],calls:[],cards:[],island:false};W.__SKYQUIETUP=()=>QS.island;T.quiet=QS;T.testToast=t=>toast(t);
 {const st=document.createElement('style');st.textContent='body.skyquiet #filmHint{display:none!important}body.skyquiet *{visibility:hidden!important}body.skyquiet :is(.skykeep,#skyScene,#skyScene *,#starSub,#starSub *,#igBox,#igBox *,#igFlash){visibility:visible!important}';document.head.appendChild(st);}
 function quietCore(){const IG_=W.__ITEMGET;return !!(W.__ITEMGET_ON&&IG_&&IG_.cur&&/^hunt_key/.test(IG_.cur.id||''))||!!T.revealing||T.scene==='reveal'||T.scene==='relight'||String(T.scene||'').indexOf('story')===0||!!T.explaining||!!placing||DK.scene==='hold'||DK.scene==='relight';}
 /* at the temple and on the island the town is silent: calls, texts, pop-ups and toasts wait until you are down again */
@@ -23956,7 +24019,7 @@ const pname=()=>who()==='chris'?'Chris':who()==='martin'?'Martin':'Marius';
 /* the cabinets say whose they are */
 W.__CABLABEL=g=>{if((g!=='audi'&&g!=='jog')||(W.__DAY|0)<3)return null;const c=cab(),own=g===c.g||who()==='marius';if(own)return keyOpen()?'<b>'+pname()+', this one is yours:</b> '+(g==='jog'?'Chris\'s Jog':'Martin\'s Audi')+' · <b>G</b> to play <small>5 kr · something is hidden in it</small>':null;
   return 'This is '+c.other.split('\'')[0]+'\'s machine. Yours is <b>'+c.name+'</b>, right next to it · <b>G</b> to play anyway';};
-W.__CABOPEN=g=>{try{if((g==='audi'||g==='jog')&&keyOpen()&&W.__PERF2&&W.__PERF2.loadGLB){for(const u of(T3?[NEW3+(weak()?'island3_low.glb':'island3.glb'),NEW3+(weak()?'temple3_low.glb':'temple3.glb'),NEW3+'shrine3.glb']:['models/temple/island.glb','models/temple/temple_'+TEMPLE_PICK+'.glb','models/temple/shrine.glb']))W.__PERF2.loadGLB(u).catch(()=>{});}const c=cab();if((g==='audi'||g==='jog')&&g!==c.g&&who()!=='marius'&&keyOpen())toast('That one belongs to the other one. Your key is in '+c.name+', the cabinet right next to it.');}catch(e){}};
+W.__CABOPEN=g=>{try{if((g==='audi'||g==='jog')&&keyOpen()&&W.__PERF2&&W.__PERF2.loadGLB){for(const u of(T3?[NEW3+(weak()?'island3_low.glb':'island3.glb'),NEW3+'temple3.glb',NEW3+'shrine3.glb']:['models/temple/island.glb','models/temple/temple_'+TEMPLE_PICK+'.glb','models/temple/shrine.glb']))W.__PERF2.loadGLB(u).catch(()=>{});}const c=cab();if((g==='audi'||g==='jog')&&g!==c.g&&who()!=='marius'&&keyOpen())toast('That one belongs to the other one. Your key is in '+c.name+', the cabinet right next to it.');}catch(e){}};
 let cabMark=null;
 function marker(){const show=keyOpen()&&(W.__DAY|0)>=3,c=cab();if(!show||hyp(P.x-c.x,P.z-c.z)>45){if(cabMark)cabMark.visible=false;return;}
   if(!cabMark){const y=(typeof BOWL!=='undefined'&&BOWL&&BOWL.base)||Math.round(Hm(c.x,c.z));cabMark=new THREE.Group();cabMark.position.set(c.x,y,c.z);cabMark.userData.noHide=1;
@@ -24116,7 +24179,7 @@ function hookMayor(){const M=W.__MAYORCLUES;if(!M||!M.finale||M.finale.__sky)ret
 T.stage=stage;T.starfall=()=>starfall(()=>{});T.usable=usable;
 /* ---------------- switch on ---------------- */
 let spec$=null,marked=false,ready=0,gready=0,gkey='';
-function activate(){if(!spec$)spec$=Promise.all((T3?[NEW3+'temple3.json',NEW3+'island3.json']:['models/temple/temple_'+TEMPLE_PICK+'.json','models/temple/island.json']).map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('missing '+u);return r.json();}))).then(([t,i])=>{T.spec=t;IS=i;voxels();decorate();lights();}).catch(e=>{spec$=null;er(e);});
+function activate(){if(!spec$)spec$=Promise.all((T3?[NEW3+'temple3.json',NEW3+'island3.json']:['models/temple/temple_'+TEMPLE_PICK+'.json','models/temple/island.json']).concat(T3?[NEW3+'garden3.json']:[]).map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('missing '+u);return r.json();}))).then(([t,i,g_])=>{T.spec=t;IS=i;GJ=g_||null;voxels();decorate();lights();}).catch(e=>{spec$=null;er(e);});
   build();decorate();SKYT=solid;W.__SKYFLOOR=skyFloor;T.on=true;}
 function deactivate(){T.on=false;SKYT=null;if(G)G.visible=false;try{W.__PLACES&&W.__PLACES.drop&&marked&&W.__PLACES.drop('skytemple');}catch(e){}marked=false;}
 const cableDue=()=>{try{const m=JSON.parse(localStorage.getItem('kv-mayor-thread')||'{}')||{},l=JSON.parse(localStorage.getItem('kv-lykta-moments')||'{}')||{};return !!(W.__LYMOMENT&&((m.bowlCable&&!l.cable)||(l.cable&&!l.hunt&&have()===0)));/* her cable and arcade lines come first */}catch(e){return false;}};
@@ -24598,16 +24661,16 @@ const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),c1=new THREE.Color(),C
 function live(G,t,p){const d=G.userData.dyn,K=d.K,breath=.5+.5*Math.sin(t*.9);
   /* quiet: a faint cool shape in a dark hall. speaking: a blaze */
   const S=d.state,dt=Math.max(0,Math.min(.1,t-(S.last||t)));S.last=t;
-  K.U.uT.value=t;K.U.uP.value=p;const k=.3+.07*breath+1.45*p;K.U.uK.value=k;
+  K.U.uT.value=t;K.U.uP.value=p;const k=.3+.07*breath+.95*p;K.U.uK.value=k;/* a blaze, never a white wall */
   const clear=Math.min(1,HUMAN*(.25+1.7*p)+Math.max(0,HUMAN-.75)*2);K.UF.value=.06+.94*clear;/* the figure comes clear as she speaks */
   /* a syllable = the loudness jumping above its own recent level: send a wave out */
   S.slow+=(p-S.slow)*Math.min(1,dt*5);if(p-S.slow>.07&&t>S.next&&d.waves.length){const w=d.waves[S.wi++%d.waves.length];w.t=t;w.a=Math.min(1,(p-S.slow)*4+p*.4);S.next=t+.16;NS.waves++;}
   if(d.pleats&&d.pleats.isLineSegments)d.pleats.material.opacity=.3*(.12+.88*clear)*(.4+p);
-  for(const w of d.waves){const a=(t-w.t)/1.5;if(a<0||a>1){w.o.visible=false;continue;}w.o.visible=true;w.o.scale.setScalar((FORM==='lady'?3:4)+30*a);w.m.opacity=w.a*(1-a)*(1-a)*.8;}
+  for(const w of d.waves){const a=(t-w.t)/1.5;if(a<0||a>1){w.o.visible=false;continue;}w.o.visible=true;w.o.scale.setScalar((FORM==='lady'?3:4)+30*a);w.m.opacity=w.a*(1-a)*(1-a)*.5;}
   const warm=Math.min(1,p*1.6);
-  for(const s of d.sprites){const fl=s.o.userData.flood;const v=(fl?p*p*(s.sx>50?.35:.75):s.s*(.34+.05*breath+1.25*p))*(s.fig?.12+.88*clear:1);s.m.opacity=Math.min(1,v);s.m.color.copy(s.col).lerp(c1.copy(s.col).multiply(COOLC),1-warm);const g=1+(fl?.35*p:s.beat*p);s.o.scale.set(s.sx*g,s.sy*g,1);}
-  for(const r of d.rays){r.m.opacity=Math.min(1,r.voice?p*p*.55:r.s*(.2+.04*breath+1.05*p));r.o.scale.setScalar(1+.32*p+(r.voice?.1*Math.sin(t*5+r.ang)*p:.025*Math.sin(t*1.3+r.ang*3)));r.o.visible=r.m.opacity>.01;if(r.voice)r.o.rotation.z=t*.09;}
-  for(const c of d.camr){if(c.onlyVoice){const w=(t*.55+c.phase/3)%1;c.o.scale.setScalar(.8+.4*w);c.m.opacity=Math.min(1,c.s*p*(1-w)*1.2);c.o.visible=p>.04;}else{c.m.opacity=Math.min(1,c.s*(.28+1.1*p));c.o.scale.setScalar(1+.07*p);}}
+  for(const s of d.sprites){const fl=s.o.userData.flood;const v=(fl?p*p*(s.sx>50?.12:.3):s.s*(.34+.05*breath+.72*p))*(s.fig?.12+.88*clear:1);s.m.opacity=Math.min(1,v);s.m.color.copy(s.col).lerp(c1.copy(s.col).multiply(COOLC),1-warm);const g=1+(fl?.35*p:s.beat*p);s.o.scale.set(s.sx*g,s.sy*g,1);}
+  for(const r of d.rays){r.m.opacity=Math.min(1,r.voice?p*p*.3:r.s*(.2+.04*breath+.65*p));r.o.scale.setScalar(1+.32*p+(r.voice?.1*Math.sin(t*5+r.ang)*p:.025*Math.sin(t*1.3+r.ang*3)));r.o.visible=r.m.opacity>.01;if(r.voice)r.o.rotation.z=t*.09;}
+  for(const c of d.camr){if(c.onlyVoice){const w=(t*.55+c.phase/3)%1;c.o.scale.setScalar(.8+.4*w);c.m.opacity=Math.min(1,c.s*p*(1-w)*.7);c.o.visible=p>.04;}else{c.m.opacity=Math.min(1,c.s*(.28+1.1*p));c.o.scale.setScalar(1+.07*p);}}
   for(let i=0;i<d.spin.length;i++){const s=d.spin[i];if(S.spin[i]===undefined)S.spin[i]=s.spin*9;S.spin[i]+=dt*s.spin*(1+3*p);s.r.rotation.z=S.spin[i];s.g.rotation.x=s.tilt[0]+.06*Math.sin(t*.23+s.spin*20);s.g.rotation.y=s.tilt[1]+.07*Math.sin(t*.17+s.spin*33);s.g.scale.setScalar(1+.035*p);}
   for(const q of d.drift){q.o.rotation.z=t*.04;q.o.position.z=Math.sin(t*.35)*.5;}
   if(d.lady){const L=d.lady;/* she breathes, rising and falling, turns slowly to whoever is there and leans to them; her arms open as she speaks */
@@ -24627,8 +24690,8 @@ NS.set=p=>{NS.force=p;};
 NS.state=()=>({guard:FG.lv,frameMs:NS.frameMs||0,form:FORM,low:NS.low,p:+NS.p.toFixed(2),inTemple:!!home,hidden:hid.length,err:NS.err,draws:(()=>{let n=0;for(const G of NS.list)if(G.visible)G.traverseVisible(o=>{if(o.isMesh||o.isSprite||o.isPoints||o.isLine)n++;});return n;})(),tris:(()=>{let n=0;for(const G of NS.list)G.traverse(o=>{const g=o.geometry;if(g&&o.isMesh)n+=(g.index?g.index.count:g.attributes.position.count)/3;});return n|0;})()});
 /* the hall goes nearly dark round her: the temple's own colours are turned down and come up again with her voice */
 function hall(p){const T=W.__SKYTEMPLE;if(!T||!T.hallTint)return;
-  if(W.__SKY3){/* the new hall: dark only up in the sanctuary, and it lights up with her voice */
-    const up=P.y>T.top+16.4&&Math.hypot(P.x-T.cx,P.z-T.cz)<40||!!T.scene;if(up){T.hallTint(.07+.93*p,.3+.7*p);dimmed=true;}else if(dimmed){T.hallTint(null);dimmed=false;}return;}
+  if(W.__SKY3){/* the new hall is already deep dusk (baked); when she speaks the whole temple lifts with her */
+    const near_=Math.hypot(P.x-T.cx,P.z-T.cz)<60&&P.y>T.top-4||!!T.scene;if(near_&&p>.02){T.hallTint(1+.7*p,1);dimmed=true;}else if(dimmed){T.hallTint(null);dimmed=false;}return;}
   T.hallTint(.2+.7*p,.45+.55*p);dimmed=true;}
 function temple(){const T=W.__SKYTEMPLE;if(!T||!T.on||!T.loaded||!T.loaded.shrine)return;const near=W.__SKY3?Math.hypot(P.x-T.cx,P.z-T.cz)<39&&P.y>T.top+16&&P.y<T.top+90/* from the sanctuary only: she is hidden from the door */:Math.hypot(P.x-T.cx,P.z-T.cz)<34&&P.y>T.top-8&&P.y<T.top+45;/* only drawn when you are by her (or a cut scene looks at her) */
   if(home&&home.userData.lowBuilt!==low()){scene.remove(home);NS.list.splice(NS.list.indexOf(home),1);home=null;}
@@ -26605,7 +26668,7 @@ const frameLG=(now)=>{const dt=Math.min(.1,(now-G.last)/1000);G.last=now;const t
     for(const q of TR){if(q.l<=0){q.s.visible=false;continue;}q.l-=dt;q.vx*=1-dt*.6;q.vz*=1-dt*.6;q.x+=q.vx*dt+Math.sin(t*3+q.max*9)*.12*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.s.position.set(q.x,q.y,q.z);const a=Math.max(0,q.l/q.max);q.s.material.opacity=a*(.6+.4*Math.sin(t*22+q.max*31));q.s.scale.setScalar((q.sz||.12)*(.5+a)*Math.min(1,Math.hypot(q.x-cam.position.x,q.y-cam.position.y,q.z-cam.position.z)/6));}/* glitter drifts down onto the town, twinkling */
     return;}
   if(typeof started!=='undefined'&&started&&!G.ready){loadSave();}
-  pollBowl();/*playbotfix: see the bowling game end even while Lykta is hidden*/const hide=hideAll();if(hide){LG.visible=false;for(const q of TR)q.s.visible=false;if(S.on)hideBub();comp.style.display='none';mini.style.display='none';BEA.visible=false;btn.style.display=(G.enabled&&!FORCE_OFF&&typeof started!=='undefined'&&started&&!document.body.classList.contains('film'))?'':'none';if(!G.enabled||FORCE_OFF)btn.style.display='none';return;}
+  pollBowl();/*playbotfix: see the bowling game end even while Lykta is hidden*/const hide=hideAll()||!!(window.__SKYQUIETUP&&window.__SKYQUIETUP());/*skytemple-nolantern*/if(hide){LG.visible=false;for(const q of TR)q.s.visible=false;if(S.on)hideBub();comp.style.display='none';mini.style.display='none';BEA.visible=false;btn.style.display=(G.enabled&&!FORCE_OFF&&typeof started!=='undefined'&&started&&!document.body.classList.contains('film'))?'':'none';if(!G.enabled||FORCE_OFF)btn.style.display='none';return;}
   btn.style.display=FORCE_OFF?'none':'';
   if(!G.loaded&&!G.loading){G.loading=1;loadDays();}
   const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);const fx=-sy,fz=-cy,rx=cy,rz=-sy;
