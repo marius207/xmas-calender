@@ -1425,7 +1425,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='03 Dec 2026 19:35';
+const VRAW='03 Dec 2026 20:01';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -8197,7 +8197,7 @@ const CAROLS=(()=>{try{
     for(const [f,ty] of [[73.4,'sawtooth'],[110,'triangle'],[146.8,'triangle'],[174.6,'sine'],[220,'sine']]){const o=ac.createOscillator();o.type=ty;o.frequency.value=f;const lfo=ac.createOscillator();lfo.frequency.value=.13+Math.random()*.2;const lg=ac.createGain();lg.gain.value=f*.006;lfo.connect(lg);lg.connect(o.frequency);
       const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;o.connect(lp);lp.connect(hg);o.start(t);lfo.start(t);v.hum.push(o,lfo);}v.id='hum';a3on(v);}
   function panTo(v,x,z){v.px=x;v.pz=z;if(v.s3){v.s3.set(x,P.y+1,z);return;}if(!v.pan)return;const ang=Math.atan2(x-P.x,z-P.z);let rel=ang-(P.yaw+Math.PI);rel=Math.atan2(Math.sin(rel),Math.cos(rel));v.pan.pan.setTargetAtTime(Math.max(-1,Math.min(1,-Math.sin(rel)))*.8,ac.currentTime,.1);}
-  const blocked=()=>!!((window.__UG&&__UG.on)||window.__RACE||window.__BOSS_ON||document.body.classList.contains('film')||window.__BUSY&&window.__BUSY('scene,-cave'));/*janitor_48*/
+  const blocked=()=>!!(window.__CHURCHHUM_HUSH/*churchhum*/||(window.__UG&&__UG.on)||window.__RACE||window.__BOSS_ON||document.body.classList.contains('film')||window.__BUSY&&window.__BUSY('scene,-cave'));/*janitor_48*/
 
   /* ---------- the singers: the game's villager model dressed up Dickens-style ---------- */
   const W=window.__WORK;const M=new Map();const mat=(c,e)=>{const k=c+(e?'e':'');if(!M.has(k))M.set(k,e?new THREE.MeshBasicMaterial({color:c,toneMapped:false}):new THREE.MeshLambertMaterial({color:c}));return M.get(k);};
@@ -22692,7 +22692,11 @@ const DAYS=[
  {day:3,/* door 3 (bowl a game), key 1 found, key 1 given to the shrine (which also means she was heard out) */
   done:()=>door(3)&&!!J('kv-hunt-keys').k1&&(J('kv-sq-plinth-v1').placed|0)>=1,
   started:()=>door(3)||!!J('kv-hunt-keys').k1||localStorage.getItem('kv-sq-jetgift-v1')==='1',
-  next:()=>'Your adventure is not finished yet'}
+  next:()=>'Your adventure is not finished yet'},
+ {day:4,/*churchhum: door 4 (listen at the church) and the humming church heard*/
+  done:()=>{const H=W.__CHURCHHUM;return door(4)&&(!H||!H.done||H.done());},
+  started:()=>door(4),
+  next:()=>{const h=W.__TOD?W.__TOD.h:17;return 'Go to the church and listen to the carolers'+(door(4)&&!(h>=15||h<8)?' (at dusk)':'');}}
 ];
 const C=W.__CARRY={err:null,shown:[],off:/[?&]carry=0/.test(location.search),DAYS};
 const entry=n=>DAYS.find(e=>e.day===n);
@@ -66437,12 +66441,13 @@ function cableTick(){if(!started_()){return;}const d=day();const want=MC.enabled
   if(CB.boxMesh){const db=hyp(p.x-CB.box.x,p.z-CB.box.z);CB.boxMesh.visible=db<700;if(db<75)humStart();else if(db>130)humStop();}
   if(busy()||W.__INTRO_ON)return;
   const w=exitPt();
+  /*cablefly*/if(CB.step<3&&CB.box&&(p.fly||p.glide||(W.__JET&&W.__JET.on&&!p.onGround)||(p.driving&&p.driving.air))&&hyp(p.x-CB.box.x,p.z-CB.box.z)<70){once('cable_town');once('cable_near');const first=once('cable_conv');CB.step=3;if(first){lyk(CAB_LINES[2],7,'task');lyk(CAB_LINES[3],8,'task');}finishQuest();return;}/*/cablefly*/
   if(CB.step===0&&w&&hyp(p.x-w.x,p.z-w.z)<130&&once('cable_hint')){lyk("They closed the case. Funny. Nobody followed the cable.",6,'task');}
   if(CB.step===0&&w&&hyp(p.x-(w.x+w.nx*2.5),p.z-(w.z+w.nz*2.5))<12){if(once('cable_town')){CB.step=1;lyk(CAB_LINES[0],7,'task');setTimeout(()=>{lyk(CAB_LINES[1],4,'task');pointBox();},7200);try{toast('The cable runs away along the road. Follow it.');}catch(_){}}else CB.step=Math.max(CB.step,1);}
   if(CB.step===1&&CB.box&&hyp(p.x-CB.box.x,p.z-CB.box.z)<90){if(once('cable_near')){CB.step=2;lyk(CAB_LINES[2],7,'task');pointBox();}else CB.step=Math.max(CB.step,2);}
   if(CB.step===2&&CB.box&&hyp(p.x-CB.box.x,p.z-CB.box.z)<6){if(once('cable_conv')){CB.step=3;lyk(CAB_LINES[3],8,'task');finishQuest();}else CB.step=3;}
 }
-function finishQuest(){if(!once('cable_done'))return;const Q=W.__QUESTS;if(Q&&Q.st)Q.st[QID]='done';
+function finishQuest(){if(!once('cable_done'))return;/*churchrecall*/setTimeout(()=>{try{const H=W.__CHURCHHUM;if(H&&H.recall)H.recall(lyk);}catch(_){}},400);/*/churchrecall*/const Q=W.__QUESTS;if(Q&&Q.st)Q.st[QID]='done';
   try{if(W.__MONEY){W.__MONEY.cash+=150;W.__MONEY.save&&W.__MONEY.save();}}catch(_){}try{if(W.__SPIRIT&&W.__SPIRIT.add)W.__SPIRIT.add(3,'Followed the cable','mayor');}catch(_){}
   try{toast('Quest done: Follow the cable (+150 kr)');}catch(_){}MC.paid=(MC.paid|0)+1;}
 function readBox(){lyk("MAYOR. DO NOT UNPLUG. In capital letters, on a box that hums. I read that as a request, and a warning, and a little bit of a dare. I will not be doing the third one.",7,'note');}
@@ -66749,6 +66754,169 @@ M.state=function(){const d=day();return {enabled:M.enabled,ready:M.ready,day:d,h
       if(hb)go(hb);else load('sfx/fridge_hum.m4a').then(b=>{hb=b;go(b);});}}catch(e){er(e);}},2000);})();
 })();}catch(e){window.__MAYORPA_ERR=String(e&&e.stack||e);console.warn('mayorpa',e);}
 /* /mayorpa */
+/* churchhum */
+/* THE HUMMING CHURCH (job churchhum, day 4 story beat, approved by Marius, 3 Dec 2026).
+   From day 4, at dusk or dark, on foot by the church, after door 4's done line, once per player: the choir is heard (~10 s), the loudspeakers speak (existing __MAYORPA clip),
+   the singing STOPS, a hum is heard from a big RED cable that comes out of the church wall; 4 poles of sagging cable lead toward the town hall and vanish into the snow in an unlit spot (~70 m). Nobody says whose it is.
+   Needs nothing from the day-3 bowling moment; a skipped day 3 comes first (carryover). Missed = still there later (days 4-23, carryover entry for day 4). It never touches the door rules. Flags: kv-mayor-thread.churchCable (day 22 recalls it: __CHURCHHUM.recall), .churchCableEnd.
+   Debug: __CHURCHHUM = {state(), gate(), start({force}), stop(), recall(say), dev:{fast,reset()}}. Off: ?churchhum=0. Error global: __CHURCHHUM_ERR. */
+try{(()=>{
+const W=window,QS=new URLSearchParams(location.search);
+const CH=W.__CHURCHHUM={ver:1,enabled:QS.get('churchhum')!=='0',err:null,phase:'',log:[],lines:{end:'',recall:''}/* Lykta lines: HOOKS ONLY until Marius approves them (church-lines.pdf); an empty line is never said */,dev:{fast:false}};
+if(!CH.enabled)return;
+const er=(w,x)=>{if(!CH.err)CH.err=w+': '+String(x&&x.stack||x);try{console.warn('churchhum',w,x);}catch(_){}};
+const lg=m=>{CH.log.push(((performance.now()/1000)|0)+' '+m);if(CH.log.length>30)CH.log.shift();};
+const hyp=Math.hypot,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),now=()=>performance.now();
+const SPOT=[-90,-136]/* the day-4 listening spot */,NEAR=32,CHURCH=[-74,-135];
+const AT=[[-70,-119],[-57.5,-110.7],[-45,-102.4],[-32.5,-94.1]];/* 4 poles 15 m apart, from the church wall toward the town hall; it stops short of the street lamps */
+/* ===== THE RED CABLE, one definition (Marius: it must be RED, because on day 22 it is followed from the town hall to the Feda power plant). Any other route can use it:
+   const L=__CABLELOOK, tex=L.texture(), mat=L.material(tex), geo=L.tube([{x,y,z},...],fadeMetres), pole=L.pole(); mesh.onBeforeRender=L.pulse(tex) (the light travels from the first point to the last). */
+const LOOK=W.__CABLELOOK={color:0xd0141c,base:'#c00f18',glow:'#ff7a50',radius:.19,sides:7,sag:1.15,repeat:9/*m per pulse*/,speed:.5/*pulses a second*/,poleH:5.4,wood:0x4a3524,
+  texture(){const c=document.createElement('canvas');c.width=128;c.height=4;const g=c.getContext('2d');g.fillStyle=this.base;g.fillRect(0,0,128,4);const gr=g.createLinearGradient(40,0,104,0);gr.addColorStop(0,this.base);gr.addColorStop(.7,this.glow);gr.addColorStop(1,this.base);g.fillStyle=gr;g.fillRect(40,0,64,4);
+    const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;},
+  /* unlit and fog-free so it reads at dusk and night on every graphics level; opaque. The vertex colours take the far end down into the dark. */
+  material(t){return new THREE.MeshBasicMaterial({map:t,vertexColors:true,fog:false,toneMapped:false,side:THREE.DoubleSide});},
+  pulse(t){return()=>{t.offset.x=-((performance.now()/1000*this.speed)%1);};},
+  tube(pts,fade){const R=this.radius,S=this.sides,P_=[],U=[],C=[],I=[];let total=0;const D=[0];for(let i=1;i<pts.length;i++){total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y,pts[i].z-pts[i-1].z);D.push(total);}
+    for(let i=0;i<pts.length;i++){const p=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tx=b.x-a.x,ty=b.y-a.y,tz=b.z-a.z;const tl=Math.hypot(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;
+      let ux=-tz,uz=tx;const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;let vx=ty*uz,vy=tz*ux-tx*uz,vz=-ty*ux;const vl=Math.hypot(vx,vy,vz)||1;vx/=vl;vy/=vl;vz/=vl;
+      const k=fade?Math.max(0,Math.min(1,(D[i]-(total-fade))/fade)):0,lum=Math.max(.015,Math.pow(1-k*k*(3-2*k),1.6));
+      for(let j=0;j<=S;j++){const an=j/S*Math.PI*2,ca=Math.cos(an)*R,sa=Math.sin(an)*R,sh=(.8+.2*Math.max(0,Math.sin(an)))*lum;P_.push(p.x+ux*ca+vx*sa,p.y+vy*sa,p.z+uz*ca+vz*sa);U.push(D[i]/this.repeat,j/S);C.push(sh,sh,sh);}}
+    for(let i=0;i<pts.length-1;i++)for(let j=0;j<S;j++){const a=i*(S+1)+j,b=a+S+1;I.push(a,b,a+1,a+1,b,b+1);}
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));G.setIndex(I);G.computeVertexNormals();G.computeBoundingSphere();return G;},
+  /* dark wooden pole, cross-arm and two red collars (MeshLambertMaterial with vertexColors) */
+  pole(){const H=this.poleH,P_=[],N_=[],C=[],I=[],col=new THREE.Color();let off=0;
+    for(const [w,h,d,y,hex] of [[.28,H+.3,.28,(H+.3)/2-.3,this.wood],[1,.14,.14,H-.35,this.wood],[.38,.22,.38,H-.1,this.color],[.34,.2,.34,1.5,this.color],[.36,.08,.36,H+.05,this.wood]]){const g=new THREE.BoxGeometry(w,h,d).translate(0,y,0);col.setHex(hex);
+      const p=g.attributes.position,n=g.attributes.normal,ix=g.index;for(let i=0;i<p.count;i++){P_.push(p.getX(i),p.getY(i),p.getZ(i));N_.push(n.getX(i),n.getY(i),n.getZ(i));C.push(col.r,col.g,col.b);}for(let i=0;i<ix.count;i++)I.push(ix.getX(i)+off);off+=p.count;g.dispose();}
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));G.setIndex(I);G.computeBoundingSphere();return G;}};
+const POLE_H=LOOK.poleH;
+/* the point on the church wall nearest the first pole */
+function wallPt(to){let best=null;try{const b=buildingAt(CHURCH[0],CHURCH[1])||buildingAt(CHURCH[0]+6,CHURCH[1]);const Q=b&&b.p;if(Q)for(let i=0;i<Q.length;i++){const a=Q[i],c=Q[(i+1)%Q.length],ex=c[0]-a[0],ez=c[1]-a[1],L2=ex*ex+ez*ez||1,t=clamp(((to[0]-a[0])*ex+(to[1]-a[1])*ez)/L2,0,1),x=a[0]+ex*t,z=a[1]+ez*t,d=hyp(to[0]-x,to[1]-z);if(!best||d<best.d)best={x,z,d};}}catch(_){}
+  return best||{x:to[0]-3,z:to[1]-8,d:8.5};}
+const AC=()=>{try{return typeof ac!=='undefined'&&ac?ac:null;}catch(_){return null;}};
+const day=()=>{const d=W.__DAY;return typeof d==='number'?d|0:0;};
+const started_=()=>{try{return typeof started!=='undefined'&&!!started;}catch(_){return false;}};
+const flags=()=>{try{return JSON.parse(localStorage.getItem('kv-mayor-thread')||'{}')||{};}catch(_){return {};}};
+const setFlag=k=>{try{const o=flags();o[k]=o[k]||Date.now();localStorage.setItem('kv-mayor-thread',JSON.stringify(o));}catch(_){}};
+const warmDone=()=>{try{const S=W.__STORY;return !!(S&&S.seen&&S.seen('mayor_warm_done'));}catch(_){return false;}};
+const lamps=(x,z)=>{let best=999;try{const kx=Math.floor(x/64),kz=Math.floor(z/64);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=LIDX.get((kx+a)+','+(kz+b));if(l)for(const p of l)best=Math.min(best,hyp(p[0]-x,p[1]-z));}}catch(_){}return best;};
+function surfY(x,z){let h=0;try{h=Math.round(Hm(Math.floor(x)+.5,Math.floor(z)+.5));}catch(_){}let d=NaN;try{d=groundTop(x,z,h+8);}catch(_){}return (isFinite(d)&&d>=h-1&&d<=h+5)?d:h;}
+/* ---------- the trail: where the poles stand (nudged off buildings, roads, water and anything already solid) ---------- */
+const TR={built:false,poles:[],pts:[],cells:[],mesh:null,im:null,geos:[],mats:[],len:0,end:null};
+function clearAt(x,z){try{for(const [a,b] of [[0,0],[.9,0],[-.9,0],[0,.9],[0,-.9]]){if(buildingAt(x+a,z+b))return false;}if(typeAt(x,z)===3)return false;
+  const k=Math.floor(x)+','+Math.floor(z);if(TRUNK.has(k))return false;const SS=W.__STREETSAFE;if(SS&&SS.margin&&SS.margin(x,z)<1.2)return false;
+  const y=Math.floor(surfY(x,z)+.01);if(bodySolid(Math.floor(x),y,Math.floor(z))||bodySolid(Math.floor(x),y+1,Math.floor(z)))return false;}catch(_){}return true;}
+function lineClear(a,b){const L=hyp(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/.8);for(let i=0;i<=n;i++){const t=i/n;try{if(buildingAt(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))return false;}catch(_){}}return true;}
+function place(want,prev){const OFF=[0,1.2,-1.2,2.4,-2.4,3.6,-3.6,5,-5];for(const o of OFF)for(const f of [0,1.5,-1.5]){const x=want[0]-.553*o+.833*f,z=want[1]+.833*o+.553*f;if(clearAt(x,z)&&(!prev||lineClear(prev,[x,z])))return [x,z];}return null;}
+function build(){if(TR.built)return true;try{
+  const poles=[];let prev=null;for(const w of AT){const q=place(w,prev)||w;poles.push({x:q[0],z:q[1],base:surfY(q[0],q[1])});prev=q;}
+  const last=poles[poles.length-1];let end=null,bs=-1;for(const a of [0,-.45,-.9,.45]){const dx=.833*Math.cos(a)-.553*Math.sin(a),dz=.553*Math.cos(a)+.833*Math.sin(a),x=last.x+dx*6.5,z=last.z+dz*6.5;if(!lineClear([last.x,last.z],[x,z]))continue;const s=lamps(x,z)-Math.abs(a);if(s>bs){bs=s;end={x,z,dx,dz};}}
+  if(!end)end={x:last.x+5.4,z:last.z+3.6,dx:.833,dz:.553};
+  const V=(x,y,z)=>({x,y,z}),pts=[];let len=0;
+  const span=(a,b,sag,seg)=>{for(let i=pts.length?1:0;i<=seg;i++){const t=i/seg,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;let y=a.y+(b.y-a.y)*t-sag*4*t*(1-t);if(i>0&&i<seg)y=Math.max(y,surfY(x,z)+.3);pts.push(V(x,y,z));}len+=hyp(b.x-a.x,b.z-a.z);};
+  const top=p=>V(p.x,p.base+POLE_H,p.z),p0=poles[0],w=wallPt([p0.x,p0.z]),wl=hyp(p0.x-w.x,p0.z-w.z)||1;
+  /* out of the church wall (starts just inside it), then pole to pole */
+  const wy=surfY(w.x+(p0.x-w.x)/wl*.8,w.z+(p0.z-w.z)/wl*.8)+3.4;const wall=V(w.x-(p0.x-w.x)/wl*.8,wy,w.z-(p0.z-w.z)/wl*.8);/* well into the wall: the voxel face sits a little behind the map outline */
+  span(wall,top(p0),.5,8);
+  for(let i=0;i<poles.length-1;i++)span(top(poles[i]),top(poles[i+1]),LOOK.sag,12);
+  const eg=surfY(end.x,end.z);span(top(last),V(end.x,eg+.2,end.z),.9,12);
+  const sx=end.x+end.dx*1.6,sz=end.z+end.dz*1.6;span(V(end.x,eg+.2,end.z),V(sx,surfY(sx,sz)-.25,sz),0,4);
+  const cg=LOOK.tube(pts,24),tex=LOOK.texture(),cm=LOOK.material(tex);
+  const mesh=new THREE.Mesh(cg,cm);mesh.name='churchhum-cable';mesh.onBeforeRender=LOOK.pulse(tex);scene.add(mesh);
+  const pg=LOOK.pole(),pm=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x140806});const im=new THREE.InstancedMesh(pg,pm,poles.length);const m4=new THREE.Matrix4(),yaw=Math.atan2(.833,.553);
+  poles.forEach((q,i)=>{m4.makeRotationY(yaw);m4.setPosition(q.x,q.base,q.z);im.setMatrixAt(i,m4);});im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.name='churchhum-poles';scene.add(im);
+  for(const q of poles){const k=Math.floor(q.x)+','+Math.floor(q.z);if(!TRUNK.has(k)){const v=[Math.floor(q.base+.01),6];TRUNK.set(k,v);TR.cells.push([k,v]);}}
+  Object.assign(TR,{built:true,poles,pts,wall:{x:+wall.x.toFixed(1),y:+wall.y.toFixed(1),z:+wall.z.toFixed(1)},tex,mesh,im,geos:[cg,pg],mats:[cm,pm],len,end:{x:end.x,z:end.z,y:eg,lamp:Math.round(lamps(end.x,end.z))}});lg('trail '+Math.round(len)+' m, end lamp dist '+TR.end.lamp);return true;
+}catch(x){er('build',x);return false;}}
+function dispose(){if(!TR.built)return;try{scene.remove(TR.mesh);scene.remove(TR.im);TR.im.dispose();for(const g of TR.geos)g.dispose();for(const m of TR.mats)m.dispose();if(TR.tex)TR.tex.dispose();for(const [k,v] of TR.cells)if(TRUNK.get(k)===v)TRUNK.delete(k);}catch(x){er('dispose',x);}TR.built=false;TR.cells=[];TR.poles=[];TR.pts=[];TR.mesh=TR.im=null;}
+/* ---------- sound ---------- */
+const BUF={};
+function load(f){const a=AC();if(!a)return Promise.resolve(null);if(!BUF[f])BUF[f]=fetch(f).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>{const q=a.decodeAudioData(b,ok,no);if(q&&q.catch)q.catch(no);})).catch(e=>{delete BUF[f];er('load',e);return null;});return BUF[f];}
+/* a looping positional voice; without the 3D mixer it falls back to a distance-faded gain */
+function voice(buf,pos,o){const a=AC();if(!a||!buf)return null;const v={pos,dead:false,s3:null,src:null,g:null,base:o.vol};
+  try{const A=W.__AUDIO3D;if(A&&A.ready){v.s3=A.source({x:pos.x,y:pos.y,z:pos.z,vol:o.vol,ref:o.ref,roll:o.roll,max:o.max,rev:o.rev,occ:false,prio:3,buffer:buf,loop:true,rate:o.rate||1});if(v.s3.dead)v.s3=null;}}catch(_){v.s3=null;}
+  if(!v.s3){v.src=a.createBufferSource();v.src.buffer=buf;v.src.loop=true;v.src.playbackRate.value=o.rate||1;v.g=a.createGain();v.g.gain.value=0;v.src.connect(v.g);v.g.connect(master);v.src.start();}
+  v.set=(x,y,z)=>{v.pos={x,y,z};if(v.s3)v.s3.set(x,y,z);else if(v.g){const d=hyp(x-P.x,z-P.z);v.g.gain.setTargetAtTime(v.dead?0:Math.min(1,v.base)*clamp(1-(d-o.ref)/(o.max-o.ref),0,1),a.currentTime,.2);}};
+  v.stop=fade=>{if(v.dead)return;v.dead=true;try{if(v.s3)v.s3.stop(fade);else{v.g.gain.cancelScheduledValues(a.currentTime);v.g.gain.setTargetAtTime(0,a.currentTime,fade/3);const s=v.src,g=v.g;setTimeout(()=>{try{s.stop();g.disconnect();}catch(_){}},fade*1000+80);}}catch(_){}};
+  v.set(pos.x,pos.y,pos.z);return v;}
+let ducked=false;
+function duck(on){try{const g=W.SMIX&&W.SMIX.buses&&W.SMIX.buses.music,a=AC();if(!g||!g.gain||!a||on===ducked)return;const v=(W.SMIX.v&&W.SMIX.v.music>=0)?W.SMIX.v.music:1;g.gain.setTargetAtTime(on?v*.2:v,a.currentTime,on?.7:1.2);ducked=on;}catch(_){}}
+function churchPos(){let best=null,bd=40;try{for(const c of W.__CAROLS.churches){const d=hyp(c.x-CHURCH[0],c.z-CHURCH[1]);if(d<bd){bd=d;best=c;}}}catch(_){}const x=best?best.x:CHURCH[0],z=best?best.z:CHURCH[1];return {x,y:surfY(SPOT[0],SPOT[1])+4,z};}
+function humAt(){let px=P.x,pz=P.z,best=null,bd=1e9;for(const p of TR.pts){const d=hyp(p.x-px,p.z-pz);if(d<bd){bd=d;best=p;}}return best?{x:best.x,y:best.y,z:best.z,d:bd}:null;}
+/* ---------- the gates ---------- */
+const busy=f=>{try{return W.__BUSY?W.__BUSY(f):'';}catch(_){return '';}};
+function gate(){
+  if(!started_())return 'notstarted';if(document.hidden)return 'hidden';if(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on))return 'intro';
+  const d=day();if(d<4||d>23||warmDone())return 'day';
+  if(flags().churchCable)return 'done';
+  try{if(W.__CARRY&&W.__CARRY.open(3))return 'day3first';}catch(_){}
+  const L=W.__LANTERNGUIDE;if(!L||!L.isDone||!L.isDone(4))return 'door';
+  const T=W.__TOD;if(!T||!isFinite(T.h)||!(T.h>=15||T.h<8))return 'daylight';
+  if(P.driving||P.fly||P.glide||(W.__JET&&W.__JET.on&&!P.onGround))return 'notonfoot';
+  if(hyp(P.x-SPOT[0],P.z-SPOT[1])>NEAR)return 'far';try{if(buildingAt(P.x,P.z))return 'inside';}catch(_){}
+  /* no news gate here: door 4 done already means the 4th was seen, and a late player must not need today's news first (carryover: the 4th comes first) */
+  const b=busy('scene,dead,ui,phone,builder');if(b)return b;
+  try{if((W.__DAYSCENE&&(W.__DAYSCENE.on||W.__DAYSCENE.pending))||(W.__LYMOMENT_STATE&&W.__LYMOMENT_STATE.on)||W.__ITEMGET_ON||W.__DAYCARD_ON||W.__QTE2_ON||W.__METEOR_ON||document.body.classList.contains('skyhush'))return 'scene';}catch(_){}
+  try{if(W.__DAYOPEN&&W.__DAYOPEN.on)return 'scene';if(W.__THRESH&&W.__THRESH.on)return 'threshold';if(W.__CINE&&W.__CINE.f)return 'cine';if(document.body.classList.contains('film'))return 'film';}catch(_){}
+  const M=W.__MAYORPA;if(M){if(M.cur||M.pend||M.fin)return 'pa';const g=M.gate?M.gate():'';if(g&&g!=='muted')return g;}
+  /* door 4's done line has been said: some seconds have passed, nobody is talking, no bubble up */
+  let at=0;try{at=+(JSON.parse(localStorage.getItem('kv-lantern-done')||'{}')||{})[4]||0;}catch(_){}if(at&&Date.now()-at<7000)return 'doneline';
+  try{if(W.__SPEECH&&W.__SPEECH.busy())return 'speech';if(L.state&&L.state().bubble)return 'bubble';}catch(_){}
+  return '';}
+CH.gate=gate;
+/* ---------- the beat ---------- */
+const B={t:0,calm:0,next:0,choir:null,hum:null,paOn:false,paDone:false,paT:0,stopT:0};
+const go=p=>{CH.phase=p;B.t=now();lg('phase '+(p||'idle'));};
+function quiet(){W.__CHURCHHUM_HUSH=false;duck(false);}
+function stop(){const wasPA=B.paOn&&(CH.phase==='pa');if(B.choir)B.choir.stop(.2);if(B.hum)B.hum.stop(.8);B.choir=B.hum=null;if(wasPA)try{W.__MAYORPA.stop();}catch(_){}B.paOn=false;quiet();if(CH.phase)go('');}
+CH.stop=stop;
+function start(o){o=o||{};if(CH.phase)return false;if(!o.force&&gate())return false;if(!build())return false;
+  go('load');const t=B.t;Promise.all([load('carols/rose.m4a'),load('sfx/fridge_hum.m4a')]).then(([c,h])=>{if(CH.phase!=='load'||B.t!==t)return;if(!c||!h){go('');B.next=now()+60000;return;}
+    B.humBuf=h;W.__CHURCHHUM_HUSH=true;duck(true);try{if(W.__MAYORPA)W.__MAYORPA.freeT=0;}catch(_){}
+    B.choir=voice(c,churchPos(),{vol:1.1,ref:18,roll:1,max:170,rev:1.5});B.paOn=false;B.paDone=false;go('choir');}).catch(e=>{er('start',e);stop();});return true;}
+CH.start=start;
+function speak(){const M=W.__MAYORPA;B.paOn=false;B.paDone=true;
+  try{const muted=M&&M.gate&&M.gate()==='muted';if(!M||!M.enabled||!M.ready||muted)return;const L=M.list(),ids=['m07','m02','m09'];const id=ids.find(i=>{const r=L.find(q=>q.id===i);return r&&!r.played;})||ids[0];
+    B.paOn=true;B.paDone=false;B.paId=id;CH.paId=id;M.play(id,{dev:false,force:true}).then(ok=>{if(!ok)B.paOn=false;B.paDone=true;},()=>{B.paOn=false;B.paDone=true;});}catch(x){er('pa',x);B.paOn=false;B.paDone=true;}}
+function startHum(){setFlag('churchCable');const p=humAt()||{x:AT[0][0],y:surfY(AT[0][0],AT[0][1])+4,z:AT[0][1]};
+  B.endAt=0;B.hum=voice(B.humBuf,{x:p.x,y:p.y,z:p.z},{vol:1.7,ref:9,roll:1.1,max:90,rev:.3,rate:.78});go('hum');}
+function beat(){const el=(now()-B.t)/1000,fast=!!CH.dev.fast;
+  if(busy('scene,dead')||day()<4){stop();B.next=now()+30000;return;}
+  if(CH.phase==='load'){if(el>20){stop();B.next=now()+60000;}return;}
+  if((CH.phase==='choir'||CH.phase==='pa')&&(P.driving||P.fly||hyp(P.x-SPOT[0],P.z-SPOT[1])>95)){stop();B.next=now()+15000;return;}/* walked off before the cable: it waits */
+  if(CH.phase==='choir'){if(el>=(fast?1.2:10)){speak();go('pa');B.stopT=0;}return;}
+  if(CH.phase==='pa'){
+    /* the singing stops dead as the voice starts (after the two-tone chime) */
+    if(B.choir&&(el>=(fast?.6:2.4)||!B.paOn)){B.choir.stop(.12);B.choir=null;lg('singing stopped');}
+    const M=W.__MAYORPA,talking=B.paOn&&(!B.paDone||!!(M&&M.cur&&M.cur.row&&M.cur.row.id===B.paId));
+    if(!talking&&!B.choir){B.stopT=B.stopT||now();if(now()-B.stopT>(fast?300:1600))startHum();}else if(el>30){B.paOn=false;}
+    return;}
+  if(CH.phase==='hum'){const h=humAt();if(h&&B.hum){/* the hum sits on the nearest stretch of cable, so it can be followed */B.hum.set(h.x,h.y,h.z);}
+    if(el>150||!h||h.d>75||(B.endAt&&now()>B.endAt)){stop();}return;}}
+/* at the end of the trail: one line, once */
+function endCheck(){if(!TR.built||!TR.end)return;const f=flags();if(!f.churchCable||f.churchCableEnd||CH.phase==='load'||CH.phase==='choir'||CH.phase==='pa')return;
+  if(hyp(P.x-TR.end.x,P.z-TR.end.z)>7||P.driving||Math.abs(P.y-TR.end.y)>6||busy('scene,dead,ui,phone,builder'))return;
+  setFlag('churchCableEnd');const L=W.__LANTERNGUIDE;if(CH.lines.end&&L&&L.say)L.say(CH.lines.end,{hold:4,kind:'task'});lg('trail end');if(CH.phase==='hum')B.endAt=now()+6000;/* the hum lingers a moment, then fades */}
+/* day 22 (called by mayorclues when the cable quest ends, on foot or from the air) */
+CH.recall=say=>{if(!flags().churchCable)return false;CH.recalled=1;/* the player did see the church cable */if(!CH.lines.recall)return false;try{if(say)say(CH.lines.recall,5,'task');else W.__LANTERNGUIDE.say(CH.lines.recall,{hold:5,kind:'task'});}catch(x){er('recall',x);}return true;};
+/* the carryover list asks this */
+CH.done=()=>warmDone()||!!flags().churchCable||day()>23;
+function tick(){if(!started_())return;
+  const d=day(),dist=hyp(P.x-SPOT[0],P.z-SPOT[1]);
+  if(d>=4&&!warmDone()&&!W.__INTRO_ON){if(!TR.built&&dist<170)build();}else if(TR.built&&d<4)dispose();
+  if(TR.built){const far=dist>320;if(TR.mesh.visible===far){TR.mesh.visible=!far;TR.im.visible=!far;}}
+  if(CH.phase){beat();endCheck();return;}
+  W.__CHURCHHUM_HUSH=false;endCheck();
+  if(now()<B.next)return;
+  if(dist>NEAR+6){B.calm=0;return;}
+  if(gate()){B.calm=0;return;}
+  B.calm=B.calm||now();if(now()-B.calm>(CH.dev.fast?300:3000)){B.calm=0;start({});}}
+setInterval(()=>{try{tick();}catch(x){er('tick',x);try{stop();}catch(_){}B.next=now()+60000;}},250);
+CH.state=()=>({phase:CH.phase,gate:gate(),flags:flags(),built:TR.built,wall:TR.wall,poles:TR.poles.map(p=>({x:+p.x.toFixed(1),z:+p.z.toFixed(1),base:p.base})),len:+TR.len.toFixed(1),end:TR.end,cells:TR.cells.length,hush:!!W.__CHURCHHUM_HUSH,hum:!!(B.hum&&!B.hum.dead),choir:!!(B.choir&&!B.choir.dead),paId:CH.paId||null,err:CH.err,log:CH.log.slice(-10)});
+CH.dev.reset=()=>{stop();B.next=0;B.calm=0;try{const o=flags();delete o.churchCable;delete o.churchCableEnd;localStorage.setItem('kv-mayor-thread',JSON.stringify(o));}catch(_){}CH.recalled=0;};
+CH.dev.tp=w=>{const p=w==='end'?TR.end:{x:SPOT[0]-24,z:SPOT[1]+8}/* inside the beat's reach, outside door 4's 18 m */;if(!p)return false;P.x=p.x;P.z=p.z;P.y=surfY(p.x,p.z)+.2;P.vx=P.vy=P.vz=0;return true;};
+})();}catch(e){window.__CHURCHHUM_ERR=String(e&&e.stack||e);console.warn('churchhum',e);}
+/* /churchhum */
 /* director */
 /* ===== DIRECTOR MODE (job "director"): Marius films his OWN trailer shots inside the game. Dev tool, not advertised.
    Available on localhost / 127.0.0.1 always, online only with ?director=1 (or ?dev=1). Never active unless toggled (F8 or the Movie-panel button).
