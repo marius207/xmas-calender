@@ -1425,7 +1425,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='03 Dec 2026 18:59';
+const VRAW='03 Dec 2026 19:35';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -22675,6 +22675,63 @@ J.go=(k)=>{const d=dests().find(q=>q.k===(k||'down'));if(!d||!ready())return fal
 J.t={roadSpot,clearSpot,pickupRoad,onIsle,under,indoors,wayOk,reply};
 })();}catch(e){window.__JTAXI_ERR=String(e&&e.stack||e);console.warn('juliustaxi',e);}
 /* /juliustaxi */
+/* carryover */
+/* CARRYOVER (3 Dec 2026). Marius: "People can't make the time all the time." A day you missed stays open until you have done it.
+   HOW A FUTURE DAY PLUGS IN: add one entry to DAYS below, and make that day's own gates read  (day===N || (window.__CARRY&&__CARRY.open(N)))  instead of day===N.
+     {day:N,
+      done:()=>true/false      from saved progress only: has THIS player finished day N?
+      started:()=>true/false   any progress at all (picks the wording of the first message)
+      next:()=>'...'           short fallback line for the goal chip when the day's own chain has nothing to point at}
+   open(N) = it is later than N and not done. was(N) = this player is doing day N late (stays true after finishing). active() = oldest open day, 0 if none.
+   Messages are shown once per player (save kv-sq-carry-v1), only in a calm moment. Nothing happens on day N itself. Off: ?carry=0. */
+try{(()=>{const W=window,D=document;const KEY='kv-sq-carry-v1';
+const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{};}catch(_){return {};}};
+const ready=()=>{try{const L=W.__LANTERNGUIDE;return !!(L&&L.state().loaded&&W.__HUNT);}catch(_){return false;}};
+const door=n=>{try{return !!J('kv-lantern-done')[n]||!!W.__LANTERNGUIDE.isDone(n);}catch(_){return false;}};/* the saved list too: the lantern may not have read it yet */
+const DAYS=[
+ {day:3,/* door 3 (bowl a game), key 1 found, key 1 given to the shrine (which also means she was heard out) */
+  done:()=>door(3)&&!!J('kv-hunt-keys').k1&&(J('kv-sq-plinth-v1').placed|0)>=1,
+  started:()=>door(3)||!!J('kv-hunt-keys').k1||localStorage.getItem('kv-sq-jetgift-v1')==='1',
+  next:()=>'Your adventure is not finished yet'}
+];
+const C=W.__CARRY={err:null,shown:[],off:/[?&]carry=0/.test(location.search),DAYS};
+const entry=n=>DAYS.find(e=>e.day===n);
+const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
+const save=(n,k)=>{const s=J(KEY);s[n]=s[n]||{};if(s[n][k])return;s[n][k]=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s));}catch(_){}};
+const flag=(n,k)=>!!((J(KEY)[n]||{})[k]);
+C.open=n=>{try{const e=entry(n);if(C.off||!e||(W.__DAY|0)<=n||!ready()||e.done())return false;save(n,'late');return true;}catch(x){C.err=String(x);return false;}};
+C.was=n=>!C.off&&flag(n,'late');
+C.active=()=>{for(const e of DAYS)if(C.open(e.day))return e.day;return 0;};
+C.ord=ord;C.next=n=>{const e=entry(n);return e?e.next():'';};
+/* ---- the panel: mouse, Enter / Space / Esc, controller cross or circle ---- */
+const shownEl=id=>{const e=D.getElementById(id);return !!(e&&!e.hidden&&getComputedStyle(e).display!=='none');};
+const calm=()=>{try{if(typeof started==='undefined'||!started||D.hidden||W.__PAUSED||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on))return false;
+  if(D.getElementById('gameLock')||shownEl('login')||shownEl('intro')||shownEl('padCtl')||shownEl('deathScr'))return false;
+  if((W.__BUSY&&W.__BUSY('all'))||W.__ITEMGET_ON||W.__DAYCARD_ON||W.__QTE2_ON||W.__METEOR_ON||(W.__DAYOPEN&&W.__DAYOPEN.on)||(W.__DAYSCENE&&(W.__DAYSCENE.on||W.__DAYSCENE.pending)))return false;
+  if((W.__LYMOMENT_STATE&&W.__LYMOMENT_STATE.on)||(W.__GINGER&&W.__GINGER.run)||(W.__JETGIFT&&W.__JETGIFT.opening)||(W.__BOWLX&&W.__BOWLX.modal))return false;
+  if(W.__BOWLING&&W.__BOWLING.G&&!/^(off|over|idle)$/.test(String(W.__BOWLING.G.state)))return false;
+  if(W.__STORYQUIET&&!W.__STORYQUIET(2500))return false;const c=D.body.classList;for(const k of ['film','cineOn','scOn','dnOn','dsOn','mtOn','kvSetOpen','hm-cutscene','hm-dead','skyhush'])if(c.contains(k))return false;
+  return !P.driving&&!P.fly&&!P.glide;}catch(x){C.err=String(x);return false;}};
+let box=null;
+function panel(text,id){if(box)return;try{if(D.pointerLockElement)D.exitPointerLock();}catch(_){}
+  box=D.createElement('div');box.id='carryUI';box.setAttribute('role','dialog');box.setAttribute('aria-label',text);box.style.cssText='position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(4,4,14,.45)';
+  const c=D.createElement('div');c.style.cssText='width:min(520px,86vw);background:rgba(16,14,36,.96);border:3px solid #000;box-shadow:inset 0 0 0 2px #d8a83a;padding:18px 22px;color:#fff;font:15px/1.8 Silkscreen,monospace;text-align:center';
+  const t=D.createElement('div');t.textContent=text;const b=D.createElement('button');b.type='button';b.textContent='OK';b.style.cssText='margin-top:14px;font:14px Silkscreen,monospace;background:#ffd23f;color:#111;border:3px solid #000;padding:6px 30px;cursor:pointer';
+  const h=D.createElement('div');h.textContent='Enter · controller ✕';h.style.cssText='margin-top:8px;font-size:10px;color:#9a96c0';c.append(t,b,h);box.appendChild(c);D.body.appendChild(box);C.shown.push(id);
+  const born=performance.now();let was=true,raf=0;
+  const close=()=>{if(!box||performance.now()-born<700)return;cancelAnimationFrame(raf);removeEventListener('keydown',key,true);box.remove();box=null;const [n,k]=id.split(':');save(+n,k);};
+  const key=e=>{e.stopImmediatePropagation();e.preventDefault();if(!e.repeat&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape'||e.code==='Space'))close();};
+  addEventListener('keydown',key,true);b.addEventListener('click',close);
+  const pad=()=>{let down=false;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g&&g.buttons&&((g.buttons[0]&&g.buttons[0].pressed)||(g.buttons[1]&&g.buttons[1].pressed)))down=true;}catch(_){}if(down&&!was)close();was=down;if(box)raf=requestAnimationFrame(pad);};raf=requestAnimationFrame(pad);}
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('carryover','ui',()=>!!box);}catch(_){}
+let wait=0;
+setInterval(()=>{try{if(box||C.off||!ready()){return;}const today=W.__DAY|0;let text='',id='';
+  const a=C.active();
+  for(const e of DAYS){const n=e.day;if(flag(n,'told')&&!flag(n,'fin')&&e.done()){text='That was the '+ord(n)+'. Now for today.';id=n+':fin';break;}}
+  if(!id&&a&&!flag(a,'told')){const e=entry(a);text=(e.started()?'':(today===a+1?'You missed yesterday. ':'You missed the '+ord(a)+'. '))+'Your adventure from the '+ord(a)+' is still waiting.';id=a+':told';}
+  if(!id||!calm()){wait=0;return;}if(++wait<4)return;wait=0;panel(text,id);}catch(x){C.err=String(x&&x.stack||x);}},700);
+})();}catch(e){window.__CARRY_ERR=String(e&&e.stack||e);console.warn('carryover',e);}
+/* /carryover */
 /* mayorcable */
 /* Lykta says it plainly (3 Dec): after the jetpack, and after the day 3 cable. She flies up in front of you, once each per player. Text now; her recording plays too as soon as the file exists
    (voice/lyktanew/jet.m4a, voice/lyktanew/cable.m4a) - never a computer voice. */
@@ -22686,7 +22743,7 @@ const LINES={jet:'You did not think you would have to walk the entire length and
 const M=W.__LYMOMENT_STATE={err:null,on:null,shown:[]};
 const mine=()=>String(W.__PLAYER||'').toLowerCase()==='martin'?'Martin\u2019s Audi':'Chris\u2019s Jog';
 LINES.hunt='There is an arcade machine in Bowlinghallen with your name on it: '+mine()+'. I think it might be a clue. A key is hiding in it.';
-const got=k=>{try{if(k==='hunt'){if((W.__DAY|0)<3||(W.__NEWSGATE&&W.__NEWSGATE(3)))return false;const h=JSON.parse(localStorage.getItem('kv-hunt-keys')||'{}')||{};if(h.k1)return false;const u=ld();return !!u.cable||(W.__DAY|0)>3||Math.hypot(P.x-60.5,P.z+500)<18;}
+const got=k=>{try{if(k==='hunt'){if((W.__DAY|0)<3||(W.__NEWSGATE&&W.__NEWSGATE(3)))return false;const h=JSON.parse(localStorage.getItem('kv-hunt-keys')||'{}')||{};if(h.k1)return false;const u=ld();return !!u.cable||((W.__DAY|0)>3&&!(W.__CARRY&&W.__CARRY.was(3)))||Math.hypot(P.x-60.5,P.z+500)<18;}
   if(k==='jet')return localStorage.getItem('kv-sq-jetgift-v1')==='1';return !!(JSON.parse(localStorage.getItem('kv-mayor-thread')||'{}')||{}).bowlCable;}catch(_){return false;}};
 const calm=()=>{try{if(typeof started==='undefined'||!started||W.__INTRO_ON||W.__QTE2_ON||W.__ITEMGET_ON||W.__DAYCARD_ON||W.__METEOR_ON)return false;if(P.driving||P.fly)return false;const X=W.__BOWLX;if(X&&X.free&&!X.free())return false;
   if(W.__STORYQUIET&&!W.__STORYQUIET(1500))return false;const J=W.__JET;if(J&&J.on&&!P.onGround)return false;return true;}catch(_){return false;}};
@@ -22703,7 +22760,7 @@ function show(k){const L=W.__LANTERNGUIDE;if(!L||!L.say||M.on)return false;M.on=
   try{sub(LINES[k],secs);}catch(e){M.err=String(e);}return true;}
 W.__LYMOMENT=show;
 let wait=0;
-setInterval(()=>{try{const day=W.__DAY|0;if(M.on||day<3)return;const s=ld();let k=null;if(!s.jet&&got('jet'))k='jet';else if(!s.cable&&day===3&&got('cable'))k='cable';else if(!s.hunt&&got('hunt'))k='hunt';
+setInterval(()=>{try{const day=W.__DAY|0;if(M.on||day<3)return;const s=ld();let k=null;if(!s.jet&&got('jet'))k='jet';else if(!s.cable&&(day===3||(day>3&&window.__CARRY&&__CARRY.was(3)))&&got('cable'))k='cable';else if(!s.hunt&&got('hunt'))k='hunt';
   if(!k||!calm()){wait=0;return;}if(++wait<3)return;wait=0;show(k);}catch(e){M.err=String(e);}},700);
 })();}catch(e){console.warn('mayorcable',e);}
 /* /mayorcable */
@@ -24156,10 +24213,12 @@ function step(){const day=W.__DAY|0;if(day<3)return null;const h=have(),p=S.plac
   if(h>0&&!RV.seen)return null;
   if(onIsland()&&h>p&&!T.heard('temple_done'))return {k:'listen',t:'Go in, and hear her out',x:{x:cx,z:cz,name:'The shrine'}};
   if(onIsland()&&h<=p)return {k:'isle',t:'Look around. The ring of light takes you down',x:{x:LAND[0],z:LAND[2],name:'The landing ring'}};/* up here the chip is about up here */
-  if(day===3&&!gotJet()&&h===0)return {k:'jet',t:'Open your present under the big tree',x:Object.assign({name:'Your present'},treeAt())};
+  const d3=day===3||!!(W.__CARRY&&W.__CARRY.open(3));/*carryover*/
+  if(day>3&&d3&&h===0&&!gotJet()){const A=W.__ADVENT,q=W.__CALDOORS&&W.__CALDOORS.list[2];if(A&&A.played&&!A.played[3]&&q)return {k:'news',t:'Open door 3 on the town hall',x:{x:q.x,z:q.z,name:'Door 3'}};}
+  if(d3&&!gotJet()&&h===0)return {k:'jet',t:'Open your present under the big tree',x:Object.assign({name:'Your present'},treeAt())};
   if(h>p){if(onIsland())return {k:'place',t:'Walk into the temple. Press G at the shrine',x:{x:cx,z:cz,name:'The shrine'}};
     const mine_=who()==='chris';return {k:'fly',t:mine_?'Fly up onto your roof, into the light':'Fly up onto Chris\'s roof, into the light',x:{x:lift.x,z:lift.z,name:mine_?'Your roof':'Chris\'s roof'}};}
-  if(day===3){if(!bowled()&&h===0)return {k:'bowl',t:'Bowl one whole game at Bowlinghallen',x:{x:47,z:-498,name:'Bowlinghallen'}};
+  if(d3){if(!bowled()&&h===0)return {k:'bowl',t:'Bowl one whole game at Bowlinghallen',x:{x:47,z:-498,name:'Bowlinghallen'}};
     if(h===0){const c=cab();return {k:'key',t:'Find key 1: play '+c.name+' in the arcade',x:{x:c.x,z:c.z,name:c.name}};}
     if(!bowled())return {k:'bowl',t:'Bowl one whole game at Bowlinghallen',x:{x:47,z:-498,name:'Bowlinghallen'}};}
   return null;}
@@ -26591,7 +26650,7 @@ const complete=(d)=>{d=d||curDay();if(!d||isDone(d))return;loadSave();G.done[d]=
 let chkT=0;
 /*newsgate (3 Dec): today's mission exists only after the player has seen today's news (the door opener). Until then Lykta, the doors panel, the goal chip and the story moments all say: open the door. ?newsgate=0 turns it off.*/
 const newsWait=d=>{try{d=d|0;if(!d||d!==(window.__DAY|0)||/[?&]newsgate=0/.test(location.search))return false;const A=window.__ADVENT;const D=A&&A.days&&A.days[d-1];if(!D)return false;if(!D.openers.some(i=>A.openers[i]&&A.openers[i].made&&!A.openers[i].auto))return false;const O=window.__DAYOPEN,S2=window.__DAYSCENE;if((O&&O.on)||(S2&&(S2.on||S2.pending)))return true;return !(A.played&&A.played[d]);}catch(_){return false;}};window.__NEWSGATE=newsWait;
-const checkTask=dt=>{chkT-=dt;if(chkT>0)return;chkT=.4;const d=curDay();if(!d||!unlocked(d)||isDone(d))return;if(newsWait(d)){G.ev.race={};G.ev.bowl=0;return;}const e=entry(d);if(!e)return;if(evalDW(e))complete(d);};
+const checkTask=dt=>{chkT-=dt;if(chkT>0)return;chkT=.4;const d=curDay();{const c=window.__CARRY?__CARRY.active():0;/*carryover*/if(c&&c!==d){const ce=entry(c);if(ce&&!isDone(c)&&evalDW(ce)){complete(c);G.ev.bowl=0;G.ev.race={};return;}}}if(!d||!unlocked(d)||isDone(d))return;if(newsWait(d)){G.ev.race={};G.ev.bowl=0;return;}const e=entry(d);if(!e)return;if(evalDW(e))complete(d);};
 /* game events */
 try{const RS=window.__RACES;if(RS&&RS.showEnd&&!RS._lgw){const o=RS.showEnd;RS.showEnd=function(h){try{const failed=/JETPACK RINGS(?!\s*—)/i.test(h);/*fable_03: the FAIL panel is not a finish*/const k=/JETPACK/i.test(h)?'jet':/SPARK/i.test(h)?'spark':'';if(!failed){G.ev.race.any=Date.now();if(k)G.ev.race[k]=Date.now();}}catch(_){}return o.apply(this,arguments);};RS._lgw=1;}}catch(_){}
 let bowlPrev='';const pollBowl=()=>{try{const B=window.__BOWLING;if(!B||!B.G)return;const s=B.G.state;if(s==='over'&&bowlPrev&&bowlPrev!=='over'&&bowlPrev!=='off')G.ev.bowl=Date.now();bowlPrev=s;}catch(_){}};
@@ -26601,6 +26660,7 @@ window.__TASKLINE=(d,e)=>{/*playtask: no title twice when the text already start
 const tellTask=()=>{loadSave();const d=curDay();const t=today();
   if(t<1){say('Psst! Over here! The first door opens on 1 December. See you then!',{hold:2});return;}
   const e=entry(d);if(!e){say('Psst! Over here! I have nothing for this door yet.',{hold:2});return;}
+  {const c=window.__CARRY&&G.sel==null?__CARRY.active():0;/*carryover*/if(c){const s=window.__SKYGOAL&&__SKYGOAL(t);say('First, the '+__CARRY.ord(c)+'. '+(s?s.t:__CARRY.next(c))+'.',{hold:3,kind:'hi'});return;}}
   if(newsWait(d)){say('Psst! Door '+d+' is waiting. Open it and watch the news first. Then we will know what to do.',{hold:3,kind:'hi'});return;}
   G.ev.talk[d]=true;G.seen.told=d;saveSeen();refreshBtn();
   if(isDone(d)){say('Door '+d+' is already open. '+(Math.random()<.5?'Come back tomorrow!':'Go and explore downtown.'),{hold:2});return;}
@@ -29903,11 +29963,11 @@ function island(){const T=W.__SKYTEMPLE;if(!T||!T.on)return {up:false,down:false
   return {up,down:seen&&!up&&!T.revealing&&!T.scene&&P_.y<T.top-80&&!!(GE.up||(T.S&&T.S.placed>0))};}
 /* he is a pest on day 3, and (any later day) from the moment you are down from the island until Kari gets him. Never over menus, jobs, races or the police. */
 const quiet=()=>{try{return !!((W.__BUSY&&W.__BUSY('ui,phone,builder,scene,dead'))||(W.__MISSIONS&&W.__MISSIONS.A)||W.__RACE||(W.__RACES&&W.__RACES.mode)||(W.__RACETRACK&&/count|run|fin/.test(W.__RACETRACK.st))||(W.__ICERACE&&W.__ICERACE.st!=='idle')||(W.__POLICE&&W.__POLICE.stars>0)||(W.__CINE&&W.__CINE.f)||W.__PAUSED);}catch(_){return true;}};
-PEST=()=>{if(OFF||GE.done||GE.run||typeof started==='undefined'||!started)return false;const day=W.__DAY|0;return (day===3||(day>3&&GE.came))&&!quiet();};
+PEST=()=>{if(OFF||GE.done||GE.run||typeof started==='undefined'||!started)return false;const day=W.__DAY|0;return (day===3||(day>3&&(GE.came||!!(W.__CARRY&&W.__CARRY.open(3)))))&&!quiet();};
 setInterval(()=>{try{const now=performance.now(),dt=Math.min(2,(now-last)/1000);last=now;
   if(S){if(W.__CINE.f!==S.f||(W.__HEALTH&&W.__HEALTH.dead))end('abort');return;}
   if(OFF||typeof started==='undefined'||!started||document.hidden)return;load();if(GE.done){if(WD.on)stop();return;}
-  const day=W.__DAY|0;if(day<3)return;if(day!==GE.day){GE.day=day;GE.secs=0;}
+  const day=W.__DAY|0;if(day<3)return;if(day!==GE.day){if(!(W.__CARRY&&W.__CARRY.open(3)))GE.secs=0;GE.day=day;}
   const I=island();GE.came=I.down;
   if(Math.hypot(P_.x-px,P_.z-pz)>.3||Math.abs((P_.yaw||0)-py)>.02)act=now;px=P_.x;pz=P_.z;py=P_.yaw||0;
   if(W.__INTRO_ON||W.__PAUSED||now-act>90000)return;/* away from the keyboard does not count */
@@ -36565,7 +36625,7 @@ const MOM={
   win:'A red ribbon for the finder, and {kr} kr tucked under the top stone.',
   lose:'The cairn keeps your stone now. It keeps everyone\'s.'},
  bowl:{name:'Bowlinghallen: the cable',kr:30,
-  cond:()=>{if((window.__DAY|0)!==3/*scenesonce: the day 3 moment stays on day 3*/||P.driving||P.fly||(window.__NEWSGATE&&window.__NEWSGATE(3))/*newsgate: after the news*/)return 0;return Math.hypot(P.x-47,P.z+498)<22&&Math.abs(P.y-groundH(P.x,P.z))<4;},
+  cond:()=>{if(!((window.__DAY|0)===3||((window.__DAY|0)>3&&window.__CARRY&&(__CARRY.open(3)||__CARRY.was(3))))/*carryover: day 3, or doing day 3 late*/||P.driving||P.fly||(window.__NEWSGATE&&window.__NEWSGATE(3))/*newsgate: after the news*/)return 0;return Math.hypot(P.x-47,P.z+498)<22&&Math.abs(P.y-groundH(P.x,P.z))<4;},
   stand:()=>null,
   focus:c=>[c.px,c.py,c.pz],
   shots:{b1:{on:'p',a:.3,r:[9,6],h:[1.6,2.4],ly:[1.6,2.2],fov:[54,46],av:1,dur:6},b2:{on:'p',a:Math.PI+.6,r:[5.2,4],h:[2.8,2.3],ly:1.6,fov:[54,48],av:1,dur:6},b3:{on:'p',a:-.4,r:[5,2.6],h:[1.2,.8],ly:1.2,roll:[0,.07],fov:[50,40],av:1,dur:6},b4:{on:'p',a:.9,r:[3.4,2.2],h:1.5,ly:1.5,fov:[48,40],av:1,dur:5}},
@@ -77480,6 +77540,7 @@ const low=n=>String(n||'').replace(/^The /,'the ');
 function goal(day){try{
  const L=LG(),days=L&&L.days;if(!days||!days.length)return {t:'Check the calendar',x:null};
  const e=days.find(q=>q.day===day);if(!e)return {t:'Check the calendar',x:null};
+ {const c=W.__CARRY?W.__CARRY.active():0;/*carryover*/if(c){const s=W.__SKYGOAL&&W.__SKYGOAL(day);return {t:'From the '+W.__CARRY.ord(c)+': '+(s?s.t:W.__CARRY.next(c)),x:s?s.x:null};}}
  if(W.__NEWSGATE&&W.__NEWSGATE(day))return {t:'Open door '+day+' and watch the news',x:null};/*newsgate*/
  if(W.__SKYGOAL){const sg=W.__SKYGOAL(day);if(sg)return sg;}/*skytemple: the day's chain*/
  const t=e.target&&typeof e.target.x==='number'?e.target:null,w=e.done_when||{},ty=w.type;let s='';
@@ -77503,7 +77564,7 @@ function render(){
  let day=s.today|0,txt,sub,g=null,done=false;
  if(day<1){return false;}
  if(day>24){b1.textContent='MERRY CHRISTMAS';i1.textContent='';gs.textContent='Enjoy downtown';placed&&place(null,true);cur.key='epi';return true;}
- const left=24-day;g=goal(day);done=!(W.__SKYGOAL&&W.__SKYGOAL(day))&&/*skytemple*/Array.isArray(s.done)&&s.done.indexOf(String(day))>=0;
+ const left=24-day;g=goal(day);done=!(W.__CARRY&&W.__CARRY.active())&&!(W.__SKYGOAL&&W.__SKYGOAL(day))&&/*skytemple*/Array.isArray(s.done)&&s.done.indexOf(String(day))>=0;
  const k=day+'|'+(done?1:0)+'|'+g.t+'|'+(fold?1:0);
  b1.textContent=(fold?'DAY '+day+'/24':'DAY '+day+' OF 24');
  i1.textContent=left>1?'XMAS IN '+left+' D':left===1?'XMAS IN 1 D':'XMAS EVE';
@@ -78543,10 +78604,10 @@ O.use=n=>{try{n|=0;const s=stOf(n);const DN=D().cal?W.__DOORNOTES:null;/*doornot
   const go=()=>{try{const Lg=L();if(!Lg)return;if(s===4||Lg.selNow&&Lg.selNow()!=null)Lg.select(n);else Lg.select(null);Lg.tell();O.told[n]=(O.told[n]|0)+1;O.log.push('told '+n);}catch(er){O.err=String(er&&er.stack||er);}};
   /*fable_01: the same opener the O panel plays (news montage, day scene + quick-time moment, day 15 meteor, day 12 boss scene): today's door, first LOOK, once per day*/
   const A=W.__ADVENT;const late15=!!(first&&s===4&&n===15&&W.__CRATER&&!W.__CRATER.found&&!(A&&A.played&&A.played[15])&&(W.__DAY|0)<=19);/*scenesonce*//*fable_05: a missed meteor night is made up at the waiting door*/
-  const oids=(((first&&s===2)||late15)&&A&&A.days&&A.days[n-1])?A.days[n-1].openers.filter(i=>A.openers[i]&&A.openers[i].made&&!A.openers[i].auto&&!(i==='meteor'&&!late15)/*answers28: on the night itself the meteor comes after the task*/):[];
+  const oids=(((first&&(s===2||s===4))||late15)&&A&&A.days&&A.days[n-1])?A.days[n-1].openers.filter(i=>A.openers[i]&&A.openers[i].made&&!A.openers[i].auto&&(s===2||late15||i==='newsopen')/*carryover*/&&!(i==='meteor'&&!late15)/*answers28: on the night itself the meteor comes after the task*/):[];
   if(oids.length&&(late15||!A.played[n])&&!(A.busy&&A.busy())){
     A.played[n]=Date.now();/*datesopener_01: saved only once it has really played*/
-    O.opener=n;const run=async()=>{try{localStorage.setItem('kv-advent-played',JSON.stringify(A.played));}catch(_){}/*scenesonce: saved at START*/let okp=false;try{for(const i of oids)okp=(await A.play(i))||okp;}catch(er){O.err=String(er&&er.stack||er);}if(!okp)delete A.played[n];try{localStorage.setItem('kv-advent-played',JSON.stringify(A.played));}catch(_){}O.opener=0;go();};if(DN&&swung)DN.hold(n,run,true);else setTimeout(run,swung?4000:900);/*doornotes_01*/
+    O.opener=n;const run=async()=>{try{localStorage.setItem('kv-advent-played',JSON.stringify(A.played));}catch(_){}/*scenesonce: saved at START*/let okp=false;try{for(const i of oids){if(i==='newsopen'&&W.__STORY){W.__STORY.cardDay=n;W.__STORY.cardDayT=performance.now();}/*carryover: that door's news, not today's*/okp=(await A.play(i))||okp;}}catch(er){O.err=String(er&&er.stack||er);}if(!okp)delete A.played[n];try{localStorage.setItem('kv-advent-played',JSON.stringify(A.played));}catch(_){}O.opener=0;go();};if(DN&&swung)DN.hold(n,run,true);else setTimeout(run,swung?4000:900);/*doornotes_01*/
   }else if(first){if(DN&&(swung||(W.__CALOPEN.isLit(n)&&DN.show(n))))DN.hold(n,go,swung);else setTimeout(go,swung?4000:900);}
   else if(DN&&DN.show(n)){if(s===4)try{L().select(n);}catch(_){}}else go();
   return true;}catch(er){O.err=String(er&&er.stack||er);return false;}};
