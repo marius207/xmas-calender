@@ -1395,7 +1395,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='03 Dec 2026 05:31';
+const VRAW='03 Dec 2026 05:47';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -22436,8 +22436,30 @@ function build(){if(mesh||J.took)return;try{const s=spot();const g=new THREE.Gro
   const r2=new THREE.Mesh(new THREE.BoxGeometry(.14,.64,.84),gold);r2.position.y=.31;g.add(r2);
   const b1=new THREE.Mesh(new THREE.BoxGeometry(.3,.16,.12),gold);b1.position.set(-.12,.7,0);b1.rotation.z=.5;g.add(b1);
   const b2=b1.clone();b2.position.x=.12;b2.rotation.z=-.5;g.add(b2);
-  g.position.set(s.x,s.y,s.z);g.rotation.y=.4;scene.add(g);mesh=g;}catch(e){J.err=String(e&&e.stack||e);}}
-function gone(){if(mesh){try{scene.remove(mesh);}catch(e){}mesh=null;}}
+  /*jetgift2 (3 Dec): impossible to miss - bigger, a tall beam of light, circling sparkles and a name tag*/
+  const box=new THREE.Group();while(g.children.length)box.add(g.children[0]);box.scale.setScalar(1.45);g.add(box);
+  const cv=(w,h,d)=>{const c=document.createElement('canvas');c.width=w;c.height=h;d(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};
+  const add=o=>Object.assign({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false},o);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.07,.17,22,8,1,true),new THREE.MeshBasicMaterial(add({side:THREE.DoubleSide,opacity:.55,map:cv(8,128,q=>{const gr=q.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,120,120,0)');gr.addColorStop(1,'rgba(255,225,150,.95)');q.fillStyle=gr;q.fillRect(0,0,8,128);})})));beam.position.y=11.6;g.add(beam);
+  const N=36,pos=new Float32Array(N*3);const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));const sp=new THREE.Points(pg,new THREE.PointsMaterial(add({color:0xfff0b0,size:.13})));sp.frustumCulled=false;g.add(sp);
+  const tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,fog:false,map:cv(384,128,q=>{q.fillStyle='rgba(150,12,36,.92)';q.fillRect(0,0,384,128);q.strokeStyle='#ffd45a';q.lineWidth=8;q.strokeRect(4,4,376,120);q.textAlign='center';q.fillStyle='#fff';q.font='bold 40px Silkscreen,monospace';q.fillText('FOR YOU',192,56);q.font='bold 28px Silkscreen,monospace';q.fillStyle='#ffe9a0';q.fillText('G to open',192,100);})}));tag.position.y=2.2;tag.scale.set(1.5,.5,1);g.add(tag);
+  /*jetgift3: magic - the box lights up from inside, a glowing halo, a rune circle on the snow, sparks rising high*/
+  box.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive=o.material.color.clone().multiplyScalar(.35);}});
+  const glow=cv(64,64,q=>{const gr=q.createRadialGradient(32,32,1,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,225,140,.6)');gr.addColorStop(1,'rgba(255,190,80,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);});
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial(add({map:glow})));halo.position.y=.65;halo.scale.set(2.4,2.4,1);g.add(halo);
+  const circ=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.2),new THREE.MeshBasicMaterial(add({side:THREE.DoubleSide,map:cv(512,512,q=>{q.translate(256,256);q.strokeStyle='#ffe07a';q.lineWidth=7;for(const r of [246,196,120]){q.beginPath();q.arc(0,0,r,0,6.283);q.stroke();}q.lineWidth=4;q.beginPath();for(let i=0;i<=12;i++){const a=i*5/12*6.283,x=Math.cos(a)*196,y=Math.sin(a)*196;i?q.lineTo(x,y):q.moveTo(x,y);}q.stroke();q.fillStyle='#fff2c0';for(let i=0;i<16;i++){q.save();q.rotate(i/16*6.283);q.fillRect(-4,-236,8,28);q.fillRect(-14,-226,28,6);q.restore();}})})));circ.rotation.x=-Math.PI/2;circ.position.y=.07;g.add(circ);
+  const M=110,hp=new Float32Array(M*3),hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(hp,3));
+  const star=cv(32,32,q=>{q.translate(16,16);q.fillStyle='#fff';q.beginPath();for(let i=0;i<8;i++){const a=i/8*6.283,r=i%2?3:15;i?q.lineTo(Math.cos(a)*r,Math.sin(a)*r):q.moveTo(r,0);}q.fill();});
+  const stars=new THREE.Points(hg,new THREE.PointsMaterial(add({map:star,color:0xfff3c0,size:.3})));stars.frustumCulled=false;g.add(stars);
+  const magic=t=>{halo.scale.setScalar(2.3+Math.sin(t*4)*.35);halo.material.opacity=.26+Math.sin(t*4)*.12;circ.rotation.z=t*.5;circ.material.opacity=.65+Math.sin(t*2.5)*.25;stars.material.color.setHSL((.11+Math.sin(t*.8)*.08+1)%1,.95,.75);
+    for(let i=0;i<M;i++){const k=(i*.0917+t*(.16+(i%5)*.025))%1,a=i*2.39+t*(i%2?.9:-.6),r=.5+(i%7)*.2*(1-k*.5);hp[i*3]=Math.cos(a)*r;hp[i*3+1]=k*6.5;hp[i*3+2]=Math.sin(a)*r;}hg.attributes.position.needsUpdate=true;};
+  g.position.set(s.x,s.y,s.z);g.rotation.y=.4;scene.add(g);mesh=g;
+  const tick=now=>{if(mesh!==g)return;const t=now/1000;if(Math.hypot(P.x-g.position.x,P.z-g.position.z)<120){box.position.y=.12+Math.abs(Math.sin(t*2.2))*.14;box.rotation.y=Math.sin(t*.9)*.25;beam.material.opacity=.2+Math.sin(t*3)*.1;magic(t);tag.position.y=2.2+Math.sin(t*2)*.08;
+      for(let i=0;i<N;i++){const a=t*1.3+i*.7,r=.75+(i%5)*.08;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=((i*.11+t*.5)%2);pos[i*3+2]=Math.sin(a)*r;}pg.attributes.position.needsUpdate=true;}requestAnimationFrame(tick);};requestAnimationFrame(tick);
+  try{if(W.__PLACES&&W.__PLACES.put)W.__PLACES.put('jetgift',{name:'A present for you (under the tree)',aliases:['Present','Gift'],kind:'Under the tree on the square',cat:'svc',gl:'🎁',x:s.x,z:s.z,short:'Your present',map:true,major:true});}catch(_){}
+  }catch(e){J.err=String(e&&e.stack||e);}}
+function gone(){if(mesh){try{scene.remove(mesh);}catch(e){}mesh=null;}try{W.__PLACES&&W.__PLACES.drop&&W.__PLACES.drop('jetgift');}catch(e){}}
+let told=false;
 const near=()=>{const s=spot();return Math.hypot(P.x-s.x,P.z-s.z)<2.4&&Math.abs(P.y-s.y)<2.5;};
 const me={kind:'jetgift',label(){return 'A present under the tree, for you · <b>G</b> to open';},
   act(){if(J.took)return;try{give('jetpack',1);}catch(e){J.err=String(e);return;}J.took=true;lw(KEY,'1');gone();
@@ -22445,39 +22467,75 @@ const me={kind:'jetgift',label(){return 'A present under the tree, for you · <b
 J.state=()=>({took:J.took,day:W.__DAY|0,mesh:!!mesh,err:J.err,spot:spot(),near:near(),py:P.y});
 setInterval(()=>{try{if(typeof started==='undefined'||!started)return;const day=W.__DAY|0;if(day<3||J.took){if(mesh)gone();if(X()&&X().hint===me)X().showHint(null);return;}
   build();const xx=X();if(!xx||!xx.free)return;
+  if(!told&&mesh&&Math.hypot(P.x-mesh.position.x,P.z-mesh.position.z)<55&&xx.free()&&!(W.__STORYQUIET&&!W.__STORYQUIET(2000))){told=true;try{toast('🎁 There is a present under the big tree with your name on it. Follow the light.');}catch(e){}try{xx.beep(880,.3,'sine',.06);setTimeout(()=>xx.beep(1320,.5,'sine',.06),200);}catch(e){}}
   if(near()&&xx.free()&&!(W.__THRESH&&W.__THRESH.on)&&!P.driving){if(xx.hint!==me&&!xx.hint)xx.showHint(me);}else if(xx.hint===me)xx.showHint(null);}catch(e){J.err=String(e&&e.stack||e);}},250);
 })();}catch(e){console.warn('jetgift',e);}
 /* /jetgift */
 /* keyplinth */
-/* keyplinth (2 Dec 2026): the plinth for the three hunt keys, by the tree on the square. G places the keys you own (saved per player).
-   All three placed + day 24 = one-off reward: Nice List +20 (which nudges Julestemning too) and "Christmas is saved". Nothing per frame: a 250 ms check near the tree. */
+/* keyplinth v2 (3 Dec 2026): the Shrine of the Three Keys by the tree on the square. G places the keys you own (saved per player).
+   Marius: "it needs to feel way more special". Stepped eight-sided dais, rune ring, three key pillars, a floating star crystal, candles, a column of light that grows with every key,
+   and a placing ceremony. All placed + day 24 = one-off reward: Nice List +20 and "Christmas is saved". No real lights; animates only within 90 m. */
 try{(()=>{const W=window;const KEY='kv-sq-plinth-v1';
 const ld=()=>{try{return Object.assign({placed:0,paid:0},JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){return {placed:0,paid:0};}};
 const sv=s=>{try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}};
 const PL=W.__KEYPLINTH={err:null,S:ld()};
 const X=()=>W.__BOWLX;
 const tp=()=>{try{const t=W.__TREEPOS;if(t)return {x:t[0],z:t[1]};}catch(e){}return {x:-0.5,z:15};};
-let g=null,keys=[];
-function spot(){const t=tp();const a=-.9,r=3.4;const x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;return {x,z,y:Hm(x,z)};}
-function build(){if(g)return;try{const s=spot();g=new THREE.Group();
-  const stone=new THREE.MeshLambertMaterial({color:0x8a8d94}),dark=new THREE.MeshLambertMaterial({color:0x4a4c52});
-  const b=new THREE.Mesh(new THREE.BoxGeometry(1.5,.5,1.5),stone);b.position.y=.25;g.add(b);
-  const c=new THREE.Mesh(new THREE.BoxGeometry(1.0,.7,1.0),stone);c.position.y=.85;g.add(c);
-  const t=new THREE.Mesh(new THREE.BoxGeometry(1.3,.14,1.3),dark);t.position.y=1.27;g.add(t);
-  const gold=new THREE.MeshLambertMaterial({color:0xf2c23a,emissive:0x3a2800});
-  for(let i=0;i<3;i++){const sl=new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.5),dark);sl.position.set(-.35+i*.35,1.36,0);g.add(sl);
-    const k=new THREE.Mesh(new THREE.BoxGeometry(.1,.4,.1),gold);k.position.set(-.35+i*.35,1.55,0);k.visible=false;g.add(k);keys.push(k);}
-  g.position.set(s.x,s.y,s.z);scene.add(g);}catch(e){PL.err=String(e&&e.stack||e);}}
-function show(){for(let i=0;i<3;i++)if(keys[i])keys[i].visible=i<PL.S.placed;}
-const near=()=>{const s=spot();return Math.hypot(P.x-s.x,P.z-s.z)<2.6&&Math.abs(P.y-s.y)<2.5;};
+let g=null,keys=[],ring=null,crystal=null,halo=null,beam=null,sparks=null,flames=[],label=null,burst=0,anim=0,marked=false;
+function spot(){const t=tp();const a=-.9,r=4.6;const x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;return {x,z,y:Hm(x,z)};}
+const cv=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};
+const glowTex=()=>cv(64,64,(q)=>{const gr=q.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,220,130,.55)');gr.addColorStop(1,'rgba(255,200,90,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);});
+const add=(o)=>Object.assign({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false},o);
+function drawLabel(){const n=PL.S.placed;const t=cv(512,128,(q)=>{q.fillStyle='rgba(18,12,36,.85)';q.fillRect(0,0,512,128);q.strokeStyle='#f2c23a';q.lineWidth=8;q.strokeRect(4,4,504,120);q.textAlign='center';q.fillStyle='#ffe9a0';q.font='bold 38px Silkscreen,monospace';q.fillText('THE THREE KEYS',256,52);q.fillStyle='#ffffff';q.font='bold 30px Silkscreen,monospace';q.fillText(n>=3?'CHRISTMAS IS KEPT':n+' OF 3 FOUND',256,100);});return t;}
+function mkKey(mat){const k=new THREE.Group();const m=(geo,x,y,z)=>{const q=new THREE.Mesh(geo,mat);q.position.set(x,y,z);k.add(q);return q;};
+  m(new THREE.TorusGeometry(.14,.045,6,12),0,.28,0);m(new THREE.BoxGeometry(.07,.44,.07),0,-.06,0);m(new THREE.BoxGeometry(.17,.07,.07),.1,-.22,0);m(new THREE.BoxGeometry(.12,.07,.07),.08,-.1,0);return k;}
+function build(){if(g)return;try{const s=spot();g=new THREE.Group();g.name='keyshrine';
+  const lam=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
+  const stone=lam(0x9a9ea8),dark=lam(0x3e404a),gold=lam(0xf2c23a,0x5a3d00),iron=lam(0x2a2c34),goldK=new THREE.MeshBasicMaterial({color:0xffd45a});
+  const cyl=(r0,r1,h,y,mat)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,8),mat);m.position.y=y;g.add(m);return m;};
+  cyl(1.55,1.7,.22,.11,dark);cyl(1.25,1.35,.22,.33,stone);cyl(.95,1.0,.2,.54,dark);cyl(.34,.5,1.0,1.14,stone);cyl(.44,.44,.08,.82,gold);cyl(.4,.4,.08,1.46,gold);cyl(.62,.36,.22,1.74,dark);cyl(.66,.66,.06,1.87,gold);
+  crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.34,0),new THREE.MeshBasicMaterial({color:0x6a5a40}));crystal.position.y=2.75;g.add(crystal);
+  halo=new THREE.Sprite(new THREE.SpriteMaterial(add({map:glowTex()})));halo.position.y=2.75;g.add(halo);
+  ring=new THREE.Mesh(new THREE.RingGeometry(1.8,2.35,48),new THREE.MeshBasicMaterial(add({side:THREE.DoubleSide,map:cv(512,512,(q)=>{q.translate(256,256);q.strokeStyle='#ffd45a';q.lineWidth=4;for(const r of [252,200]){q.beginPath();q.arc(0,0,r,0,6.283);q.stroke();}q.fillStyle='#ffe9a0';q.font='34px serif';q.textAlign='center';const R='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';for(let i=0;i<24;i++){q.save();q.rotate(i/24*6.283);q.fillText(R[i],0,-214);q.restore();}})})));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
+  keys=[];for(let i=0;i<3;i++){const a=i/3*6.283+.5236,px=Math.cos(a)*1.12,pz=Math.sin(a)*1.12;
+    const p=new THREE.Mesh(new THREE.BoxGeometry(.24,.9,.24),stone);p.position.set(px,.88,pz);g.add(p);const cap=new THREE.Mesh(new THREE.BoxGeometry(.36,.1,.36),gold);cap.position.set(px,1.38,pz);g.add(cap);
+    const dim=mkKey(iron),lit=mkKey(goldK);dim.position.set(px,1.85,pz);lit.position.set(px,1.85,pz);g.add(dim,lit);
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial(add({map:glowTex(),opacity:.9})));gl.position.set(px,1.9,pz);gl.scale.set(1.1,1.1,1);g.add(gl);keys.push({dim,lit,gl,a});}
+  flames=[];const wax=lam(0xf3ead2,0x221a08);for(let i=0;i<8;i++){const a=i/8*6.283+.2,px=Math.cos(a)*1.48,pz=Math.sin(a)*1.48,h=.16+(i%3)*.07;
+    const c=new THREE.Mesh(new THREE.CylinderGeometry(.055,.065,h,6),wax);c.position.set(px,.22+h/2,pz);g.add(c);const f=new THREE.Sprite(new THREE.SpriteMaterial(add({map:glowTex()})));f.position.set(px,.27+h,pz);f.scale.set(.24,.34,1);g.add(f);flames.push(f);}
+  beam=new THREE.Mesh(new THREE.CylinderGeometry(.28,.5,26,12,1,true),new THREE.MeshBasicMaterial(add({side:THREE.DoubleSide,map:cv(8,128,(q)=>{const gr=q.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,210,110,0)');gr.addColorStop(1,'rgba(255,220,130,.9)');q.fillStyle=gr;q.fillRect(0,0,8,128);})})));beam.position.y=15.8;g.add(beam);
+  const N=60,pos=new Float32Array(N*3);for(let i=0;i<N;i++){pos[i*3]=Math.cos(i*2.4)*(.4+(i%7)*.2);pos[i*3+1]=(i*.37)%4;pos[i*3+2]=Math.sin(i*2.4)*(.4+(i%7)*.2);}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));sparks=new THREE.Points(pg,new THREE.PointsMaterial(add({color:0xffe9a0,size:.09})));sparks.frustumCulled=false;g.add(sparks);
+  label=new THREE.Sprite(new THREE.SpriteMaterial({map:drawLabel(),transparent:true,depthWrite:false,fog:false}));label.position.y=3.65;label.scale.set(2.4,.6,1);g.add(label);
+  g.position.set(s.x,s.y,s.z);scene.add(g);
+  try{if(W.__XSOLID){const iy=spawnY(s.x,s.z);for(let dx=-.5;dx<=.5;dx+=1)for(let dz=-.5;dz<=.5;dz+=1)W.__XSOLID.add(Math.floor(s.x+dx)+','+iy+','+Math.floor(s.z+dz));}}catch(e){PL.err=String(e);}
+  show();}catch(e){PL.err=String(e&&e.stack||e);}}
+function show(){if(!g)return;const n=PL.S.placed;for(let i=0;i<keys.length;i++){const k=keys[i],on=i<n;k.dim.visible=!on;k.lit.visible=on;k.gl.visible=on;}
+  if(crystal)crystal.material.color.setHex([0x7a6a4a,0xb89030,0xffc83a,0xfff2b0][Math.min(3,n)]);
+  if(label&&label.userData.n!==n){label.userData.n=n;try{label.material.map.dispose();}catch(_){}label.material.map=drawLabel();label.material.needsUpdate=true;}}
+function frame(now){anim=0;if(!g||!g.visible)return;const d=Math.hypot(P.x-g.position.x,P.z-g.position.z);if(d>90)return;const t=now/1000,n=PL.S.placed,b=Math.max(0,(burst-now)/2600);
+  ring.rotation.z=t*(.12+n*.08+b*2.5);ring.material.opacity=.35+n*.18+b*.5+Math.sin(t*2)*.06;
+  crystal.rotation.y=t*(.6+n*.4+b*6);crystal.position.y=2.75+Math.sin(t*1.6)*.12;halo.position.y=crystal.position.y;const hs=1.1+n*.55+b*3+Math.sin(t*3)*.08;halo.scale.set(hs,hs,1);halo.material.opacity=.35+n*.2+b*.4;
+  beam.material.opacity=.12+n*.2+b*.7;beam.scale.set(1+b*1.8,1,1+b*1.8);beam.rotation.y=t*.4;
+  for(let i=0;i<keys.length;i++){const k=keys[i],y=1.85+Math.sin(t*1.8+i*2.1)*.07;k.dim.position.y=k.lit.position.y=y;k.gl.position.y=y+.05;k.dim.rotation.y=k.lit.rotation.y=t*(i<n?1.4:.25)+i;}
+  for(let i=0;i<flames.length;i++){const f=flames[i];f.scale.set(.22+Math.sin(t*11+i)*.04,.34+Math.sin(t*14+i*3)*.07,1);}
+  const a=sparks.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]+=.006+n*.003+b*.05;if(a[i+1]>4.4)a[i+1]=.2;}sparks.geometry.attributes.position.needsUpdate=true;
+  anim=requestAnimationFrame(frame);}
+const near=()=>{const s=spot();return Math.hypot(P.x-s.x,P.z-s.z)<3&&Math.abs(P.y-s.y)<3;};
 const have=()=>{try{return W.__HUNT?W.__HUNT.count():0;}catch(e){return 0;}};
+function chime(notes,gap){const x=X();if(!x||!x.beep)return;notes.forEach((f,i)=>setTimeout(()=>{try{x.beep(f,.9,'sine',.07);x.beep(f*2,.5,'triangle',.025);}catch(e){}},i*gap));}
+function ceremony(n){burst=performance.now()+(n>=3?5200:2600);chime(n>=3?[392,523,659,784,1047,1319,1568]:[523,659,784,1047].slice(0,2+n),170);try{X().beep(98,2.2,'sine',.12);}catch(e){}
+  if(!anim)anim=requestAnimationFrame(frame);}
 function pay(){if(PL.S.paid||PL.S.placed<3||(W.__DAY|0)<24)return;PL.S.paid=1;sv(PL.S);
   try{const NL=W.__NICELIST;if(NL&&NL.rules){if(!NL.rules.plinth)NL.rules.plinth={p:20,cap:20,hookOnly:1,r:o=>o.r||'Saved Christmas'};NL.award('plinth',{r:'Saved Christmas with the three keys'});}}catch(e){PL.err=String(e);}
-  try{toast('🔑 CHRISTMAS IS SAVED! All three keys are in the plinth. Nice List +20.');}catch(e){}}
-const me={kind:'keyplinth',label(){const h=have(),p=PL.S.placed;return h>p?'The plinth · <b>G</b> to place your keys ('+h+' of 3)':(p>=3?'The plinth · all three keys are in':'The plinth · '+p+' of 3 keys placed. The rest will turn up.');},
-  act(){const h=have();if(h>PL.S.placed){PL.S.placed=h;sv(PL.S);show();try{toast(h>=3?((W.__DAY|0)>=24?'ALL THREE KEYS ARE IN!':'ALL THREE KEYS ARE IN. It waits for Christmas Eve.'):h+' of 3 keys placed.');}catch(e){}pay();}}};
-PL.state=()=>({S:PL.S,have:have(),err:PL.err});
-setInterval(()=>{try{if(typeof started==='undefined'||!started)return;const day=W.__DAY|0;if(day<3){if(g)g.visible=false;return;}build();if(g){g.visible=true;show();}pay();
+  try{toast('🔑 CHRISTMAS IS SAVED! All three keys are in the plinth. Nice List +20.');}catch(e){}ceremony(3);}
+const me={kind:'keyplinth',label(){const h=have(),p=PL.S.placed;return h>p?'The shrine of the three keys · <b>G</b> to give it your key':(p>=3?'The three keys are home. It waits for Christmas Eve.':'The shrine of the three keys · '+p+' of 3. Something in town is hiding the next one.');},
+  act(){const h=have();if(h>PL.S.placed){PL.S.placed=h;sv(PL.S);show();ceremony(h);try{toast(h>=3?((W.__DAY|0)>=24?'ALL THREE KEYS ARE IN!':'ALL THREE KEYS ARE IN. The shrine waits for Christmas Eve.'):'The key turns by itself. The shrine wakes a little: '+h+' of 3.');}catch(e){}pay();}}};
+PL.state=()=>({S:PL.S,have:have(),err:PL.err,built:!!g,spot:spot()});PL.ceremony=ceremony;PL.spot=spot;
+setInterval(()=>{try{if(typeof started==='undefined'||!started)return;const day=W.__DAY|0;if(day<3){if(g)g.visible=false;return;}build();if(!g)return;g.visible=true;show();pay();
+  if(!anim&&Math.hypot(P.x-g.position.x,P.z-g.position.z)<90)anim=requestAnimationFrame(frame);
+  if(!marked&&W.__PLACES&&W.__PLACES.put){const s=spot();W.__PLACES.put('keyshrine',{name:'Shrine of the Three Keys',aliases:['Plinth','Key shrine'],kind:'On the square, by the tree',cat:'svc',gl:'K',x:s.x,z:s.z,short:'Key shrine',map:true,major:true});marked=true;}
   const xx=X();if(!xx||!xx.free)return;
   if(near()&&xx.free()&&!P.driving&&!(W.__THRESH&&W.__THRESH.on)){if(!xx.hint)xx.showHint(me);}else if(xx.hint===me)xx.showHint(null);}catch(e){PL.err=String(e&&e.stack||e);}},250);
 })();}catch(e){console.warn('keyplinth',e);}
