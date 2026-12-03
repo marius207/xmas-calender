@@ -1425,7 +1425,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='03 Dec 2026 20:01';
+const VRAW='03 Dec 2026 21:06';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -5006,7 +5006,7 @@ window.__TS={flush:()=>TSFLUSH(),solid:(x,y,z)=>TSF(x,y,z),tree:(x,y,z)=>TSH(x,y
 }
 /* /solidtreesblk */
 // keyboard
-addEventListener('keydown',e=>{if(!$('inv').hidden){if(e.key.toLowerCase()==='e'||e.key==='Escape'){closeInv();}return;}if(!$('search').hidden)return;const k=e.key.toLowerCase();keys[k]=true;if(k==='r'&&!e.repeat)rocket();if(k==='x'&&!e.repeat&&window.__JET)window.__JET.toggle();if(e.key===' '&&window.__JET&&window.__JET.on){e.preventDefault();return;}if(e.key===' '&&!e.repeat&&tryElytra()){e.preventDefault();return;}if(e.key==='Control')P.run=true;
+addEventListener('keydown',e=>{if(!$('inv').hidden){if(e.key.toLowerCase()==='e'||e.key==='Escape'){closeInv();}return;}if(!$('search').hidden)return;const k=e.key.toLowerCase();keys[k]=true;if(k==='r'&&!e.repeat)rocket();if(k==='x'&&!e.repeat&&window.__JET)window.__JET.press();if(e.key===' '&&window.__JET&&window.__JET.on){e.preventDefault();return;}if(e.key===' '&&!e.repeat&&tryElytra()){e.preventDefault();return;}if(e.key==='Control')P.run=true;
   if(k==='f'&&!e.repeat)toggleFly();if(e.key===' '&&!e.repeat){const now=performance.now();if(now-(window.__lastSpace||0)<300){toggleFly();window.__lastSpace=0;}else window.__lastSpace=now;}if(k==='v'||e.key==='F5'){e.preventDefault();toggleView();}if(k==='e'){if($('inv').hidden)openInv();else closeInv();}if(k==='g'){useAct();}if(/^[1-9]$/.test(e.key))selectSlot(+e.key-1);if(e.key===' ')e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift'||e.key==='Control')P.run=$('bRun').classList.contains('on');});
 function toggleFly(){if(P.driving)return;if(window.__PUBLIC_HOST&&!P.fly&&!(window.__GODMODE&&window.__GODMODE.flyOk()))return;/*realgame: players cannot start free-fly (jetpack, elytra, Night Wing, balloons and rockets are the real flying); turning it OFF stays allowed*/P.fly=!P.fly;P.vy=0;$('bFly').classList.toggle('on',P.fly);$('bFly').setAttribute('aria-pressed',P.fly);$('bDown').hidden=!P.fly;if(!P.fly&&overlaps(P.x,P.y,P.z)){const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=spawnY(x,z);}}
@@ -5042,7 +5042,7 @@ const IT={// item id -> {n:name, ic:icon kind, c:colour}
  stick:{n:'Stick',ic:'stick',c:'#8a5a34'},coal:{n:'Coal',ic:'lump',c:'#222'},raw_iron:{n:'Raw Iron',ic:'lump',c:'#c8a48a'},raw_gold:{n:'Raw Gold',ic:'lump',c:'#e8c040'},
  iron:{n:'Iron Ingot',ic:'ingot',c:'#d8d8d8'},gold:{n:'Gold Ingot',ic:'ingot',c:'#ffd23f'},diamond:{n:'Diamond',ic:'gem',c:'#5ae8e0'},flint:{n:'Flint',ic:'lump',c:'#444'},
  string:{n:'String',ic:'string',c:'#eee'},leather:{n:'Leather',ic:'hide',c:'#8a4a24'},reeds:{n:'Sugar Cane',ic:'reeds',c:'#7ac04a'},paper:{n:'Paper',ic:'paper',c:'#f4f4ee'},
- gunpowder:{n:'Gunpowder',ic:'dust',c:'#6a6a6a'},rocket:{n:'Rocket (20 s)',ic:'rocket',c:'#c8102e'},rocket_l:{n:'Long rocket (45 s)',ic:'rocket',c:'#2f6bff'},rocket_m:{n:'Mega rocket (90 s)',ic:'rocketg',c:'#e8b020'},elytra:{n:'Elytra',ic:'elytra',c:'#8a8ea8',slot:'chest'},jetpack:{n:'Jetpack (hold it, Space to fly)',ic:'elytra',c:'#d8541a'},
+ gunpowder:{n:'Gunpowder',ic:'dust',c:'#6a6a6a'},rocket:{n:'Rocket (20 s)',ic:'rocket',c:'#c8102e'},rocket_l:{n:'Long rocket (45 s)',ic:'rocket',c:'#2f6bff'},rocket_m:{n:'Mega rocket (90 s)',ic:'rocketg',c:'#e8b020'},elytra:{n:'Elytra',ic:'elytra',c:'#8a8ea8',slot:'chest'},jetpack:{n:'Jetpack',ic:'elytra',c:'#d8541a'},
 };
 for(const [m,c,nm] of [['leather','#8a4a24','Leather'],['iron','#d8d8d8','Iron'],['gold','#ffd23f','Golden'],['diamond','#5ae8e0','Diamond']]){
   IT[m+'_helmet']={n:nm+' Helmet',ic:'helmet',c,slot:'head',armor:m};IT[m+'_chest']={n:nm+' Chestplate',ic:'chest',c,slot:'chest',armor:m};
@@ -5070,7 +5070,7 @@ const INV={slots:Array(36).fill(null),armor:{head:null,chest:null,legs:null,feet
 try{const sv=JSON.parse(localStorage.getItem('kvinesdal-inv')||'null');if(sv&&sv.slots)Object.assign(INV,sv);}catch(e){}
 if(!INV.slots.some(Boolean)){if(window.__PUBLIC_HOST){INV.slots[0]={id:'th_axe',n:1};}else{INV.slots[0]={id:BLK(TILE.plank),n:32};INV.slots[1]={id:BLK(TILE.snow),n:64};INV.slots[2]={id:'th_axe',n:1};INV.slots[3]={id:'rocket',n:5};}}/*playerbuild: a real player starts light*/
 let OWNER=false;try{OWNER=localStorage.getItem('kvinesdal-owner')==='1'&&!window.__PUBLIC_HOST;}catch(e){}/*playerbuild*/
-function applyOwner(){if(!OWNER)return;if(!INV.armor.chest||INV.armor.chest.id!=='elytra'){if(INV.armor.chest){const i=INV.slots.findIndex(x=>!x);if(i>=0)INV.slots[i]=INV.armor.chest;}INV.armor.chest={id:'elytra',n:1};}INV.unlimitedRockets=true;}
+function applyOwner(){if(!OWNER)return;if((!INV.armor.chest||INV.armor.chest.id!=='elytra')&&!(INV.armor.back&&INV.armor.back.id==='jetpack')&&!(INV.armor.chest&&INV.armor.chest.id==='jetpack')){if(INV.armor.chest){const i=INV.slots.findIndex(x=>!x);if(i>=0)INV.slots[i]=INV.armor.chest;}INV.armor.chest={id:'elytra',n:1};}INV.unlimitedRockets=true;}
 function setOwner(on){if(window.__PUBLIC_HOST)return;/*realgame*/OWNER=on;try{localStorage.setItem('kvinesdal-owner',on?'1':'0');}catch(e){}if(on){applyOwner();toast('Owner mode on: elytra + unlimited rockets');}else{INV.unlimitedRockets=false;toast('Owner mode off');}if(typeof updateArmor==='function')updateArmor();renderHotbar&&renderHotbar();saveInv();}
 INV.unlimitedRockets=false;applyOwner();
 /* play_items */
@@ -5158,7 +5158,7 @@ const armorMeshes={};{const u=martin.userData;const mk=(w,h,d,parent,y)=>{const 
 function updateArmor(){for(const k of ['head','chest','legs','feet']){const it=INV.armor[k]&&IT[INV.armor[k].id];const ms=[].concat(armorMeshes[k]);for(const m of ms){m.visible=!!(it&&it.armor);if(it&&it.armor)m.material.color.set(it.c);}}
   wings.visible=P.glide||(INV.armor.chest&&INV.armor.chest.id==='elytra');}
 
-function selectSlot(i){slot=i;renderHotbar();const st=INV.slots[i],J=window.__JET;if(J){const want=!!(st&&st.id==='jetpack');if(want!==J.on)J.toggle();}}renderHotbar();
+function selectSlot(i){slot=i;renderHotbar();if(window.__JETWEAR)window.__JETWEAR.sel();/*jetwear: holding it no longer switches it on*/}renderHotbar();
 // block targeting (DDA)
 const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004,1.004,1.004)),new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.7}));outline.visible=false;scene.add(outline);
 let target=null;
@@ -6483,7 +6483,7 @@ const wingMat=new THREE.MeshLambertMaterial({map:elyTex,transparent:true,alphaTe
 for(const sd of[-1,1]){const piv=new THREE.Group();piv.position.set(sd*.06,0,0);/*elytraback*/const w=new THREE.Mesh(new THREE.BoxGeometry(.58,1.15,.05),wingMat);w.position.set(sd*.29,-.52,0);if(sd<0)w.scale.x=-1;piv.add(w);piv.rotation.set(.18,sd*.12,sd*.22);wings.add(piv);wings.userData.w.push([piv,sd]);}
 wings.position.set(0,11*.06,-.15);/*elytraback*/wings.visible=false;martin.userData.hip.add(wings);updateArmor();
 let boost=0;const sparks=[];const sparkGeo=new THREE.BoxGeometry(.14,.14,.14);
-function tryElytra(){if(!started||P.fly||P.driving||P.onGround||P.vy>-1.5)return false;if(INV.mode!=='creative'&&!(INV.armor.chest&&INV.armor.chest.id==='elytra')){if(!P.glide){toast('Wear an Elytra in the BACK slot (E)');return false;}}P.glide=!P.glide;updateArmor();if(P.glide){const d=lookDir();P.vx+=d.x*2;P.vz+=d.z*2;whoosh(.25);}return true;}
+function tryElytra(){if(!started||P.fly||P.driving||P.onGround||P.vy>-1.5)return false;if(INV.mode!=='creative'&&!(INV.armor.chest&&INV.armor.chest.id==='elytra')){if(!P.glide){toast(countOf('jetpack')>0&&!countOf('elytra')?'Put the jetpack on your back to fly (E)':'Wear an Elytra in the BACK slot (E)');return false;}}P.glide=!P.glide;updateArmor();if(P.glide){const d=lookDir();P.vx+=d.x*2;P.vz+=d.z*2;whoosh(.25);}return true;}
 function lookDir(){return new THREE.Vector3(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));}
 function spark(x,y,z,col,vx,vy,vz,life){const m=new THREE.Mesh(sparkGeo,new THREE.MeshBasicMaterial({color:col,toneMapped:false}));m.position.set(x,y,z);m.userData={v:new THREE.Vector3(vx,vy,vz),life,max:life};scene.add(m);sparks.push(m);}
 function rocket(){if(window.__RK)return window.__RK.fire();if(!started||P.driving)return;if(!INV.unlimitedRockets&&!take('rocket',1)){toast('No rockets — craft them: paper + gunpowder');return;}
@@ -7384,7 +7384,7 @@ const mode=()=>(typeof TOUCH!=='undefined'&&TOUCH)?'touch':(window.__PAD_ACTIVE?
 K.mode=mode;
 K.say=id=>{const a=byId.get(id);if(!a)return id;const m=mode();if(m==='touch')return (a.touch||a.cap).replace(/\s*\(.*\)$/,'');if(m==='pad')return (a.pad||a.cap).replace(/\s*\(.*\)$/,'');return a.cap;};
 K.how=id=>{const a=byId.get(id);if(!a)return id;const m=mode();if(m!=='kb'&&a.how&&a.how[m])return a.how[m];if(m==='touch')return 'tap '+(a.touch||a.cap);if(m==='pad')return 'press '+(a.pad||a.cap);return 'press '+a.cap+(a.name?' ('+a.name+')':'');};
-K.ctx=()=>{try{if(window.__BIGMAP&&__BIGMAP.open)return 'map';if(P.driving)return 'drive';if(P.fly||P.glide||(window.__JET&&__JET.on&&!P.onGround))return 'fly';}catch(e){}return 'foot';};
+K.ctx=()=>{try{if(window.__BIGMAP&&__BIGMAP.open)return 'map';if(P.driving)return 'drive';if(P.fly||P.glide||(window.__JET&&__JET.on&&__JET.air&&!P.onGround))return 'fly';}catch(e){}return 'foot';};
 const shiftClash=(a,b)=>a.shift===null||b.shift===null||a.shift===b.shift;
 K.conflicts=rows=>{rows=rows||L;const out=[];for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){const a=rows[i],b=rows[j];if(a.when!==b.when)continue;if(!shiftClash(a,b))continue;
   const ctx=a.ctx.filter(c=>b.ctx.includes(c));if(!ctx.length)continue;const codes=a.codes.filter(c=>b.codes.includes(c));if(!codes.length)continue;out.push({key:codes[0],ctx,a:a.id,b:b.id,when:a.when});}return out;};
@@ -7732,7 +7732,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   if(started){if(window.__PCH&&__PCH.open)__PCH.steer(dt,fwd,str);else{const acj=window.__JETUP?__JETUP.acc(acc):acc;/*jetshop*/P.vx+=(tx-P.vx)*Math.min(1,dt*acj);P.vz+=(tz-P.vz)*Math.min(1,dt*acj);}}
   const jumpKey=keys[' ']||btnIn.jump;
   if(P.fly){const up=(jumpKey||keys['arrowup'])?1:0,dn=(keys['shift']&&false)||keys['c']||keys['arrowdown']||btnIn.down?1:0;const film=document.body.classList.contains('film');P.vy+=(((up-dn)*(P.run?16:(film?5:8))*Math.min(window.__SPD||1,8))-P.vy)*Math.min(1,dt*(film?2.5:10));}
-  else{if(window.__PCH&&__PCH.open)P.vy=__PCH.vy(P.vy,dt);else{P.vy-=28*dt;if(P.vy<-60)P.vy=-60;}const J=window.__JET;if(J&&J.on&&jumpKey&&started&&J.fuel>0){const cj=window.__JETUP?__JETUP.clm():1,vm=window.__JETCAP?window.__JETCAP(dt):11;/*jetshop: the climb engine only multiplies; vm 0 at the ceiling stays 0*/P.vy=Math.min(Math.min(vm*cj,Math.max(vm,36)),P.vy+52*cj*dt);/*skytemple: climbs faster up high, ~500 m ceiling*/P.onGround=false;J.fuel=J.max;/*infjet: the jetpack never runs out of fuel*/J.thrust=true;}else{if(J)J.thrust=false;if(jumpKey&&P.onGround&&started){P.vy=window.__MOVE?__MOVE.jump(tx,tz,dt):8.6;P.onGround=false;}}}
+  else{if(window.__PCH&&__PCH.open)P.vy=__PCH.vy(P.vy,dt);else{P.vy-=28*dt;if(P.vy<-60)P.vy=-60;}const J=window.__JET;if(J&&J.on&&jumpKey&&started&&J.fuel>0){if(P.onGround)P.vy=Math.max(P.vy,window.__MOVE?__MOVE.jump(tx,tz,dt):8.6);/*jetwear*/const cj=window.__JETUP?__JETUP.clm():1,vm=window.__JETCAP?window.__JETCAP(dt):11;/*jetshop: the climb engine only multiplies; vm 0 at the ceiling stays 0*/P.vy=Math.min(Math.min(vm*cj,Math.max(vm,36)),P.vy+52*cj*dt);/*skytemple: climbs faster up high, ~500 m ceiling*/P.onGround=false;J.fuel=J.max;/*infjet: the jetpack never runs out of fuel*/J.thrust=true;}else{if(J)J.thrust=false;if(jumpKey&&P.onGround&&started){P.vy=window.__MOVE?__MOVE.jump(tx,tz,dt):8.6;P.onGround=false;}}}
   if(window.__JETUP)__JETUP.fly(dt,jumpKey);/*jetshop*/try{if(window.__RIVSWIM)window.__RIVSWIM(dt);}catch(_){}/*riverice*/
   if(window.__MOVE)__MOVE.edge(dt);/*mcmove*/const hitX=moveAxis(0,P.vx*dt),hitZ=moveAxis(2,P.vz*dt);if(hitX)P.vx=0;if(hitZ)P.vz=0;
   if(AUTOJUMP&&!P.fly&&!(window.__RIVICE&&__RIVICE.sw)/*riverice: no auto-hop while swimming*/&&(P.onGround||(P.vy<=0&&P.vy>-4))&&(hitX||hitZ)&&im>.2){// step up kerbs, road lips, deck ends and 1-block steps: small lips instantly, bigger ones with a jump just high enough
@@ -8571,11 +8571,14 @@ window.__JET=(()=>{const J={on:false,fuel:420,max:420,thrust:false};
   let hiss=null;function sound(on){if(!ac)return;if(!hiss){const len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g=ac.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(window.__AUDIO3D&&__AUDIO3D.ready?__AUDIO3D.ambient():master);s.start();hiss=g;}
     hiss.gain.setTargetAtTime(on?.22:0,ac.currentTime,.08);}
   const ui=$('jetFuel'),fill=ui.querySelector('.fill'),tm=ui.querySelector('.t');
-  J.toggle=()=>{if(P.driving)return;if(!J.on&&window.__ELY9&&!window.__ELY9.jetOk()){window.__ELY9.jetNo();return;}/*elytra9*/J.on=!J.on;ui.hidden=!J.on;pack.visible=J.on;if(J.on){if(P.fly)toggleFly();toast('Jetpack on — hold Space to fly');}else sound(false);};
+  J.worn=()=>{const a=INV.armor,s=a&&(a.back||a.chest);return !!(s&&s.id==='jetpack');};/*jetwear*/
+  J.set=v=>{v=!!v;if(J.on===v)return;J.on=v;ui.hidden=!v;pack.visible=v||J.worn();if(v){if(P.fly)toggleFly();}else{J.thrust=false;J.air=false;J.airN=0;light.intensity=0;for(const f of flames)f.visible=false;sound(false);}};
+  J.toggle=()=>{if(P.driving)return;if(!J.on){if(window.__ELY9&&!window.__ELY9.jetOk()){window.__ELY9.jetNo();return;}/*elytra9*/if(!J.worn())return;}J.set(!J.on);if(J.on)toast('Jetpack on — hold Space to fly');};
+  J.press=()=>{/* the player's own on / off (X, menu) */if(P.driving)return;if(!J.worn()){if(window.__ELY9&&!window.__ELY9.jetOk()){window.__ELY9.jetNo();return;}toast(countOf('jetpack')>0?'Put the jetpack on your back first: press E, click it, then WEAR':'You are not wearing a jetpack');return;}J.toggle();J.userOff=!J.on;if(!J.on)toast('Jetpack off — X switches it on');};
   const homes=()=>[CHRISH&&CHRISH.front,typeof MARTINH!=='undefined'&&MARTINH&&MARTINH.front,typeof MARIUSH!=='undefined'&&MARIUSH&&MARIUSH.front,[TX,TZ]].filter(Boolean);
   const pumps=BL.filter(b=>b.fuel||/fuel|petrol|bensin|circle k|esso|shell|uno-x|best/i.test((b.k||'')+' '+(b.name||'')+' '+((b.svd&&b.svd.sign_text)||''))).map(b=>b.c);
   let lowWarn=false,refT=0;
-  setInterval(()=>{const dt=.1;if(!J.on){light.intensity=0;return;}
+  setInterval(()=>{const dt=.1;if(!J.on||P.onGround){J.air=false;J.airN=0;}else if(J.thrust&&++J.airN>=4)J.air=true;/*jetwear: really flying, not just a hop*/if(!J.on){light.intensity=0;return;}
     const th=J.thrust&&J.fuel>0;sound(th);for(const f of flames){f.visible=th;f.scale.y=.7+Math.random()*.6;}light.position.set(P.x,P.y+.4,P.z);light.intensity=th?4:0;
     if(th&&!thirdPerson&&Math.random()<.7)spark(P.x+(Math.random()-.5)*.4,P.y+.2,P.z+(Math.random()-.5)*.4,(J.spark||[0xffa030,0xffe060])[Math.random()<.5?0:1],(Math.random()-.5)*1.5,-6-Math.random()*4,(Math.random()-.5)*1.5,.4);
     // refuel on the ground near a pump or at home
@@ -9670,7 +9673,7 @@ try{const W=[];
 }catch(e){console.warn('town details #9',e&&e.stack||e);}
 // ===== /town details (#9) =====
 // a jetpack in the inventory to try out: holding it in your hand switches it on
-if(!window.__PUBLIC_HOST&&new URLSearchParams(location.search).get('storygate')!=='1')setTimeout(()=>{try{if(countOf('jetpack')===0)give('jetpack',1);}catch(e){}},1500);/*elytra9*//*playerbuild: not for players; the ring race lends it*/
+if(!window.__PUBLIC_HOST&&new URLSearchParams(location.search).get('storygate')!=='1')setTimeout(()=>{try{if(countOf('jetpack')===0&&!(window.__JET&&__JET.worn()))give('jetpack',1);}catch(e){}},1500);/*elytra9*//*playerbuild: not for players; the ring race lends it*/
 // clean film: H hides absolutely everything (panels, map, dev panel, hand) — only the picture is left
 {const h=document.createElement('div');h.id='filmHint';h.textContent='Clean screen — press H to bring everything back';h.style.cssText='position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:99;font:12px Silkscreen,monospace;color:#fff;background:rgba(0,0,0,.55);padding:8px 14px;opacity:0;transition:opacity .6s;pointer-events:none';document.body.appendChild(h);
  let was=false;setInterval(()=>{const on=document.body.classList.contains('film');if(on&&!was){h.style.opacity=1;setTimeout(()=>h.style.opacity=0,1600);}if(!on)h.style.opacity=0;was=on;if(on&&typeof arm!=='undefined')arm.visible=false;},120);}
@@ -10737,8 +10740,8 @@ RACES.jet=(()=>{const RS=RACES;const B=window.__bridge;const PAD={x:-82,z:8};
     const ar=new THREE.Group();const am=new THREE.MeshBasicMaterial({color:0xffc83a,depthTest:false,transparent:true,opacity:.9});const cone=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,8),am);cone.rotation.x=Math.PI/2;cone.position.z=.25;ar.add(cone);const sh=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.4),am);sh.position.z=-.08;ar.add(sh);ar.renderOrder=999;cone.renderOrder=sh.renderOrder=999;scene.add(ar);J.arrow=ar;}
   function clear(){if(J.grp){J.grp.traverse(o=>{if(o.geometry)o.geometry.dispose();});scene.remove(J.grp);J.grp=null;}if(J.arrow){scene.remove(J.arrow);J.arrow=null;}for(const k of['matNext','matSoon','matFar','matFin'])if(J[k])J[k].dispose();J.rings=[];}
   function paint(){J.rings.forEach((r,i)=>{r.m.visible=i>=J.next;r.m.material=i===J.next?J.matNext:(r.fin?J.matFin:(i===J.next+1?J.matSoon:J.matFar));});}
-  J.start=()=>{if(RS.mode)return;if(window.__ELY9&&!window.__ELY9.raceOk()){window.__ELY9.raceNo();return;}/*elytra9*/try{if(window.__PUBLIC_HOST&&countOf('jetpack')===0)give('jetpack',1);}catch(e){}/*playerbuild: lent for the race*/RS.closeEnd();if(P.driving)exitCar();if(P.fly)toggleFly();P.glide=false;const JT=window.__JET;if(!JT)return;
-    JT.fuel=JT.max;if(!JT.on)JT.toggle();build();J.next=0;paint();RS.mode='jet';RS.phase='count';RS.cd=3.6;RS.t=0;RS.setRace(true);hud.querySelector('.kick').hidden=true;
+  J.start=()=>{if(RS.mode)return;if(window.__ELY9&&!window.__ELY9.raceOk()){window.__ELY9.raceNo();return;}/*elytra9*/try{P.glide=false;if(window.__JETWEAR)window.__JETWEAR.receive(true);}catch(e){}/*playerbuild: lent for the race*//*jetwear*/RS.closeEnd();if(P.driving)exitCar();if(P.fly)toggleFly();P.glide=false;const JT=window.__JET;if(!JT)return;
+    JT.fuel=JT.max;JT.userOff=false;if(!JT.on)JT.toggle();build();J.next=0;paint();RS.mode='jet';RS.phase='count';RS.cd=3.6;RS.t=0;RS.setRace(true);hud.querySelector('.kick').hidden=true;
     P.x=PAD.x;P.z=PAD.z;P.y=spawnY(PAD.x,PAD.z);P.vx=P.vy=P.vz=0;P.yaw=Math.atan2(-(J.rings[0].x-PAD.x),-(J.rings[0].z-PAD.z));P.pitch=.05;J.prev=new THREE.Vector3(P.x,P.y+.9,P.z);J.lastC=4;};
   const hud=RS.hud;
   J.stop=()=>{clear();RS.setRace(false);};
@@ -10746,8 +10749,8 @@ RACES.jet=(()=>{const RS=RACES;const B=window.__bridge;const PAD={x:-82,z:8};
     const medal=T<J.GOLD?['🥇','GOLD']:T<J.SILVER?['🥈','SILVER']:T<J.BRONZE?['🥉','BRONZE']:['🏁','FINISHED'];
     const S_=window.__STORY;const first=!(S_&&S_.once)||S_.once('jet_prize');/*nightwing: rockets + cash once per player, later runs only pay a new best*/const pay=first?(medal[1]==='GOLD'?400:medal[1]==='SILVER'?250:medal[1]==='BRONZE'?150:60)+(nb?200:0):(nb?100:0);RS.pay(pay);if(first&&medal[1]==='GOLD'&&window.__RK)window.__RK.reward('rocket_l',3,'Gold medal bonus');
     /* the prize: the Elytra (equipped) + a stack of firework rockets */
-    let gotE=false;try{const has0=(INV.armor.chest&&INV.armor.chest.id==='elytra')||INV.slots.some(s=>s&&s.id==='elytra'),has=has0||(window.__DAY|0)<19;/*elytra9: the Elytra now comes on day 9 at Globen; the race only hands out a spare if it is missing on day 19+*/if(!has){if(INV.armor.chest){const i=INV.slots.findIndex(x=>!x);if(i>=0)INV.slots[i]=INV.armor.chest;}INV.armor.chest={id:'elytra',n:1};gotE=true;}else if(has0&&!(INV.armor.chest&&INV.armor.chest.id==='elytra')){const i=INV.slots.findIndex(s=>s&&s.id==='elytra');const old=INV.armor.chest;INV.armor.chest=INV.slots[i];INV.slots[i]=old||null;}if(first){give('rocket',64);give('rocket_l',3);}updateArmor();renderHotbar();saveInv();}catch(e){console.warn(e);}
-    const JT=window.__JET;if(JT&&JT.on)JT.toggle();
+    let gotE=false;try{const has0=(INV.armor.chest&&INV.armor.chest.id==='elytra')||INV.slots.some(s=>s&&s.id==='elytra'),has=has0||(window.__DAY|0)<19;/*elytra9: the Elytra now comes on day 9 at Globen; the race only hands out a spare if it is missing on day 19+*/if(!has){if(INV.armor.chest){const i=INV.slots.findIndex(x=>!x);if(i>=0)INV.slots[i]=INV.armor.chest;else (INV.overflow=INV.overflow||[]).push({id:INV.armor.chest.id,n:1});}INV.armor.chest={id:'elytra',n:1};gotE=true;}else if(has0&&!(INV.armor.chest&&INV.armor.chest.id==='elytra')){const i=INV.slots.findIndex(s=>s&&s.id==='elytra');const old=INV.armor.chest;INV.armor.chest=INV.slots[i];INV.slots[i]=old||null;}if(first){give('rocket',64);give('rocket_l',3);}updateArmor();renderHotbar();saveInv();}catch(e){console.warn(e);}
+    /*jetwear: still worn = stays on; wings swapped onto your back switch it off by themselves*/
     J.stop();RS.chime();setTimeout(()=>RS.tone(2093,.7,.18),180);
     RS.showEnd('<h3>JETPACK RINGS — Nonskarknuten!</h3><div class="md">'+medal[0]+'</div><div class="ln">'+medal[1]+'</div><div class="ln">Time <b>'+RS.fmt(T)+'</b> &nbsp;·&nbsp; Best <b>'+RS.fmt(nb?T:best)+'</b>'+(nb?' &nbsp;NEW BEST!':'')+'</div><div class="ln" style="font-size:10px;color:#555">Gold &lt; '+RS.fmt(J.GOLD)+' · Silver &lt; '+RS.fmt(J.SILVER)+' · Bronze &lt; '+RS.fmt(J.BRONZE)+'</div><div class="rw">+'+pay+' kr</div><div class="gf">'+(first?'You earned 64 rockets. Jump off and fly!':'The rockets were a one-time prize.')+(gotE?'<br><small>You had lost your wings, so here is a spare Elytra.</small>':'')+'</div>');try{if(window.__ITEMGET&&(first||gotE))setTimeout(()=>{if(gotE)window.__ITEMGET.got('elytra');if(first)window.__ITEMGET.got('rocket64');},900);}catch(_){}try{if(finT().cr&&window.__NIGHTWING)window.__NIGHTWING.raceDone(T);}catch(_){}};/*nightwing*/
   J.GOLD=225;J.SILVER=285;J.BRONZE=360;
@@ -22925,10 +22928,10 @@ function packModel(){const g=new THREE.Group();const m=(geo,c,x,y,z)=>{const q=n
   m(new THREE.BoxGeometry(.5,.62,.2),0x343a48,0,0,0);for(const x of [-.34,.34]){m(new THREE.CylinderGeometry(.17,.17,.7,12),0xc8102e,x,.02,0);m(new THREE.SphereGeometry(.17,12,8),0xe8e8ee,x,.37,0);m(new THREE.CylinderGeometry(.1,.15,.16,12),0x9aa0ac,x,-.4,0);m(new THREE.ConeGeometry(.11,.34,10),0xffa11a,x,-.64,0).rotation.x=Math.PI;m(new THREE.ConeGeometry(.055,.2,8),0xfff2a0,x,-.56,.01).rotation.x=Math.PI;m(new THREE.TorusGeometry(.175,.025,8,20),0xffd45a,x,.14,0).rotation.x=Math.PI/2;}
   m(new THREE.OctahedronGeometry(.11),0x7fe8ff,0,.08,.13);return g;}
 function open_(){if(J.took||J.opening)return;J.opening=true;X()&&X().showHint(null);
-  try{give('jetpack',1);}catch(e){J.err=String(e);J.opening=false;return;}J.took=true;lw(KEY,'1');burst=performance.now();
+  try{if(W.__JETWEAR)W.__JETWEAR.receive(!P.glide);else give('jetpack',1);}catch(e){J.err=String(e);J.opening=false;return;}J.took=true;lw(KEY,'1');burst=performance.now();
   const x=X();[523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>{try{x.beep(f,.5,'sine',.06);}catch(e){}},i*140));
-  const done=()=>{gone();J.opening=false;try{toast('Jetpack: put it in your hand and press X to fly.');}catch(e){}};
-  setTimeout(()=>{gone();try{const IG=W.__ITEMGET;if(IG&&IG.got){IG.got('jetpack_gift',{name:'JETPACK',pre:'You received a ',post:'!',desc:'Now you can travel faster around the world, and fly high. It never runs out of fuel. Put it in your hand and press X.',color:'#ffd23f',mesh:packModel(),big:true,always:true}).then(done,done);}else done();}catch(e){J.err=String(e);done();}},1150);}
+  const done=()=>{gone();J.opening=false;try{toast(W.__JET&&W.__JET.worn()?'Jetpack on your back: hold Space to fly. X switches it off.':'Put the jetpack on your back (E) to fly.');}catch(e){}};
+  setTimeout(()=>{gone();try{const IG=W.__ITEMGET;if(IG&&IG.got){IG.got('jetpack_gift',{name:'JETPACK',pre:'You received a ',post:'!',desc:'Now you can travel faster around the world, and fly high. It never runs out of fuel. It sits on your back: hold Space to fly.',color:'#ffd23f',mesh:packModel(),big:true,always:true}).then(done,done);}else done();}catch(e){J.err=String(e);done();}},1150);}
 const near=()=>{const s=spot();return Math.hypot(P.x-s.x,P.z-s.z)<2.6&&Math.abs(P.y-s.y)<2.5;};
 const me={kind:'jetgift',label(){return 'A casket of night sky, with your name on it · <b>G</b> to open';},act(){open_();}};
 J.state=()=>({took:J.took,day:W.__DAY|0,mesh:!!mesh,err:J.err,spot:spot(),near:near(),py:P.y});J.open=open_;
@@ -26867,7 +26870,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const ease=k=>k*k*(3-2*k);const SRATE=6;function liftOut(x,y,z,yr,dt){let n=0;while(n<6&&solid(x,y+n*.5,z,yr))n++;const t=n*.5;ST.lf=ST.snap?t:ST.lf+(t-ST.lf)*(1-Math.exp(-dt*(t>ST.lf?12:2.5)));return ST.lf;}
 /* what the player is doing right now: '', 'drive' or 'fly' */
-function actNow(){if(typeof started==='undefined'||!started)return '';if(window.__INTRO_ON||(window.__CINE&&window.__CINE.f))return '';if(P.driving)return 'drive';const J=window.__JET;if(P.glide||P.fly||(J&&J.on&&!P.onGround)||(window.__PCH&&window.__PCH.open))return 'fly';return '';}
+function actNow(){if(typeof started==='undefined'||!started)return '';if(window.__INTRO_ON||(window.__CINE&&window.__CINE.f))return '';if(P.driving)return 'drive';const J=window.__JET;if(P.glide||P.fly||(J&&J.on&&J.air&&!P.onGround)||(window.__PCH&&window.__PCH.open))return 'fly';return '';}
 function loadPrefs(){const d=lsGet('kv-cam-drive'),f=lsGet('kv-cam-fly');ST.dKey=valid(DRIVE,d)?d:'chase';ST.fKey=valid(FLY,f)?f:(thirdPerson?'chase':'first');}
 /* solid test for the camera: terrain, buildings, bridge decks, trunks, low ceilings. Keyed lookups only near the vehicle's height (saves garbage) */
 function solid(x,y,z,yr){const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);if(blockSolid(ix,iy,iz))return true;if(y>yr+9||y<yr-12)return false;const k=ix+','+iz;
@@ -29637,7 +29640,7 @@ function why(){try{
   if(busy())return 'scene';if(spell())return 'sky';if(W.__STAR&&W.__STAR.cur)return 'star';if(W.__CINE&&W.__CINE.f)return 'cine';
   const SQ=W.__STORYQUIET;if(SQ&&!SQ(3000))return 'story';
   if(P_.driving||P_.fly||P_.glide||!P_.onGround)return 'notonfoot';
-  if((W.__JET&&W.__JET.on)||(W.__RIDE&&W.__RIDE.on)||(W.__BALLOON&&W.__BALLOON.on))return 'riding';
+  if((W.__JET&&W.__JET.thrust)||(W.__RIDE&&W.__RIDE.on)||(W.__BALLOON&&W.__BALLOON.on))return 'riding';
   const T=W.__SKYTEMPLE;if(T&&T.on&&P_.y>T.top-80)return 'high';
   if(W.__RACE||(W.__RACES&&W.__RACES.mode)||(W.__RACETRACK&&/count|run|fin/.test(W.__RACETRACK.st))||(W.__ICERACE&&W.__ICERACE.st!=='idle'))return 'race';
   if(W.__MISSIONS&&W.__MISSIONS.A)return 'job';if(W.__POLICE&&W.__POLICE.stars>0)return 'wanted';
@@ -43611,7 +43614,7 @@ U.key=k=>{const t=TUNE.find(x=>x.k===k);if(t)return U.buy(t.id),true;
    cars by online/play/cars.js.) One tiny 'gear' game message, only when something changes (and a refresh every 25 s). Old clients ignore it. ---------- */
 const NET=U.net={tx:0,rx:0,sent:'',R:{}};let netKey='',netAt=0,netHook=null;
 const GEAR=/^([a-z]{1,8});([01]);([01]);([0-3]);([a-z0-9_]{0,40})$/;
-function gearString(){const J=window.__JET,on=!!(J&&J.on&&!P.driving),M=window.__MCW;let h='';try{h=(M&&M.heldId&&M.heldId())||'';}catch(e){}
+function gearString(){const J=window.__JET,on=!!(J&&(J.on||J.worn())&&!P.driving),M=window.__MCW;/*jetwear: friends see it while worn*/let h='';try{h=(M&&M.heldId&&M.heldId())||'';}catch(e){}
   return (on?S.look:'std')+';'+(on?1:0)+';'+(on&&J.thrust?1:0)+';'+(on?S.thr:0)+';'+h;}
 U.parseGear=d=>{if(typeof d!=='string'||d.length>70)return null;const m=GEAR.exec(d);if(!m||!LOOKS.some(l=>l.id===m[1]))return null;return {look:m[1],on:m[2]==='1',th:m[3]==='1',thr:+m[4],held:m[5]};};
 function onNet(ev){try{if(typeof ev.data!=='string'||ev.data.length>200)return;const m=JSON.parse(ev.data);
@@ -44372,7 +44375,7 @@ function step(dt){const T=window.__TOD;const AU=AU_(),AG=AG_();if(!T||!AU||!AG)r
   if(NL.whistling){NL.wtime+=dt;if(NL.wtime>3){NL.wtime=0;react();}}else NL.wtime=Math.max(0,NL.wtime-dt);
   NL.reactCd=Math.max(0,NL.reactCd-dt);NL.cool=Math.max(0,NL.cool-dt);
   /* opt-in prompt, mic, phone button, barks: only with an aurora up */
-  if(NL.k>.3){if(!dom)ensureDom();regHud();if(!MIC.asked&&visible&&out&&dom&&dom.ask.style.display!=='block'&&!MIC.promptShown&&!(window.__BUSY&&window.__BUSY('scene,dead,ui,phone'))&&!(window.__STORYQUIET&&!window.__STORYQUIET(4000))/*playmic*/&&!(window.__BALLOON&&window.__BALLOON.on)&&!(window.__JET&&window.__JET.on)&&!(document.getElementById('bMenu')&&document.getElementById('bMenu').getAttribute('aria-expanded')==='true')){/*livefix: not over the MENU*//*playbotfix: never ask mid-fight, mid-flight or in a scene*/MIC.promptShown=true;dom.ask.style.display='block';setTimeout(()=>{try{if(!MIC.asked){dom.ask.style.display='none';}}catch(_){}},25000);}}
+  if(NL.k>.3){if(!dom)ensureDom();regHud();if(!MIC.asked&&visible&&out&&dom&&dom.ask.style.display!=='block'&&!MIC.promptShown&&!(window.__BUSY&&window.__BUSY('scene,dead,ui,phone'))&&!(window.__STORYQUIET&&!window.__STORYQUIET(4000))/*playmic*/&&!(window.__BALLOON&&window.__BALLOON.on)&&!(window.__JET&&window.__JET.thrust)&&!(document.getElementById('bMenu')&&document.getElementById('bMenu').getAttribute('aria-expanded')==='true')){/*livefix: not over the MENU*//*playbotfix: never ask mid-fight, mid-flight or in a scene*/MIC.promptShown=true;dom.ask.style.display='block';setTimeout(()=>{try{if(!MIC.asked){dom.ask.style.display='none';}}catch(_){}},25000);}}
   else if(dom&&dom.ask.style.display==='block'){dom.ask.style.display='none';}
   micStep();
   if(dom&&((typeof TOUCH!=='undefined'&&TOUCH)||window.__WM_TOUCH)){const sb=(visible||(NL.k>.3&&!isBusy))&&out;/*whistlemic*/if(sb!==dom.btnV){dom.btnV=sb;dom.btn.style.display=sb?'block':'none';if(!sb){NL.touchHeld=false;}}}
@@ -47510,7 +47513,7 @@ function buildMenu(){menuEl.innerHTML='';const mb=E('div',{className:'mb'},menuE
   tog(g,'🚀 BUTTON',()=>PHS.pinRocket,v=>{PHS.pinRocket=v;save();});
   btn(g,'❄ SNOWBALL',()=>{try{const i=INV.slots.findIndex(q=>q&&q.id==='snowball');if(i>=0&&i<9){selectSlot(i);toast('Snowball ready: tap the ❄ button');}else toast('No snowballs yet. Hold USE on snow to scoop.');}catch(e){}menu(false);});
   btn(g,'🔦 FLASHLIGHT',()=>{menu(false);setTimeout(()=>key('l','KeyL'),80);});
-  btn(g,'🎒 JETPACK ON/OFF',()=>{try{window.__JET.toggle();}catch(e){key('x','KeyX');}menu(false);});
+  btn(g,'🎒 JETPACK ON/OFF',()=>{try{window.__JET.press();}catch(e){key('x','KeyX');}menu(false);});
   btn(g,'🧼 CLEAN SCREEN',()=>{menu(false);B.classList.add('ph-clean');toast('Tap the screen to bring the buttons back');});
   btn(g,'📷 PHOTO MODE',()=>{menu(false);setTimeout(()=>{try{window.__PHOTO.toggle();}catch(e){}},120);});/*photomode*/
   tog(g,'KEYPAD (mini-games)',()=>PHS.keysOn,v=>{PHS.keysOn=v;save();});
@@ -51883,6 +51886,45 @@ NL.flush=()=>{if(S)save();return true;};
 (window.__LOGIN_READY||Promise.resolve()).then(init).catch(e=>{NL.err='init '+e;});
 })();}catch(e){console.warn('nicelist',e);}
 /* /nicelist */
+/* jetwear */
+/* JETWEAR (3 Dec 2026). Marius: the jetpack goes on your back, in the same BACK slot as the Elytra. It flies only while worn, and your hand stays free.
+   Worn = on (X switches it off and on). Getting it puts it on; E while holding it puts it on. Old saves: put on once if the BACK slot is free. window.__JETWEAR */
+try{(()=>{const W=window,I3=W.__I3,J=W.__JET;if(!I3||!J)return;const KEY='kv-sq-jetwear-v1';
+const had0=countOf('jetpack')>0;
+const JW=W.__JETWEAR={err:null,migrated:'',noAuto:false};const bad=e=>{JW.err=String(e&&e.stack||e);};
+I3.ICO.jetpack=(R,d)=>{R(6,3,4,9,'#343a48');for(const x of [2,10]){R(x,2,4,11,d.c);R(x+1,1,2,1,'#e8e8ee');R(x,5,4,1,'#ffd45a');R(x+1,13,2,1,'#9aa0ac');R(x+1,14,2,2,'#ffa11a');}};
+IT.jetpack.slot='back';IT.jetpack.wear={id:'jetpack',k:'jetpack',c:'#d8541a',slot:'back'};/* no Outfit part: the pack model on the player is __JET.pack */
+try{ICON.delete('jetpack');}catch(e){}
+const find=()=>INV.slots.findIndex(s=>s&&s.id==='jetpack');
+JW.wear=msg=>{if(J.worn())return true;const i=find();return i<0?false:I3.wearFrom({t:'slot',i},msg);};
+/* the game hands you one: swap = may take the Elytra off (it goes to your pockets). Never a second jetpack, nothing dropped. */
+JW.receive=swap=>{if(J.worn())return 'worn';const back=INV.armor.back;let i=find();
+  if(i<0){if(!back){INV.armor.back={id:'jetpack',n:1};I3.changed('back');return 'back';}
+    if(INV.slots.some(s=>!s)){give('jetpack',1);i=find();}
+    else if(swap){(INV.overflow=INV.overflow||[]).push({id:back.id,n:1});INV.armor.back={id:'jetpack',n:1};I3.changed('back');return 'back';}
+    else{give('jetpack',1);return 'lost';}}
+  if(i>=0&&(!back||swap)){I3.wearFrom({t:'slot',i});return 'back';}return 'inv';};
+JW.sel=()=>{JW.noAuto=false;try{const st=INV.slots[slot];if(started&&st&&st.id==='jetpack'&&!J.worn())toast('Jetpack: press E to put it on your back');}catch(e){bad(e);}};
+{const _oi=openInv;openInv=function(){try{const st=INV.slots[slot];if(started&&st&&st.id==='jetpack'&&!J.worn()&&!JW.noAuto)JW.wear(INV.armor.back?undefined:'Jetpack on your back: hold Space to fly');}catch(e){bad(e);}return _oi.apply(this,arguments);};}
+let prev=false;
+function sync(){try{const w=J.worn();
+  if(w!==prev){prev=w;if(w){J.userOff=false;J.set(true);}else{J.set(false);JW.noAuto=true;}}
+  else if(w){const R=W.__RACES,jr=!!(R&&R.mode==='jet'),busy=!!((W.__NRUN&&W.__NRUN.on)||(!jr&&((R&&R.mode)||W.__RACE)));/* running games need a normal jump */
+    if(busy){if(J.on)J.set(false);}else if(!J.on&&!J.userOff&&P.onGround&&!P.driving&&!P.fly&&!(W.__SKYRIDE&&W.__SKYRIDE.on))J.set(true);}
+  else if(J.on)J.set(false);
+  J.pack.visible=w;const b=INV.armor.bag,it=b&&IT[b.id],ex=(it&&it.extra)||0;J.pack.position.z=ex?-(.12+.04*ex/9):0;/* with a backpack on, the jetpack sits behind it */}catch(e){bad(e);}}
+JW.sync=sync;
+{const _ua=updateArmor;updateArmor=function(){const r=_ua.apply(this,arguments);sync();return r;};}
+/* old saves: put it on once */
+let done=false;try{done=!!localStorage.getItem(KEY);}catch(e){}let calm=0;
+JW.migrate=()=>{if(done)return;if((INV.overflow||[]).some(o=>o&&o.id==='jetpack'))return;done=true;try{localStorage.setItem(KEY,'1');}catch(e){}
+  if(J.worn()||find()<0||!(W.__PUBLIC_HOST||had0))return;/* dev hosts hand out a pack after start: leave that one in the pockets */
+  if(!INV.armor.back){JW.migrated='back';JW.wear('Your jetpack is on your back now: hold Space to fly. Your hands are free.');}
+  else{JW.migrated='busy';toast('The jetpack now flies from your back: press E and swap it in when you want it.');}};
+setInterval(()=>{try{sync();if(done||typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__BUSY&&W.__BUSY())){calm=0;return;}if(++calm>=8)JW.migrate();}catch(e){bad(e);}},250);
+try{renderHotbar();}catch(e){}sync();
+})();}catch(e){window.__JETWEAR_ERR=String(e&&e.stack||e);console.warn('jetwear',e);}
+/* /jetwear */
 /* elytra9 */
 /* ===== THE FLYING LADDER (job elytra9, 15 Nov 2026): day 6 jetpack (tipi village, Camp Botnan) -> day 9 elytra + 16 rockets (Globen) -> day 19 Night Wing (jetpack ring race).
    - JETPACK: window.__ELY9.jetOk() gates the only on-switch (window.__JET.toggle, used by X, the touch button, the menu, holding it in the hotbar). It is open when the dev bypass is on
@@ -51910,11 +51952,11 @@ E9.raceNo=()=>{say(DAY()<19?'The ring race to the crater is not set up yet. It b
 const once=k=>{k=E9.pfx+k;try{const S=W.__STORY;if(S&&S.once)return S.once(k);}catch(_){}try{const K='kv-elytra9',m=JSON.parse(localStorage.getItem(K)||'{}');if(m[k])return false;m[k]=1;localStorage.setItem(K,JSON.stringify(m));return true;}catch(_){return true;}};
 const got=(id,x)=>{try{if(W.__ITEMGET&&W.__ITEMGET.got)W.__ITEMGET.got(id,x);}catch(_){}};
 const save=()=>{try{updateArmor();}catch(_){}try{renderHotbar();}catch(_){}try{saveInv();}catch(_){}};
-const giveJet=live=>{if(E9.owns())return false;give('jetpack',1);save();
-  setTimeout(()=>{say(live?'The tipi folk hand you a battered old jetpack. "It mostly works. Mostly." Press X to put it on, hold Space to fly.':'A battered old jetpack from the tipi village turned up in your things. It mostly works. Mostly. Press X to put it on.');
-    if(live)/*scenesonce*/got('jetpack',{name:'Battered old jetpack',desc:'It mostly works. Mostly. Press X to put it on, hold Space to fly.',color:'#d8541a',big:true});},live?1800:600);return true;};
+const giveJet=live=>{if(E9.owns())return false;if(W.__JETWEAR)W.__JETWEAR.receive(!!(live&&!P.glide&&P.onGround));else give('jetpack',1);save();
+  setTimeout(()=>{const how=W.__JET&&W.__JET.worn()?'It is on your back: hold Space to fly.':'Put it on your back (E) to fly.';say(live?'The tipi folk hand you a battered old jetpack. "It mostly works. Mostly." '+how:'A battered old jetpack from the tipi village turned up in your things. It mostly works. Mostly. '+how);
+    if(live)/*scenesonce*/got('jetpack',{name:'Battered old jetpack',desc:'It mostly works. Mostly. Wear it on your back (E), then hold Space to fly.',color:'#d8541a',big:true});},live?1800:600);return true;};
 const giveEly=live=>{if(E9.hasEly())return false;if(!INV.armor.chest)INV.armor.chest={id:'elytra',n:1};else give('elytra',1);give('rocket',16);save();
-  setTimeout(()=>{say(live?'Wings. Just lying here, on top of the world. Jump off the hill and see what happens.':'A pair of wings from Globen turned up in your things. Jump off something high and press Space.');
+  setTimeout(()=>{say((live?'Wings. Just lying here, on top of the world. Jump off the hill and see what happens.':'A pair of wings from Globen turned up in your things. Jump off something high and press Space.')+(W.__JET&&W.__JET.worn()?' (They are in your pockets: swap them onto your back with E.)':''));
     if(live){/*scenesonce*/got('elytra',{desc:'Wings. Just lying here, on top of the world. Jump off the hill and see what happens. (Space in the air opens them, R for a rocket boost.)'});got('rocket16');}},live?1800:600);return true;};
 const done={};
 E9.tick=()=>{try{if(E9.pause||typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__BUSY&&W.__BUSY())||typeof INV==='undefined')return;const d=DAY();
@@ -73580,7 +73622,7 @@ setInterval(tick,250);
     if(d.t>.6&&Math.abs(P.y-d.y)<2.6){const dx=d.x-P.x,dz=d.z-P.z;if(dx*dx+dz*dz<2.4&&!P.driving){takeDrop(d);continue;}}
     if(d.t>120){d.on=false;d.m.visible=false;puff(d.x,d.y,d.z,3);}}})();
 /* ---------------------------------------------------------------- the Elytra: the developer always has it */
-function ensureElytra(){try{if(!DEVOK||typeof INV==='undefined'||typeof started==='undefined'||!started||window.__INTRO_ON)return;const ch=INV.armor&&INV.armor.chest;if(ch&&ch.id==='elytra')return;
+function ensureElytra(){try{if(!DEVOK||typeof INV==='undefined'||typeof started==='undefined'||!started||window.__INTRO_ON)return;const ch=INV.armor&&INV.armor.chest;if((ch&&(ch.id==='elytra'||ch.id==='jetpack'))||(window.__ELY9&&window.__ELY9.pause)/*jetwear: tests pause the gifts*/)return;
   if(ch){const i=INV.slots.findIndex(x=>!x);if(i<0)return;INV.slots[i]=ch;}
   const j=INV.slots.findIndex(s=>s&&s.id==='elytra');if(j>=0)INV.slots[j]=null;INV.armor.chest={id:'elytra',n:1};
   try{updateArmor();}catch(_){}try{renderHotbar();}catch(_){}try{saveInv();}catch(_){}D.stats.elytra=(D.stats.elytra||0)+1;}catch(er){e_(er);}}
