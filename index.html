@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 08:05';
+const VRAW='04 Dec 2026 08:17';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -27850,8 +27850,10 @@ function thermosTick(dt,t,scan){
     if(scan&&d<1.7&&Math.abs(P.y-th.y)<2.4&&started&&!uiBusy()){th.taken=true;th.g.visible=false;takeThermos(th.key,th.x,th.y,th.z);}}}
 let drinkCD=0;
 function drink(){const n=nowMs();if(n<drinkCD||!started||uiBusy())return false;const fl=FL_(),H=HE_();
-  if(fl&&fl.bat>.98&&H&&H.hp>=H.max){toast('You are already warm and full of light.');drinkCD=n+800;return true;}
+  const RZ=window.__REALP,RN=RZ&&RZ.needs,RC_=RZ&&RZ.cold,isWarm=(!RN||RN.warm>=.9)&&(!RC_||RC_.v<=.05);/*warmth3*/
+  if(isWarm&&fl&&fl.bat>.98&&H&&H.hp>=H.max){toast('You are already warm and full of light.');drinkCD=n+800;return true;}
   if(INV.mode!=='creative'&&countOf('thermos')<1)return false;take('thermos',1);drinkCD=n+1500;
+  if(RN)RN.warm=1;if(RC_){RC_.v=0;RC_.warmT=Math.max(RC_.warmT||0,90);}/*warmth3*/
   if(fl){fl.bat=1;}if(H&&!H.dead)H.hp=Math.min(H.max,H.hp+6);
   ahh();hap('thermos');const cp=Math.cos(P.pitch),fx=-Math.sin(P.yaw)*cp,fz=-Math.cos(P.yaw)*cp;
   for(let i=0;i<14;i++)emit(P.x+fx*.6+rnd(-.15,.15),P.y+1.35+rnd(0,.2),P.z+fz*.6+rnd(-.15,.15),rnd(-.15,.15),rnd(.5,1),rnd(-.15,.15),rnd(1,1.8),.9,.85,.8,.4);
@@ -44104,7 +44106,7 @@ setInterval(()=>{try{const now=performance.now(),dt=Math.min(.5,(now-lt)/1000);l
   /* food: from full to a quarter in about 25 minutes */
   N.food=Math.max(0,N.food-dt/2000*(P.run?1.4:1));
   /* warmth: slow chill outdoors (more in snow and at night), quick recovery by a fire or indoors */
-  if(warmPlace)N.warm=Math.min(1,N.warm+dt/150);else{let k=1;try{k+=(WEATHER.i||0)*.5;}catch(e){}k+=(Z.night?Z.night()*.3:0);N.warm=Math.max(0,N.warm-dt/1800*k*(window.__I3?window.__I3.coldMul():1));}
+  if(warmPlace)N.warm=Math.min(1,N.warm+dt/150);else{let k=1;try{k+=(WEATHER.i||0)*.5;}catch(e){}k+=(Z.night?Z.night()*.3:0);N.warm=Math.max(0,N.warm-dt/5400*k*(window.__I3?window.__I3.coldMul():1));}
   const hungry=N.food<.3,chilly=N.warm<.3;
   /* the tiny effect: only while sprinting, up to ~5 % */
   const hs=hungry?.05*(1-N.food/.3):0,cs=chilly?.04*(1-N.warm/.3):0;Z.slow('need',P.run&&!P.fly?1-hs-cs:1);
@@ -78256,7 +78258,7 @@ function step(dt){
   /* extra chill, after the early minutes */
   if(!warm&&K.act>K.grace.chill&&Z.needsOn&&Z.needsOn()){
     const mul=W.__I3?W.__I3.coldMul():1;
-    let d=chillK()/1800;
+    let d=chillK()/5400;
     if(C&&C.inW)d+=1/240;
     if(d>0)N.warm=Math.max(0,N.warm-d*dt*mul);
   }else K.reasons=[];
@@ -86127,7 +86129,179 @@ const mgF=mapGen;mapGen=function(g,Wd,Hd,cx,cz,s,big,hov){mgF.apply(this,argumen
 /* jetdaymap */
 /* the jetpack race pin is on the maps only while the race is on offer (jetday) */
 try{(()=>{const bl=bmBuildLM;bmBuildLM=function(){const o=bl.apply(this,arguments);try{const E=window.__ELY9,R=window.__RACES;if(E&&R&&R.jet&&!E.raceOk()){const A=R.jet.PAD;for(let i=o.length-1;i>=0;i--){const m=o[i];if(/jetpack rings/i.test(m.name||'')||(m.sub==='yjet'&&Math.abs(m.x-A.x)<3&&Math.abs(m.z-A.z)<3))o.splice(i,1);}}}catch(_){}return o;};})();}catch(e){console.warn('jetdaymap',e);}
-/* /jetdaymap */</script><!--gamelock--><script>
+/* /jetdaymap */
+/* tent */
+/* TENT WITH SLEEPING BAG (job tent, 4 Dec 2026, Marius: "camp wherever and wake up wherever").
+   One portable tent per player, sold at MX sport (the clothes shop, Nesgata 20). Item 'tent': pitch with G / click / R2 while it is in your hand, or the
+   PITCH THE TENT button in the inventory. G at the tent sleeps (the game's own bed sleep, interiors_act) and makes it the wake / respawn place (beds_save).
+   Left or right click (R2 / L2) at the tent packs it up. Never lost: pitched state is saved per player, and MX sport brings it back free (pitched somewhere,
+   binned or gone). One opaque mesh (one draw call), solid voxels, no lights. Dev: window.__TENT. */
+try{(()=>{
+const W=window;if(W.__TENT)return;
+const TN=W.__TENT={ver:1,err:null,pitches:0,packs:0,sleeps:0,refused:null,PRICE:490,COOL:180000};
+const er=e=>{if(!TN.err)TN.err=String(e&&e.stack||e);try{console.warn('tent',e);}catch(_){}};
+const NAME='your tent',SLEEPR=3.4;
+const pl=()=>String(W.__PLAYER||'x').toLowerCase();
+const KEY=()=>'kv-tent-'+pl();
+let S=null,Skey='';
+function st(){if(S&&Skey===KEY())return S;Skey=KEY();S={own:false,at:null,prevBed:null,slept:0};try{Object.assign(S,JSON.parse(localStorage.getItem(Skey)||'{}'));}catch(_){}return S;}
+function keep(){try{localStorage.setItem(Skey,JSON.stringify(st()));}catch(e){er(e);}}
+const say=t=>{try{toast(t);}catch(_){}};
+const padOn=()=>{try{return !!(PAD&&PAD.active);}catch(_){return false;}};
+const kUse=()=>padOn()?'Square':'G',kHit=()=>padOn()?'R2':'left click';
+const hyp=Math.hypot;
+/* ---------- the item ---------- */
+IT.tent={n:'Tent with sleeping bag',ic:'tent',c:'#b8322a',stack:1,sell:0};
+try{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+  for(let i=0;i<7;i++){R(7-i,3+i,2+i*2,1,i%3===0?'#e0483a':'#b8322a');}R(1,10,14,2,'#8a221c');for(let i=0;i<4;i++)R(7-i,7+i,2+i*2,1,'#1c120e');
+  R(5,11,6,3,'#2a5a9a');R(5,11,6,1,'#f4f4ee');R(0,12,16,1,'#2f4a30');ICON.set('tent',c);}catch(e){er(e);}
+const countAll=()=>{let n=0;try{for(const s of INV.slots)if(s&&s.id==='tent')n+=s.n;for(const e of (INV.overflow||[]))if(e.id==='tent')n+=e.n;for(const k in INV.armor)if(INV.armor[k]&&INV.armor[k].id==='tent')n++;if(typeof held!=='undefined'&&held&&held.id==='tent')n++;for(const g of grid)if(g&&g.id==='tent')n++;}catch(e){er(e);}return n;};
+const fits=()=>{try{const f=W.__I1&&W.__I1.canFit;if(f)return !!f('tent',1);}catch(_){}return INV.slots.some(x=>!x);};
+/* a hotbar place for it, so it is easy to take in the hand */
+function toHotbar(){try{const i=INV.slots.findIndex(x=>x&&x.id==='tent');if(i<9)return i;for(let k=0;k<9;k++)if(!INV.slots[k]){INV.slots[k]=INV.slots[i];INV.slots[i]=null;renderHotbar();saveInv();return k;}return i;}catch(e){er(e);return -1;}}
+/* ---------- may a tent stand here? ---------- */
+function whereNot(){try{
+  if(typeof started==='undefined'||!started)return 'Not now.';
+  const H=W.__HEALTH;if(H&&H.dead)return 'Not now.';
+  const SO=W.__SOLSTICE;let so=null;try{so=SO&&SO.state&&SO.state();}catch(_){}
+  if((W.__BUSY&&W.__BUSY('scene,dead,builder'))||W.__BOSS_ON||W.__DAYCARD_ON||(W.__DAYSCENE&&W.__DAYSCENE.on)||(W.__DAYOPEN&&W.__DAYOPEN.on))return 'Not in the middle of a scene.';
+  if(so&&(so.active||so.night))return 'Not tonight. Nobody sleeps tonight.';
+  if(W.__RACE||(W.__RACES&&W.__RACES.mode)||(W.__RACETRACK&&/count|run|fin/.test(W.__RACETRACK.st))||(W.__ICERACE&&W.__ICERACE.st!=='idle')||(W.__NRUN&&W.__NRUN.on))return 'No camping in the middle of a race.';
+  if(typeof POL!=='undefined'&&POL.stars>0)return 'The police are looking for you. No camping now.';
+  if(P.driving)return 'Get out of the car first.';
+  if(W.__BACKROOMS_IN||(W.__THRESH&&W.__THRESH.on))return 'You cannot camp in this place.';
+  if((W.__UG&&W.__UG.on)||(W.__TROLLCAVE&&W.__TROLLCAVE.in)||(W.__HIVE&&W.__HIVE.in)||P.y<Hm(P.x,P.z)-3)return 'Not underground. Go out under the sky first.';
+  const T=W.__SKYTEMPLE;if((T&&T.on&&P.y>T.top-8&&hyp(P.x-T.cx,P.z-T.cz)<(T.R||95)+45)||(W.__SKYTREAS&&W.__SKYTREAS.inside&&W.__SKYTREAS.inside()))return 'Not up here in the sky.';
+  const b=buildingAt(P.x,P.z);if((b&&P.y<(b.base||0)+(b.eaveH||8))||(W.__INDOORWX&&W.__INDOORWX.inside&&W.__INDOORWX.inside()))return 'Not indoors. Pitch the tent outside.';
+  if(P.fly||P.glide||P.y>Hm(P.x,P.z)+3.5)return 'Stand on the ground first.';
+  return '';}catch(e){er(e);return 'Not here.';}}
+/* the spot 3 m ahead, square to the compass so the solid cells match the cloth; null + TN.refused = why not */
+function spot(){TN.refused=null;const no=t=>{TN.refused=t;return null;};
+  const w=whereNot();if(w)return no(w);
+  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),ax=Math.abs(fx)>Math.abs(fz),dx=ax?Math.sign(fx):0,dz=ax?0:Math.sign(fz);
+  const x=Math.floor(P.x+dx*3.1)+.5,z=Math.floor(P.z+dz*3.1)+.5,ex=-dx,ez=-dz;
+  const cells=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)cells.push([Math.floor(x)+a,Math.floor(z)+b]);
+  cells.push([Math.floor(x+ex*2),Math.floor(z+ez*2)]);
+  let lo=1e9,hi=-1e9;
+  for(const [ix,iz] of cells){const cx=ix+.5,cz=iz+.5;
+    if(buildingAt(cx,cz))return no('Too close to a house.');
+    if(waterCol(ix,iz)||typeAt(cx,cz)===3)return no('Not on water or ice.');
+    if(DECK.get(ix+','+iz)!==undefined)return no('Not on a bridge or a deck.');
+    const tt=typeAt(cx,cz);if(tt===1||tt===5||tt===4)return no('Not on the road. A car would not see you.');
+    const g=Math.round(Hm(cx,cz));lo=Math.min(lo,g);hi=Math.max(hi,g);}
+  if(hi-lo>1||Math.abs(P.y-hi)>1.05)return no('Too steep here. Find a flatter bit of ground.');
+  for(const [ix,iz] of cells){for(let k=0;k<2;k++)if(bodySolid(ix,hi+k,iz))return no('Something is in the way. Try a more open spot.');
+    for(let k=2;k<8;k++)if(blockSolid(ix,hi+k,iz))return no('Something is overhead. Find open sky.');}
+  for(const c of cars)if(hyp(c.x-x,c.z-z)<4.5)return no('A car is in the way.');
+  return {x,z,y:hi,ex,ez};}
+/* ---------- the cloth: one merged opaque mesh ---------- */
+let mesh=null,meshKey='',cellsAdded=[];
+const MAT=new THREE.MeshLambertMaterial({vertexColors:true});
+function makeGeo(){const pos=[],nor=[],col=[],c=new THREE.Color(),m=new THREE.Matrix4();
+  const bx=(w,h,d,x,y,z,hex,rz)=>{const g0=new THREE.BoxGeometry(w,h,d),g=g0.toNonIndexed();if(rz)g.applyMatrix4(m.makeRotationZ(rz));g.applyMatrix4(m.makeTranslation(x,y,z));
+    c.setHex(hex);const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(n[i]);}for(let i=0;i<p.length/3;i++)col.push(c.r,c.g,c.b);g.dispose();g0.dispose();};
+  bx(2.9,1.1,2.9,0,-.5,0,0x2f4a30);                                   /* ground sheet, with a skirt into uneven ground */
+  const a=Math.atan2(1.65,1.4),L=hyp(1.4,1.65);
+  bx(L,.09,2.8,-.7,.86,0,0xb8322a,a);bx(L,.09,2.8,.7,.86,0,0xa42a24,-a); /* the two roof sides */
+  for(let i=0;i<5;i++){const h=.31,y=.05+h*i+h/2,wd=2*1.36*(1-(h*i+h/2)/1.65);bx(wd,h+.01,.1,0,y,-1.3,i%2?0x8a221c:0x972620);} /* back wall */
+  bx(.12,.12,3.05,0,1.7,0,0xd8c27a);bx(.09,1.65,.09,0,.85,1.38,0x6b4a2b);
+  bx(.86,.2,1.95,0,.16,.05,0x2a5a9a);bx(.88,.07,1.2,0,.29,.42,0x3a74c0);bx(.88,.08,.16,0,.3,-.2,0xf4f4ee); /* sleeping bag */
+  bx(.62,.17,.42,0,.31,-.85,0xf3efe4);                                  /* pillow */
+  for(const sx of [-1.4,1.4])for(const sz of [-1.4,1.4])bx(.12,.2,.12,sx,.12,sz,0x3a2a1c);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeBoundingSphere();return g;}
+function unbuild(){if(mesh){try{scene.remove(mesh);}catch(_){}mesh.visible=false;}meshKey='';for(const k of cellsAdded)W.__XSOLID.delete(k);cellsAdded=[];}
+function build(){const a=st().at;if(!a){if(meshKey)unbuild();return;}const k=a.x+','+a.y+','+a.z+','+a.ex+','+a.ez;if(k===meshKey)return;unbuild();meshKey=k;
+  if(!mesh){mesh=new THREE.Mesh(makeGeo(),MAT);mesh.name='player_tent';mesh.userData.keep=true;mesh.matrixAutoUpdate=false;}
+  mesh.position.set(a.x,a.y,a.z);mesh.rotation.y=Math.atan2(a.ex,a.ez);mesh.updateMatrix();mesh.visible=true;scene.add(mesh);
+  const add=(ix,iy,iz)=>{const kk=ix+','+iy+','+iz;if(!W.__XSOLID.has(kk)){W.__XSOLID.add(kk);cellsAdded.push(kk);}};
+  const x0=Math.floor(a.x),z0=Math.floor(a.z);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)add(x0+i,a.y,z0+j);
+  for(let t=-1;t<=1;t++)add(x0+a.ex*t,a.y+1,z0+a.ez*t);}
+/* ---------- the map ---------- */
+let placed='';
+function mapSync(){try{const PL=W.__PLACES,a=st().at,k=a?a.x+','+a.z:'';if(PL&&PL.put&&k!==placed){if(a)PL.put('tent:mine',{name:'My tent (sleeping bag)',aliases:['Tent','My tent','Telt','Sleeping bag','Camp'],kind:'Your tent · sleep there to wake there',cat:'svc',gl:'T',x:a.x,z:a.z,short:'My tent',map:true,major:true});else if(PL.drop)PL.drop('tent:mine');placed=k;}
+  const MA=W.__MAPALL;if(MA&&MA.byKey&&!MA.byKey.tent){const d={k:'tent',g:'t',name:'MY TENT',col:'#ff8a6a',gl:'T',def:true,own:true,sh:'s',lz:0,collect:()=>{const q=st().at;return q?[{x:q.x,z:q.z,id:'tent:mine',name:'My tent'}]:[];}};MA.defs.push(d);MA.byKey[d.k]=d;}}catch(e){er(e);}}
+/* ---------- pitch / pack ---------- */
+let guard=0;
+const front=a=>({x:a.x+a.ex*2.1,z:a.z+a.ez*2.1,yaw:Math.atan2(a.ex,a.ez)});
+function pitch(fromSlot){const s=st();
+  if(s.at){say('Your tent is already up somewhere else. See MY TENT on the map, or have MX sport bring it back.');return false;}
+  let i=fromSlot;if(!(i>=0&&INV.slots[i]&&INV.slots[i].id==='tent'))i=INV.slots.findIndex(x=>x&&x.id==='tent');if(i<0)return false;
+  const sp=spot();if(!sp){say(TN.refused);return false;}
+  INV.slots[i]=null;renderHotbar();saveInv();s.own=true;s.at=sp;keep();build();mapSync();TN.pitches++;guard=performance.now()+900;
+  try{unstick();}catch(_){}
+  try{mcSound&&mcSound('wood',1.2,.6);}catch(_){}
+  say('Tent up! Press '+kUse()+' to sleep in it. '+(padOn()?'R2':'Left click')+' on it to pack it up.');return true;}
+function bedBack(){const s=st();try{const BD=W.__BEDS,sv=BD&&BD.peek&&BD.peek();if(sv&&sv.label===NAME){const k='kv-bed-save-'+pl();if(s.prevBed)localStorage.setItem(k,JSON.stringify(s.prevBed));else BD.clear();return true;}}catch(e){er(e);}return false;}
+function takeDown(){const s=st();s.at=null;s.prevBedUsed=bedBack();keep();unbuild();mapSync();}
+function pack(){const s=st();if(!s.at)return false;
+  const had=countAll()>0;if(!had&&!fits()){say('Your backpack is full, so the tent stays up. Throw something in a bin and try again.');return false;}
+  takeDown();if(!had){give('tent',1);toHotbar();}TN.packs++;guard=performance.now()+900;
+  try{mcSound&&mcSound('wood',.9,.6);}catch(_){}
+  say('Tent packed. It is in your inventory: take it with you.');return true;}
+/* ---------- sleeping: the game's own bed sleep, then the bed save ---------- */
+let hurtAt=-1e9,lastHp=null;
+function sleep(){const s=st(),a=s.at,IA=W.__IA,BD=W.__BEDS;if(!a||!IA||!IA.sleep)return false;
+  const w=whereNot();if(w){say(w);return false;}
+  if(performance.now()-hurtAt<15000){say('Something just hurt you. Get somewhere calm before you sleep.');return false;}
+  const left=TN.COOL-(Date.now()-(s.slept||0));if(left>0&&left<=TN.COOL){say('You are not tired yet. Try again in '+Math.ceil(left/60000)+' min.');return false;}
+  const n0=IA.stats.sleeps;IA.sleep(null);if(!(IA.stats.sleeps>n0))return false;
+  s.slept=Date.now();keep();TN.sleeps++;
+  try{const D=W.__RV&&W.__RV.drink;if(D&&D.m>0){const h=W.__TOD?W.__TOD.h:12;D.set((h>=20.5||h<5.5)?0:Math.max(0,D.m-35));}}catch(_){}/* a night in the tent sobers you up like any bed */
+  setTimeout(()=>{try{const q=st().at;if(!q)return;const f=front(q);W.__go(f.x,f.z,f.yaw,-.22,0);P.y=spawnY(f.x,f.z);P.vx=P.vy=P.vz=0;
+    const prev=BD&&BD.peek&&BD.peek();if(prev&&prev.label!==NAME)st().prevBed=prev;else if(!prev)st().prevBed=null;keep();if(BD&&BD.save)BD.save(NAME);
+    say('You wake up by your tent. You will wake up here until you pack it up or sleep in another bed.');}catch(e){er(e);}},2400);
+  return true;}
+/* death: back to the tent, if your latest sleep was in it */
+{const prev=W.__LFRESPAWN;const w=function(){try{const a=st().at,BD=W.__BEDS,sv=BD&&BD.peek&&BD.peek(),H=W.__HEALTH;
+    if(a&&sv&&sv.label===NAME&&!(W.__THRESH&&W.__THRESH.on)&&!W.__BOSS_ON&&!(H&&H.src==='ice')){const f=front(a);try{if(W.__POLICE)W.__POLICE.done();}catch(_){}TN.respawns=(TN.respawns||0)+1;setTimeout(()=>say('You wake up by your tent.'),400);return [f.x,f.z];}}catch(e){er(e);}
+  return prev?prev.apply(this,arguments):null;};if(prev)Object.assign(w,prev);W.__LFRESPAWN=w;}
+/* ---------- input ---------- */
+const nearTent=(r,minFace)=>{const a=st().at;if(!a||Math.abs(P.y-a.y)>3)return false;const d=hyp(a.x-P.x,a.z-P.z);if(d>r)return false;const dx=a.x-P.x,dz=a.z-P.z,l=d||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/l>=minFace;};
+const holding=()=>{const s=INV.slots[slot];return !!(s&&s.id==='tent');};
+function click(){if(!started||P.driving||!$('inv').hidden)return false;const now=performance.now();
+  if(now<guard){guard=Math.max(guard,now+450);return holding()||nearTent(SLEEPR+.4,.55);}/* a held trigger must not pitch and pack in a loop */
+  if(nearTent(SLEEPR+.4,.7)){armSwing=1;guard=now+900;pack();return true;}
+  if(holding()){armSwing=1;guard=now+900;pitch(slot);return true;}
+  return false;}
+{const bb=breakBlock,pb=placeBlock;
+ const nb=function(){try{if(click())return;if(target&&cellsAdded.includes(target.x+','+target.y+','+target.z))return;/* the tent cannot be dug at */}catch(e){er(e);}return bb.apply(this,arguments);};Object.assign(nb,bb);breakBlock=nb;
+ const np=function(){try{if(click())return;}catch(e){er(e);}return pb.apply(this,arguments);};Object.assign(np,pb);placeBlock=np;}
+const hint={kind:'tent',mode:'',label(){return this.mode==='tent'?'Your tent · <b>'+kUse()+'</b> sleep in the sleeping bag · <b>'+kHit()+'</b> pack it up':'Tent in your hand · <b>'+kUse()+'</b> pitch it here (flat ground, outside)';},
+  act(){if(this.mode==='tent')sleep();else pitch(slot);}};
+function tick(){try{if(typeof started==='undefined'||!started)return;
+  const H=W.__HEALTH;if(H){if(lastHp!==null&&H.hp<lastHp)hurtAt=performance.now();lastHp=H.hp;}
+  const s=st();if(!s.own&&(s.at||countAll()>0)){s.own=true;keep();}
+  build();mapSync();if(mesh&&s.at)mesh.visible=hyp(s.at.x-P.x,s.at.z-P.z)<240;
+  const X=W.__BOWLX;if(!X)return;let mode='';
+  if(X.free()&&!W.__ITEMGET_ON&&!(W.__IA&&W.__IA.sleeping)&&!(H&&H.dead)){if(nearTent(SLEEPR,.25))mode='tent';else if(holding()&&!s.at&&!whereNot()&&!cars.some(c=>hyp(c.x-P.x,c.z-P.z)<4))mode='hand';}
+  if(mode&&(!X.hint||X.hint===hint)){hint.mode=mode;X.showHint(hint);}else if(!mode&&X.hint===hint)X.showHint(null);}catch(e){er(e);}}
+setInterval(tick,250);
+/* ---------- the inventory: pitch straight from the pockets or the backpack ---------- */
+{const ri=renderInv;const w=function(){const r=ri.apply(this,arguments);try{const box=$('inv');if(!box.hidden){let b=document.getElementById('invTent');
+    if(!b){b=document.createElement('button');b.id='invTent';b.className='go small';b.addEventListener('click',e=>{e.preventDefault();$('invClose').click();setTimeout(()=>pitch(-1),60);});const side=box.querySelector('.invside');if(side)side.insertBefore(b,side.firstChild);}
+    b.textContent='PITCH THE TENT';b.title='Puts your tent up on the ground in front of you';b.hidden=!INV.slots.some(x=>x&&x.id==='tent')||!!st().at;}}catch(e){er(e);}return r;};Object.assign(w,ri);renderInv=w;}
+/* ---------- MX sport sells it; the same shelf line brings a left-behind or lost tent back, free ---------- */
+const BUY={n:'Telt med sovepose (tent + sleeping bag)',p:TN.PRICE,give:'tent',__tent:'buy'};
+const BACK={n:'My tent: bring it back to me (free)',p:0,__tent:'back'};
+const mx=()=>!!(shopW&&shopW.cat==='clothes'&&shopW.biz&&/^MX sport/i.test(shopW.biz.name||''));
+function wanted(){if(!mx())return null;const s=st();if(countAll()>0)return null;return (s.own||s.at)?BACK:BUY;}
+function shelf(){const L=SHOP_ITEMS.clothes;if(!Array.isArray(L))return false;const want=wanted();const have=L.filter(x=>x&&x.__tent);
+  if(have.length===(want?1:0)&&(!want||L[0]===want))return false;for(let i=L.length-1;i>=0;i--)if(L[i]&&L[i].__tent)L.splice(i,1);if(want)L.unshift(want);return true;}/* first on the shelf: key 1 (the list is long) */
+{const rs=renderShop;const w=function(){let r=rs.apply(this,arguments);try{if(shelf())r=rs.apply(this,arguments);
+    if(mx()&&countAll()>0){const x=shopUI.querySelector('button.x');if(x){const d=document.createElement('div');d.className='pk';d.textContent='Tent: you have yours with you. Take it in your hand and press '+kUse()+' on flat ground outside.';x.parentNode.insertBefore(d,x);}}}catch(e){er(e);}return r;};Object.assign(w,rs);renderShop=w;}
+function howTo(){const IG=W.__ITEMGET;const d='Go outside to flat ground. Take the tent in your hand and press '+kUse()+' (or use PITCH THE TENT in the inventory). Press '+kUse()+' at the tent to sleep: you wake up there. '+(padOn()?'R2':'Left click')+' on the tent packs it up. Left it behind or lost it? MX sport brings it back free (shop opening hours).';
+  try{if(IG&&IG.show){IG.show({id:'tent',pre:'You got a ',name:'tent with sleeping bag',desc:d,color:'#ff8a6a',icon:ICON.get('tent')});return;}}catch(e){er(e);}say(d);}
+{const sb=shopBuy;const w=function(it){
+    if(it&&it.__tent==='back'){try{const s=st();if(!fits()){say('Your backpack is full. Make room first.');return;}const was=!!s.at;if(was)takeDown();give('tent',1);toHotbar();renderShop();say(was?'MX sport fetched your tent. It is in your inventory again.':'Here is your tent again. No charge.');}catch(e){er(e);}return;}
+    if(it&&it.__tent==='buy'){const c0=countAll();if(c0>0||st().own)return;const r=sb.apply(this,arguments);try{if(countAll()>c0){const s=st();s.own=true;s.at=null;keep();toHotbar();closeShop();howTo();}}catch(e){er(e);}return r;}
+    return sb.apply(this,arguments);};Object.assign(w,sb);shopBuy=w;}
+/* dev / test */
+TN.state=()=>{const s=st();return {own:s.own,at:s.at,n:countAll(),solid:cellsAdded.length,mesh:!!(mesh&&mesh.parent&&mesh.visible),opaque:!!(mesh&&!mesh.material.transparent&&mesh.material.opacity===1),tris:mesh?mesh.geometry.attributes.position.count/3:0,slept:s.slept,err:TN.err};};
+TN.spot=spot;TN.whereNot=whereNot;TN.pitch=pitch;TN.pack=pack;TN.sleep=sleep;TN.fresh=()=>{unbuild();S=null;placed='';tick();};
+TN.openShop=(name)=>{openShop({cat:'clothes',biz:{name:name||'MX sport',kind:''},name:'Kari',line:0});};
+TN.cool=()=>{st().slept=0;keep();hurtAt=-1e9;};
+})();}catch(e){window.__TENT_ERR=String(e&&e.stack||e);console.warn('tent',e);}
+/* /tent */</script><!--gamelock--><script>
 /* gamelock (3 Dec 2026): Marius can close the game for the others (data/lock.json). Marius is never locked. A game already running reloads into the closed screen.
    Fail-open: if the file cannot be read, nothing is locked. Preview: ?lockpreview=1 */
 (function(){try{
