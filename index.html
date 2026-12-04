@@ -180,7 +180,7 @@ var W=window,D=document;if(W.__SETTINGS)return;
    sound-effects trim first (music and voices are re-routed round it by the settingsmenu block). Nothing is created until the game itself connects something. ---------- */
 try{var AN=W.AudioNode&&W.AudioNode.prototype;if(AN&&!AN.__kvAud){AN.__kvAud=1;var c0=AN.connect,d0=AN.disconnect,AD=W.AudioDestinationNode;
   var X=W.__KVAUD={out:null,sfx:null,ctx:null,master:null,raw:function(a,b){return c0.call(a,b);},rawOff:function(a){return d0.call(a);}};
-  var outFor=function(ctx){if(X.out&&X.ctx===ctx)return X.out;if(X.ctx&&X.ctx!==ctx)return null;var g=ctx.createGain();c0.call(g,ctx.destination);X.out=g;X.ctx=ctx;return g;};
+  var outFor=function(ctx){if(W.OfflineAudioContext&&ctx instanceof W.OfflineAudioContext)return null;/*skysound*/if(X.out&&X.ctx===ctx)return X.out;if(X.ctx&&X.ctx!==ctx)return null;var g=ctx.createGain();c0.call(g,ctx.destination);X.out=g;X.ctx=ctx;return g;};
   var sfxFor=function(){if(X.sfx)return X.sfx;var g=X.master.context.createGain();c0.call(g,X.master);X.sfx=g;return g;};
   AN.connect=function(d){var r=d;try{if(d&&AD&&d instanceof AD&&this!==X.out){var o=outFor(d.context);if(o)arguments[0]=o;}else if(d&&X.master&&d===X.master&&this!==X.sfx&&!X.hold){arguments[0]=sfxFor();}}catch(e){}c0.apply(this,arguments);return r;};
   AN.disconnect=function(d){try{if(d&&AD&&d instanceof AD&&X.out&&X.ctx===d.context){arguments[0]=X.out;}else if(d&&X.master&&d===X.master&&X.sfx){try{return d0.apply(this,[X.sfx].concat(Array.prototype.slice.call(arguments,1)));}catch(e2){}}}catch(e){}return d0.apply(this,arguments);};}}catch(e){}
@@ -1426,7 +1426,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 07:01';
+const VRAW='04 Dec 2026 07:21';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -24612,8 +24612,9 @@ const volMusic=()=>{if(sv('musicOn',true)===false||(typeof MUS!=='undefined'&&MU
 const volVoice=()=>sv('voicesOn',true)===false?0:volMaster()*(+sv('voices',100))/100;
 /* ---------------- the graph: ground = everything the game already plays (through one gate); sky = ours, beside it ---------------- */
 let G=null;
-function graph(){if(G)return G;const X=W.__KVAUD;if(typeof ac==='undefined'||!ac||!X||!X.out||X.ctx!==ac)return null;try{
-  const gate=ac.createGain();X.rawOff(X.out);X.raw(X.out,gate);X.raw(gate,ac.destination);
+function graph(){if(G)return G;if(typeof ac==='undefined'||!ac)return null;const X0=W.__KVAUD,own=!!(X0&&X0.out&&X0.ctx===ac),X=X0&&X0.raw?X0:{raw:(a,b)=>a.connect(b),rawOff:a=>a.disconnect()};try{
+  /*skysound: the sky's music and the Star never depend on who owns the master-out hook; if another context owns it, the gate sits after the game's master instead*/
+  const gate=ac.createGain();if(own){X.rawOff(X.out);X.raw(X.out,gate);X.raw(gate,ac.destination);ST.route='out';}else if(typeof master!=='undefined'&&master){X.rawOff(master);X.raw(master,gate);X.raw(gate,ac.destination);ST.route='master';}else ST.route='none';
   const bus=()=>{const g=ac.createGain();g.gain.value=0;g.__skyOK=1;/* the sky's own: these alone pass the hard gate */X.raw(g,ac.destination);return g;};
   const music=bus(),choir=bus(),voice=bus(),fx=bus(),beam=bus();
   /* one soft echo for everything of ours */
@@ -24652,7 +24653,7 @@ function looper(file){const L={p:null,buf:null,gain:null,low:null,lp:null,next:0
   L.info=()=>({loaded:!!L.buf,secs:L.buf?+L.buf.duration.toFixed(1):0,playing:L.srcs.length,starts:L.starts,k:+L.now[0].toFixed(2),muffled:+L.now[1].toFixed(2),gain:L.gain?+L.gain.gain.value.toFixed(2):0});
   return L;}
 const WAY=looper('way_up_loop.m4a'),TEMPLE=looper('temple_loop.m4a'),BEAM=looper('beam_loop.m4a');
-const inBeam=()=>{try{if(W.__SKYRIDE&&W.__SKYRIDE.on)return 1;const T=sky();if(!T.beamDist||(W.__SKYTEMPLE&&T.scene))return 0;const d=T.beamDist(P.x,P.y+1,P.z),low_=P.y<T.lift.y+6;return cl(((low_?5:11)-d)/(low_?3:7));}catch(_){return 0;}};
+const inBeam=()=>{try{if(W.__SKYRIDE&&W.__SKYRIDE.on)return 1;if(landed)return 0;/*skysound*/const T=sky();if(!T.beamDist||(W.__SKYTEMPLE&&T.scene))return 0;const d=T.beamDist(P.x,P.y+1,P.z),low_=P.y<T.lift.y+6;return cl(((low_?5:11)-d)/(low_?3:7));}catch(_){return 0;}};
 function schedule(){const g=G;if(!g)return;const T=sky();
   if(!T||!T.on){return;}
   const sp=spell();otherMusic(sp);
@@ -24667,14 +24668,27 @@ ST.music=()=>({way:WAY.info(),temple:TEMPLE.info(),beam:BEAM.info(),busMusic:G?+
 const MEDIA=new Set(),MUTED=new Set();
 try{const MP=HTMLMediaElement.prototype,pl=MP.play;MP.play=function(){try{MEDIA.add(this);if((A.duck>.6||hushNow())&&!this.muted){this.muted=true;MUTED.add(this);}}catch(_){}return pl.apply(this,arguments);};}catch(_){}
 /* during the key sequence every clip, TV and radio is hushed, not just the music */
-function hushNow(){const T=W.__SKYTEMPLE;return !!(T&&T.quiet&&T.quiet.on);}
+function hushNow(){const T=W.__SKYTEMPLE;return HZ||!!(T&&T.quiet&&T.quiet.on);}/*skysound*/
 function media(){try{if(A.duck>.6||hushNow()){for(const el of MEDIA)if(!el.muted&&!el.paused){el.muted=true;MUTED.add(el);}document.querySelectorAll('audio,video').forEach(el=>{if(!el.muted){el.muted=true;MUTED.add(el);}});}
   else if(MUTED.size){for(const el of MUTED)el.muted=false;MUTED.clear();}for(const el of MEDIA)if(el.ended)MEDIA.delete(el);}catch(e){er(e);}}
 /* where are you: how much sky, how much silence below */
 /* the spell: key found and not yet placed, the two scenes, the island, the beam: only the sky's own music exists */
-const spell=()=>{const T=sky();if(!T||!T.on)return false;if(T.scene==='reveal'||T.scene==='relight'||(W.__SKYRIDE&&W.__SKYRIDE.on)||(T.keyHeld&&T.keyHeld()))return true;
+const spell=()=>{const T=sky();if(!T||!T.on)return false;try{if(W.__SKYTREAS&&W.__SKYTREAS.inside&&W.__SKYTREAS.inside())return true;}catch(_){}/*skysound*/if(T.scene==='reveal'||T.scene==='relight'||(W.__SKYRIDE&&W.__SKYRIDE.on)||(T.keyHeld&&T.keyHeld()))return true;
   try{return (P.y>T.top-70&&hyp(P.x-T.cx,P.z-T.cz)<T.R+40)||(T.seen&&T.seen()&&T.beamDist(P.x,P.y+1,P.z)<4);}catch(_){return false;}};
 ST.spell=spell;
+/* skysound (4 Dec, Marius: "make everyone but the north star shut up"): from the key in his hand until he has left the island (the beam ride, the temple and the treasury included)
+   the game's own sound is shut at the gate (one gain: the ground), every clip is muted and the townspeople's subtitles are hidden. The sky's own buses (music, the Star, its chimes) are beside the gate. */
+const hushOn=()=>{try{const T=sky();return !!(T&&T.on&&(spell()||(T.quiet&&(T.quiet.on||T.quiet.island))));}catch(_){return false;}};
+let HZ=false,wasRide=false,landed=false,fxHold=0;
+function hushEdge(on){HZ=on;try{document.body.classList.toggle('skyshh',on);}catch(_){}ST.log.push((on?'hush on ':'hush off ')+((performance.now()/1000)|0));if(ST.log.length>30)ST.log.shift();}
+{const st=document.createElement('style');st.textContent='body.skyshh :is(#blSub,#eyeLine,#gbLine,#hxSub,#lyGmSub,#lyLine,#lySub,#lyktaLine,#lgBubble,#mpaLine,#mpaSub,#mtSub,#mwLine,#nafSub,#njSub,#npcSay,#omSub,#plSay,#qsSub,#reSay,#rvLine,#shSub,#skySub,#thSay,#tlLine,#tvLine,#tvSub,#voLine,#voLineB,#wLine,#witchLine,#wonderLine,#radioSub,#phoneSub){display:none!important}';document.head.appendChild(st);}
+/* the beam's sound ends the moment he lands: beam loop and the ride's chimes/choir cut, and the beam stays quiet until he has walked away from it */
+function landing(t,g){const on=!!(W.__SKYRIDE&&W.__SKYRIDE.on);
+  if(wasRide&&!on){landed=true;fxHold=performance.now()+1500;try{for(const q of[g.beam.gain,g.fx.gain]){q.cancelScheduledValues(t);q.setTargetAtTime(0,t,.06);}if(BEAM.gain){BEAM.gain.gain.cancelScheduledValues(t);BEAM.gain.gain.setTargetAtTime(0,t,.06);}}catch(_){}}
+  if(on)landed=false;else if(landed){try{const T=sky();if(!T||!T.beamDist||T.beamDist(P.x,P.y+1,P.z)>16)landed=false;}catch(_){landed=false;}}
+  wasRide=on;}
+ST.hush=()=>HZ;ST.landed=()=>landed;
+ST.why=()=>{const g=G;return {graph:!!g,route:ST.route||null,ctx:typeof ac!=='undefined'&&ac?ac.state:null,hookOwnsAc:!!(W.__KVAUD&&W.__KVAUD.ctx===ac),volMusic:+volMusic().toFixed(2),volVoice:+volVoice().toFixed(2),hush:HZ,spell:spell(),music:ST.music()};};
 let stolen=null;const HUSHED=new Set();
 function otherMusic(on){try{const S_=W.SMIX;if(on){if(!stolen)stolen={choir:S_&&S_.v?S_.v.choir:1};if(S_&&S_.v)S_.v.choir=0;const b=S_&&S_.buses&&S_.buses.music;if(b)b.gain.setTargetAtTime(0,b.context.currentTime,.25);
       const hit=el=>{if(el.muted)return;const u=String(el.currentSrc||el.src||'');if(el.loop||/radio|music|carol|theme|kvent|lute|song|bowl|lasertag|heksa|tvm|\.mp4|\.ogg/i.test(u)){el.muted=true;HUSHED.add(el);}};
@@ -24702,9 +24716,9 @@ function where(){const T=sky(),o={k:0,duck:0,choir:0,near:0};if(T&&W.__SKYRIDE&&
   if(!T.arrived())o.choir=Math.max(.22,inBeam,high*.8);
   return o;}
 let lastDuck=-1;
-function tick(){try{/* the item-get card pauses the game (started=false): the sky's music still begins the moment the key is in his hands */if(typeof started==='undefined'||!(started||W.__ITEMGET_ON))return;const g=graph();const w=where();A.k=w.k;A.duck=w.duck;A.choir=w.choir;media();if(!g)return;const t=ac.currentTime,vm=volMusic(),vv=volVoice(),m=volMaster();
-  g.gate.gain.setTargetAtTime(1-w.duck,t,W.__SKYRIDE&&W.__SKYRIDE.on?.12:.7);const dk=ST.cur?levels(_dir().p).music:1;g.music.gain.setTargetAtTime(vm*dk,t,ST.cur?.35:.9);g.choir.gain.setTargetAtTime(vm*dk,t,ST.cur?.35:.9);g.beam.gain.setTargetAtTime(vm*(ST.cur?.7:1),t,.25);
-  g.voice.gain.setTargetAtTime(vv,t,.1);g.fx.gain.setTargetAtTime(m,t,.1);g.wets.gain.setTargetAtTime(Math.max(vm,m*.4),t,.3);
+function tick(){try{/* the item-get card pauses the game (started=false): the sky's music still begins the moment the key is in his hands */if(typeof started==='undefined'||!(started||W.__ITEMGET_ON))return;const g=graph();const w=where();A.k=w.k;A.duck=w.duck;A.choir=w.choir;{const hz=hushOn();if(hz!==HZ)hushEdge(hz);}/*skysound*/media();if(!g)return;const t=ac.currentTime,vm=volMusic(),vv=volVoice(),m=volMaster();
+  landing(t,g);g.gate.gain.setTargetAtTime(HZ?0:1-w.duck,t,HZ?.08:(W.__SKYRIDE&&W.__SKYRIDE.on?.12:.7));/*skysound*/const dk=ST.cur?levels(_dir().p).music:1;g.music.gain.setTargetAtTime(vm*dk,t,ST.cur?.35:.9);g.choir.gain.setTargetAtTime(vm*dk,t,ST.cur?.35:.9);g.beam.gain.setTargetAtTime(landed?0:vm*(ST.cur?.7:1),t,landed?.06:.25);
+  g.voice.gain.setTargetAtTime(vv,t,.1);g.fx.gain.setTargetAtTime(performance.now()<fxHold?0:m,t,performance.now()<fxHold?.06:.1);g.wets.gain.setTargetAtTime(Math.max(vm,m*.4),t,.3);
   schedule();}catch(e){er(e);}}
 setInterval(tick,200);
 /* ---------------- the Star's voice has a distance ----------------
