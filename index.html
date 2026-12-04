@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 10:50';
+const VRAW='04 Dec 2026 14:31';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -4932,8 +4932,8 @@ const P={fly:false,x:SX,y:0,z:SZ,vx:0,vy:0,vz:0,onGround:false,yaw:SPAWN.yaw??Ma
 let thirdPerson=false;const input={x:0,z:0};const keys={};const AUTOJUMP=true;
 // voxel queries
 function waterCol(ix,iz){const ch=chunks.get(Math.floor(ix/CS)+','+Math.floor(iz/CS));if(ch){const k=(iz-ch.z0+1)*ch.N+ix-ch.x0+1;return ch.T[k]===3&&!ch.BB[k];}return typeAt(ix+.5,iz+.5)===3&&!buildingAt(ix+.5,iz+.5);}
-const XSOLID=new Set();window.__XSOLID=XSOLID;const SKYTEMPLE_LIVE=true;/*THE SWITCH (on since 3 Dec): false = nothing of the sky temple loads*/window.__SKYON=SKYTEMPLE_LIVE||/[?&]skytemple=1\b/.test(location.search);let SKYT=null;/*skytemple: voxel test of the temple island*/let SKYS=null;/*skyplatform: voxel test of the floating islands*/let STRS=null;/*structures: collision of the pinned stone structures*//*cordonsolid: extra solid voxels from event props*/let STSOLID=null,STWL_=null,STDIG=null;/*woodstatues: collision / water-wall lift / dig hooks, set by the woodstatues block only while a statue is near*/let TCSOLID=null;/* trollcave: set only while the player is inside a troll cave */let RIVICE=null;/* riverice: (ix,iy,iz)->1 solid / -1 air / 0 default wall, set by the riverice block */
-function blockSolid(ix,iy,iz){if(TCSOLID!==null)return TCSOLID(ix,iy,iz);if(SKYT!==null&&SKYT(ix,iy,iz))return true;/*skytemple*/if(SKYS!==null&&SKYS(ix,iy,iz))return true;/*skyplatform*/if(STRS!==null&&STRS(ix,iy,iz))return true;/*structures*/if(STSOLID!==null&&STSOLID(ix,iy,iz))return true;/*woodstatues*/if(XSOLID.size!==0&&XSOLID.has(ix+','+iy+','+iz))return true;/*cordonsolid*/const e=EDITS.size===0?undefined:EDITS.get(ix+','+iy+','+iz);if(e!==undefined)return e>0;
+const XSOLID=new Set();window.__XSOLID=XSOLID;const SKYTEMPLE_LIVE=true;/*THE SWITCH (on since 3 Dec): false = nothing of the sky temple loads*/window.__SKYON=SKYTEMPLE_LIVE||/[?&]skytemple=1\b/.test(location.search);let SKYT=null;/*skytemple: voxel test of the temple island*/let SKYS=null;/*skyplatform: voxel test of the floating islands*/let STRS=null;/*structures: collision of the pinned stone structures*//*cordonsolid: extra solid voxels from event props*/let TWSOLID=null;/*startowers-hook*/let STSOLID=null,STWL_=null,STDIG=null;/*woodstatues: collision / water-wall lift / dig hooks, set by the woodstatues block only while a statue is near*/let TCSOLID=null;/* trollcave: set only while the player is inside a troll cave */let RIVICE=null;/* riverice: (ix,iy,iz)->1 solid / -1 air / 0 default wall, set by the riverice block */
+function blockSolid(ix,iy,iz){if(TCSOLID!==null)return TCSOLID(ix,iy,iz);if(TWSOLID!==null&&TWSOLID(ix,iy,iz))return true;/*startowers*/if(SKYT!==null&&SKYT(ix,iy,iz))return true;/*skytemple*/if(SKYS!==null&&SKYS(ix,iy,iz))return true;/*skyplatform*/if(STRS!==null&&STRS(ix,iy,iz))return true;/*structures*/if(STSOLID!==null&&STSOLID(ix,iy,iz))return true;/*woodstatues*/if(XSOLID.size!==0&&XSOLID.has(ix+','+iy+','+iz))return true;/*cordonsolid*/const e=EDITS.size===0?undefined:EDITS.get(ix+','+iy+','+iz);if(e!==undefined)return e>0;
   const ch=chunks.get(Math.floor(ix/CS)+','+Math.floor(iz/CS));
   if(ch){return vox(ch,ix-ch.x0+1,iz-ch.z0+1,iy)>0;}
   const b=buildingAt(ix+.5,iz+.5);let g,bh=0;if(b&&b.k==='roof'){g=b.base;if(iy>=g+b.ridgeH-1&&iy<g+b.ridgeH)return true;return iy<g;}if(b){g=b.base;bh=roofTop(b,ix+.5,iz+.5);}else{g=Math.round(Hm(ix+.5,iz+.5));if(typeAt(ix+.5,iz+.5)===3)g-=3;}
@@ -7859,7 +7859,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   if(window.__torchFlicker)window.__torchFlicker(t);
   {const dl=$('roseDial');if(dl){const dv=new THREE.Vector3();cam.getWorldDirection(dv);const hd=Math.atan2(dv.x,-dv.z);dl.style.transform='rotate('+(-hd*180/Math.PI)+'deg)';}}
   if(window.__RACEF)window.__RACEF(dt,t);if(window.__FILM)window.__FILM(t);
-  if(window.__THF)window.__THF(dt,t);/* threshold world */if(window.__ONF)window.__ONF(dt,t);/* online play */
+  if(window.__THF)window.__THF(dt,t);/* threshold world */if(window.__ONF)window.__ONF(dt,t);/* online play */if(window.__TOWERS_F)window.__TOWERS_F();/*startowers-frame*/
   try{window.__BOWLLIGHT&&window.__BOWLLIGHT(dt);}catch(_){}/*bowllight hook*/try{window.__BALLOON&&__BALLOON.tick(dt,fwd,str);}catch(_){}/*balloons*/try{window.__SHELTER&&__SHELTER.tick(dt);}catch(_){}/*shelter1*/try{window.__IWX_FN&&window.__IWX_FN(dt);}catch(_){}/*indoorweather hook*/try{window.__DARKFN&&window.__DARKFN(dt);}catch(_){}/*jumpscares hook*/try{window.__POPFN&&window.__POPFN(dt);}catch(_){}/*creaturedensity hook*/try{if(window.__DIRF)window.__DIRF(dt,t);}catch(_){}/*director*/try{if(window.__PHOTOF)window.__PHOTOF(dt,t);}catch(_){}/*photomode*/try{if(window.__BRCAM)window.__BRCAM(dt);}catch(_){}/*mapthings_05*/if(!(window.__LOOK&&window.__LOOK.n>1&&window.__LOOK.render&&window.__LOOK.render(dt,t))){composer?composer.render():r.render(scene,cam);}try{if(window.__PHOTOPOST)window.__PHOTOPOST();}catch(_){}/*photomode*/}
 
 // ================= the witch downstairs (Chris's ground floor): never comes out, screams, hates noise, leaves notes =================
@@ -18550,7 +18550,7 @@ const QI=new URLSearchParams(location.search);
 const WHO=/* player login */(window.__PLAYER==='martin')?'martin':'chris';
 const OTHER=WHO==='chris'?'martin':'chris';
 let seen=false;try{seen=localStorage.getItem('kv-intro-seen')==='1';}catch(_){}
-const FORCE=QI.get('intro')==='1',NEVER=QI.get('intro')==='0'||!!SHOT;
+const FORCE=QI.get('intro')==='1',NEVER=QI.get('intro')==='0'||!!SHOT||(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]tower(speech|test|gm)\b/.test(location.search))/*startowers local test*/;
 /*introfirst: a player who starts late still gets the intro once (the story needs it); it is marked at start so it never repeats*/
 const AUTO=FORCE||(!NEVER&&!seen&&!(TOUCH&&PHGFX!=='sharp'));/* later: also require window.__DAY===1 */
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap';document.head.appendChild(l);}
@@ -20064,6 +20064,7 @@ const FEDA={x:-8393.7,z:5495.7,yaw:Math.atan2(-(-8376.2+8393.7),-(5594.1-5495.7)
 const ST={on:false,drive:false,said:{},done:false,s:0,busy:false,cur:null,coinT:[],coinN:-1,coinDone:false,offT:0,warned:false,err:null,phase:'',t:0,ff:1};
 const LSK='kv-introstory';
 try{const o=JSON.parse(localStorage.getItem(LSK)||'{}');ST.said=o.said||{};ST.drive=!!o.drive;ST.done=!!o.done;ST.s=+o.s||0;}catch(_){}
+if((/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]tower(speech|test|gm)\b/.test(location.search))){ST.drive=false;ST.done=true;}/*startowers local test*/
 const save=()=>{try{const sd=Object.assign({},ST.said);if(ST.busy&&ST.cur&&ST.cur!=='coins')delete sd[ST.cur];/*lyktacut*/localStorage.setItem(LSK,JSON.stringify({said:sd,drive:ST.drive,done:ST.done,s:Math.round(ST.s)}));}catch(_){}};
 let DURS=null;try{fetch('voice/introstory/durations.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{DURS=j;}).catch(()=>{});}catch(_){}
 const dur=k=>(DURS&&DURS[k])||Math.max(1.2,(LINES[k]?LINES[k][1].length:20)/13);
@@ -29837,7 +29838,7 @@ const er=e=>{if(!GE.err){GE.err=String(e&&e.stack||e).slice(0,400);console.warn(
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(_){return {};}};
 const write=()=>{try{localStorage.setItem(KEY,JSON.stringify({done:GE.done?1:0,day:GE.day,s:Math.round(GE.secs),up:GE.up,after:Math.round(GE.after)}));}catch(_){}};
 let loaded=false,saved=0;
-function load(){const j=read();if(j.done)GE.done=true;if(!loaded){loaded=true;GE.day=j.day|0;GE.secs=+j.s||0;GE.up=j.up|0;GE.after=+j.after||0;}}
+function load(){const j=read();if((/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]tower(speech|test|gm)\b/.test(location.search))&&!j.done){j.done=true;try{localStorage.setItem(KEY,JSON.stringify(j));}catch(_){}}/*startowers local test: he is dead*/if(j.done)GE.done=true;if(!loaded){loaded=true;GE.day=j.day|0;GE.secs=+j.s||0;GE.up=j.up|0;GE.after=+j.after||0;}}
 GONE=()=>{if(!loaded&&typeof started!=='undefined'&&started)load();return GE.done;};CUT=()=>GE.run;
 try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('gingerend','scene',()=>GE.run);}catch(_){}
 /* ---- sounds ---- */
@@ -81757,14 +81758,333 @@ setInterval(tick,250);
 (function waitBoot(){const iv=setInterval(()=>{try{if(typeof started!=='undefined'&&started&&!W.__INTRO_ON&&!(W.__OPENING&&W.__OPENING.on)||QS.get('dev')==='1'&&typeof started!=='undefined'&&started){clearInterval(iv);boot();}}catch(_){}},1500);})();
 })();}catch(e){window.__STATUES_ERR=String(e&&e.stack||e);console.warn('woodstatues',e);}
 /* /woodstatues */
+/* startowers */
+/* STAR TOWERS, stage 1 (4 Dec 2026). Sleeping stars' towers in the woods: hidden completely until the owner opens them one by one.
+   Data: data/towers.json (box layout from build/lantern_towers/towers.py; fetched only once something is open). data/towers_open.json = fallback list that ships with a publish.
+   Opened state = union of: this browser's save, that file, the owner's live message (relay t:'game' k:'towers') and the note the owner leaves in the relay's existing gift box (capsule id 'towers').
+   Never show a count to players, and nothing may require a fixed number of towers (the owner chooses how many to use).
+   Debug: window.__TOWERS {state(), info(id), marks(), pose(id,x,y,z,yaw,pitch)} */
+try{(()=>{const W=window,D=document,QS=new URLSearchParams(location.search);if(W.__TOWERS||QS.get('towers')==='0')return;
+const T_=W.__TOWERS={err:null,store:'',shown:0,playing:0,builds:0};
+/* LOCAL OWNER TEST (this Mac only, ?towergm): God mode panel without a password, every tower starts unopened, NOTHING is stored or sent to anybody. */
+const TESTGM=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]towergm\b/.test(location.search);W.__TOWERGM=TESTGM;T_.testgm=TESTGM;
+const er=e=>{T_.err=String(e&&e.stack||e);console.warn('startowers',e);};
+const hyp=Math.hypot,me=()=>String(W.__PLAYER||'').toLowerCase(),NAMES=['marius','chris','martin'];
+let who='',SV={open:[],seen:[],lit:[]},DATA=null,loading=false;const T=new Map(),FILE=new Set(),FLIT=new Set();
+const key=()=>'kv-towers-'+who;
+const save=()=>{try{if(who&&!TESTGM)localStorage.setItem(key(),JSON.stringify(SV));}catch(_){}};
+const ids=a=>Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>0&&n<100):[];
+function login(){const p=me();if(!NAMES.includes(p))return false;if(p!==who){who=p;let o=null;try{if(!TESTGM)o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}SV={open:ids(o&&o.open),seen:ids(o&&o.seen),lit:ids(o&&o.lit),told:!!(o&&o.told)};add(Array.from(FILE),'file');gift.start();}return true;}
+function add(list,from){let n=0;for(const id of ids(list))if(!SV.open.includes(id)){SV.open.push(id);n++;}if(n){save();T_.last=from;need();}return n;}
+const isOpen=id=>SV.open.includes(id);
+/* shown = built and on the map: only once its reveal has been seen */
+const isShown=id=>isOpen(id)&&SV.seen.includes(id);
+fetch('data/towers_open.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{for(const i of ids(j&&j.open))FILE.add(i);for(const i of ids(j&&j.lit))FLIT.add(i);if(who)add(Array.from(FILE),'file');}).catch(()=>{});
+function need(){if(DATA||loading||!SV.open.length)return;loading=true;fetch('data/towers.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('towers.json '+r.status);return r.json();}).then(j=>{DATA=j;for(const t of j.towers)T.set(t.id,{d:t,id:t.id,name:t.name,x:Math.round(t.x),z:Math.round(t.z),h:t.h});}).catch(e=>{er(e);setTimeout(()=>{loading=false;need();},20000);});}
+/* ---------------- the relay: live message + the existing gift box (stored, so a friend who was away gets it) ---------------- */
+const gift={url:'',room:'',timer:0,start(){if(this.timer||TESTGM)return;this.timer=-1;fetch('data/online.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(!c||!c.room)return;
+    const ov=QS.get('online')||'',loc=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname),isLocal=u=>/^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(u||'');
+    if(/[?&]online=0/.test(location.search))return;const u=loc&&isLocal(ov)?ov:c.url;
+    if(!/^wss?:\/\//.test(u||'')||((loc||navigator.webdriver)&&!isLocal(u)))return;/* dev and test pages never touch the real server */
+    this.url=u.replace(/^ws/,'http').replace(/\/+$/,'')+'/gift';this.room=c.room;this.pull();this.timer=setInterval(()=>this.pull(),60000);}).catch(()=>{this.timer=0;});},
+  post(body){body.k=this.room;body.p=who;return fetch(this.url,{method:'POST',mode:'cors',headers:{'content-type':'text/plain'},body:JSON.stringify(body),keepalive:true}).then(r=>r.json().then(j=>{if(j&&j.ok)return j;throw new Error((j&&j.error)||('http '+r.status));}));},
+  pull(){if(!this.url||!who)return;if(who==='marius'){if(SV.open.length&&T_.store!=='stored')this.push();return;}
+    this.post({op:'get'}).then(j=>{for(const n of (j.notes||[]))if(n&&n.c==='towers'&&n.from==='marius'){const m=/^T:([0-9,]+)$/.exec(String(n.t));if(m)add(m[1].split(',').map(Number),'stored');}}).catch(()=>{});},
+  push(){if(who!=='marius'||TESTGM)return Promise.resolve(false);if(!this.url){T_.store='not stored: no server in this page';return Promise.resolve(false);}
+    return this.post({op:'note',c:'towers',t:'T:'+SV.open.join(',')}).then(()=>{T_.store='stored';return true;},e=>{T_.store='not stored: '+e.message;return false;});}};
+const ONL=()=>W.__ONLINE&&W.__ONLINE.status==='open'?W.__ONLINE:null;
+const tellNow=()=>{if(TESTGM)return;const O=ONL();if(O&&who==='marius')O.send({t:'game',k:'towers',d:{o:SV.open}});};
+let hooked=null,online0=0;setInterval(()=>{try{if(!login())return;const ws=W.__ONLINE&&W.__ONLINE.ws&&W.__ONLINE.ws();if(ws&&ws!==hooked){hooked=ws;ws.addEventListener('message',e=>{try{const m=JSON.parse(e.data);if(m&&m.t==='game'&&m.k==='towers'&&m.n==='marius'&&who!=='marius'&&m.d)add(m.d.o,'live');if(m&&m.t==='join'&&SV.open.length)setTimeout(tellNow,1500);}catch(_){}});if(SV.open.length)setTimeout(tellNow,2500);}need();}catch(e){er(e);}},1000);
+/* the witch opening starts a few seconds AFTER the intro ends and moves the player: nothing of ours may begin in that gap */
+const opening_=()=>!!(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__OPNX&&W.__OPNX.pending()));T_.opening=opening_;
+/* ---------------- ground ---------------- */
+const gY=(x,z)=>Math.round(Hm(x,z));
+/* the tower's own boxes + a stone foot under every part that stands on the ground + steps down from the door */
+function prepare(t){if(t.boxes)return;const d=t.d,B=[],contact=[];
+  for(const b of d.b){const hx=(Math.abs(b[3])+Math.abs(b[6])+Math.abs(b[9]))/2,hy=(Math.abs(b[4])+Math.abs(b[7])+Math.abs(b[10]))/2,hz=(Math.abs(b[5])+Math.abs(b[8])+Math.abs(b[11]))/2;if(b[1]-hy<=.6)contact.push([b[0],b[2],hx,hz]);}
+  const hs=[];for(const c of contact)hs.push(gY(t.x+c[0],t.z+c[1]));hs.sort((a,b)=>a-b);
+  const dx=d.door[0],dz=d.door[1];t.base=Math.max(hs[Math.floor(hs.length*.75)]|0,gY(t.x+dx,t.z+dz+2));
+  for(const b of d.b)B.push({c:[b[0],b[1],b[2]],a:[b[3],b[4],b[5]],b:[b[6],b[7],b[8]],d:[b[9],b[10],b[11]],col:DATA.colors[b[12]]});
+  const stone=(x,y0,y1,z,w,dp,col)=>B.push({c:[x,(y0+y1)/2,z],a:[w,0,0],b:[0,y1-y0,0],d:[0,0,dp],col:col||'555a66'});
+  let r=0;for(const c of contact){let lo=1e9;for(let i=-1;i<=1;i++)for(let k=-1;k<=1;k++)lo=Math.min(lo,gY(t.x+c[0]+i*c[2],t.z+c[1]+k*c[3]));const drop=lo-t.base;if(drop<0)stone(c[0],drop-1,0,c[1],Math.max(1,c[2]*2*.92),Math.max(1,c[3]*2*.92));}
+  for(let i=0;i<24;i++){const z=dz+2.6+i*1.5,gy=gY(t.x+dx,t.z+z)-t.base,top=-i;if(top<=gy)break;stone(dx,gy-1,top,z,5,1.5,i%2?'666a74':'555a66');}
+  for(const q of B){q.h=[0,1,2].map(i=>(Math.abs(q.a[i])+Math.abs(q.b[i])+Math.abs(q.d[i]))/2);r=Math.max(r,hyp(q.c[0],q.c[2])+Math.max(q.h[0],q.h[2])*.6);}
+  B.sort((p,q)=>(p.c[1]-p.h[1])-(q.c[1]-q.h[1]));/* bottom first: the reveal builds it upwards */
+  t.boxes=B;t.rad=r;t.R=Math.max(43,r+6);t.RY=t.h+9;t.doorW=[t.x+dx,t.base,t.z+dz];}
+const FACES=[[0,1,1],[0,-1,1],[1,1,1],[1,-1,1],[2,1,1],[2,-1,1]];
+function merged(list){const n=list.length,pos=new Float32Array(n*72),nor=new Float32Array(n*72),col=new Float32Array(n*72),idx=new Uint32Array(n*36),C=new THREE.Color();let v=0,k=0;
+  for(const q of list){C.set('#'+q.col);const ax=[q.a,q.b,q.d];
+    for(const [i,s] of FACES){const u=ax[(i+1)%3],w=ax[(i+2)%3],f=ax[i],L=hyp(f[0],f[1],f[2])||1,v0=v/3;
+      for(const [p,r] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const pp=s>0?p:r,rr=s>0?r:p;for(let j=0;j<3;j++){pos[v]=q.c[j]+(f[j]*s+u[j]*pp+w[j]*rr)/2;nor[v]=f[j]*s/L;col[v]=j===0?C.r:j===1?C.g:C.b;v++;}}
+      idx[k++]=v0;idx[k++]=v0+1;idx[k++]=v0+2;idx[k++]=v0;idx[k++]=v0+2;idx[k++]=v0+3;}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();return g;}
+let MAT=null,FMAT=null;
+function mats(){if(MAT)return;MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});MAT.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_COLOR\n gl_FragColor.rgb+=vColor.rgb*.13;/* sleeping, but still readable at night */\n#endif\n#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(fogNear,fogFar,vFogDepth)*.42);\n#endif');};
+  FMAT=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide});}
+function mesh(t,g,m){const o=new THREE.Mesh(g,m);o.position.set(t.x,t.base,t.z);o.matrixAutoUpdate=false;o.updateMatrix();o.userData.noHide=1;o.userData.skyKeep=1;o.userData.tower=t.id;scene.add(o);return o;}
+const drop=(t,k)=>{if(t[k]){scene.remove(t[k]);t[k].geometry.dispose();t[k]=null;}};
+function nearMesh(t){if(t.near)return;mats();prepare(t);t.near=mesh(t,merged(t.boxes),MAT);T_.builds++;}
+function farMesh(t){if(t.far)return;mats();prepare(t);const vol=q=>hyp(...q.a)*hyp(...q.b)*hyp(...q.d);t.far=mesh(t,merged(t.boxes.slice().sort((a,b)=>vol(b)-vol(a)).slice(0,48)),FMAT);}
+/* ---------------- collision: 1 m cells, only for the tower you are near ---------------- */
+function solidSet(t){if(t.solid)return t.solid;prepare(t);const S=new Set();
+  for(const q of t.boxes){const ax=[q.a,q.b,q.d],L=ax.map(a=>hyp(a[0],a[1],a[2]));if(L.slice().sort((a,b)=>a-b)[1]<.6)continue;/* strings, rails and wires */
+    const lo=[0,1,2].map(i=>Math.floor(q.c[i]-q.h[i]-.3)),hi=[0,1,2].map(i=>Math.ceil(q.c[i]+q.h[i]+.3));
+    for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++){const px=x+.5-q.c[0],py=y+.5-q.c[1],pz=z+.5-q.c[2];let ok=true;
+        for(let i=0;i<3&&ok;i++){const a=ax[i],l=L[i];if(!l){ok=false;break;}if(Math.abs((px*a[0]+py*a[1]+pz*a[2])/l)>Math.max(l/2,Math.min(.5,l/2+.3))+.001)ok=false;}
+        if(ok)S.add((x+128)*65536+(y+128)*256+(z+128));}}
+  return t.solid=S;}
+let ARMED=[];
+const solidAtT=(ix,iy,iz)=>{for(let i=0;i<ARMED.length;i++){const t=ARMED[i],x=ix-t.x,y=iy-t.base,z=iz-t.z;if(x<-100||x>100||z<-100||z>100||y<-60||y>120)continue;if(t.solid.has((x+128)*65536+(y+128)*256+(z+128)))return true;}return false;};
+/* ---------------- no trees round the foot ---------------- */
+function clearing(t){if(t.cleared)return;prepare(t);t.cleared=true;const R=t.rad+14;let n=0;
+  for(let kx=Math.floor((t.x-R)/64);kx<=Math.floor((t.x+R)/64);kx++)for(let kz=Math.floor((t.z-R)/64);kz<=Math.floor((t.z+R)/64);kz++){const l=TIDX.get(kx+','+kz);if(!l)continue;
+    for(const i of l){const x=TXA[i],z=TZA[i],d=hyp(x+.5-t.x,z+.5-t.z);if(d>R)continue;if(d>R-6&&((x*7+z*13)&3)===0)continue;const k=x+','+z;if(!ENT.noTree.has(k)){ENT.noTree.add(k);n++;}}}
+  t.trees=n;if(n){try{if(TSFLUSH)TSFLUSH();}catch(_){}try{for(let x=t.x-R-8;x<=t.x+R+8;x+=CS/2)for(let z=t.z-R-8;z<=t.z+R+8;z+=CS/2)if(chunks.get(Math.floor(x/CS)+','+Math.floor(z/CS)))rebuildChunkAt(x,z);}catch(e){er(e);}}}
+/* ---------------- the shield (like the sky temple's): nothing is drawn until you touch it ---------------- */
+let dome=null,domeT=0;
+function ripple(t){if(!dome){const g=new THREE.SphereGeometry(1,40,14,0,Math.PI*2,0,Math.PI/2);const m=new THREE.MeshBasicMaterial({color:0x7affd8,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false});dome=new THREE.Mesh(g,m);dome.frustumCulled=false;dome.userData.noHide=1;scene.add(dome);}
+  dome.position.set(t.x,t.base,t.z);dome.scale.set(t.R,t.RY,t.R);dome.visible=true;domeT=performance.now();}
+const inDome=(t,x,y,z)=>{const a=(x-t.x)/t.R,b=(y-t.base)/t.RY,c=(z-t.z)/t.R;return a*a+c*c+b*b<1&&y>t.base-30;};
+let prev=null,told=0;
+function airborne(){const J=W.__JET,c=P.driving;if(c)return !!((c.ga&&c.ga.air)||(isFinite(c.y)&&c.y>Hm(c.x,c.z)+5));
+  return !!(P.fly||P.glide||W.__SLINGFLY||(J&&J.on&&J.air&&!P.onGround)||(!P.onGround&&P.vy>12));}
+function shield(){const c=P.driving||null,x=c&&isFinite(c.x)?c.x:P.x,z=c&&isFinite(c.z)?c.z:P.z,y=c&&isFinite(c.y)?c.y:P.y;
+  const jumped=!prev||hyp(x-prev[0],y-prev[1],z-prev[2])>25,was=prev;prev=[x,y,z];if(playing)return;
+  let god=false;try{god=!!(W.__GODMODE&&W.__GODMODE.flyOk());}catch(_){}if(god)return;
+  for(const t of ARMED){if(!inDome(t,x,y,z)||!airborne())continue;
+    const outside=!jumped&&was&&!inDome(t,was[0],was[1],was[2]);
+    if(outside){let nx=(x-t.x)/(t.R*t.R),ny=(y-t.base)/(t.RY*t.RY),nz=(z-t.z)/(t.R*t.R);const l=hyp(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+      const bx=was[0]+nx*1.2,by=was[1]+Math.max(0,ny)*1.2,bz=was[2]+nz*1.2;if(c){c.x=bx;c.z=bz;if(isFinite(c.y))c.y=by;c.v=(c.v||0)*.3;}P.x=bx;P.y=by;P.z=bz;prev=[bx,by,bz];
+      const vi=P.vx*nx+P.vy*ny+P.vz*nz;if(vi<0){P.vx-=nx*vi*1.4;P.vy-=ny*vi*1.4;P.vz-=nz*vi*1.4;}}
+    else{/* inside: no flying up, you go on foot */if(P.glide)P.glide=false;if(P.fly)P.fly=false;if(P.vy>0&&!P.onGround)P.vy=0;}
+    ripple(t);const now=performance.now();if(now-told>8000){told=now;try{toast('✦ A light holds you back. This one is climbed on foot.');}catch(_){}try{W.__SKYAUDIO&&W.__SKYAUDIO.chime([784,1175,1568],140,.05);}catch(_){}}
+    break;}}
+/* ---------------- the door ---------------- */
+let pr=null;
+function prompt_(on){if(!pr){if(!on)return;pr=D.createElement('div');pr.id='towerDoor';pr.setAttribute('data-hud','off');pr.style.cssText='position:fixed;left:50%;top:60%;transform:translateX(-50%);z-index:40;pointer-events:none;background:rgba(10,12,30,.86);border:3px solid #6f7bb0;color:#e4e9ff;font:13px/1.5 Silkscreen,monospace;padding:8px 14px;text-align:center;max-width:min(90vw,520px)';pr.textContent='The door is sealed. The star above is still asleep.';D.body.appendChild(pr);}
+  pr.hidden=!on;}
+/* ---------------- a LIT tower's star sends its light to the top of the sky temple: a high arc that comes down onto the roof peak from above ----------------
+   All beams are one instanced ribbon (one geometry, one material, one draw call); the curve is worked out in the vertex shader. Heights: build/lantern_towers/beam_heights.py. */
+const isLit=id=>(SV.lit.includes(id)||FLIT.has(id))&&isShown(id);
+/* an AWAKE tower: its glowing parts in their own colours over the dull ones, and a halo round its star. One mesh + one sprite, only for lit towers. */
+let LMAT=null,GTEX=null;
+const starAt=t=>{const s=t.d.star;return s?[t.x+s[0],t.base+s[1],t.z+s[2]]:[t.x,t.base+t.h,t.z];};
+function glowTex(){if(GTEX)return GTEX;const c=D.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,2,64,64,63);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.75)');r.addColorStop(.45,'rgba(255,255,255,.22)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);
+  g.fillStyle='rgba(255,255,255,.55)';g.fillRect(6,63,116,2);g.fillRect(63,6,2,116);GTEX=new THREE.CanvasTexture(c);return GTEX;}
+function awake(t,on,t_){if(!on){if(t.litM){scene.remove(t.litM);t.litM.geometry.dispose();t.litM=null;}if(t.glow){scene.remove(t.glow);t.glow.material.dispose();t.glow=null;}return;}
+  if(!t.litM&&t.d.l&&t.d.l.length){if(!LMAT)LMAT=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide});
+    const q=t.d.l.map(v=>({c:[v[0],v[1],v[2]],a:[v[3]*1.08,v[4]*1.08,v[5]*1.08],b:[v[6]*1.08,v[7]*1.08,v[8]*1.08],d:[v[9]*1.08,v[10]*1.08,v[11]*1.08],col:DATA.colors[v[12]]}));t.litM=mesh(t,merged(q),LMAT);}
+  if(!t.glow){const s=t.d.star,m=new THREE.SpriteMaterial({map:glowTex(),color:new THREE.Color('#'+((s&&s[4])||'dfe8ff')),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false});t.glow=new THREE.Sprite(m);const p=starAt(t);t.glow.position.set(p[0],p[1],p[2]+((s&&s[3])||8)*.35);t.glow.userData.noHide=1;t.glow.userData.skyKeep=1;scene.add(t.glow);}
+  const r=((t.d.star&&t.d.star[3])||8)*6.5*(1+.06*Math.sin(t_/620+t.id));t.glow.scale.set(r,r,1);}
+function awakeAll(){const now=performance.now();for(const [id,t] of T)awake(t,isLit(id)&&!!t.boxes&&!(playing&&playing.t===t),now);}
+const templeTop=()=>{const S=W.__SKYTEMPLE;if(S&&isFinite(S.cx)&&isFinite(S.top))return [S.cx,S.top+102.1,S.cz-6];return [527,gY(527,-720)+350+102.1,-726];};
+function curve(t){prepare(t);const E=templeTop(),a=starAt(t),dx=E[0]-a[0],dz=E[2]-a[2],d=hyp(dx,dz),ay=E[1]+Math.max(250,Math.min(900,d*.12));
+  return [a,[a[0]+dx*.15,ay,a[2]+dz*.15],[E[0]-dx*.08,ay,E[2]-dz*.08],E];}
+const at=(c,u)=>{const v=1-u,o=[0,0,0];for(let i=0;i<3;i++)o[i]=v*v*v*c[0][i]+3*v*v*u*c[1][i]+3*v*u*u*c[2][i]+u*u*u*c[3][i];return o;};
+const MAXB=32,SEG=128;let BM_=null,bsig='';
+function beamsMake(){if(BM_)return BM_;const pos=new Float32Array((SEG+1)*6),idx=[];for(let i=0;i<=SEG;i++){const u=i/SEG;pos.set([u,-1,0,u,1,0],i*6);if(i<SEG){const k=i*2;idx.push(k,k+1,k+3,k,k+3,k+2);}}
+  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);for(const n of ['p0','p1','p2','p3'])g.setAttribute(n,new THREE.InstancedBufferAttribute(new Float32Array(MAXB*3),3));g.instanceCount=0;
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false,uniforms:{t:{value:0}},
+    vertexShader:'attribute vec3 p0,p1,p2,p3;varying float vS,vU;void main(){float u=position.x,v=1.-u;vec3 p=v*v*v*p0+3.*v*v*u*p1+3.*v*u*u*p2+u*u*u*p3;vec3 d=3.*v*v*(p1-p0)+6.*v*u*(p2-p1)+3.*u*u*(p3-p2);'+
+      'vec4 mv=viewMatrix*vec4(p,1.);vec3 tv=(viewMatrix*vec4(d,0.)).xyz;vec3 s=cross(tv,mv.xyz);float l=length(s);s=l>1e-5?s/l:vec3(1.,0.,0.);float w=clamp(length(mv.xyz)*.0035,1.1,26.);mv.xyz+=s*position.y*w;vS=position.y;vU=u*length(p3-p0);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform float t;varying float vS,vU;void main(){float a=1.-abs(vS);float core=pow(a,5.),halo=a*a*.38;float run=.86+.14*sin(vU*.035-t*3.2);gl_FragColor=vec4((vec3(1.,.96,.86)*core+vec3(.55,.66,1.)*halo)*run,1.);}'});
+  BM_=new THREE.Mesh(g,m);BM_.frustumCulled=false;BM_.userData.noHide=1;BM_.userData.skyKeep=1;BM_.renderOrder=4;scene.add(BM_);return BM_;}
+function beams(){const list=SV.open.filter(id=>T.get(id)&&isLit(id));if(!list.length){if(BM_)BM_.visible=false;bsig='';return;}
+  const o=beamsMake();o.visible=true;o.material.uniforms.t.value=performance.now()/1000;const e=templeTop(),sig=list.join(',')+'|'+e[1];if(sig===bsig)return;bsig=sig;
+  const g=o.geometry;list.slice(0,MAXB).forEach((id,i)=>{const c=curve(T.get(id));['p0','p1','p2','p3'].forEach((n,k)=>g.attributes[n].array.set(c[k],i*3));});for(const n of ['p0','p1','p2','p3'])g.attributes[n].needsUpdate=true;g.instanceCount=Math.min(MAXB,list.length);}
+/* ---------------- beacons: every opened, shown tower that is NOT lit keeps a thin upright light where the ray left it ----------------
+   one instanced ribbon = one draw call; no fog, never culled; anything farther than the camera can draw is pulled in along the line of sight */
+let BC_=null,csig='';
+function beaconsMake(){if(BC_)return BC_;const N=8,pos=new Float32Array((N+1)*6),idx=[];for(let i=0;i<=N;i++){const u=i/N;pos.set([-1,u,0,1,u,0],i*6);if(i<N){const k=i*2;idx.push(k,k+1,k+3,k,k+3,k+2);}}
+  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);for(const n of ['at','tint'])g.setAttribute(n,new THREE.InstancedBufferAttribute(new Float32Array(MAXB*3),3));g.instanceCount=0;
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,uniforms:{t:{value:0},k:{value:1}},
+    vertexShader:'attribute vec3 at,tint;varying vec3 vC;varying float vS,vU;void main(){vec3 o=at-cameraPosition;float d=length(o.xz);float k=d>8500.?8500./d:1.;float H=clamp(d*.5,800.,6000.);vec3 r=(o+vec3(0.,position.y*H,0.))*k;float w=clamp(d*k*.012,2.4,100.);vec3 s=cross(vec3(0.,1.,0.),vec3(o.x,0.,o.z));float n=length(s);s=n>1e-4?s/n:vec3(1.,0.,0.);r+=s*position.x*w;vS=position.x;vU=position.y;vC=tint;gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+r,1.);}',
+    fragmentShader:'uniform float t,k;varying vec3 vC;varying float vS,vU;void main(){float a=1.-abs(vS);float body=smoothstep(.3,.52,a),core=smoothstep(.66,.84,a);float up=1.-smoothstep(.72,1.,vU);float run=.9+.1*sin(vU*90.-t*3.);float lo=min(vC.r,min(vC.g,vC.b))*.88;vec3 sat=clamp((vC-lo)/(1.-lo),0.,1.);vec3 c=mix(sat*.8,min(sat*1.15+.12,vec3(1.)),body);c=mix(c,vec3(1.),core);gl_FragColor=vec4(c,clamp(a*1.5+body,0.,1.)*up*run*k);}'});
+  BC_=new THREE.Mesh(g,m);BC_.frustumCulled=false;BC_.userData.noHide=1;BC_.userData.skyKeep=1;BC_.renderOrder=3;scene.add(BC_);return BC_;}
+function beacons(){const list=SV.open.filter(id=>T.get(id)&&isShown(id)&&!isLit(id)&&!(playing&&playing.t.id===id)).slice(0,MAXB);if(!list.length){if(BC_)BC_.visible=false;csig='';return;}
+  const o=beaconsMake();o.visible=true;o.material.uniforms.t.value=performance.now()/1000;const T_s=W.__SKYTEMPLE;/* from the temple they stay faint, so the island view is not washed out */o.material.uniforms.k.value=T_s&&(T_s.scene||(T_s.inTemple&&T_s.inTemple()))?.4:1;
+  const sig=list.join(',');if(sig===csig)return;csig=sig;const g=o.geometry,C=new THREE.Color();
+  list.forEach((id,i)=>{const t=T.get(id);prepare(t);const p=starAt(t),st=t.d.star;g.attributes.at.array.set([p[0],p[1]+((st&&st[3])||8)*.6,p[2]],i*3);C.set('#'+((st&&st[4])||'dfe8ff'));g.attributes.tint.array.set([C.r,C.g,C.b],i*3);});
+  g.attributes.at.needsUpdate=true;g.attributes.tint.needsUpdate=true;g.instanceCount=list.length;}
+/* where a walker should be led: the open ground at the door (the middle of the tower can never be reached) */
+const goal=t=>{prepare(t);return [t.doorW[0],t.doorW[2]+1.5];};
+function guide(t){try{const G=W.__GPS,R=W.__PLACES&&W.__PLACES.REG;if(!G||!G.start||!R)return false;const id='tw'+t.id;let r=R.get(id);if(!r){r={id,name:t.name,short:t.name,kind:'Map',cat:'maptmp',map:false};R.set(id,r);}
+  const g=goal(t);r.name=r.short=t.name;r.x=g[0];r.z=g[1];return !!G.start(r);}catch(e){er(e);return false;}}
+/* test hook only (nothing in the game lights a tower yet): dev pages, or the owner with the password typed */
+T_.light=(id,on)=>{if(W.__PUBLIC_HOST&&!owner())return false;if(!isShown(id))return false;SV.lit=SV.lit.filter(i=>i!==id);if(on!==false)SV.lit.push(id);save();beams();beacons();return true;};
+/* numbers for the checks: sample every tower's arc (lit or not, needs data/towers.json) against ground, the other towers and the blocks of the temple */
+T_.beamCheck=(n)=>{const N=n||3000,out=[],all=Array.from(T.values());all.forEach(prepare);for(const t of all){const c=curve(t),E=c[3];let ground=1e9,other=1e9,blocks=0,maxY=0;
+    for(let k=1;k<=N;k++){const p=at(c,k/N),end=hyp(p[0]-E[0],p[1]-E[1],p[2]-E[2]);maxY=Math.max(maxY,p[1]);
+      if(hyp(p[0]-t.x,p[2]-t.z)>8)ground=Math.min(ground,p[1]-Hm(p[0],p[2]));
+      for(const q of all)if(q!==t){const dh=hyp(p[0]-q.x,p[2]-q.z)-q.R,dv=p[1]-(q.base===undefined?gY(q.x,q.z):q.base)-q.h-9;other=Math.min(other,Math.max(dh,dv));}
+      if(end>3&&hyp(p[0]-E[0],p[2]-E[2])<330)for(const [ox,oy,oz] of [[0,0,0],[2,0,0],[-2,0,0],[0,0,2],[0,0,-2],[0,-2,0]])if(blockSolid(Math.floor(p[0]+ox),Math.floor(p[1]+oy),Math.floor(p[2]+oz))){blocks++;break;}}
+    const q=at(c,.995),slope=Math.atan2(q[1]-E[1],hyp(q[0]-E[0],q[2]-E[2]))*180/Math.PI;
+    out.push({id:t.id,ground:Math.round(ground),other:Math.round(other),blocks,landing:Math.round(slope),apex:Math.round(maxY),end:E.map(v=>Math.round(v*10)/10)});}
+  return out;};
+/* the same arcs against the temple's drawn meshes (ray along the last stretch) */
+T_.beamRay=()=>{const E=templeTop(),rc=new THREE.Raycaster(),out=[],objs=[];scene.updateMatrixWorld();const bb=new THREE.Sphere();
+  scene.traverseVisible(o=>{if(!o.isMesh||o===BM_||o.isInstancedMesh||o.userData.tower||o.material&&(o.material.transparent||o.material.blending===THREE.AdditiveBlending))return;const g=o.geometry;if(!g||!g.attributes.position||g.isInstancedBufferGeometry)return;if(!g.boundingSphere)g.computeBoundingSphere();bb.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);if(bb.radius<600&&hyp(bb.center.x-E[0],bb.center.z-E[2])<300&&bb.center.y>E[1]-260)objs.push(o);});
+  for(const t of T.values()){const c=curve(t),pts=[];for(let k=0;k<=400;k++){const p=at(c,.8+.2*k/400);pts.push(new THREE.Vector3(p[0],p[1],p[2]));}let hit=null;
+    for(let k=0;k<400&&!hit;k++){const a=pts[k],d=pts[k+1].clone().sub(a),L=d.length();if(hyp(a.x-E[0],a.y-E[1],a.z-E[2])<3)break;rc.set(a,d.normalize());rc.far=L;const h=rc.intersectObjects(objs,false)[0];if(h&&hyp(h.point.x-E[0],h.point.y-E[1],h.point.z-E[2])>3)hit=[Math.round(h.point.x),Math.round(h.point.y),Math.round(h.point.z)];}
+    out.push({id:t.id,hit});}
+  return {meshes:objs.length,out};};
+/* ---------------- every frame / now and then ---------------- */
+let slow=0,wasArmed=0;
+function tick(){const now=performance.now();
+  if(dome&&dome.visible){const a=(now-domeT)/1600;dome.material.opacity=a<1?.22*(1-a):0;if(a>=1)dome.visible=false;}
+  if(now-slow>250){slow=now;const armed=[];let door=false;
+    const cam=playing&&W.__CINE?W.__CINE.cam.position:null,px=cam?cam.x:P.x,pz=cam?cam.z:P.z;
+    for(const id of SV.open){const t=T.get(id);if(!t)continue;if(!isShown(id)&&!(playing&&playing.t===t))continue;const d=Math.min(hyp(px-t.x,pz-t.z),playing&&playing.t===t?0:1e9);
+      if(d<9500){farMesh(t);if(d<2500)clearing(t);}
+      if(d<800)nearMesh(t);else if(d>1100)drop(t,'near');
+      const inFull=!!t.near&&d<850;if(t.near)t.near.visible=inFull;if(t.far)t.far.visible=!inFull&&d<9500&&!(playing&&playing.t===t);
+      if(d<(t.rad||60)+60){solidSet(t);armed.push(t);if(t.doorW&&hyp(P.x-t.doorW[0],P.z-t.doorW[2]-1.5)<4&&Math.abs(P.y-t.doorW[1])<3&&!playing&&!P.driving)door=true;}else if(d>600)t.solid=null;}
+    ARMED=armed;TWSOLID=armed.length?solidAtT:null;prompt_(door);
+    if(FMAT&&scene.fog){const c=scene.fog.color,T0=W.__TOD,Dn=T0&&typeof T0.D==='number'?Math.max(0,Math.min(1,T0.D)):1;FMAT.color.setRGB((c.r+.45)*(1-Dn)+c.r*1.3*Dn,(c.g+.5)*(1-Dn)+c.g*1.35*Dn,(c.b+.65)*(1-Dn)+c.b*1.5*Dn);}}
+  awakeAll();
+  beams();
+  beacons();
+  if(ARMED.length)shield();else prev=null;
+  waiting();}
+/* called by the frame loop itself (patch 'frame'). NOT hung on __ONF: online/online.js replaces that without calling what was there */
+W.__TOWERS_F=()=>{try{if(who)tick();}catch(e){er(e);}};
+/* ---------------- the reveal: queued until it is safe, one at a time ---------------- */
+let playing=null,calm=0,hpWas=null,hurtAt=-1e9,gapAt=0;
+function danger(){try{if(typeof started==='undefined'||!started||D.hidden)return 'not playing';
+  const H=W.__HEALTH;if(H){if(H.dead)return 'dead';if(hpWas!==null&&H.hp<hpWas)hurtAt=performance.now();hpWas=H.hp;if(performance.now()-hurtAt<8000)return 'hurt';}
+  const i=D.getElementById('intro');if((i&&!i.hidden)||opening_()||(W.__THRESH&&W.__THRESH.on))return 'intro';
+  if(D.getElementById('carryUI'))return 'a message is up';
+  if(W.__ITEMGET_ON||W.__BOSS_ON||(W.__CINE&&W.__CINE.f)||D.body.classList.contains('film')||D.body.classList.contains('cineOn')||(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder')))return 'busy';
+  if(W.__RACE||(W.__RACES&&W.__RACES.mode)||(W.__PLAYNET&&W.__PLAYNET.busy())||W.__BACKROOMS_IN||W.__LASER_IN||TCSOLID!==null||(W.__SKYRIDE&&W.__SKYRIDE.on))return 'game';
+  if(P.driving)return 'driving';if(P.fly||P.glide||W.__SLINGFLY||!P.onGround)return 'in the air';
+  if(P.y>Hm(P.x,P.z)+40)return 'high up';return '';}catch(e){er(e);return 'error';}}
+/* owner's rule (4 Dec): chris and martin get no arrival (scene, beacon, map star, GPS) before they have heard the North Star's speech about its brothers
+   and sisters; it then plays once they are back down. The owner and the local owner test are exempt. */
+const heardSib=()=>{try{return !!(W.__SKYTEMPLE&&W.__SKYTEMPLE.heard('siblings'));}catch(_){return false;}};
+const gated=()=>!TESTGM&&who!=='marius'&&!heardSib();
+/* one written line from Lykta, once, no voice: where to go */
+function nudge(){let b=D.getElementById('towerNudge');if(!b){b=D.createElement('div');b.id='towerNudge';b.setAttribute('role','status');b.style.cssText='position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:30;box-sizing:border-box;width:min(640px,86vw);background:rgba(16,14,36,.92);border:3px solid #000;box-shadow:inset 0 0 0 2px #d8a83a;padding:10px 16px;color:#fff;font:14px/1.7 Silkscreen,monospace;text-align:center;pointer-events:none';
+    D.body.appendChild(b);try{W.__HUDLAYOUT&&W.__HUDLAYOUT.register&&W.__HUDLAYOUT.register(b,{priority:60,anchor:'bottom'});}catch(_){}}
+  b.innerHTML='<div style="color:#ffd23f;font-size:11px;letter-spacing:.25em">LYKTA</div><div>The North Star wants you at the temple. Go up and hear her out.</div>';b.hidden=false;setTimeout(()=>{b.hidden=true;},9000);T_.nudged=(T_.nudged|0)+1;}
+function waiting(){const now=performance.now();if(playing)return;
+  const id=SV.open.find(i=>!SV.seen.includes(i));if(id===undefined||!T.get(id)){calm=0;return;}
+  let why=danger();if(!why&&gated())why='waiting for the temple';T_.why=why;
+  if(why==='waiting for the temple'&&!SV.told&&(W.__DAY|0)>=4&&!(W.__STAR&&W.__STAR.speaking&&W.__STAR.speaking())&&!D.getElementById('lySub')){if(!calm)calm=now;if(now-calm>5000){SV.told=true;save();nudge();calm=0;}return;}
+  if(why||now<gapAt){calm=0;return;}if(!calm)calm=now;if(now-calm<2000)return;calm=0;reveal(T.get(id));}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+/* the same filming for every tower; only the side it is seen from and the heights follow the ground */
+function aim(t){const dist=t.h*1.5+45;let best=null;
+  for(let i=0;i<16;i++){const a=(i%2?1:-1)*Math.ceil(i/2)*Math.PI/8;/* 0 = the door side (south) first */
+    const x=t.x+Math.sin(a)*dist,z=t.z+Math.cos(a)*dist,y=Math.max(t.base+t.h*.45,gY(x,z)+24);let bad=0;
+    for(const ty of [t.base+6,t.base+t.h*.6])for(let k=1;k<20;k++){const f=k/20,over=Hm(x+(t.x-x)*f,z+(t.z-z)*f)+10*(1-f)-(y+(ty-y)*f);if(over>0&&f<.85)bad+=over;}
+    const score=bad+Math.abs(a)*3+Math.max(0,y-t.base-t.h)*.5;if(!best||score<best.s)best={s:score,a,dist};}
+  return best;}
+let beam=null;
+function beamMake(){if(beam)return beam;const g=new THREE.Group();g.userData.noHide=1;
+  const one=(r0,r1,col,op)=>{const m=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false});const q=new THREE.CylinderGeometry(r1,r0,1,24,1,true);q.translate(0,-.5,0);const o=new THREE.Mesh(q,m);o.frustumCulled=false;o.userData.noHide=1;o.userData.op=op;g.add(o);return o;};
+  one(14,5,0x6a7cff,.16);one(7,2.5,0xffe7a8,.28);one(2.2,1,0xffffff,.65);scene.add(g);return beam=g;}
+function reveal(t){const C=W.__CINE;if(!C||C.f)return false;prepare(t);
+  const keep=[P.x,P.y,P.z,P.yaw,P.pitch],A=aim(t),view=[t.x+Math.sin(A.a)*A.dist,t.z+Math.cos(A.a)*A.dist];
+  const ov=D.createElement('div');ov.id='towerScene';ov.setAttribute('data-hud','off');ov.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;font-family:Silkscreen,monospace';
+  ov.innerHTML='<div class="fl" style="position:absolute;inset:0;background:#05040c;opacity:1"></div><div style="position:absolute;left:0;right:0;top:0;height:7%;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:7%;background:#000"></div><div class="ln" style="position:absolute;left:50%;bottom:11%;transform:translateX(-50%);width:min(86vw,720px);text-align:center;color:#ffe9a0;font-size:clamp(16px,2.4vw,26px);line-height:1.5;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #6a5cff,0 2px 3px #000"></div><div class="sk" style="position:absolute;right:16px;top:8%;color:#c8c8e0;font-size:10px;text-align:right">HOLD → FASTER · HOLD Esc (○) TO SKIP<div style="height:4px;margin-top:5px;background:#333050"><div style="height:4px;width:0;background:#ffd23f"></div></div></div>';
+  D.body.appendChild(ov);D.body.classList.add('cineOn','film');
+  const fl=ov.querySelector('.fl'),ln=ov.querySelector('.ln'),bar=ov.querySelector('.sk div div');
+  const S=playing={t,time:0,last:performance.now(),born:performance.now(),ready:false,fast:false,tap:0,esc:0,shown:false,text:''};T_.playing=t.id;
+  try{D.exitPointerLock&&D.activeElement&&D.activeElement.blur();}catch(_){}try{for(const k in keys)keys[k]=false;}catch(_){}
+  const H=W.__HEALTH;let hurt0=null;if(H&&H.hurt){hurt0=H.hurt;const g=function(){if(playing)return;return hurt0.apply(this,arguments);};Object.assign(g,hurt0);H.hurt=g;}
+  const jumpKey=e=>e.key===' ';
+  const kd=e=>{if(e.key==='Escape'){if(!e.repeat)S.esc=performance.now();}else if(e.key==='ArrowRight')S.fast=true;
+      else if(jumpKey(e)&&!e.repeat){const n=performance.now();if(n-S.tap<320)S.time+=4;S.tap=n;}
+      if(e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopImmediatePropagation();};
+  const ku=e=>{if(e.key==='ArrowRight')S.fast=false;if(e.key==='Escape')S.esc=0;};
+  addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
+  const back=()=>{P.x=keep[0];P.y=keep[1];P.z=keep[2];P.yaw=keep[3];P.pitch=keep[4];P.vx=P.vy=P.vz=0;};
+  const hide=()=>{if(playing===S)back();};addEventListener('pagehide',hide,true);
+  const end=skipped=>{if(playing!==S)return;removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('pagehide',hide,true);
+    C.f=null;C.fogFar=C.fogNear=undefined;ov.remove();D.body.classList.remove('cineOn','film');if(beam)beam.visible=false;if(t.near)t.near.geometry.setDrawRange(0,Infinity);
+    back();try{streamChunks(P.x,P.z,900);}catch(e){er(e);}if(H&&hurt0)H.hurt=hurt0;
+    /* the scene took the player away and put him back: if that is on the sky lift's light (the roof, right after riding down) it must not whisk him up again until he has stepped off it */
+    try{const R=W.__SKYRIDE;if(R){R.armedUp=false;R.armedDown=false;R.dwell=0;}}catch(_){}playing=null;T_.playing=0;T_.shown++;T_.lastEnd={id:t.id,skipped,from:keep.slice(0,3)};
+    if(!SV.seen.includes(t.id))SV.seen.push(t.id);save();gapAt=performance.now()+4000;slow=0;try{toast('✦ '+t.name+' is on your map.');}catch(_){}
+    guide(t);};
+  S.end=end;
+  C.fogFar=Math.max(1400,A.dist*5);C.fogNear=Math.max(500,A.dist*1.8);
+  const look=V(0,0,0),pos=V(0,0,0);
+  C.f=function(C2){try{const now=performance.now(),dt=Math.min(.1,(now-S.last)/1000);S.last=now;
+    /* the player waits unseen where the camera will be, so the ground there is built before anything is shown */
+    P.x=view[0];P.z=view[1];P.y=gY(view[0],view[1])+1;P.vx=P.vy=P.vz=0;if(C2.martin)C2.martin.visible=false;
+    let pad=false,padB=false;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g){padB=padB||!!(g.buttons[1]&&g.buttons[1].pressed);pad=pad||!!(g.buttons[15]&&g.buttons[15].pressed);}}catch(_){}
+    if(padB&&!S.esc)S.esc=now;if(!padB&&S.padB)S.esc=0;S.padB=padB;
+    const q=S.esc?Math.min(1,(now-S.esc)/1500):0;bar.style.width=q*100+'%';if(q>=1){end(true);return;}
+    if(!S.ready){streamChunks(P.x,P.z,60);if((builtR>=Math.min(2,RAD)&&now-S.born>900)||now-S.born>12000){nearMesh(t);clearing(t);S.ready=true;S.last=now;try{W.__SKYAUDIO&&W.__SKYAUDIO.choirChord(196,9,.22);}catch(_){}}}
+    else S.time+=dt*(S.fast||pad?4:1);
+    const s=S.time,a=A.a,D_=A.dist,B=t.base,Hh=t.h,E=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);};
+    let an,r,y,ly;
+    if(s<5){const k=E(s/5);an=a-.28+.1*k;r=D_*1.25;y=B+Hh*.45;ly=B+Hh*(2.2-1.8*k);}
+    else if(s<12){const k=E((s-5)/7);an=a-.18+.42*k;r=D_*(1.25-.25*k);y=B+Hh*(.45+.2*k);ly=B+Hh*(.4+.1*k);}
+    else{const k=E((s-12)/4.5);an=a+.24+.35*k;r=D_*(1-.3*k);y=B+Hh*(.65+.35*k);ly=B+Hh*(.5+.35*k);}
+    const x=t.x+Math.sin(an)*r,z=t.z+Math.cos(an)*r;pos.set(x,Math.max(y,gY(x,z)+22),z);look.set(t.x,ly,t.z);C2.cam.position.copy(pos);C2.cam.lookAt(look);
+    const bm=beamMake();bm.visible=S.ready&&s>.6;bm.position.set(t.x,B+700,t.z);const down=E((s-.8)/3.4),fade=1-E((s-12)/2.6),wd=.4+.6*E((s-3.8)/1.4)+.04*Math.sin(s*9);
+    for(const o of bm.children){o.scale.set(wd*(t.rad/26),Math.max(1,702*down),wd*(t.rad/26));o.material.opacity=o.userData.op*fade;}
+    if(t.near){const total=t.boxes.length,n=Math.floor(total*E((s-5)/6.2));t.near.visible=true;t.near.geometry.setDrawRange(0,n*36);S.built=n/total;}
+    if(s>12.6&&!S.shield){S.shield=1;ripple(t);try{W.__SKYAUDIO&&W.__SKYAUDIO.chime([523,784,1047,1568,2093],130,.07);}catch(_){}}
+    const text=s>2&&s<8?'A star has reached you.':s>11&&s<16?t.name:'';if(text!==S.text){S.text=text;if(text)ln.textContent=text;ln.style.opacity=text?'1':'0';}
+    fl.style.opacity=String(!S.ready?1:Math.max(0,1-s/1,1-(16.5-s)/.7));
+    if(s>=16.5)end(false);}catch(e){er(e);end(true);}};
+  return true;}
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('startowers','scene',()=>!!playing);}catch(_){}
+/* ---------------- the map (only towers you have seen arrive; no totals) ---------------- */
+T_.marks=()=>{const o=[];for(const id of SV.open){const t=T.get(id);if(t&&isShown(id)){const g=goal(t);o.push({x:g[0],z:g[1],id:'tw'+id,name:t.name});}}return o;};
+/* ---------------- the owner's buttons (called by the owner panel; refuses anybody else) ---------------- */
+const owner=()=>{try{if(TESTGM)return me()==='marius';const s=W.__GODMODE&&W.__GODMODE.state();return me()==='marius'&&!!(s&&s.pw&&!s.on);}catch(_){return false;}};
+let LIST=null,armed=0,armT=0;
+T_.panel=(host,ui)=>{try{if(me()!=='marius'||!login())return;const box=D.createElement('div');box.id='godTowers';box.className='r';
+  const draw=()=>{box.textContent='';box.appendChild(D.createElement('b')).textContent='Star towers';
+    if(!owner()){box.appendChild(D.createElement('span')).textContent='Leave god mode to open towers.';return;}
+    if(!LIST){box.appendChild(D.createElement('span')).textContent='loading…';return;}
+    /* owner's wish: the eight with a planned day first, in date order, then the spares. Display order only; ids, saves and spots are untouched */
+    const ORDER=["Seven Sisters", "Wolf's Jaw", "Favdna's Bow", "Thjazi's Eyes", "Lokabrenna", "Woman's Wagon", "Aurvandil's Toe", "The Fishermen", "Fiddler's Star", "Frigg's Distaff", "Odin's Wagon", "Great Elk", "Winter Road", "The Smith", "Morning Star"],rank=t=>{const i=ORDER.indexOf(t.name);return i<0?99:i;};
+    const DAYS={"Seven Sisters": "4 Dec", "Wolf's Jaw": "6 Dec", "Favdna's Bow": "7 Dec", "Thjazi's Eyes": "9 Dec", "Lokabrenna": "11 Dec", "Woman's Wagon": "13 Dec", "Aurvandil's Toe": "15 Dec", "The Fishermen": "16 Dec"};
+    const hd=box.appendChild(D.createElement('div'));hd.id='godTowerHead';hd.style.cssText='flex-basis:100%;opacity:.75';hd.textContent='BEST FIRST';
+    for(const t of LIST.slice().sort((a,b)=>rank(a)-rank(b))){const o=isOpen(t.id),b=ui.B(o?t.id+'. '+t.name+' ✓':armed===t.id?'Open '+t.name+' for everybody? Click again':t.id+'. '+t.name,()=>click(t.id),o);b.dataset.tower=t.id;b.disabled=o;
+      /* a note for the owner only: the day he plans to release it. Nothing locks or opens by itself */
+      const w=box.appendChild(D.createElement('span'));w.style.cssText='display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto';w.appendChild(b);
+      const dn=w.appendChild(D.createElement('small'));dn.className='godTowerDay';dn.dataset.day=t.id;dn.textContent=DAYS[t.name]||'spare';dn.style.cssText='opacity:'+(DAYS[t.name]?'1;color:#ffd23f':'.55');}
+    const n=box.appendChild(D.createElement('div'));n.id='godTowerNote';n.style.cssText='flex-basis:100%;color:#ffd23f';
+    n.textContent=TESTGM?'Test copy on this Mac: nothing is saved or sent to anyone. Reload to start over.':T_.store==='stored'?'Saved on the server: friends who are away get it at their next login.':T_.store?'Online friends only. Offline friends: '+T_.store+' (fallback: data/towers_open.json + publish).':'';};
+  const click=id=>{if(!owner())return;if(armed!==id||performance.now()-armT>8000){armed=id;armT=performance.now();draw();return;}if(performance.now()-armT<350)return;armed=0;
+    add([id],'owner');tellNow();gift.push().then(draw,draw);ui.show(false);};
+  host.appendChild(box);draw();
+  if(!LIST)fetch('data/towers.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{LIST=j.towers.map(t=>({id:t.id,name:t.name}));draw();}).catch(er);}catch(e){er(e);}};
+T_.state=()=>({beacons:BC_&&BC_.visible?BC_.geometry.instanceCount:0,who,open:SV.open.slice(),seen:SV.seen.slice(),lit:SV.lit.slice(),beams:BM_&&BM_.visible?BM_.geometry.instanceCount:0,loaded:!!DATA,why:T_.why,playing:T_.playing,shown:T_.shown,last:T_.last,store:T_.store,gift:!!gift.url,armed:ARMED.map(t=>t.id),meshes:Array.from(T.values()).filter(t=>t.near||t.far).map(t=>({id:t.id,near:!!(t.near&&t.near.visible),far:!!(t.far&&t.far.visible)})),scene:playing?{t:+playing.time.toFixed(2),ready:playing.ready,built:playing.built||0}:null,err:T_.err});
+T_.info=id=>{const t=T.get(id);if(!t)return null;prepare(t);return {x:t.x,z:t.z,base:t.base,h:t.h,R:t.R,rad:t.rad,boxes:t.boxes.length,tris:t.near?t.near.geometry.index.count/3:0,farTris:t.far?t.far.geometry.index.count/3:0,door:t.doorW,trees:t.trees,cells:t.solid?t.solid.size:0};};
+T_.ground=(x,z)=>({y:gY(x,z),t:typeAt(x,z),b:!!buildingAt(x,z)});
+T_.pull=()=>gift.pull();
+/* local testing only (this Mac, never the published site): ?towertest=7 replays that tower's arrival, ?towerspeech=1 takes you to the temple and plays the speech */
+if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)){
+  T_.demo=id=>{if(!login())return false;SV.open=SV.open.filter(i=>i!==id).concat(id);SV.seen=SV.seen.filter(i=>i!==id);save();need();return true;};
+  const q=new URLSearchParams(location.search),tt=parseInt(q.get('towertest'),10),go=()=>typeof started!=='undefined'&&started&&!opening_();
+  if(tt>0){const iv=setInterval(()=>{if(go()&&T_.demo(tt))clearInterval(iv);},500);}
+  if(TESTGM){/* nothing may move or finish off the tester: no Eye, no damage, map clicks set GPS instead of teleporting */
+    let hk=false,moved=false;const g=setInterval(()=>{if(typeof started==='undefined'||!started)return;W.__eyeOff=true;
+      if(!moved){moved=true;/* the plain test start is inside the big town hall tree (white screen): step out onto the square, once */if(Math.hypot(P.x-12,P.z-19.6)<15){P.x=-68;P.z=19.7;P.y=gY(P.x,P.z)+1;P.vx=P.vy=P.vz=0;P.yaw=-1.57;P.pitch=.12;}}if(W.__DEVTP&&W.__DEVTP.override)W.__DEVTP.override(false);
+      const H=W.__HEALTH;if(H&&H.hurt&&!hk&&!playing){hk=true;const h0=H.hurt,h=function(){};Object.assign(h,h0);H.hurt=h;}if(hk){clearInterval(g);}},400);}
+  if(tt>0||q.has('towerspeech')){const ey=setInterval(()=>{if(typeof started!=='undefined'&&started){W.__eyeOff=true;clearInterval(ey);}},300);}/* no Eye in a test link (on this Mac it is awake on every day) */
+  if(q.has('towerspeech')){let step=0,at=0;const iv=setInterval(()=>{try{const S=W.__SKYTEMPLE;if(!go()||!S||!S.siblings)return;
+      if(!step){W.__DAY=Math.max(W.__DAY|0,4);S.S.placed=1;/* only the key that is really placed; assigned, so an earlier test that wrote 3 is put right */S.RV.seen=1;S.hear('temple_done');step=1;return;}
+      if(step===1){if(!S.on||!S.spec)return;P.x=S.cx;P.z=S.cz+8;P.y=S.top+19;P.vx=P.vy=P.vz=0;step=2;at=performance.now();return;}
+      if(S.scene==='story_sib'){clearInterval(iv);return;}if(performance.now()-at>6000){at=performance.now();S.siblings();}}catch(e){er(e);clearInterval(iv);}},500);}
+}
+})();}catch(e){console.warn('startowers',e);window.__TOWERS_ERR=String(e&&e.stack||e);}
+/* /startowers */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
    Open: the crown button, Option/Alt+G, or controller Options menu -> Owner. Quick note: Option+N. Switches are not saved: a reload clears them. */
-try{(()=>{const W=window,L=W.__LOGIN;if(!L||!L.gated||!W.__LOGIN_READY)return;
+try{(()=>{const W=window,L=W.__LOGIN;if(!L||(!L.gated&&!W.__TOWERGM)||!W.__LOGIN_READY)return;
 W.__LOGIN_READY.then(who=>{try{if(who!=='marius'||W.__PLAYER!=='marius')return;
 const D=document,NKEY='kv-owner-notes',WX=['clear','light','steady','heavy','fog','frost','aurora'];
-let ok=!!(L.ownerTyped&&L.ownerTyped()),fly=false,god=false,tp=false,spd=1,clock=null,mode='main',msg='';
+let ok=!!W.__TOWERGM||!!(L.ownerTyped&&L.ownerTyped()),fly=false,god=false,tp=false,spd=1,clock=null,mode='main',msg='';
 const me=()=>W.__PLAYER==='marius';
 let inGod=false;/*godsandbox: password = typed(); every power = can() = typed AND inside god mode*/
 const typed=()=>ok&&me(),can=()=>inGod&&typed();
@@ -81840,6 +82160,7 @@ function render(){box.textContent='';const c=el('div',{className:'gp'});box.appe
   const save=()=>{note(nt.value);nt.value='';if(mode==='note')show(false);};nt.onkeydown=e=>{if(e.key==='Enter')save();};
   c.appendChild(row('Note',[nt,B('Save',save)]));
   if(mode==='note'){c.appendChild(el('div',{id:'godMsg'}));setTimeout(()=>nt.focus(),30);return;}
+  if(W.__TOWERS&&W.__TOWERS.panel)W.__TOWERS.panel(c,{B,show});/*startowers-panel*/
   if(!inGod){/*godsandbox*/c.appendChild(row('God mode',[B('Enter god mode',()=>{enterGod();render();})]));
     c.appendChild(el('div',{className:'r',textContent:'Your progress is put aside first and comes back exactly when you leave. In god mode nothing is saved or sent (except your notes) and friends do not see you.'}));
     c.appendChild(notesRow());c.appendChild(el('div',{id:'godMsg',textContent:msg}));return;}
@@ -82192,6 +82513,7 @@ D('ygiv','q','QUEST GIVERS (talk to them)','#ffd23f','!',1,{lz:.5,col:'#ffd23f',
 D('ypeople','q','TRAIL PEOPLE (talk, ask, trade)','#ffb07a','T',0,{lz:.5,collect:()=>{const T=W.__TL;const o=[];if(!T||!T.people)return o;for(const p of T.people){const x=fin(p.hx)?p.hx:p.x,z=fin(p.hz)?p.hz:p.z;if(fin(x)&&fin(z))o.push({x,z,id:p.id,name:cap(p.name||p.id)+' · hiker on the trail'});}return o;}});
 D('yhat','q','SNOWMEN WITHOUT HATS','#9fd8ff','H',0,{lz:.9,collect:()=>{const S=W.__SNOWHATS;const o=[];if(!S)return o;for(const s of (S.list||[]))if(fin(s.x)&&fin(s.z))o.push({x:s.x,z:s.z,id:s.id,name:'Hatless snowman · '+(s.area||s.id)});try{for(const m of (S.marks?S.marks():[]))if(m.kind==='!')o.push({x:m.x,z:m.z,id:m.id,name:m.name});}catch(_){}return o;}});
 D('yjobs','q','JOBS BOARD & MISSIONS','#7fe08a','$',1,{lz:0,collect:()=>{const S=W.__MISSIONS;const o=[];if(!S||!S.marks)return o;for(const m of S.marks())if(fin(m.x))o.push({x:m.x,z:m.z,id:m.id,name:m.name});return o;}});
+/*startowers-map*/D('ytow','s','FALLEN STARS','#cfe0ff','★',1,{lz:0,nocnt:1,collect:()=>{const S=W.__TOWERS;return S&&S.marks?S.marks():[];}});
 /* COLLECTIBLES: unfound things as "?" next to the found ones the old layers draw */
 /*randev_02*/D('yrand','k','PEDLAR CAMP & SUMMIT VISITORS','#ffb347','R',1,{lz:.35,collect:()=>{const R=W.__RANDEVB;return R&&R.marks?R.marks():[];}});
 D('yvarde','k','CAIRNS TO LIGHT (varder)','#ff9a4a','V',1,{lz:.35,collect:()=>{const C=W.__CAIRNS;const o=[];const L=A(C,'list');if(!L)return o;for(const c of L){if(!fin(c.x)||!fin(c.z))continue;const lit=!!c.lit,kn=lit||c.seen||c.rev;o.push({x:c.x,z:c.z,id:c.id,name:(kn?c.name:'Cairn ?')+(lit?' · lit':' · dark cairn'),unk:!kn&&!isDev(),sub:'yvarde',dn:c.name});}return o;}});
@@ -82363,7 +82685,7 @@ const pi0=bmPanelInit;bmPanelInit=function(el){try{BML.sort((a,b)=>(GI[grpOf(a[0
 const bc0=bmChips;bmChips=function(){bc0.apply(this,arguments);try{if(!BM.el)return;const C=BM.cnt||{};
   for(const b of BM.el.querySelectorAll('.bmP .chip[data-l]')){const id=b.dataset.l,sm=b.querySelector('small');let n=MA.cnt[id];if(n===undefined){const v=C[id];n=(v===undefined||v==='')?undefined:v;}
     if(sm){let t=n===undefined?'':String(n);if(id==='c'&&BM.cntT!==undefined)t=BM.cntO+'/'+BM.cntT;if(sm.textContent!==t)sm.textContent=t;}
-    const nm=(BML.find(x=>x[0]===id)||[])[1]||'';if(n!==undefined){const tt=nm+' · '+n;if(b.title!==tt&&id!=='c')b.title=tt;}}
+    const nm=(BML.find(x=>x[0]===id)||[])[1]||'';if(MA.byKey[id]&&MA.byKey[id].nocnt){if(sm&&sm.textContent)sm.textContent='';b.title=nm;const st_=n?'':'none';if(b.style.display!==st_)b.style.display=st_;continue;}/*startowers-nocount*/if(n!==undefined){const tt=nm+' · '+n;if(b.title!==tt&&id!=='c')b.title=tt;}}
   for(const h of BM.el.querySelectorAll('.bmP .mg')){const ids=[...h.nextElementSibling.querySelectorAll('.chip[data-l]')].map(c=>c.dataset.l);const n=ids.filter(i=>keyOn(i)).length;const t=n+'/'+ids.length;let s=h.querySelector('em');if(!s){s=document.createElement('em');s.style.cssText='font-style:normal;opacity:.7;font-size:9px';h.insertBefore(s,h.querySelector('button'));}if(s.textContent!==t)s.textContent=t;}}catch(e){note(e);}};
 /* ---------- clicks: the minimap hits every visible marker (dev teleport / GPS) ---------- */
 try{const MG=W.__MAPGPS;if(MG&&MG.miniClick){const mc0=MG.miniClick;
@@ -86104,7 +86426,7 @@ const LAYER={f:'town',s:'town',u:'town',b:'town',g:'town',e:'town',ms:'s',w:'s',
 /* registry ids that are plain town things */
 const TOWNID=/^(biz:|poi:|bridge:|bus:|stall:|home:|own:|ix:|ws:|posten:office$|hudday:|near:(bus|gas)$|(market|rink|workshop|bowling|church|hospital|police|fire|treelot|bandstand|bronzestatue|stjerne|mycar|snowarena|lasertag|derpmax|cinema|icerace|streetrace|more:airsoft)$)/;
 const TOWNKIND=/^(Place|Bridge|Home|Lit footbridge|Town hall|Bowling|Bowlinghallen|Choir|Church|Kirke|Christmas|Carolers|Julesangere|Bandstand|Trash bin|Bank|Kiosk|Bakery|Bakeri|Pharmacy|Apotek|Grocery|Dagligvare|Hairdresser|Fris|Electronics|Elektronikk|Fast food|Takeaway|Outdoor shop|Friluft|Restaurant|.*restaurant|Swap|Bytte|Second-hand|Bruktbutikk|Garden|Hagesenter|Bar\b|Wine|Vinmono|Clothes|Klesbutikk|Hotel|Kindergarten|School|Car repair|Market|Care home|Library|Museum|Community|Culture|Cinema|Gas station|Petrol|Garage|Dentist|Caf|Hospital|Police|Fire station|Post|Workshop|Bus stop|Today|Todays)/i;
-function catOf(m){const L=m.layer,s=m.sub||'',id=String(m.id);
+function catOf(m){const L=m.layer,s=m.sub||'',id=String(m.id);if(s==='ytow')return 'town';/*startowers-mapq*/
   if(id==='lpen')return 's';
   if(L==='ma'){if(s==='yfun'||s==='yother'||s==='yservice')return m.regId&&TOWNID.test(m.regId)?'town':'m';if(m.regId&&/^ws:shop$/.test(m.regId))return 'town';return SUB[s]||'m';}
   if(L==='mx')return id.startsWith('br_')?'town':id==='ex_airsoft'?'g':'m';
@@ -86162,7 +86484,7 @@ function transform(o){
   /* names the search box may use: from everything found, whatever the layer switches say */
   if(performance.now()-knAt>3000){knAt=performance.now();KN=new Set();for(const m of full){const c=catOf(m);if(c!=='town'&&found(m,c))KN.add(low(m.name));}}
   /* things the town-discovery filter hid completely still show as "?" in the other categories */
-  const extra=full.filter(m=>!inO.has(m)&&m.layer==='ma'&&catOf(m)!=='town'&&bmL(m.sub));
+  const extra=full.filter(m=>!inO.has(m)&&m.layer==='ma'&&(catOf(m)!=='town'||m.sub==='ytow')&&bmL(m.sub));/*startowers-mapq2*/
   const list=o.concat(extra);
   for(const m of list){if(m.layer==='l')continue;take(m);spots.push(m);}
   /* place-name landmarks last: skipped where another marker already stands */
