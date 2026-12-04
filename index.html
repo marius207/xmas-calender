@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 16:53';
+const VRAW='04 Dec 2026 17:23';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -4932,8 +4932,8 @@ const P={fly:false,x:SX,y:0,z:SZ,vx:0,vy:0,vz:0,onGround:false,yaw:SPAWN.yaw??Ma
 let thirdPerson=false;const input={x:0,z:0};const keys={};const AUTOJUMP=true;
 // voxel queries
 function waterCol(ix,iz){const ch=chunks.get(Math.floor(ix/CS)+','+Math.floor(iz/CS));if(ch){const k=(iz-ch.z0+1)*ch.N+ix-ch.x0+1;return ch.T[k]===3&&!ch.BB[k];}return typeAt(ix+.5,iz+.5)===3&&!buildingAt(ix+.5,iz+.5);}
-const XSOLID=new Set();window.__XSOLID=XSOLID;const SKYTEMPLE_LIVE=true;/*THE SWITCH (on since 3 Dec): false = nothing of the sky temple loads*/window.__SKYON=SKYTEMPLE_LIVE||/[?&]skytemple=1\b/.test(location.search);let SKYT=null;/*skytemple: voxel test of the temple island*/let SKYS=null;/*skyplatform: voxel test of the floating islands*/let STRS=null;/*structures: collision of the pinned stone structures*//*cordonsolid: extra solid voxels from event props*/let TWSOLID=null;/*startowers-hook*/let STSOLID=null,STWL_=null,STDIG=null;/*woodstatues: collision / water-wall lift / dig hooks, set by the woodstatues block only while a statue is near*/let TCSOLID=null;/* trollcave: set only while the player is inside a troll cave */let RIVICE=null;/* riverice: (ix,iy,iz)->1 solid / -1 air / 0 default wall, set by the riverice block */
-function blockSolid(ix,iy,iz){if(TCSOLID!==null)return TCSOLID(ix,iy,iz);if(TWSOLID!==null&&TWSOLID(ix,iy,iz))return true;/*startowers*/if(SKYT!==null&&SKYT(ix,iy,iz))return true;/*skytemple*/if(SKYS!==null&&SKYS(ix,iy,iz))return true;/*skyplatform*/if(STRS!==null&&STRS(ix,iy,iz))return true;/*structures*/if(STSOLID!==null&&STSOLID(ix,iy,iz))return true;/*woodstatues*/if(XSOLID.size!==0&&XSOLID.has(ix+','+iy+','+iz))return true;/*cordonsolid*/const e=EDITS.size===0?undefined:EDITS.get(ix+','+iy+','+iz);if(e!==undefined)return e>0;
+const XSOLID=new Set();window.__XSOLID=XSOLID;const SKYTEMPLE_LIVE=true;/*THE SWITCH (on since 3 Dec): false = nothing of the sky temple loads*/window.__SKYON=SKYTEMPLE_LIVE||/[?&]skytemple=1\b/.test(location.search);let SKYT=null;/*skytemple: voxel test of the temple island*/let SKYS=null;/*skyplatform: voxel test of the floating islands*/let STRS=null;/*structures: collision of the pinned stone structures*//*cordonsolid: extra solid voxels from event props*/let TWSOLID=null;/*startowers-hook*/let XMSOLID=null;/*xmasclear-hook*/let STSOLID=null,STWL_=null,STDIG=null;/*woodstatues: collision / water-wall lift / dig hooks, set by the woodstatues block only while a statue is near*/let TCSOLID=null;/* trollcave: set only while the player is inside a troll cave */let RIVICE=null;/* riverice: (ix,iy,iz)->1 solid / -1 air / 0 default wall, set by the riverice block */
+function blockSolid(ix,iy,iz){if(TCSOLID!==null)return TCSOLID(ix,iy,iz);if(TWSOLID!==null&&TWSOLID(ix,iy,iz))return true;/*startowers*/if(XMSOLID!==null&&XMSOLID(ix,iy,iz))return true;/*xmasclear*/if(SKYT!==null&&SKYT(ix,iy,iz))return true;/*skytemple*/if(SKYS!==null&&SKYS(ix,iy,iz))return true;/*skyplatform*/if(STRS!==null&&STRS(ix,iy,iz))return true;/*structures*/if(STSOLID!==null&&STSOLID(ix,iy,iz))return true;/*woodstatues*/if(XSOLID.size!==0&&XSOLID.has(ix+','+iy+','+iz))return true;/*cordonsolid*/const e=EDITS.size===0?undefined:EDITS.get(ix+','+iy+','+iz);if(e!==undefined)return e>0;
   const ch=chunks.get(Math.floor(ix/CS)+','+Math.floor(iz/CS));
   if(ch){return vox(ch,ix-ch.x0+1,iz-ch.z0+1,iy)>0;}
   const b=buildingAt(ix+.5,iz+.5);let g,bh=0;if(b&&b.k==='roof'){g=b.base;if(iy>=g+b.ridgeH-1&&iy<g+b.ridgeH)return true;return iy<g;}if(b){g=b.base;bh=roofTop(b,ix+.5,iz+.5);}else{g=Math.round(Hm(ix+.5,iz+.5));if(typeAt(ix+.5,iz+.5)===3)g-=3;}
@@ -82173,6 +82173,131 @@ setInterval(()=>{try{if(typeof started==='undefined'||!started)return;sync();}ca
 TS.state=()=>({slots:TS.slots.slice(),stars:TS.stars,shaft:TS.shaft,rays:ray&&ray.visible?ray.geometry.instanceCount:0,tris:TS.tris,inTreasury:!!stars&&!!stars.parent,err:TS.err});
 })();}catch(e){console.warn('towerstar',e);}
 /* /towerstar */
+/* xmasclear */
+/* CHRISTMAS TREE CLEARINGS (4 Dec 2026, "go 200"): lit Christmas trees in small clearings out in the dark woods, each with three coin sacks (100 kr per tree, once ever per player).
+   - far: ONE THREE.Points for all of them (one draw call, no fog, no lights). near: the square tree's own geometry and materials, scaled down, shared by every tree.
+   - the sacks are the game's coin sack, opened through window.__MAPTHINGS like every other coin sack; only the nearby tree's sacks exist.
+   - map: layer 'yxmas', only trees you have been close to, never a count. Builder edits are never touched (only the generated forest trees are hidden).
+   - no per-frame work at all: one 0.3 s timer.
+   Positions are checked in the running game by build/xmas_snap.py and baked in here by apply_xmasclear_01.py.  Off: ?xmastrees=0.  Debug: window.__XMASTREES */
+try{(()=>{const W=window,QS=new URLSearchParams(location.search);if(W.__XMASTREES||QS.get('xmastrees')==='0')return;
+const POS=/*XMPOS*/[[-11977.5,-8557.5],[-11961.5,6958.5],[5354.5,-9093.5],[5474.5,6982.5],[-3313.5,-8063.5],[-8641.5,-805.5],[-4013.5,6974.5],[5494.5,-2841.5],[982.5,-5237.5],[818.5,4986.5],[-4089.5,-3113.5],[4910.5,2054.5],[-4637.5,2066.5],[-7682.5,-6237.5],[-11877.5,2386.5],[-11953.5,-4017.5],[-8093.5,4998.5],[694.5,-9093.5],[4206.5,-5953.5],[2258.5,-2265.5],[-2237.5,4120.5],[-6329.5,-9081.5],[-11937.5,-757.5],[-1074.5,-2885.5],[-7749.5,2042.5],[-2965.5,-389.5],[-7165.5,-3337.5],[1882.5,2286.5],[3638.5,4610.5],[-1849.5,-5649.5],[-5777.5,-501.5],[-1217.5,6938.5],[-9113.5,-8853.5],[-4949.5,-5869.5],[-10405.5,-6317.5],[-5477.5,4663.5],[4342.5,-493.5],[2530.5,6962.5],[-10553.5,4594.5],[2978.5,-8061.5],[-9753.5,-2993.5],[-6413.5,6978.5],[-601.5,2406.5],[-9561.5,6774.5],[-9917.5,1110.5],[-1125.5,-7781.5],[2217.5,42.5],[3150.5,-4153.5],[-2610.5,1678.5],[5474.5,3970.5],[1074.5,-7205.5],[-8877.5,-4725.5],[-9149.5,3310.5],[423.5,-1776.5],[618.5,6866.5],[5494.5,-7261.5],[-5133.5,-7675.5],[5486.5,-4665.5],[-2533.5,-3977.5],[-5685.5,-2269.5],[-6860.5,3590.5],[-3625.5,5202.5],[-5641.5,-4217.5],[-7313.5,350.5],[806.5,-3505.5],[-1269.5,-1165.5],[-881.5,5186.5],[2570.5,-6389.5],[-2717.5,-2121.5],[-7581.5,-7953.5],[3282.5,1338.5],[-11969.5,-5709.5],[-10261.5,-1405.5],[-4337.5,-1317.5],[-678.5,-4485.5],[-7173.5,-1549.5],[2118.5,3894.5],[-11985.5,-2381.5],[-3349.5,-6253.5],[-6154.5,1478.5],[-10477.5,-4697.5],[4050.5,6150.5],[3502.5,3022.5],[-11509.5,774.5],[-10405.5,-7929.5],[-4353.5,378.5],[-229.5,-6251.5],[-9053.5,-7141.5],[-3989.5,3478.5],[-3921.5,-4705.5],[-11957.5,5415.5],[674.5,3386.5],[2362.5,5442.5],[674.5,1362.5],[-11986.5,3894.5],[-4589.5,-9085.5],[-1513.5,306.5],[-2377.5,6034.5],[3966.5,-1905.5],[-5257.5,6094.5],[5390.5,5530.5],[-2233.5,-9037.5],[5366.5,526.5],[-10369.5,2542.5],[-11681.5,-7169.5],[-6421.5,-5597.5],[-8545.5,-2213.5],[5450.5,-1357.5],[-6753.5,5374.5],[3930.5,-9071.5],[-853.5,3810.5],[-8657.5,566.5],[-5657.5,2974.5],[-10765.5,6058.5],[-2265.5,-7049.5],[-6377.5,-7169.5],[-9477.5,5458.5],[3006.5,-1017.5],[1994.5,-9033.5],[-10557.5,-101.5],[4218.5,-7309.5],[2298.5,-5093.5],[4602.5,-3765.5],[-8417.5,-3489.5],[-9025.5,2062.5],[-1729.5,2910.5],[134.5,-7997.5],[5434.5,-5917.5],[-7761.5,6166.5],[2010.5,-3605.5],[-517.5,-9084.5],[3258.5,-2921.5],[-7929.5,-9097.5],[-10929.5,-3197.5],[-10681.5,-9077.5],[-8881.5,-5993.5],[-3725.5,1354.5],[1822.5,1126.5],[-317.5,6186.5],[4106.5,-4821.5],[-7993.5,3386.5],[4622.5,3194.5],[-3413.5,2478.5],[-4221.5,-6969.5],[1878.5,-1037.5],[-2869.5,-5089.5],[-7245.5,-4453.5],[4154.5,602.5],[-5493.5,570.5],[-6645.5,2474.5],[1630.5,6322.5],[1122.5,50.5],[-1261.5,-6625.5],[-10917.5,3574.5],[-2573.5,614.5],[4790.5,-8201.5],[-11013.5,1706.5],[1886.5,-7985.5],[3290.5,6.5],[-9129.5,4470.5],[4733.5,4698.5],[-9521.5,-29.5],[-5169.5,-3169.5],[1522.5,-6121.5],[-3377.5,-9097.5],[1174.5,-2513.5],[490.5,2370.5],[-1901.5,5118.5],[-9785.5,-5505.5],[-1489.5,-3861.5],[-49.5,-2965.5],[-829.5,1050.5],[-6841.5,-537.5],[-4969.5,3762.5],[-3025.5,6826.5],[62.5,4194.5],[-3717.5,-2201.5],[-253.5,-1093.5],[-2253.5,-1157.5],[-6685.5,-2397.5],[-11237.5,-1461.5],[-877.5,-5441.5],[-4293.5,5954.5],[-4645.5,-3989.5],[-2125.5,-2889.5],[-5501.5,-8577.5],[3278.5,-7049.5],[-5481.5,-6781.5],[-6205.5,-3301.5],[-9493.5,-2069.5],[3358.5,-5507.5],[2890.5,2286.5],[-493.5,-2121.5],[-3193.5,4354.5],[1354.5,-4289.5],[-3301.5,-1273.5],[-6673.5,-8201.5],[-9421.5,-3873.5],[3094.5,6030.5],[-11037.5,-5597.5]]/*XMPOS*/;
+const hyp=Math.hypot,fl=Math.floor;
+const X=W.__XMASTREES={err:null,n:POS.length,pos:POS,builds:0,cleared:0};
+const er=e=>{X.err=String(e&&e.stack||e);console.warn('xmasclear',e);};
+const T=POS.map((p,i)=>({i,x:p[0],z:p[1],y:Math.round(Hm(p[0],p[1])),g:null,pins:null,name:null}));
+const SC=.45,RAD=[2.15,2.15,2.15],ANG=[Math.PI/2,Math.PI*7/6,Math.PI*11/6],KR=[33,33,34],NEAR=260,DROP=330,FOUND=45;
+/* ---------------- the save, per player ---------------- */
+let who='',SV={got:{},seen:{}};
+const key=()=>'kv-xmastrees-'+who;
+const save=()=>{try{if(who)localStorage.setItem(key(),JSON.stringify(SV));}catch(_){}};
+function login(){const p=String(W.__PLAYER||'').toLowerCase();if(!p)return false;if(p!==who){who=p;let o=null;try{o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}
+    SV={got:(o&&o.got)||{},seen:(o&&o.seen)||{}};for(const t of T)unpin(t);}return true;}
+const gotBag=(t,j)=>!!((SV.got[t.i]|0)&(1<<j));
+/* ---------------- the clearings: only the generated forest trees are hidden ---------------- */
+function clearAll(){const dirty=[];for(const t of T){let n=0;for(let kx=fl((t.x-14)/64);kx<=fl((t.x+14)/64);kx++)for(let kz=fl((t.z-14)/64);kz<=fl((t.z+14)/64);kz++){const l=TIDX.get(kx+','+kz);if(!l)continue;
+      for(const i of l){const x=TXA[i],z=TZA[i],s=Math.max(.45,Math.min(2.4,THA[i]/9.5));if(hyp(x+.5-t.x,z+.5-t.z)>7+2.5*s)continue;const k=x+','+z;if(!ENT.noTree.has(k)){ENT.noTree.add(k);n++;}}}
+    if(n){X.cleared+=n;dirty.push(t);}}
+  try{if(TSFLUSH)TSFLUSH();}catch(_){}
+  for(const t of dirty)try{for(let x=t.x-20;x<=t.x+20;x+=CS/2)for(let z=t.z-20;z<=t.z+20;z+=CS/2)if(chunks.get(fl(x/CS)+','+fl(z/CS))){rebuildChunkAt(x,z);x=1e9;break;}}catch(e){er(e);}}
+/* ---------------- far: one draw call for all of them ---------------- */
+let pts=null,PU=null;
+function farBuild(){const g=new THREE.BufferGeometry(),p=new Float32Array(T.length*3),ph=new Float32Array(T.length);T.forEach((t,i)=>{p[i*3]=t.x;p[i*3+1]=t.y+7.5;p[i*3+2]=t.z;ph[i]=(i*0.618)%1;});
+  g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('ph',new THREE.BufferAttribute(ph,1));
+  PU={k:{value:1},px:{value:1}};
+  const m=new THREE.ShaderMaterial({uniforms:PU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
+    /* pulled a little toward the eye so far-away terrain does not swallow it in the depth buffer; never past the far plane */
+    vertexShader:'attribute float ph;uniform float px;varying float vA,vP;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float d=length(mv.xyz);mv.xyz*=min(d>300.?.985:1.,11000./max(d,1.));vA=smoothstep(110.,250.,d)*mix(1.,.8,smoothstep(2500.,9000.,d));vP=ph;gl_PointSize=clamp(15000./max(d,1.),15.,34.)*px;gl_Position=projectionMatrix*mv;}',
+    /* a tiny lit tree in the middle of a warm glow, so it reads as a Christmas tree and not as one more road lamp */
+    fragmentShader:'uniform float k;varying float vA,vP;void main(){vec2 q=gl_PointCoord-.5;q*=2.;float r=length(q);if(r>1.)discard;float halo=(1.-r)*(1.-r);vec3 c=vec3(1.,.66,.26)*halo*.95;'+
+      'float y=q.y+.08;float w=(y+.52)*.46;if(y>-.52&&y<.46&&abs(q.x)<w){float b=step(.62,fract(sin(dot(floor(q*7.+vP*9.),vec2(12.9,78.2)))*43758.5));c=mix(vec3(.16,.95,.34),vP<.5?vec3(1.,.38,.24):vec3(1.,.86,.4),b)*1.15;}'+
+      'float st=length(q-vec2(0.,-.62));c+=vec3(1.,.95,.7)*(1.-smoothstep(.07,.2,st))*1.6;gl_FragColor=vec4(c*vA*k,1.);}'});
+  pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.name='xmasfar';pts.userData.noHide=1;pts.userData.skyKeep=1;pts.userData.noTH=1;pts.renderOrder=3;scene.add(pts);}
+/* ---------------- near: the square tree's own parts, shared by all ---------------- */
+let PARTS=null;
+function parts(){if(PARTS)return PARTS;const ms=treeGroup.children.filter(o=>o.isMesh&&o.geometry&&o.geometry.attributes.position);
+  const bulb=ms.find(o=>o.geometry.type==='BufferGeometry'&&o.geometry.attributes.color&&o.material&&o.material.isMeshBasicMaterial);
+  const wood=ms.find(o=>o!==bulb&&o.geometry.attributes.position.count>400&&!(o.material&&o.material.isMeshBasicMaterial));
+  if(!wood||!bulb)return null;
+  const sh=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.55:1.35,a=i/10*Math.PI*2+Math.PI/2;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+  const star=new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:false});star.center();
+  /* the same voxel tree, with a little of its own colour given back so it reads in the black woods */
+  const wm=wood.material.clone(),base=wood.material.onBeforeCompile;wm.customProgramCacheKey=()=>'xmaswood';
+  wm.onBeforeCompile=function(s,rr){if(base)base.call(this,s,rr);s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb+=diffuseColor.rgb*.22;\n#include <fog_fragment>');};
+  const glow=new THREE.SpriteMaterial({map:radGlow,color:new THREE.Color(1.25,.95,.55),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.75,toneMapped:false});
+  PARTS={wood:wood.geometry,wm,bg:bulb.geometry,bm:bulb.material,star,sm:new THREE.MeshBasicMaterial({color:new THREE.Color(2.5,2.0,1.0),toneMapped:false}),glow};return PARTS;}
+function nearBuild(t){const A=parts();if(!A)return false;const g=new THREE.Group();g.position.set(t.x,t.y,t.z);g.name='xmasnear';g.userData.noHide=1;
+  const tr=new THREE.Group();tr.scale.setScalar(SC);const a=new THREE.Mesh(A.wood,A.wm),b=new THREE.Mesh(A.bg,A.bm),s=new THREE.Mesh(A.star,A.sm);s.position.y=17.4;tr.add(a,b,s);g.add(tr);
+  const sp=new THREE.Sprite(A.glow);sp.position.y=17.5*SC;sp.scale.set(4.2,4.2,1);g.add(sp);scene.add(g);t.g=g;X.builds++;return true;}
+function nearDrop(t){if(t.g){scene.remove(t.g);t.g=null;}}
+/* ---------------- collision: the trunk and the branches, 1 m cells ---------------- */
+let CELLS=null;
+function cells(){if(CELLS)return CELLS;const S=[];for(let ix=-4;ix<=3;ix++)for(let iz=-4;iz<=3;iz++)for(let iy=0;iy<8;iy++){/* the tree stands on a cell centre */
+      const dx=ix,dz=iz,h=(iy+.5)/SC;let hit=dx===0&&dz===0&&iy<7;
+      if(!hit&&h>=3&&h<17){const rad=Math.max(0,Math.round((17-fl(h))*.42));const a=Math.abs(dx)/SC,b=Math.abs(dz)/SC;hit=a<=rad+.4&&b<=rad+.4&&a+b<=rad+.8;}
+      if(hit)S.push((dx+8)*256+iy*16+(dz+8));}
+  return CELLS=new Set(S);}
+let ARMED=[];
+function solid(ix,iy,iz){for(let i=0;i<ARMED.length;i++){const t=ARMED[i],dx=ix-fl(t.x),dz=iz-fl(t.z),dy=iy-t.y;if(dx<-4||dx>4||dz<-4||dz>4||dy<0||dy>7)continue;if(CELLS.has((dx+8)*256+dy*16+(dz+8)))return true;}return false;}
+/* ---------------- the three coin sacks (the game's coin sack, opened like any other) ---------------- */
+const SACK=[[0,0,0,.55,.45,.55,'#a98755'],[0,.45,0,.25,.2,.25,'#8a6a42'],[.35,0,.25,.18,.08,.18,'#e8c040'],[0,.38,0,.31,.08,.31,'#ffd23f']];
+let SG=null,SM=null;
+function sackGeo(){if(SG)return SG;const n=SACK.length,A=new Float32Array(n*72),N=new Float32Array(n*72),C=new Float32Array(n*72),idx=[],c=new THREE.Color();let v=0;
+  for(const b of SACK){const g=new THREE.BoxGeometry(b[3],b[4],b[5]);g.translate(b[0],b[1]+b[4]/2,b[2]);c.set(b[6]);const pa=g.attributes.position,na=g.attributes.normal,gi=g.index,v0=v/3;
+    for(let i=0;i<pa.count;i++){A[v]=pa.getX(i);A[v+1]=pa.getY(i);A[v+2]=pa.getZ(i);N[v]=na.getX(i);N[v+1]=na.getY(i);N[v+2]=na.getZ(i);C[v]=c.r;C[v+1]=c.g;C[v+2]=c.b;v+=3;}
+    for(let i=0;i<gi.count;i++)idx.push(v0+gi.getX(i));g.dispose();}
+  SG=new THREE.BufferGeometry();SG.setAttribute('position',new THREE.BufferAttribute(A.subarray(0,v),3));SG.setAttribute('normal',new THREE.BufferAttribute(N.subarray(0,v),3));SG.setAttribute('color',new THREE.BufferAttribute(C.subarray(0,v),3));SG.setIndex(idx);SG.computeBoundingSphere();
+  SM=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x4a3408});return SG;}
+let reg=false;
+function register(){const M=W.__MAPTHINGS;if(reg)return true;if(!M||!M.ready)return false;reg=true;
+  M.register('xmascoin',{radius:70,name:'Coin sack',col:'#e8c040',glyph:'$',build(pin,ctx){const t=T[pin.ti],j=pin.bag,m=new THREE.Mesh(sackGeo(),SM),root=new THREE.Group();root.position.set(pin.px,pin.py,pin.pz);root.add(m);
+      return {root,ia:{r:2.3,x:pin.px,y:pin.py,z:pin.pz,text:()=>gotBag(t,j)?'':'Open the coin sack',use(){if(claim(t,j)){root.visible=false;ctx.beep(1175,.25,'sine',.05);ctx.beep(1568,.4,'sine',.04,.12);}}},tick(){if(root.visible&&gotBag(t,j))root.visible=false;}};}});
+  /* no map layer of its own: the tree is the thing on the map */
+  try{const MA=W.__MAPALL;if(MA&&MA.byKey.mt_xmascoin){const i=MA.defs.indexOf(MA.byKey.mt_xmascoin);if(i>=0)MA.defs.splice(i,1);delete MA.byKey.mt_xmascoin;}}catch(_){}
+  return true;}
+const bagAt=(t,j)=>{const x=t.x+Math.cos(ANG[j])*RAD[j],z=t.z+Math.sin(ANG[j])*RAD[j];return [x,Math.round(Hm(x,z)),z];};
+function claim(t,j){if(!who||gotBag(t,j))return false;SV.got[t.i]=(SV.got[t.i]|0)|(1<<j);SV.seen[t.i]=1;save();
+  try{W.__MONEY.cash+=KR[j];W.__MONEY.save();toast('+ '+KR[j]+' kr');}catch(e){er(e);}
+  const M=W.__MAPTHINGS,id='xm:'+t.i+':'+j;setTimeout(()=>{try{M.drop(id);const k=M.pins.findIndex(q=>q.id===id);if(k>=0)M.pins.splice(k,1);}catch(e){er(e);}},50);return true;}
+function pin(t){if(t.pins||!register())return;const M=W.__MAPTHINGS;t.pins=[];for(let j=0;j<3;j++){if(gotBag(t,j))continue;const id='xm:'+t.i+':'+j,[x,y,z]=bagAt(t,j);M.pins.push({id,type:'xmascoin',px:x,py:y,pz:z,ti:t.i,bag:j});t.pins.push(id);}}
+function unpin(t){if(!t.pins)return;const M=W.__MAPTHINGS;for(const id of t.pins){try{M.drop(id);}catch(_){}const k=M.pins.findIndex(q=>q.id===id);if(k>=0)M.pins.splice(k,1);}t.pins=null;}
+/* ---------------- the map: only what has been found ---------------- */
+function nameOf(t){if(t.name)return t.name;let best=null,bd=1e9;try{const R=W.__PLACES&&W.__PLACES.REG;if(R)for(const r of R.values()){if(r.gone||!/^(wp|poi|biz|bus|bridge):/.test(String(r.id)))continue;const d=hyp(r.x-t.x,r.z-t.z);if(d<bd){bd=d;best=r;}}}catch(_){}
+  if(!best)return 'Christmas tree in the woods';const dx=t.x-best.x,dz=t.z-best.z,dir=['north','north-east','east','south-east','south','south-west','west','north-west'][((Math.round(Math.atan2(dx,-dz)/(Math.PI/4))%8)+8)%8];
+  return t.name='Christmas tree '+(bd<80?'by ':dir+' of ')+(best.short||best.name);}
+X.marks=()=>{const out=[];if(!who)return out;for(const k in SV.seen){const t=T[k|0];if(t)out.push({x:t.x,z:t.z,id:'xt'+t.i,name:nameOf(t)});}return out;};
+/* ---------------- the one timer ---------------- */
+let shown=true,found=0;
+function tick(){if(typeof started==='undefined'||!started||!login())return;
+  const px=P.x,py=P.y,pz=P.z,armed=[];let built=0;
+  const away=!!(W.__INTRO_ON||(W.__THRESH&&W.__THRESH.on)||(W.__OPENING&&W.__OPENING.on));
+  if(pts){const D=W.__TOD&&isFinite(W.__TOD.D)?Math.max(0,Math.min(1,W.__TOD.D)):0;PU.k.value=1-.7*D;PU.px.value=Math.min(1.5,(typeof r!=='undefined'&&r.getPixelRatio)?r.getPixelRatio():1);pts.visible=!away;}
+  const cam_=(typeof cam!=='undefined'&&cam)?cam.position:null,cine=!!(W.__CINE&&W.__CINE.f&&cam_);const vx=cine?cam_.x:px,vz=cine?cam_.z:pz;
+  for(const t of T){const dx=t.x-vx,dz=t.z-vz;if(dx>DROP||dx<-DROP||dz>DROP||dz<-DROP){if(t.g)nearDrop(t);if(t.pins)unpin(t);continue;}
+    const d=hyp(dx,dz);
+    if(t.g){if(d>DROP)nearDrop(t);}else if(d<NEAR&&built<2){if(nearBuild(t))built++;}
+    if(d<40&&t.g){cells();armed.push(t);}
+    const d3=hyp(t.x-px,t.y+4-py,t.z-pz);
+    if(d3<90&&(SV.got[t.i]|0)!==7)pin(t);else if(t.pins&&d3>140)unpin(t);
+    if(d3<FOUND&&!SV.seen[t.i]&&!away){SV.seen[t.i]=1;save();found++;}}
+  ARMED=armed;XMSOLID=armed.length?solid:null;}
+X.state=()=>({err:X.err,n:T.length,cleared:X.cleared,near:T.filter(t=>t.g).map(t=>t.i),armed:ARMED.map(t=>t.i),pins:T.reduce((a,t)=>a+(t.pins?t.pins.length:0),0),seen:Object.keys(SV.seen).map(Number),got:Object.assign({},SV.got),who,far:pts?{visible:pts.visible,k:PU.k.value,count:pts.geometry.attributes.position.count}:null});
+X.tree=i=>{const t=T[i];return t&&{x:t.x,z:t.z,y:t.y,bags:[0,1,2].map(j=>bagAt(t,j))};};
+X.tick=tick;X.pts=()=>pts;
+/* ---------------- the checker used by build/xmas_snap.py (nothing in the game calls it) ---------------- */
+X.check=(x,z,o)=>{o=o||{};const g=Math.round(Hm(x,z)),flat=o.flat||1;if(typeAt(x,z)!==0)return 'type'+typeAt(x,z);
+  for(let a=0;a<16;a++){const an=a*Math.PI/8,c=Math.cos(an),s=Math.sin(an);
+    for(const r of [3,6,9,13]){const px=x+c*r,pz=z+s*r,ty=typeAt(px,pz);if(ty===3)return 'water';if(r<=9&&ty!==0)return 'near-type'+ty;if(buildingAt(px,pz))return 'building';if(r<=9&&(DECK.get(fl(px)+','+fl(pz))!==undefined))return 'deck';}
+    for(const r of [1.5,3,4.5]){const h=Math.round(Hm(x+c*r,z+s*r));if(Math.abs(h-g)>(r<2?Math.min(1,flat):flat))return 'slope';}}
+  if(LOTS.some(L=>L.in&&L.in(x,z)))return 'lot';if(lotG(fl(x),fl(z),g)!==g)return 'lotramp';
+  TSOFF++;try{for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++){const ix=fl(x)+dx,iz=fl(z)+dz,h=Math.round(Hm(ix+.5,iz+.5));if(!blockSolid(ix,h-2,iz))return 'hole';
+        for(let y=Math.max(h,g)+(Math.abs(dx)+Math.abs(dz)>5?2:1);y<g+9;y++)if(blockSolid(ix,y,iz))return 'blocked';}
+    for(let y=g;y<g+3;y++)if(blockSolid(fl(x),y,fl(z)))return 'blocked-mid';}finally{TSOFF--;}
+  return '';};
+clearAll();farBuild();
+setInterval(()=>{try{tick();}catch(e){er(e);}},300);
+})();}catch(e){window.__XMASTREES_ERR=String(e&&e.stack||e);console.warn('xmasclear',e);}
+/* /xmasclear */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
@@ -82610,6 +82735,7 @@ D('ypeople','q','TRAIL PEOPLE (talk, ask, trade)','#ffb07a','T',0,{lz:.5,collect
 D('yhat','q','SNOWMEN WITHOUT HATS','#9fd8ff','H',0,{lz:.9,collect:()=>{const S=W.__SNOWHATS;const o=[];if(!S)return o;for(const s of (S.list||[]))if(fin(s.x)&&fin(s.z))o.push({x:s.x,z:s.z,id:s.id,name:'Hatless snowman · '+(s.area||s.id)});try{for(const m of (S.marks?S.marks():[]))if(m.kind==='!')o.push({x:m.x,z:m.z,id:m.id,name:m.name});}catch(_){}return o;}});
 D('yjobs','q','JOBS BOARD & MISSIONS','#7fe08a','$',1,{lz:0,collect:()=>{const S=W.__MISSIONS;const o=[];if(!S||!S.marks)return o;for(const m of S.marks())if(fin(m.x))o.push({x:m.x,z:m.z,id:m.id,name:m.name});return o;}});
 /*startowers-map*/D('ytow','s','FALLEN STARS','#cfe0ff','★',1,{lz:0,nocnt:1,collect:()=>{const S=W.__TOWERS;return S&&S.marks?S.marks():[];}});
+/*xmasclear-map*/D('yxmas','k','CHRISTMAS TREES IN THE WOODS','#6fe08a','♣',1,{lz:.9,nocnt:1,collect:()=>{const S=W.__XMASTREES;return S&&S.marks?S.marks():[];}});
 /* COLLECTIBLES: unfound things as "?" next to the found ones the old layers draw */
 /*randev_02*/D('yrand','k','PEDLAR CAMP & SUMMIT VISITORS','#ffb347','R',1,{lz:.35,collect:()=>{const R=W.__RANDEVB;return R&&R.marks?R.marks():[];}});
 D('yvarde','k','CAIRNS TO LIGHT (varder)','#ff9a4a','V',1,{lz:.35,collect:()=>{const C=W.__CAIRNS;const o=[];const L=A(C,'list');if(!L)return o;for(const c of L){if(!fin(c.x)||!fin(c.z))continue;const lit=!!c.lit,kn=lit||c.seen||c.rev;o.push({x:c.x,z:c.z,id:c.id,name:(kn?c.name:'Cairn ?')+(lit?' · lit':' · dark cairn'),unk:!kn&&!isDev(),sub:'yvarde',dn:c.name});}return o;}});
@@ -86516,13 +86642,13 @@ const CAT={};for(const c of CATS)CAT[c[0]]={chip:c[1],word:c[2],col:c[3],gl:c[4]
 const chipId=k=>'pq_'+k;
 const catOn=k=>{bmLoad();return !(BMS.on&&BMS.on[chipId(k)]===false);};
 /* ---------- which category ---------- */
-const SUB={ygiv:'q',ypeople:'q',yhat:'q',yjobs:'q',yvarde:'t',t:'t',w:'s',r:'g',n:'m',yview:'s',ytipi:'s',yballoon:'s',yjet:'s',yninja:'g',ykvent:'g',ywinter:'g',ylaser:'g',yrace:'g',ybowl:'g'};
+const SUB={yxmas:'town',ygiv:'q',ypeople:'q',yhat:'q',yjobs:'q',yvarde:'t',t:'t',w:'s',r:'g',n:'m',yview:'s',ytipi:'s',yballoon:'s',yjet:'s',yninja:'g',ykvent:'g',ywinter:'g',ylaser:'g',yrace:'g',ybowl:'g'};
 for(const k of 'ycars yfood ycloth yshop ybank ysnus ymkt yhome ybridge ysquare yhosp ypolice yfire yschool yculture yhotel ychurch ytown yposto yfuel yrepair ycar ycinema yrk'.split(' '))SUB[k]='town';
 const LAYER={f:'town',s:'town',u:'town',b:'town',g:'town',e:'town',ms:'s',w:'s',mc:'c',mn:'c',mw:'c',a:'c',x:'c',c:'t',t:'t',v:'t',p:'t',o:'t',mr:'t',r:'g',h:'g',z:'g',n:'m',k:'m',d:'town',q:'q'};
 /* registry ids that are plain town things */
 const TOWNID=/^(biz:|poi:|bridge:|bus:|stall:|home:|own:|ix:|ws:|posten:office$|hudday:|near:(bus|gas)$|(market|rink|workshop|bowling|church|hospital|police|fire|treelot|bandstand|bronzestatue|stjerne|mycar|snowarena|lasertag|derpmax|cinema|icerace|streetrace|more:airsoft)$)/;
 const TOWNKIND=/^(Place|Bridge|Home|Lit footbridge|Town hall|Bowling|Bowlinghallen|Choir|Church|Kirke|Christmas|Carolers|Julesangere|Bandstand|Trash bin|Bank|Kiosk|Bakery|Bakeri|Pharmacy|Apotek|Grocery|Dagligvare|Hairdresser|Fris|Electronics|Elektronikk|Fast food|Takeaway|Outdoor shop|Friluft|Restaurant|.*restaurant|Swap|Bytte|Second-hand|Bruktbutikk|Garden|Hagesenter|Bar\b|Wine|Vinmono|Clothes|Klesbutikk|Hotel|Kindergarten|School|Car repair|Market|Care home|Library|Museum|Community|Culture|Cinema|Gas station|Petrol|Garage|Dentist|Caf|Hospital|Police|Fire station|Post|Workshop|Bus stop|Today|Todays)/i;
-function catOf(m){const L=m.layer,s=m.sub||'',id=String(m.id);if(s==='ytow')return 'town';/*startowers-mapq*/
+function catOf(m){const L=m.layer,s=m.sub||'',id=String(m.id);if(s==='ytow')return 'town';/*startowers-mapq*/if(s==='yxmas')return 'town';/*xmasclear-mapq*/
   if(id==='lpen')return 's';
   if(L==='ma'){if(s==='yfun'||s==='yother'||s==='yservice')return m.regId&&TOWNID.test(m.regId)?'town':'m';if(m.regId&&/^ws:shop$/.test(m.regId))return 'town';return SUB[s]||'m';}
   if(L==='mx')return id.startsWith('br_')?'town':id==='ex_airsoft'?'g':'m';
@@ -86580,7 +86706,7 @@ function transform(o){
   /* names the search box may use: from everything found, whatever the layer switches say */
   if(performance.now()-knAt>3000){knAt=performance.now();KN=new Set();for(const m of full){const c=catOf(m);if(c!=='town'&&found(m,c))KN.add(low(m.name));}}
   /* things the town-discovery filter hid completely still show as "?" in the other categories */
-  const extra=full.filter(m=>!inO.has(m)&&m.layer==='ma'&&(catOf(m)!=='town'||m.sub==='ytow')&&bmL(m.sub));/*startowers-mapq2*/
+  const extra=full.filter(m=>!inO.has(m)&&m.layer==='ma'&&(catOf(m)!=='town'||m.sub==='ytow'||m.sub==='yxmas')&&bmL(m.sub));/*startowers-mapq2*/
   const list=o.concat(extra);
   for(const m of list){if(m.layer==='l')continue;take(m);spots.push(m);}
   /* place-name landmarks last: skipped where another marker already stands */
