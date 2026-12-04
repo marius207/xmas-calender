@@ -1426,7 +1426,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 06:48';
+const VRAW='04 Dec 2026 07:01';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -4941,7 +4941,7 @@ function bodySolid(ix,iy,iz){if(TCSOLID!==null)return TCSOLID(ix,iy,iz);const ck
   const dk=DECK.get(ck);if(dk!==undefined){const dyy=RG.on?DECKY.get(ck):undefined;const top=dyy!==undefined?Math.floor(dyy-.15):Math.round(dk);if(iy===top-1)return true;}/* roadgrade5: deck block under the float deck */
   if(TUN.size&&tunAirI(ix,iy,iz))return false;/*tunnels02: nothing from the surface above (lakes, trunks) is a wall inside a tunnel*/if(dk!==undefined&&iy>=Math.floor(dk)-1&&iy<dk+5)return false;/*tunnels02: a tree growing up from the ravine is no wall on a bridge deck (Fedaheia south portal)*/const tr=TRUNK.get(ck);if(tr&&iy>=tr[0]&&iy<tr[0]+tr[1])return true;
   if(TSF&&TSF(ix,iy,iz))return true;/* solidtrees */if(Math.hypot(ix+.5-TREEBLOCK.x,iz+.5-TREEBLOCK.z)<TREEBLOCK.r){const g=gAt(TREEBLOCK.x,TREEBLOCK.z);if(iy>=g&&iy<g+16)return true;}
-  if(!P.fly&&waterCol(ix,iz)&&dk===undefined&&!(STWL_!==null&&STWL_(ix,iy,iz))&&(!(P.glide||(window.__JET&&window.__JET.on&&!P.onGround))||iy<Math.round(Hm(ix+.5,iz+.5)))){if(RIVICE===null)return true;const rr=RIVICE(ix,iy,iz);if(rr!==0)return rr>0;return true;}/*riverice*/// the river can't be crossed on foot (an elytra / jetpack flies over it; only the water itself stops you there)
+  if(!P.fly&&waterCol(ix,iz)&&!(window.__SKYTREAS&&window.__SKYTREAS.inside())/*treasury-water*/&&dk===undefined&&!(STWL_!==null&&STWL_(ix,iy,iz))&&(!(P.glide||(window.__JET&&window.__JET.on&&!P.onGround))||iy<Math.round(Hm(ix+.5,iz+.5)))){if(RIVICE===null)return true;const rr=RIVICE(ix,iy,iz);if(rr!==0)return rr>0;return true;}/*riverice*/// the river can't be crossed on foot (an elytra / jetpack flies over it; only the water itself stops you there)
   return false;}
 const HWP=.3,HP=1.8;
 function overlaps(x,y,z){for(let ix=Math.floor(x-HWP);ix<=Math.floor(x+HWP-1e-6);ix++)for(let iy=Math.floor(y);iy<=Math.floor(y+HP-1e-6);iy++)for(let iz=Math.floor(z-HWP);iz<=Math.floor(z+HWP-1e-6);iz++)if(bodySolid(ix,iy,iz))return true;return false;}
@@ -23355,12 +23355,13 @@ function voxels(){TV.clear();const sp=T.spec;
       else if(s[0]==='b'){hit=x>=s[1]-.2&&x<=s[2]+.2&&z>=s[3]-.2&&z<=s[4]+.2;y0=s[5];y1=s[6];}
       else{hit=d>=s[1]&&d<=s[2];y0=s[3];y1=s[4];if(hit)for(const g of s[5]){const da=Math.atan2(Math.sin(a-g[0]),Math.cos(a-g[0]));if(Math.abs(da)*d<g[1]){hit=false;break;}}}
       if(hit)for(let y=Math.max(T3?-100:0,Math.floor(y0));y<Math.min(127,Math.ceil(y1));y++)if(y+.5>=y0&&y+.5<y1)mark(ix,y,iz);}}}
-function solid(ix,iy,iz){const y=iy-top;if(y>=(T3?112:100)||y<(T3?-96:-82))return false;const dx=ix+.5-cx,dz=iz+.5-cz,W_=T3?186:130;if(dx>W_||dx<-W_||dz>W_||dz<-W_)return false;
+let TRQ=null;
+function solid(ix,iy,iz){const y=iy-top;if(TRQ!==null&&y<-3){const q=TRQ(ix+.5-cx,y+.5,iz+.5-cz);if(q!==undefined)return q;}/*treasury-solid*/if(y>=(T3?112:100)||y<(T3?-96:-82))return false;const dx=ix+.5-cx,dz=iz+.5-cz,W_=T3?186:130;if(dx>W_||dx<-W_||dz>W_||dz<-W_)return false;
   if(y<0&&!(inCarve(dx,dz)&&y>=carveBox().y0-.5)){const d=hyp(dx,dz),r=radiusAt(dx,dz);if(d<=r&&y>=-depthAt(d/r))return true;if(y>=-2&&onDock(dx,dz))return true;}
   return TV.has(VK(ix-OX,y,iz-OZ));}
 T.solid=solid;T.floorH=floorH;T.hit=(x,y,z)=>overlaps(x,y,z);T.lot=()=>({base:LOT&&LOT.base,front:LOT&&LOT.front});
 /* walkable stairs: a smooth floor height for the PLAYER only (cars, spawns and NPCs far below never see it) */
-function skyFloor(x,z){if(!T.on||P.y<top-(T3?14:3)||P.y>top+(T3?40:12)||Math.abs(x-P.x)>.01||Math.abs(z-P.z)>.01)return undefined;
+function skyFloor(x,z){if(W.__SKYTREAS){const f=W.__SKYTREAS.floor(x,z);if(f!==undefined)return f;}/*treasury-floor*/if(!T.on||P.y<top-(T3?14:3)||P.y>top+(T3?40:12)||Math.abs(x-P.x)>.01||Math.abs(z-P.z)>.01)return undefined;
   const dx=x-cx,dz=z-cz;if(dx*dx+dz*dz>(T3?72*72:40*40))return undefined;let h=floorH(dx,dz);
   if(T3){const lv=P.y-top,u=upperH(dx,dz);if(u&&u<=lv+1.2)h=u;else if(h>lv+1.6)return undefined;if(inCarve(dx,dz)){if(h===0||P.y>top+h+1.2)return undefined;return top+h;}}
   if(h<=0)return undefined;return P.y>top+h+1.2?undefined:top+h;}
@@ -23496,7 +23497,7 @@ function islandGround(o){const low=weak();if(!ISLM){ISLM=new THREE.MeshBasicMate
   o.traverse(n=>{if(n.isMesh)n.material=ISLM;});}
 function loadIsland(){load('island',T3?NEW3+(weak()?'island3_low.glb':'island3.glb'):'models/temple/island.glb','isle',o=>{isl=o;isl.position.set(cx,top,cz);sky.add(isl);if(T3){islandGround(isl);island3Extras();}});}
 function loadTemple(){load('temple',T3?NEW3+'temple3.glb':'models/temple/temple_'+TEMPLE_PICK+'.glb','temple',o=>{tmpl=o;tmpl.position.set(cx,top,cz);sky.add(tmpl);
-  if(T3)duskBake(o);
+  if(T3){duskBake(o);treasCut(o);}/*treasury-cut*/
   const sp=T.spec;if(T3&&sp&&sp.lamps){/* the halos of the lamps: one point cloud, whatever the machine */
     const n=sp.lamps.length,P_=new Float32Array(n*3),C_=new Float32Array(n*3),c=new THREE.Color();sp.lamps.forEach((q,i)=>{P_.set([cx+q[0],top+q[1],cz+q[2]],i*3);c.setHex(q[3]);C_.set([c.r,c.g,c.b],i*3);});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P_,3));g.setAttribute('color',new THREE.BufferAttribute(C_,3));
@@ -24214,7 +24215,7 @@ function marker(){const show=keyOpen()&&(W.__DAY|0)>=3,c=cab();if(!show||hyp(P.x
     cabMark.traverse(o=>{o.userData.noHide=1;});}
   cabMark.visible=true;const t=performance.now()/1000;cabMark.userData.ar.position.y=2.18+Math.sin(t*4)*.07;cabMark.userData.gl.material.opacity=.35+.2*Math.sin(t*3);}
 
-const onIsland=()=>T.on&&P.y>top-(T3?14:3)&&P.y<top+(T3?112:40)&&hyp(P.x-cx,P.z-cz)<R+DOCK+6;
+const onIsland=()=>!!(W.__SKYTREAS&&W.__SKYTREAS.inside())||/*treasury-isle: sky music, silence and no witch down there too*/T.on&&P.y>top-(T3?14:3)&&P.y<top+(T3?112:40)&&hyp(P.x-cx,P.z-cz)<R+DOCK+6;
 const treeAt=()=>W.__TREEPOS?{x:W.__TREEPOS[0],z:W.__TREEPOS[1]}:{x:-.5,z:15};
 /* what to do NOW (null = nothing of ours: the normal day goal stays) */
 function step(){const day=W.__DAY|0;if(day<3)return null;const h=have(),p=S.placed;
@@ -24348,12 +24349,8 @@ function stage(i,after){const k='story'+(i+1);if(i===0){if(!explain(()=>{after&&
 const PANELUSE=[0,1,2].map(i=>({kind:'skypanel'+i,label:()=>'A blank stone.',act:()=>{try{W.__STAR.say('wall');}catch(e){}}}));
 const BENCHUSE={kind:'skybench',label:()=>'A bench · <b>G</b> to sit',act:()=>{const t=treeAt(),d=hyp(t.x-(cx+BENCH[0]),t.z-(cz+BENCH[1]));P.x=cx+BENCH[0];P.z=cz+BENCH[1];P.yaw=Math.atan2(-(t.x-P.x),-(t.z-P.z));P.pitch=Math.atan2(Math.round(Hm(t.x,t.z))+8-(P.y+1.6),d);try{W.__STAR.say('bench');}catch(e){}}};
 const BEDUSE={kind:'skybed',label:()=>'A hay bed with a wool blanket · <b>G</b> to sleep (saves)',act:()=>{const IA=W.__IA,BD=W.__BEDS;if(!IA||!IA.sleep)return;const s0=IA.stats.sleeps;IA.sleep(null);if(IA.stats.sleeps>s0)setTimeout(()=>{try{BD&&BD.save&&BD.save('the hay bed on the sky island');}catch(e){er(e);}},2400);}};
-/* the sealed door at the foot of the stair down: walkable up to, not through (text only, no voice) */
-const ARCHUSE={kind:'skyarch',label:()=>'A sealed door of light · it will open, but not yet',act:()=>{try{ownToast('✦ The door glows, and stays shut. Not yet.');}catch(_){}}};
-let archTold=0;
-function atArch(){const d=T3&&T.spec&&T.spec.downStair;if(!d)return false;const q=d.door.p;return hyp(P.x-(cx+q[0]),P.z-(cz+q[2]))<5.5&&Math.abs(P.y-(top+q[1]))<4;}
-setInterval(()=>{try{if(!T3||!T.on)return;if(atArch()){if(!archTold){archTold=1;ownToast('✦ A sealed door, softly glowing. It will open one day. Not yet.');}}else if(hyp(P.x-cx,P.z-cz)>60||P.y<top-20)archTold=0;}catch(e){er(e);}},500);
-function usable(){const at=(p,r)=>hyp(P.x-(cx+p[0]),P.z-(cz+p[1]))<r;if(atArch())return ARCHUSE;if(T3||P.y<top-1||P.y>top+6)return null;
+/*treasury-arch: the arch is open now (see skytreasury)*/
+function usable(){const at=(p,r)=>hyp(P.x-(cx+p[0]),P.z-(cz+p[1]))<r;{const tu_=treasUse();if(tu_)return tu_;}/*treasury-use*/if(T3||P.y<top-1||P.y>top+6)return null;
   for(let i=0;i<3;i++)if(at([PANEL[i][0]-2,PANEL[i][1]],3.2))return PANELUSE[i];if(at(BENCH,2.6))return BENCHUSE;if(at(BED,2.6))return BEDUSE;return null;}
 /* ---- 24 December: with all three keys the star falls on the town hall, then the Mayor's own switch-off scene plays as always ---- */
 function starfall(done){const t=treeAt(),ty=Math.round(Hm(t.x,t.z))+10,from=new THREE.Vector3(cx,top+((T.spec&&T.spec.pillar)||40),cz),to=new THREE.Vector3(t.x,ty,t.z),dir=to.clone().sub(from),len=dir.length();
@@ -24374,9 +24371,199 @@ function hookMayor(){const M=W.__MAYORCLUES;if(!M||!M.finale||M.finale.__sky)ret
       try{if(!starfall(()=>setTimeout(go,300)))go();}catch(e){er(e);go();}setTimeout(go,45000);/* never stuck */});};
   f.__sky=true;M.finale=f;}
 T.stage=stage;T.starfall=()=>starfall(()=>{});T.usable=usable;
+/* skytreasury */
+/* Sky Treasury, stage 1 (4 Dec 2026): the sealed arch at the foot of the stair down is open. Two storeys inside the island (the room island3.json kept for it:
+   upper hall r 75, floor -28; lower vault r 60, floor -52; great opening r 34), floating steps down from the arch, the grand stair, 8 closed alcoves (4 per floor).
+   Everything is opaque, built in code on the first visit, no new lights. Collision is a formula (no voxel set). Stage 2 (earning treasures) is NOT here. Debug: window.__SKYTREAS. */
+/*TQ-BEGIN*/
+const TZU=-28,TZL=-52,TRU=75,TRL=60,TRO=34,DXM=23.75,DOORY=-11.6;
+/* the vault: [radius/75, height over the upper floor] */
+const TVP=[[0,24.4],[.02,24.4],[.36,23.6],[.64,22],[.87,19.5],[1,16],[1.06,16]];
+const ceilAt=r=>{const f=r/TRU;for(let i=1;i<TVP.length;i++)if(f<=TVP[i][0]){const a=TVP[i-1],b=TVP[i];return TZU+a[1]+(b[1]-a[1])*(f-a[0])/(b[0]-a[0]);}return TZU+16;};
+/* the floating steps: [x,z,height] from the arch to the upper floor */
+const TPATH=[[DXM,-10,DOORY],[DXM,-13,DOORY],[24,-16,-12.9],[34,-21,-17.1],[44,-27,-21.5],[46,-38,-25.7],[40,-46,-28],[38,-49,-28]],THW=3.4;
+function pathAt(x,z){let best=null;for(let i=0;i<TPATH.length-1;i++){const a=TPATH[i],b=TPATH[i+1],ex=b[0]-a[0],ez=b[1]-a[1];let t=((x-a[0])*ex+(z-a[1])*ez)/(ex*ex+ez*ez);const end=(i===0&&t<0)||(i===TPATH.length-2&&t>1);t=t<0?0:t>1?1:t;
+    const d=Math.hypot(x-a[0]-ex*t,z-a[1]-ez*t);if(!best||d<best.d)best={d,h:a[2]+(b[2]-a[2])*t,end};}return best;}
+/* the grand stair from the gallery down into the vault, widening as it falls */
+const stairAt=z=>{const t=(TRO-z)/36;return t<0||t>1?null:{t,h:TZU-24*t,hw:(13+9*t*t)/2};};
+/* eight alcoves: 0..3 on the upper floor, 4..7 in the vault; (x,z) = centre of the niche, (fx,fz) = the way it faces */
+const TALC=[];for(let i=0;i<8;i++){const a=[152,113,67,28][i%4]*Math.PI/180,r=(i<4?TRU:TRL)-5,x=Math.cos(a)*r,z=-Math.sin(a)*r;TALC.push({i,x,z,y:i<4?TZU:TZL,fx:-x/r,fz:-z/r});}
+const alcLocal=(q,x,z)=>[(x-q.x)*q.fz-(z-q.z)*q.fx,(x-q.x)*q.fx+(z-q.z)*q.fz];/* [sideways, forward] */
+/* crystal pillars [x,z,radius,y0,y1] and the star beings [x,y,z] */
+const TPIL=[200,340,47,133,90,0,180].map(d=>{const a=d*Math.PI/180,big=d===0||d===180,r=big?TRU-16:d===90?TRL-8:TRO+3.5;return [Math.cos(a)*r,-Math.sin(a)*r,big?1.5:1.7,big?TZU:TZL,big?-8:-4];});
+const TBEINGS=[[-37,TZU,-31],[37,TZU,-31],[-31,TZU,37],[31,TZU,37],[-18,TZL,-15],[18,TZL,-15],[-15,TZL,18],[15,TZL,18]];
+const TKNOT=[0,-17,-10];
+/* is this voxel (centre, relative to the island top) solid? undefined = not the treasury's business */
+function treasQ(x,y,z){if(y>=-3||y<TZL)return undefined;const r=hyp(x,z);if(r>TRU+3)return undefined;
+  /* the stair down from the temple hangs into the vault: its own steps stay, walls and a slab close it off from the hall */
+  if(z>=-11&&z<27&&x>18.5&&x<29){const inX=x>=19.5&&x<28;
+    if(inX&&z>=-10&&z<26){if(y>-12)return undefined;if(y>-13)return true;}
+    else if(y>-13){if(z<-10&&inX&&y>-12)return y>-3.2;/* the open arch */return true;}}
+  if(y>=TZU){if(r>TRU-2||y>ceilAt(r)-1.5)return true;}
+  else if(y>=TZU-2){if(r>=TRO&&r<=TRU+3)return true;}
+  else if(r>TRL-2)return true;
+  /* grand stair: a solid ramp with a rail either side */
+  const st=stairAt(z);if(st){const ax=Math.abs(x);if(ax<=st.hw){if(y<Math.floor(st.h-.35))return true;}else if(ax<=st.hw+1&&st.t>.03&&y>st.h-1&&y<st.h+2)return true;}
+  /* rail of crystals round the great opening, open where the grand stair starts */
+  if(r>=TRO&&r<TRO+1&&y>=TZU&&y<TZU+2.5&&!(z>0&&Math.abs(x)<7.5))return true;
+  /* floating steps: a slab underfoot and a rail on both edges */
+  if(z<-9&&x>12&&x<56&&z>-55){const p=pathAt(x,z);if(p.d<=THW){const top_=Math.floor(p.h-.35);if(y<top_&&y>top_-1)return true;}else if(p.d<=THW+1&&!p.end&&p.h>TZU+1.5&&y>p.h-1&&y<p.h+2)return true;}
+  for(const q of TPIL)if(y>=q[3]&&y<q[4]&&hyp(x-q[0],z-q[1])<=q[2])return true;
+  for(const q of TALC)if(y>=q.y&&y<q.y+13&&Math.abs(x-q.x)<9&&Math.abs(z-q.z)<9){const l=alcLocal(q,x,z);if(Math.abs(l[0])<=5.2&&l[1]<=1.3&&l[1]>=-5.5)return true;if(y<q.y+3.5&&hyp(l[0],l[1]-2.2)<=1.3)return true;}
+  for(const q of TBEINGS)if(y>=q[1]&&y<q[1]+4&&hyp(x-q[0],z-q[2])<=1.1)return true;
+  if(hyp(x-TKNOT[0],y-TKNOT[1],z-TKNOT[2])<=3)return true;
+  return false;}
+/* smooth floor for the player on the slopes and the alcove steps (y relative to the island top) */
+function treasH(x,z,py){if(py>-3||py<TZL-3)return undefined;let best;const take=h=>{if(py<=h+1.2&&py>=h-1.3&&(best===undefined||h>best))best=h;};
+  if(z<-10&&x>12&&x<56&&z>-55){const p=pathAt(x,z);if(p.d<=THW)take(p.h);}
+  const st=stairAt(z);if(st&&Math.abs(x)<=st.hw)take(st.h);
+  for(const q of TALC)if(Math.abs(x-q.x)<10&&Math.abs(z-q.z)<10){const l=alcLocal(q,x,z),s=Math.abs(l[0]);if(l[1]<=-1.6)continue;if(s<=5.2&&l[1]<=2.8)take(q.y+1.2);else if(s<=6.4&&l[1]<=4.4)take(q.y+.6);}
+  return best;}
+/* the sealed door leaves the collision list: the arch is open */
+function treasOpen(sp){const d=sp&&sp.downStair;if(!d||!sp.solid)return;sp.solid=sp.solid.filter(s=>!(s[0]==='b'&&Math.abs(s[1]-d.x0)<.1&&Math.abs(s[2]-d.x1)<.1&&s[3]<d.door.p[2]&&s[4]>d.door.p[2]));d.sealed=false;}
+/*TQ-END*/
+TRQ=treasQ;
+const TR=W.__SKYTREAS={stage:1,built:false,err:null,cx,cz,top,tris:0,cut:0,beings:0,path:TPATH,places:TALC.map(q=>({i:q.i,floor:q.i<4?'upper':'lower',x:cx+q.x+q.fx*6,y:top+q.y,z:cz+q.z+q.fz*6,open:false})),q:treasQ,h:treasH,group:null,shown:false,
+  inside(){if(!T.on)return false;const y=P.y-top;if(y>-3||y<TZL-4)return false;if(hyp(P.x-cx,P.z-cz)>TRU+5)return false;return y<-12.4||P.z-cz<-10;},
+  floor(x,z){if(!T.on||Math.abs(x-P.x)>.01||Math.abs(z-P.z)>.01)return undefined;const h=treasH(x-cx,z-cz,P.y-top);return h===undefined?undefined:top+h;}};
+/* the old sealed leaves, seal rings and the rock behind them are taken out of the temple model itself */
+function treasCut(root){try{root.traverse(n=>{if(!n.isMesh||!n.geometry||!n.geometry.index)return;n.updateMatrix();const pos=n.geometry.attributes.position,ix=n.geometry.index.array,el=n.matrix.elements,out=[];let cut=0;
+    for(let i=0;i<ix.length;i+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){const v=ix[i+k],a=pos.getX(v),b=pos.getY(v),c=pos.getZ(v);x+=el[0]*a+el[4]*b+el[8]*c+el[12];y+=el[1]*a+el[5]*b+el[9]*c+el[13];z+=el[2]*a+el[6]*b+el[10]*c+el[14];}x/=3;y/=3;z/=3;
+      if(Math.abs(x-DXM)<5.3&&y>DOORY+.08&&y<DOORY+12.5&&z>-12.2&&z<-8.9){cut++;continue;}out.push(ix[i],ix[i+1],ix[i+2]);}
+    if(cut){const g=n.geometry.clone();g.setIndex(out);n.geometry=g;TR.cut+=cut;}});}catch(e){TR.err=String(e&&e.stack||e);er(e);}}
+/* ---- the looks: one merged mesh with baked colours (a handful of draw calls) ---- */
+function treasBuild(){if(TR.built||!G)return;TR.built=true;try{
+  const low=weak(),root=TR.group=new THREE.Group();root.name='skytreasury';root.userData.noHide=1;root.position.set(cx,top,cz);G.add(root);
+  const P_=[],C_=[],col=new THREE.Color(),va=new THREE.Vector3(),vb=new THREE.Vector3(),vc=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();
+  let seed=71;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  /* flat: false = facets shaded by the way they look, true = full colour (the things that shine) */
+  const tri=(a,b,c,hex,flat)=>{col.setHex(hex);let k=1;if(!flat){e1.subVectors(b,a);e2.subVectors(c,a);e1.cross(e2).normalize();k=.62+.3*Math.abs(e1.y)+.18*Math.abs(e1.x*.8+e1.z*.35)+(rnd()-.5)*.16;}
+    for(const v of[a,b,c]){P_.push(v.x,v.y,v.z);C_.push(col.r*k,col.g*k,col.b*k);}};
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const quad=(a,b,c,d,hex,flat)=>{tri(a,b,c,hex,flat);tri(a,c,d,hex,flat);};
+  const GEO={};const geo=(k,f)=>GEO[k]||(GEO[k]=(g=>g.index?g.toNonIndexed():g)(f()));
+  const put=(g,m,hex,flat)=>{const a=g.attributes.position;for(let i=0;i<a.count;i+=3){va.fromBufferAttribute(a,i).applyMatrix4(m);vb.fromBufferAttribute(a,i+1).applyMatrix4(m);vc.fromBufferAttribute(a,i+2).applyMatrix4(m);tri(va,vb,vc,hex,flat);}};
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S_=new THREE.Vector3(),At=new THREE.Vector3();
+  const mx=(x,y,z,sx,sy,sz,rx,ry,rz,base)=>{Q.setFromEuler(E.set(rx||0,ry||0,rz||0,'YXZ'));M.compose(At.set(x,y,z),Q,S_.set(sx,sy,sz));if(base)M.premultiply(base);return M;};
+  const box=(w,h,d,x,y,z,hex,ry,flat,base)=>put(geo('box',()=>new THREE.BoxGeometry(1,1,1)),mx(x,y,z,w,h,d,0,ry,0,base),hex,flat);
+  const gem=(r,h,x,y,z,hex,flat,rx,rz)=>put(geo('oct',()=>new THREE.OctahedronGeometry(1,0)),mx(x,y,z,r,h/2,r,rx,0,rz),hex,flat);
+  const line=(pts,r,hex)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];e1.subVectors(b,a);const L=e1.length();if(L<.01)continue;Q.setFromUnitVectors(e2.set(0,1,0),e1.normalize());M.compose(At.addVectors(a,b).multiplyScalar(.5),Q,S_.set(r,L,r));put(geo('rod',()=>new THREE.CylinderGeometry(1,1,1,4,1,true)),M,hex,true);}};
+  const ring=(r,y,th,hex,n,a0,a1)=>{const p=[];n=n||80;a0=a0||0;a1=a1===undefined?6.2831853:a1;for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;p.push(V(Math.cos(a)*r,y,-Math.sin(a)*r));}line(p,th,hex);};
+  const ROCK=[0x2c2a4c,0x3c3466,0x233658],CRY=[0x5a8cff,0x8a6cff,0x2ac0a8],FL=0x34346c,FL2=0x4a3c8c,GOLD=0xe8b43c,STEP=0x8884b0,NOSE=0xa0e0ff;
+  const NA=low?56:88,ang=i=>i/NA*6.2831853;
+  const pol=(r,a,y)=>V(Math.cos(a)*r,y,-Math.sin(a)*r);
+  /* rock walls */
+  const wall=(R_,rows)=>{const vs=rows.map(([f,y],k)=>{const l=[];for(let i=0;i<NA;i++)l.push(pol(R_*f+(rnd()*2.4)+.2,ang(i),y+(k>0&&k<rows.length-1?(rnd()-.5)*1.8:0)));return l;});
+    for(let k=0;k<rows.length-1;k++)for(let i=0;i<NA;i++){const j=(i+1)%NA;tri(vs[k][i],vs[k+1][i],vs[k][j],ROCK[(i*7+k*3)%3]);tri(vs[k+1][i],vs[k+1][j],vs[k][j],ROCK[(i*7+k*3+1)%3]);}};
+  wall(TRL,[[1,TZL],[1.03,TZL+6],[1,TZL+13],[1.03,TZL+19],[1,TZU-1.4]]);wall(TRU,[[1,TZU],[1.03,TZU+6],[1,TZU+12],[1,TZU+18]]);
+  /* floors */
+  const annulus=(r0,r1,y,hex,steps)=>{for(let k=0;k<steps;k++){const a_=r0+(r1-r0)*k/steps,b_=r0+(r1-r0)*(k+1)/steps;for(let i=0;i<NA;i++)quad(pol(a_,ang(i),y),pol(b_,ang(i),y),pol(b_,ang(i+1),y),pol(a_,ang(i+1),y),(i+k)%5===0?0x2e2e60:hex,true);}};
+  annulus(0,TRL+3,TZL,FL,5);annulus(TRO,TRU+3,TZU,FL,3);annulus(TRO,TRL+2,TZU-2,0x1a1838,2);
+  for(let i=0;i<NA;i++)quad(pol(TRO,ang(i),TZU),pol(TRO,ang(i+1),TZU),pol(TRO,ang(i+1),TZU-2),pol(TRO,ang(i),TZU-2),GOLD);
+  ring(TRO-.1,TZU-.8,.2,0xffd890,NA);ring(TRO-.1,TZU-1.9,.18,0x62d0ff,NA);ring(44,TZU+.06,.12,0x62d0ff,NA);ring(62,TZU+.06,.12,0xa878ff,NA);
+  for(const [r,c,th] of[[10,0x62d0ff,.18],[19,0xffc860,.12],[31,0xa878ff,.18],[46,0x62d0ff,.12]])ring(r,TZL+.06,th,c,NA);
+  for(let i=0;i<16;i++){const a=i/16*6.2831853+1.5708,L=i%4===0?31:i%2===0?24:16,w=i%4===0?.2:.11;tri(pol(8,a-w,TZL+.03),pol(L,a,TZL+.04),pol(8,a+w,TZL+.03),i%2===0?0x8a7440:FL2,true);}
+  for(let i=0;i<32;i++){const a=i/32*6.2831853,L=i%4===0?70:i%2===0?58:47,w=i%4===0?.022:.01;tri(pol(36,a-w,TZU+.02),pol(L,a,TZU+.03),pol(36,a+w,TZU+.02),i%2===0?0x7a6030:FL2,true);}
+  /* balustrade round the opening */
+  const NB=low?48:72;for(let i=0;i<NB;i++){const a=i/NB*6.2831853,p=pol(TRO+.4,a,TZU+.75);if(p.z>0&&Math.abs(p.x)<7.5)continue;gem(.3,2.1,p.x,TZU+1.05,p.z,CRY[i%3],true);}
+  ring(TRO+.4,TZU+1.8,.09,0xfff0c0,NA,-1.35,4.49);
+  /* the vault ceiling: a square grid so the hole for the stair down has straight edges */
+  {const xs=[],zs=[];const grid=(l,cuts)=>{for(let v=-78;v<=78;v+=low?6:4)if(!cuts.some(c=>Math.abs(c-v)<1.2))l.push(v);l.push(...cuts);l.sort((a,b)=>a-b);};grid(xs,[18.3,29.2]);grid(zs,[-10.8,27]);
+    const cv_=(x,z)=>{const r=hyp(x,z),k=r>TRU+1?(TRU+1)/r:1,h=Math.sin(x*12.9+z*78.2)*43758.5;return V(x*k,ceilAt(Math.min(r,TRU))+(h-Math.floor(h))*1.1-.3,z*k);};
+    for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){const x0=xs[i],x1=xs[i+1],z0=zs[j],z1=zs[j+1],mxm=(x0+x1)/2,mz=(z0+z1)/2;if(hyp(mxm,mz)>TRU+2)continue;if(mxm>18.3&&mxm<29.2&&mz>-10.8&&mz<27)continue;
+      const a=cv_(x0,z0),b=cv_(x1,z0),c=cv_(x1,z1),d=cv_(x0,z1);tri(a,b,c,ROCK[(i+j)%3]);tri(a,c,d,ROCK[(i+j+1)%3]);}}
+  /* the casing of the stair down, and the open arch at its foot */
+  {const y0=-13.4;for(const x of[18.35,29.15])for(let z=-10.8;z<27;z+=4.2)box(.5,-1-y0,4.2,x,(y0-1)/2,z+2.1,ROCK[(Math.abs(z)|0)%3]);
+    for(let i=0;i<12;i++){const z0=-10+3*i,h=DOORY+17*(i/12)-1.4;box(10.6,1.7,3.1,DXM,h-.5,z0+1.5,ROCK[i%3]);}
+    box(10.6,2.2,.8,DXM,-2.1,-10.6,ROCK[1]);for(const s of[-1,1])box(1.3,10.4,.8,DXM+s*4.65,-8,-10.6,ROCK[0]);box(10.6,1.4,.8,DXM,DOORY-1.1,-10.6,ROCK[2]);
+    for(const [off,hex,th] of[[0,GOLD,.26],[-.28,0xeaf6ff,.08]]){const p=[],hw=4.05+off,sp=DOORY+4.6,rise=3.9+off;p.push(V(DXM-hw,DOORY,-9.9));for(let i=0;i<=14;i++){const u=-1+i/7;p.push(V(DXM+u*hw,sp+rise*Math.pow(1-Math.abs(u),.6),-9.9));}p.push(V(DXM+hw,DOORY,-9.9));line(p,th,hex);}
+    gem(.5,2,DXM,DOORY+9,-9.9,0xffe0a0,true);}
+  /* floating steps with their rails */
+  {let acc=0;for(let i=0;i<TPATH.length-1;i++){const a=TPATH[i],b=TPATH[i+1],L=hyp(b[0]-a[0],b[1]-a[1]),yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
+      for(let s=acc;s<L;s+=1.25){const t=s/L,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,h=a[2]+(b[2]-a[2])*t,nx=Math.cos(yaw),nz=-Math.sin(yaw);box(THW*2,.35,1.15,x,h-.19,z,STEP,yaw);box(THW*2-.5,.07,.1,x,h+.01,z,NOSE,yaw,true);
+        if(h>TZU+1.5&&i>0)for(const sd of[-1,1])gem(.22,1.7,x+nx*sd*(THW+.35),h+.85,z+nz*sd*(THW+.35),sd<0?0xffd890:0x62d0ff,true);
+        acc=s+1.25-L;}
+      if(a[2]>TZU+1.5&&i>0)for(const sd of[-1,1]){const nx=Math.cos(yaw)*sd*(THW+.35),nz=-Math.sin(yaw)*sd*(THW+.35);line([V(a[0]+nx,a[2]+1.55,a[1]+nz),V(b[0]+nx,b[2]+1.55,b[1]+nz)],.1,sd<0?0xffd890:0x62d0ff);}}}
+  /* the grand stair */
+  {const n=60;for(let i=0;i<n;i++){const t=(i+1)/n,z=TRO-.6*i-.3,y=TZU-24*t,w=13+9*t*t;box(w,.5,.64,0,y-.25,z,STEP);box(w-.5,.07,.07,0,y+.02,z+.29,NOSE,0,true);}
+    for(const s of[-1,1]){const pts=[],low_=[];for(let i=0;i<=20;i++){const t=i/20;pts.push(V(s*((13+9*t*t)/2+.4),TZU-24*t+1.6,TRO-36*t));low_.push(V(pts[i].x,TZU-24*t-1.2,pts[i].z));}
+      line(pts,.22,GOLD);for(let i=0;i<20;i++){quad(V(pts[i].x,pts[i].y-1.7,pts[i].z),V(pts[i+1].x,pts[i+1].y-1.7,pts[i+1].z),V(pts[i+1].x,TZL,pts[i+1].z),V(pts[i].x,TZL,pts[i].z),0x14122c);}
+      for(let i=1;i<=20;i+=3)gem(.38,1.6,pts[i].x,pts[i].y+.7,pts[i].z,0x90d8ff,true);}
+    quad(V(-11,TZL,-2),V(11,TZL,-2),V(11,TZL+.1,-2),V(-11,TZL+.1,-2),0x14122c);
+    for(const [k,x] of[-4,0,4].entries())line([0,.25,.5,.75,1].map(t=>V(x*(1+.5*t*t),TZU-24*t-.8,TRO-36*t)),.12,[0xffd890,0x62d0ff,0xa878ff][k]);}
+  /* crystal pillars */
+  for(const [px,pz,pr,y0,y1] of TPIL){const H=y1-y0,cuts=[[1.15,0],[.8,.13],[.65,.5],[.8,.87],[1.2,1]];
+    for(let k=0;k<cuts.length-1;k++)for(let i=0;i<6;i++){const a=i/6*6.2831853,b=(i+1)/6*6.2831853,P2=(c,t)=>V(px+Math.cos(t)*pr*c[0],y0+H*c[1],pz+Math.sin(t)*pr*c[0]);quad(P2(cuts[k],a),P2(cuts[k],b),P2(cuts[k+1],b),P2(cuts[k+1],a),i%2?0x6a90e8:0x4a66c0);}
+    for(let i=0;i<6;i+=2){const a=i/6*6.2831853;line(cuts.map(c=>V(px+Math.cos(a)*(pr*c[0]+.05),y0+H*c[1],pz+Math.sin(a)*(pr*c[0]+.05))),.06,0xb8e0ff);}
+    for(const f of[.18,.5,.82]){const p=[];for(let i=0;i<=8;i++){const a=i/8*6.2831853;p.push(V(px+Math.cos(a)*pr,y0+H*f,pz+Math.sin(a)*pr));}line(p,.1,0xffd890);}}
+  /* crystals at the feet of the walls, from the vault and under the gallery */
+  const cluster=(x,y,z,s,hex,n,down)=>{for(let i=0;i<n;i++){const h=s*(1.2+rnd()*2),dx=(rnd()-.5)*s*1.3,dz=(rnd()-.5)*s*1.3;gem(s*.28,h,x+dx,y+(down?-1:1)*h*.35,z+dz,hex,false,(rnd()-.5)*.5,(rnd()-.5)*.5);}};
+  const near=(a,list,w)=>list.some(d=>Math.abs(Math.atan2(Math.sin(a-d*Math.PI/180),Math.cos(a-d*Math.PI/180)))<w);
+  for(const [y,R_] of[[TZL,TRL],[TZU,TRU]])for(let i=0,n=low?26:52;i<n;i++){const a=i/n*6.2831853;if(near(a,[152,113,67,28],.19))continue;const p=pol(R_-1,a,y);cluster(p.x,y,p.z,.7+rnd()*.7,CRY[i%3],low?3:5);}
+  for(let i=0,n=low?35:90;i<n;i++){const a=rnd()*6.2831853,r=TRU*(.15+rnd()*.7),p=pol(r,a,0);if(p.x>15&&p.x<56&&p.z>-52&&p.z<30)continue;cluster(p.x,ceilAt(r)+.45,p.z,.8+rnd()*.9,CRY[i%3],low?2:4,true);}
+  for(let i=0,n=low?25:70;i<n;i++){const a=rnd()*6.2831853,r=TRO+3+rnd()*(TRL-TRO-8),p=pol(r,a,TZU-2);cluster(p.x,TZU-2,p.z,.6+rnd()*.7,CRY[i%3],low?2:3,true);}
+  /* windows in the rock to the night */
+  for(const [deg,w,h] of[[132,15,9],[90,19,10],[48,15,9],[179,14,8],[1,14,8]]){const a=deg*Math.PI/180,c=pol(TRU-.3,a,TZU+9),t=V(Math.sin(a),0,Math.cos(a)),n=13,edge=[];
+    for(let i=0;i<n;i++){const q=i/n*6.2831853,k=i%2?.72:1.05;edge.push(V(c.x+t.x*Math.cos(q)*w/2*k,c.y+Math.sin(q)*h/2*k,c.z+t.z*Math.cos(q)*w/2*k));}
+    for(let i=0;i<n;i++)tri(c,edge[i],edge[(i+1)%n],i%2?0x141848:0x1c1c54,true);line([...edge,edge[0]],.35,0x3c3466);const in_=pol(TRU-.8,a,0);
+    for(let i=0;i<18;i++){const u=(rnd()-.5)*w*.6;gem(.09,.18,in_.x+t.x*u,c.y+(rnd()-.5)*h*.6,in_.z+t.z*u,0xffffff,true);}}
+  /* the eight alcoves, all closed: one drawing, placed eight times (drawn twice the sketch size) */
+  const arch=[[-2.3,0],[-2.3,3.8]];for(let i=1;i<10;i++){const u=-1+i/5;arch.push([u*2.3,3.8+2.4*Math.pow(1-Math.abs(u),.65)]);}arch.push([2.3,3.8],[2.3,0]);
+  for(const q of TALC){const base=new THREE.Matrix4().compose(V(q.x,q.y,q.z),new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.atan2(q.fx,q.fz)),V(2,2,2));
+    const L=(u,h,f)=>V(u,h,f).applyMatrix4(base);
+    for(let i=1;i<arch.length-2;i++)tri(L(0,2.5,-1.5),L(arch[i][0],arch[i][1],-1.5),L(arch[i+1][0],arch[i+1][1],-1.5),0x161436,true);
+    quad(L(-2.3,0,-1.5),L(2.3,0,-1.5),L(2.3,3.8,-1.5),L(-2.3,3.8,-1.5),0x161436,true);
+    for(let i=0;i<arch.length-1;i++){const a=arch[i],b=arch[i+1];quad(L(a[0],a[1],.2),L(b[0],b[1],.2),L(b[0],b[1],-2.6),L(a[0],a[1],-2.6),0x2c2a4c);
+      line([L(a[0]*1.06,a[1]*1.03,.2),L(b[0]*1.06,b[1]*1.03,.2)],.5,0x8884ac);line([L(a[0],a[1],.48),L(b[0],b[1],.48)],.14,GOLD);}
+    /* a roof and sides, so the niche is a solid shrine from every direction */
+    for(const s of[-1,1])quad(L(s*2.55,0,.1),L(s*2.55,0,-2.7),L(s*2.55,3.9,-2.7),L(s*2.55,3.9,.1),0x46436a);
+    for(let i=1;i<arch.length-2;i++)tri(L(0,2.5,-2.7),L(arch[i][0]*1.1,arch[i][1]*1.04,-2.7),L(arch[i+1][0]*1.1,arch[i+1][1]*1.04,-2.7),0x46436a);
+    quad(L(-2.55,0,-2.7),L(2.55,0,-2.7),L(2.55,3.9,-2.7),L(-2.55,3.9,-2.7),0x46436a);
+    box(6.4,.3,3,0,.15,.7,0x77739c,0,false,base);box(5.2,.3,2.2,0,.45,.3,0x8884ac,0,false,base);
+    /* the shutter: eight dim petals and the seal */
+    const c=L(0,3.1,.05);for(let k=0;k<8;k++){const a0=k/8*6.2831853+.3927,s_=[-Math.sin(a0)*.9,Math.cos(a0)*.9],ex=Math.cos(a0)*2.15,ey=3.1+Math.sin(a0)*2.7,mu=ex*.55,mh=3.1+(ey-3.1)*.55;
+      const tip=L(ex,Math.max(.6,ey),-.9),m1=L(mu+s_[0],Math.max(.6,mh+s_[1]),-.25),m2=L(mu-s_[0],Math.max(.6,mh-s_[1]),-.25);tri(c,m1,tip,k%2?0x23244a:0x2c2e5c,true);tri(c,tip,m2,k%2?0x1c1d40:0x262850,true);line([c,m1,tip],.035,0x555ea8);}
+    for(const [rr,th] of[[.6,.07],[.85,.03]]){const p=[];for(let i=0;i<=20;i++){const a=i/20*6.2831853;p.push(L(Math.cos(a)*rr,3.1+Math.sin(a)*rr,.12));}line(p,th,0x6a78c8);}
+    for(let i=0;i<8;i++){const a=i/8*6.2831853,l=i%2?.28:.5;tri(L(Math.cos(a+.5)*.09,3.1+Math.sin(a+.5)*.09,.16),L(Math.cos(a)*l,3.1+Math.sin(a)*l,.16),L(Math.cos(a-.5)*.09,3.1+Math.sin(a-.5)*.09,.16),0x7884c8,true);}
+    gem(.5,1,...L(0,6.75,0).toArray(),0x50588c,true);
+    /* the empty treasure place: pedestal and gold dish */
+    put(geo('ped',()=>new THREE.LatheGeometry([[0,0],[.62,0],[.4,.18],[.3,.55],[.5,.78],[.52,.86],[0,.86]].map(p=>new THREE.Vector2(p[0],p[1])),8)),mx(0,.6,1.1,1,1,1,0,0,0,base),0x9c98c0);
+    {const p=[];for(let i=0;i<=16;i++){const a=i/16*6.2831853;p.push(L(Math.cos(a)*.53,1.49,1.1+Math.sin(a)*.53));}line(p,.1,GOLD);}
+    line([0,1,2,3,4,5,6].map(i=>{const t=i/6;return L(Math.sin(t*8)*.3,.04-.3*(t<.35?-1:0),2.4+t*4.5);}),.09,0x4a52a0);}
+  /* the knot of light over the great opening */
+  {const [x,y,z]=TKNOT;for(let i=0;i<7;i++){const a=i*.897;gem(.35,i?4.2:6,x,y,z,0xfff0c8,true,i?a:0,i?a*1.7:0);}
+    for(const [rr,rx,rz,hex] of[[4.4,1.2,.2,0xffd890],[5.3,.4,-.5,0xa878ff],[6,-.5,.7,0x62d0ff]]){const q=new THREE.Quaternion().setFromEuler(E.set(rx,0,rz,'XYZ')),p=[];for(let i=0;i<=40;i++){const a=i/40*6.2831853;p.push(V(Math.cos(a)*rr,0,Math.sin(a)*rr).applyQuaternion(q).add(V(x,y,z)));}line(p,.07,hex);}
+    for(const [k,d] of[200,330,95,35,150].entries()){const p0=pol(TRL-3,d*Math.PI/180,TZL+14+k*5),p=[];for(let i=0;i<=24;i++){const t=i/24,v=V(x,y,z).lerp(p0,t);v.x+=Math.sin(t*7+k)*3*Math.sin(t*3.14);v.y+=Math.sin(t*5+k*2)*2.5*Math.sin(t*3.14);p.push(v);}line(p,.14,[0xffe0a0,0x62d0ff,0xa878ff,0x62f0b0,0xfff0c8][k]);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.computeBoundingSphere();
+  const mat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false});
+  const mesh=new THREE.Mesh(g,mat);mesh.userData.noHide=1;mesh.userData.skyKeep=1;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;root.add(mesh);TR.mesh=mesh;TR.tris=P_.length/9;
+  for(const k in GEO)GEO[k].dispose();
+  /* motes of light (not on weak machines) */
+  if(!low){const n=700,pp=new Float32Array(n*3);for(let i=0;i<n;i++){const a=rnd()*6.2831853,up=i%2,r=Math.sqrt(rnd())*((up?TRU:TRL)-4);pp.set([Math.cos(a)*r,up?TZU+1+rnd()*14:TZL+1+rnd()*20,Math.sin(a)*r],i*3);}
+    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xfff4d8,size:.14,fog:false}));pts.userData.noHide=1;pts.userData.skyKeep=1;pts.frustumCulled=false;root.add(pts);}
+  /* the star beings of the garden stand here too: one geometry, eight places */
+  plainGLB(NEW3+'starbeing3_low.glb').then(r=>{r.scene.updateMatrixWorld(true);const parts=[];r.scene.traverse(n=>{if(n.isMesh)parts.push(n);});
+    for(const n of parts){const im=new THREE.InstancedMesh(n.geometry,new THREE.MeshBasicMaterial({vertexColors:!!n.geometry.attributes.color,color:n.geometry.attributes.color?0xffffff:0xcfd8ff,side:THREE.DoubleSide,fog:false}),TBEINGS.length),m=new THREE.Matrix4(),q=new THREE.Quaternion();
+      TBEINGS.forEach((b,i)=>{q.setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(-b[0],-b[2]));m.compose(new THREE.Vector3(b[0],b[1],b[2]),q,new THREE.Vector3(1,1,1)).multiply(n.matrixWorld);im.setMatrixAt(i,m);});im.userData.noHide=1;im.userData.skyKeep=1;im.frustumCulled=false;root.add(im);}TR.beings=parts.length;}).catch(e=>{TR.err=String(e);});
+}catch(e){TR.err=String(e&&e.stack||e);er(e);}}
+/* build and show only at the stair or inside; while down there the island outside is not drawn */
+const trHid=[];
+function treasStep(){if(!G||!T.spec||!T3)return;const dx=P.x-cx,dy=P.y-top,dz=P.z-cz,ins=TR.inside();
+  const want=T.on&&!T.revealing&&!cine&&(ins||(Math.abs(dx-DXM)<14&&dz>-14&&dz<34&&dy<9&&dy>-16));
+  if(want&&!TR.built)treasBuild();if(TR.group)TR.group.visible=want;TR.shown=want;
+  const deep=ins&&sky;
+  if(deep){for(const o of sky.children){if(o===tmpl&&hyp(dx-DXM,dz+10)<30&&dy>-22)continue;if(o.visible){o.visible=false;trHid.push(o);}}
+    if(tmpl&&hyp(dx-DXM,dz+10)<30&&dy>-22){const i=trHid.indexOf(tmpl);if(i>=0){tmpl.visible=true;trHid.splice(i,1);}}}
+  else while(trHid.length)trHid.pop().visible=true;}
+setInterval(()=>{try{if(typeof started==='undefined'||!started)return;treasStep();}catch(e){TR.err=String(e&&e.stack||e);er(e);}},200);
+TR.step=treasStep;
+/* a closed alcove says so, nothing more */
+const ALCUSE={kind:'skyalcove',label:()=>'A closed alcove · not yet',act:()=>{try{ownToast('✦ The alcove stays closed. Not yet.');}catch(_){}}};
+function treasUse(){if(!TR.inside())return null;for(const q of TR.places)if(hyp(P.x-q.x,P.z-q.z)<4.5&&Math.abs(P.y-q.y)<3)return ALCUSE;return null;}
+/* /skytreasury */
 /* ---------------- switch on ---------------- */
 let spec$=null,marked=false,ready=0,gready=0,gkey='';
-function activate(){if(!spec$)spec$=Promise.all((T3?[NEW3+'temple3.json',NEW3+'island3.json']:['models/temple/temple_'+TEMPLE_PICK+'.json','models/temple/island.json']).concat(T3?[NEW3+'garden3.json']:[]).map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('missing '+u);return r.json();}))).then(([t,i,g_])=>{T.spec=t;IS=i;GJ=g_||null;voxels();decorate();lights();}).catch(e=>{spec$=null;er(e);});
+function activate(){if(!spec$)spec$=Promise.all((T3?[NEW3+'temple3.json',NEW3+'island3.json']:['models/temple/temple_'+TEMPLE_PICK+'.json','models/temple/island.json']).concat(T3?[NEW3+'garden3.json']:[]).map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('missing '+u);return r.json();}))).then(([t,i,g_])=>{treasOpen(t);T.spec=t;IS=i;GJ=g_||null;voxels();decorate();lights();}).catch(e=>{spec$=null;er(e);});
   build();decorate();SKYT=solid;W.__SKYFLOOR=skyFloor;T.on=true;}
 function deactivate(){T.on=false;SKYT=null;if(G)G.visible=false;try{W.__PLACES&&W.__PLACES.drop&&marked&&W.__PLACES.drop('skytemple');}catch(e){}marked=false;}
 const cableDue=()=>{try{const m=JSON.parse(localStorage.getItem('kv-mayor-thread')||'{}')||{},l=JSON.parse(localStorage.getItem('kv-lykta-moments')||'{}')||{};return !!(W.__LYMOMENT&&((m.bowlCable&&!l.cable)||(l.cable&&!l.hunt&&have()===0)));/* her cable and arcade lines come first */}catch(e){return false;}};
