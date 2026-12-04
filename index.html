@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 09:22';
+const VRAW='04 Dec 2026 10:50';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -24333,6 +24333,22 @@ function explain(after){const m='key1',S_=W.__STAR,L=((S_&&S_.get(m))||[]).filte
     c0=cine;};
   let done=false;const once=()=>{if(!done){done=true;go();}};try{S_.preload(m).then(once,once);}catch(e){once();}setTimeout(once,6000);return true;}
 T.explain=explain;
+/* siblings (startowers, 4 Dec): from day 4, once per player, on any visit to the temple after her first talk and the key are done */
+let sibAt=0,sibBusy=false;
+function siblings(){const m='siblings',S_=W.__STAR,L=((S_&&S_.get(m))||[]).filter(l=>l&&l.text);if(cine||sibBusy||!L.length)return false;sibBusy=true;
+  const go=()=>{sibBusy=false;if(cine||!T.inTemple())return;const shots=explainShots(m,L);let said=-1;
+    play('story_sib',shots,{hold:true,fogFar:5000,fogNear:1500,tick:(tm,i,lt)=>{const s=shots[i];if(s.line!==undefined&&said<s.line&&lt>.15){said=s.line;try{S_.show(m,said);}catch(e){er(e);}}
+        if(s.line!==undefined&&lt>s.d-.25&&S_.speaking&&S_.speaking()&&(s.waited|0)<40){s.d+=.2;s.waited=(s.waited|0)+1;}},
+      end:()=>{see('heard_siblings');try{S_.hide();}catch(_){}}});};
+  let done=false;const once=()=>{if(!done){done=true;go();}};try{S_.preload(m).then(once,once);}catch(e){once();}setTimeout(once,6000);return true;}
+T.siblings=siblings;
+/* the sky temple is a sanctuary: nothing can see or hurt you there or while one of its scenes plays, so a scene is never cut by waking up at home */
+{let hk=false;const safe_=()=>{try{return !!(T.scene||(T.inTemple&&T.inTemple()));}catch(_){return false;}};
+  const iv=setInterval(()=>{const H=W.__HEALTH;if(hk||!H||!H.step||!H.hurt)return;hk=true;clearInterval(iv);
+    const s0=H.step,h0=H.hurt,s1=function(dt,seen){return s0.call(this,dt,seen&&!safe_());},h1=function(){if(safe_())return;return h0.apply(this,arguments);};
+    Object.assign(s1,s0);Object.assign(h1,h0);H.step=s1;H.hurt=h1;T.sanctuary=true;},1500);}
+setInterval(()=>{try{if(typeof started==='undefined'||!started||!T.on||(W.__DAY|0)<4||T.heard('siblings')||!T.heard('temple_done')||GS.pend||cine||placing||T.explaining||RIDE.on||have()>S.placed||!T.inTemple()||(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__OPNX&&W.__OPNX.pending()))||W.__ITEMGET_ON||(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))||(W.__STAR&&W.__STAR.speaking&&W.__STAR.speaking())){sibAt=0;return;}
+  if(!sibAt)sibAt=performance.now()+3000;if(performance.now()>sibAt){sibAt=performance.now()+8000;siblings();}}catch(e){er(e);}},500);
 /* after the explanation the light comes back. Kept in the save until it has happened, so a closed tab can lose neither her words nor the dawn. */
 const finishPend=()=>{GS.pend=0;js(GK,GS);};
 function dawn(){DK.scene=null;if(!relight()){/* tried again by the watcher below */}}
@@ -24745,7 +24761,7 @@ const BUF=new Map();
 /* spoken seconds per line (the file itself rings on longer: that tail is meant to run under the next line) */
 let SPOKEN={};fetch('voice/star/durations.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{SPOKEN=j||{};}).catch(()=>{});
 const load=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>ab&&typeof ac!=='undefined'&&ac?new Promise(res=>ac.decodeAudioData(ab,res,()=>res(null))):null).catch(()=>null);
-function clip(n){if(BUF.has(n))return BUF.get(n);const f=String(n).padStart(2,'0')+'.m4a';const p=Promise.all([load('voice/star/'+f),load('voice/star/near/'+f)]).then(([far,near])=>far||near?{far:far||near,near:far?near:null}:null);BUF.set(n,p);return p;}
+function clip(n){if(BUF.has(n))return BUF.get(n);const f=String(n).padStart(2,'0')+'.m4a';const p=Promise.all([load('voice/star/'+f),load('voice/star/near/'+f)]).then(([far,near])=>{if(n>=30&&(far||near)&&!SPOKEN[n])SPOKEN[n]=Math.max(3,(far||near).duration-1.5);/*startowers-dur*/return far||near?{far:far||near,near:far?near:null}:null;});BUF.set(n,p);return p;}
 const spoken=l=>+SPOKEN[l.n]||Math.max(3.2,l.text.length*.085);
 let box=null,seq=0;
 function dom(){if(box)return box;const st=document.createElement('style');st.textContent=`#starSub{position:fixed;left:50%;transform:translateX(-50%);z-index:65;pointer-events:none;text-align:center;width:min(780px,90vw);font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#fff6d0;opacity:0;transition:opacity 1.1s}
