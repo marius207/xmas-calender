@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 18:34';
+const VRAW='04 Dec 2026 20:43';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -2311,6 +2311,16 @@ const LOT=await fetch('data/chris_lot.json?'+VER,{cache:'no-cache'}).then(r=>r.o
 /* the advent day, in one place for the calendar: the December date from the real clock (before/after December = 0), or ?day=N to test */
 window.__DAY=(()=>{const q=new URLSearchParams(location.search);if(q.has('day')&&isFinite(+q.get('day')))return Math.max(0,Math.min(31,Math.floor(+q.get('day'))));const d=new Date(),mo=d.getMonth(),real=mo===11?Math.min(25,d.getDate()):(mo<=9&&d.getFullYear()>=2027?25:0);/*storyspine: epilogue = 25 Dec..31 Oct reports day 25 (everything unlocked); 1 Nov..30 Nov stays 0*/
   const dev=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||q.get('dev')==='1';return dev?1:real;})();/*decstart: the dev copy starts on day 1 (1 December) unless ?day=N is given (?day=8 opens the dungeon); the public site uses the real date */
+/* heldday: real players stay on the day they stopped and move on when it is finished, never past the real date (window.__REALDAY). Position = the highest door opened; if that day still has things left, stay on it. A NEW DAY with more to do than its door adds a line to __DAYFIN. Localhost and ?day=N are untouched. */
+window.__REALDAY=window.__DAY;
+{const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(_){return {};}};
+window.__DAYFIN=d=>{try{if(!J('kv-lantern-done')[d])return false;
+  if(d===3)return !!J('kv-hunt-keys').k1&&(J('kv-sq-plinth-v1').placed|0)>=1;
+  if(d===4)return !!J('kv-mayor-thread').churchCable||/mayor_warm_done/.test(localStorage.getItem('kv-story-v1')||'');
+  return true;}catch(_){return false;}};
+if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&window.__DAY>1){const done=J('kv-lantern-done');let last=0;for(let d=1;d<=24;d++)if(done[d])last=d;
+  window.__DAY=Math.min(window.__DAY,!last?1:window.__DAYFIN(last)?last+1:last);}}
+/* /heldday */
 if(LOT){LOT.V=new Map(Object.entries(LOT.vox));
 /* Krågehølen 4B as in Street View (Aug 2025): all-white wooden walls (the middle floor was plaster grey), a dark grey roof instead of brown,
    the missing front-left corner of the middle floor filled in, and a brick chimney on the ridge. Block values are TILE+1. */
@@ -22729,7 +22739,7 @@ function panel(text,id){if(box)return;try{if(D.pointerLockElement)D.exitPointerL
   const t=D.createElement('div');t.textContent=text;const b=D.createElement('button');b.type='button';b.textContent='OK';b.style.cssText='margin-top:14px;font:14px Silkscreen,monospace;background:#ffd23f;color:#111;border:3px solid #000;padding:6px 30px;cursor:pointer';
   const h=D.createElement('div');h.textContent='Enter · controller ✕';h.style.cssText='margin-top:8px;font-size:10px;color:#9a96c0';c.append(t,b,h);box.appendChild(c);D.body.appendChild(box);C.shown.push(id);
   const born=performance.now();let was=true,raf=0;
-  const close=()=>{if(!box||performance.now()-born<700)return;cancelAnimationFrame(raf);removeEventListener('keydown',key,true);box.remove();box=null;const [n,k]=id.split(':');save(+n,k);};
+  const close=()=>{if(!box||performance.now()-born<700)return;cancelAnimationFrame(raf);removeEventListener('keydown',key,true);box.remove();box=null;const [n,k]=id.split(':');save(+n,k);if(k==='next')location.reload();/*heldday: the next day starts with a fresh load*/};
   const key=e=>{e.stopImmediatePropagation();e.preventDefault();if(!e.repeat&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape'||e.code==='Space'))close();};
   addEventListener('keydown',key,true);b.addEventListener('click',close);
   const pad=()=>{let down=false;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g&&g.buttons&&((g.buttons[0]&&g.buttons[0].pressed)||(g.buttons[1]&&g.buttons[1].pressed)))down=true;}catch(_){}if(down&&!was)close();was=down;if(box)raf=requestAnimationFrame(pad);};raf=requestAnimationFrame(pad);}
@@ -22738,6 +22748,7 @@ let wait=0;
 setInterval(()=>{try{if(box||C.off||!ready()){return;}const today=W.__DAY|0;let text='',id='';
   const a=C.active();
   for(const e of DAYS){const n=e.day;if(flag(n,'told')&&!flag(n,'fin')&&e.done()){text='That was the '+ord(n)+'. Now for today.';id=n+':fin';break;}}
+  {const d=W.__DAY|0;/*heldday*/if(!id&&d>0&&(W.__REALDAY|0)>d&&d<24&&W.__DAYFIN&&W.__DAYFIN(d)){text='Day '+d+' is done. Day '+(d+1)+' is ready.';id=d+':next';}}
   if(!id&&a&&!flag(a,'told')){const e=entry(a);text=(e.started()?'':(today===a+1?'You missed yesterday. ':'You missed the '+ord(a)+'. '))+'Your adventure from the '+ord(a)+' is still waiting.';id=a+':told';}
   if(!id||!calm()){wait=0;return;}if(++wait<4)return;wait=0;panel(text,id);}catch(x){C.err=String(x&&x.stack||x);}},700);
 })();}catch(e){window.__CARRY_ERR=String(e&&e.stack||e);console.warn('carryover',e);}
