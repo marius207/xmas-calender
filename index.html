@@ -1323,7 +1323,7 @@ function sha256js(str){const b=Array.from(new TextEncoder().encode(str));const p
 async function sha256(str){try{if(window.crypto&&crypto.subtle){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('');}}catch(e){}return sha256js(str);}
 let ready;window.__LOGIN_READY=new Promise(r=>ready=r);
 const nice=n=>n.charAt(0).toUpperCase()+n.slice(1);
-function begin(name,fresh){window.__PLAYER=name;ns(name);try{document.documentElement.dataset.player=name;}catch(e){}window.__LOGIN.fresh=!!fresh;
+function begin(name,fresh){window.__PLAYER=name;ns(name);/*towerstar test link*/if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]towerlit=/.test(location.search)&&!window.__NOSTORE){window.__NOSTORE=1;const S_=Storage.prototype,g=S_.getItem,s=S_.setItem,d=S_.removeItem,m=new Map();S_.getItem=function(k){return this===window.localStorage&&m.has(String(k))?m.get(String(k)):g.apply(this,arguments);};S_.setItem=function(k,v){if(this!==window.localStorage)return s.apply(this,arguments);m.set(String(k),String(v));};S_.removeItem=function(k){if(this!==window.localStorage)return d.apply(this,arguments);m.set(String(k),null);};}try{document.documentElement.dataset.player=name;}catch(e){}window.__LOGIN.fresh=!!fresh;
   /* title screen: mark who "You" is, and offer a log out */
   try{const ps=document.querySelectorAll('#intro .player');for(const p of ps){const b=p.querySelector('b'),s=p.querySelector('span');if(!b||!s)continue;const me=b.textContent.trim().toLowerCase()===name;if(me)s.textContent='You';else if(s.textContent==='You')s.textContent=name==='marius'?'Waiting at home':'Waiting at the tree';}
     if(GATE){const c=document.querySelector('#intro .card'),st=document.getElementById('start');if(c&&!document.getElementById('loginWho')){const d=document.createElement('div');d.id='loginWho';d.innerHTML='Logged in as <b></b> · <button type="button">Log out / Logg ut</button>';d.querySelector('b').textContent=name.toUpperCase();d.querySelector('button').onclick=()=>window.__LOGIN.logout();if(st&&st.parentNode===c)c.insertBefore(d,st.nextSibling);else c.appendChild(d);}}}catch(e){}
@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 14:31';
+const VRAW='04 Dec 2026 15:52';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -18550,7 +18550,7 @@ const QI=new URLSearchParams(location.search);
 const WHO=/* player login */(window.__PLAYER==='martin')?'martin':'chris';
 const OTHER=WHO==='chris'?'martin':'chris';
 let seen=false;try{seen=localStorage.getItem('kv-intro-seen')==='1';}catch(_){}
-const FORCE=QI.get('intro')==='1',NEVER=QI.get('intro')==='0'||!!SHOT||(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]tower(speech|test|gm)\b/.test(location.search))/*startowers local test*/;
+const FORCE=QI.get('intro')==='1',NEVER=QI.get('intro')==='0'||!!SHOT||(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]tower(speech|test|gm|lit)\b/.test(location.search))/*startowers local test*/;
 /*introfirst: a player who starts late still gets the intro once (the story needs it); it is marked at start so it never repeats*/
 const AUTO=FORCE||(!NEVER&&!seen&&!(TOUCH&&PHGFX!=='sharp'));/* later: also require window.__DAY===1 */
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap';document.head.appendChild(l);}
@@ -20064,7 +20064,7 @@ const FEDA={x:-8393.7,z:5495.7,yaw:Math.atan2(-(-8376.2+8393.7),-(5594.1-5495.7)
 const ST={on:false,drive:false,said:{},done:false,s:0,busy:false,cur:null,coinT:[],coinN:-1,coinDone:false,offT:0,warned:false,err:null,phase:'',t:0,ff:1};
 const LSK='kv-introstory';
 try{const o=JSON.parse(localStorage.getItem(LSK)||'{}');ST.said=o.said||{};ST.drive=!!o.drive;ST.done=!!o.done;ST.s=+o.s||0;}catch(_){}
-if((/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]tower(speech|test|gm)\b/.test(location.search))){ST.drive=false;ST.done=true;}/*startowers local test*/
+if((/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]tower(speech|test|gm|lit)\b/.test(location.search))){ST.drive=false;ST.done=true;}/*startowers local test*/
 const save=()=>{try{const sd=Object.assign({},ST.said);if(ST.busy&&ST.cur&&ST.cur!=='coins')delete sd[ST.cur];/*lyktacut*/localStorage.setItem(LSK,JSON.stringify({said:sd,drive:ST.drive,done:ST.done,s:Math.round(ST.s)}));}catch(_){}};
 let DURS=null;try{fetch('voice/introstory/durations.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{DURS=j;}).catch(()=>{});}catch(_){}
 const dur=k=>(DURS&&DURS[k])||Math.max(1.2,(LINES[k]?LINES[k][1].length:20)/13);
@@ -29838,7 +29838,7 @@ const er=e=>{if(!GE.err){GE.err=String(e&&e.stack||e).slice(0,400);console.warn(
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(_){return {};}};
 const write=()=>{try{localStorage.setItem(KEY,JSON.stringify({done:GE.done?1:0,day:GE.day,s:Math.round(GE.secs),up:GE.up,after:Math.round(GE.after)}));}catch(_){}};
 let loaded=false,saved=0;
-function load(){const j=read();if((/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]tower(speech|test|gm)\b/.test(location.search))&&!j.done){j.done=true;try{localStorage.setItem(KEY,JSON.stringify(j));}catch(_){}}/*startowers local test: he is dead*/if(j.done)GE.done=true;if(!loaded){loaded=true;GE.day=j.day|0;GE.secs=+j.s||0;GE.up=j.up|0;GE.after=+j.after||0;}}
+function load(){const j=read();if((/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]tower(speech|test|gm|lit)\b/.test(location.search))&&!j.done){j.done=true;try{localStorage.setItem(KEY,JSON.stringify(j));}catch(_){}}/*startowers local test: he is dead*/if(j.done)GE.done=true;if(!loaded){loaded=true;GE.day=j.day|0;GE.secs=+j.s||0;GE.up=j.up|0;GE.after=+j.after||0;}}
 GONE=()=>{if(!loaded&&typeof started!=='undefined'&&started)load();return GE.done;};CUT=()=>GE.run;
 try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('gingerend','scene',()=>GE.run);}catch(_){}
 /* ---- sounds ---- */
@@ -34781,7 +34781,7 @@ function reward(clan,first){try{
   else{try{MONEY.cash+=15;MONEY.save&&MONEY.save();MONEY.draw&&MONEY.draw();}catch(_){}}
   try{renderHotbar();}catch(_){}}catch(_){}}
 function friendReward(clan){if(NT.rewarded[clan])return;NT.rewarded[clan]=1;try{if(clan==='red'){give('nisselue',1);}else{give('julekule',3);}}catch(_){}try{MONEY.cash+=50;MONEY.save&&MONEY.save();MONEY.draw&&MONEY.draw();}catch(_){}try{renderHotbar();}catch(_){}
-  try{toast('Friend of the '+nameOf(clan)+'!  +50 kr and a present');}catch(_){}try{window.__NICELIST&&__NICELIST.award('helped',{r:'Became a friend of the '+nameOf(clan)});}catch(_){}}
+  try{toast('Friend of the '+nameOf(clan)+'!  +50 kr and a present');}catch(_){}try{window.__NICELIST&&__NICELIST.award('helped',{once:1,r:'Became a friend of the '+nameOf(clan)});}catch(_){}}
 /* ---- actions ---- */
 NT.give=function(clan){loadLines();let n=0;try{n=countOf('risgrot');}catch(_){}
   if(n<1){say(pickKind(clan,'ask')||'',null);try{toast('The '+nameOf(clan)+' want rice porridge with butter (risgrøt) – the Gløgg shop sells it');}catch(_){}return false;}
@@ -35078,7 +35078,7 @@ function commitPeace(){if(!once('clansAllied'))return;lg('PEACE');W.__NISSE_PEAC
   try{if(typeof countOf==='function'&&countOf('nisselue')<1&&!(W.__NISSETALK&&W.__NISSETALK.rewarded&&W.__NISSETALK.rewarded.red))give('nisselue',1);give('julekule',3);}catch(e){e8('give',e);}
   try{MONEY.cash+=75;MONEY.save&&MONEY.save();MONEY.draw&&MONEY.draw();}catch(_){}try{renderHotbar();}catch(_){}
   try{const SP=W.__SPIRIT;if(SP&&SP.add)SP.add(8,'The nisse clans are at peace','people');}catch(_){}
-  try{W.__NICELIST&&W.__NICELIST.award('helped',{r:'Brought the two nisse clans to one table'});}catch(_){}
+  try{W.__NICELIST&&W.__NICELIST.award('helped',{once:1,r:'Brought the two nisse clans to one table'});}catch(_){}
   teachRunes();}
 function teachRunes(){if(!allied()||seen('nb:runes'))return true;const MG=W.__MAGIC;if(!MG||!MG.on||!MG.give||!MG.known)return false;
   for(const id of KRED.concat(KBLUE))if(!MG.known[id])MG.give(id);once('nb:runes');toastN(TT('runes')+': Kaun, Þurs, Fehu, Ísa, Laguz, Hagall');return true;}
@@ -51848,7 +51848,7 @@ const fresh=()=>({v:1,tot:0,ev:[],days:{},dl:[],cap:{id:'',k:{}},lastToast:'',fi
 let S=null,dirty=false,flushT=0,lastFlush=0,coal={};
 function load(){let j=null;try{j=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
   const f=fresh();if(j&&typeof j==='object'){if(Array.isArray(j.ev))f.ev=j.ev;f.tot=+j.tot||0;if(j.days&&typeof j.days==='object')f.days=j.days;if(Array.isArray(j.dl))f.dl=j.dl.slice(-40);
-    if(j.cap&&typeof j.cap==='object'&&j.cap.k)f.cap={id:j.cap.id,k:j.cap.k};f.lastToast=j.lastToast||'';f.first=j.first|0;if(j.old)f.old={n:+j.old.n||0,p:+j.old.p||0};}
+    if(j.cap&&typeof j.cap==='object'&&j.cap.k)f.cap={id:j.cap.id,k:j.cap.k};f.lastToast=j.lastToast||'';f.first=j.first|0;f.owed1=j.owed1|0;/*favourpts*/if(j.old)f.old={n:+j.old.n||0,p:+j.old.p||0};}
   S=f;}
 function save(){dirty=false;lastFlush=nowMs();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}saveBoard();}
 function markDirty(){dirty=true;if(!flushT){const w=Math.max(500,8000-(nowMs()-lastFlush));flushT=setTimeout(()=>{flushT=0;if(dirty)save();},w);}}
@@ -51907,13 +51907,13 @@ const RULES={
 NL.rules=RULES;
 function award(kind,o){o=o||{};const R=RULES[kind];if(!R||!S)return null;const t0=performance.now();
   try{rollDay();const s=Math.max(1,Math.min(5,o.s|0||1)),mult=o.mult||1;const want=Math.round(R.p*s*mult);
-    const c=S.cap.k[kind]||(S.cap.k[kind]={p:0,n:0});c.n++;const room=Math.max(0,R.cap-Math.abs(c.p));
+    const c=S.cap.k[kind]||(S.cap.k[kind]={p:0,n:0});c.n++;const room=o.once?Math.abs(want):Math.max(0,R.cap-Math.abs(c.p));/*favourpts*/
     const give=want>=0?Math.min(want,room):-Math.min(-want,room);
     const cl=coal[kind];if(give===0&&R.p!==0&&cl&&cl.id===S.cap.id){cl.e.c=(cl.e.c||1)+1;markDirty();NL.stats.aw++;return cl.e;}
     const e={d:adv(),m:minOfDay(),k:kind,p:give,r:String(o.r||R.r(o)).slice(0,90),g:(window.__TOD&&window.__TOD.d)|0};if(e.d===0)e.y=ymd();
     if(give===0&&R.p!==0){e.c=1;e.r=e.r+' (daily limit: no points)';coal[kind]={id:S.cap.id,e};}
     S.ev.push(e);if(S.ev.length>5000){const x=S.ev.shift();S.old.n++;S.old.p+=x.p||0;}/* a safety valve only: normal play makes a few hundred rows in 24 days */
-    S.tot+=give;c.p+=give;S.days[S.cap.id]=(S.days[S.cap.id]||0)+give;NL.stats.aw++;markDirty();
+    S.tot+=give;c.p+=o.once?0:give;/*favourpts*/S.days[S.cap.id]=(S.days[S.cap.id]||0)+give;NL.stats.aw++;markDirty();
     if(give!==0){flash(e);pushDirty=true;try{window.__SANTA&&window.__SANTA.onAward(e,give);}catch(er){}/*santabarks*/}try{window.__SPIRIT&&window.__SPIRIT.deed&&window.__SPIRIT.deed(kind,e,give);}catch(er){}/*spirit*/errandCheck();uiDirty=true;return e;}
   catch(er){NL.err=String(er&&er.stack||er);return null;}
   finally{const c=performance.now()-t0;NL.cost.n++;NL.cost.sum+=c;if(c>NL.cost.max)NL.cost.max=c;}}
@@ -51931,12 +51931,12 @@ function errandCheck(){if(!S||errDone())return;const e=errToday();if(errProg()>=
 let CTX=null;
 function onRecord(ev,e){const R=RULES[ev.k];if(!R||R.hookOnly)return;const o={s:ev.s,t:ev.t};
   if(ev.k==='unpaid'&&e){o.pn=e.pn||e.who||'';}
-  if(CTX&&(ev.k==='helped'||ev.k==='repay')&&CTX.k===ev.k)o.r=CTX.r;
+  if(CTX&&(ev.k==='helped'||ev.k==='repay')&&CTX.k===ev.k){o.r=CTX.r;o.once=CTX.once;/*favourpts*/}
   award(ev.k,o);}
 function wrapMoral(){const M=window.__MORAL;if(!M||!M.record||M.__nl)return false;const r0=M.record,h0=M.hook;
   M.record=function(e){const ev=r0.apply(this,arguments);try{if(ev&&ev.k&&S)onRecord(ev,e);}catch(er){NL.err=String(er&&er.stack||er);}return ev;};
   if(typeof h0==='function')M.hook=function(kind,a,b,c){let pre=null;
-    try{if(kind==='quest'){const Q=window.__QUESTS,gv=Q&&Q.giv&&Q.giv[b],q=Q&&Q.byId&&Q.byId[a];const name=(gv&&gv.def&&gv.def.name)||'someone',title=(q&&q.title)||'a favour';CTX={k:'helped',r:'Helped '+name+' with “'+title+'”'};}
+    try{if(kind==='quest'){const Q=window.__QUESTS,gv=Q&&Q.giv&&Q.giv[b],q=Q&&Q.byId&&Q.byId[a];const name=(gv&&gv.def&&gv.def.name)||'someone',title=(q&&q.title)||'a favour';CTX={k:'helped',r:'Helped '+name+' with “'+title+'”',once:!(q&&q.repeatable)/*favourpts*/};}
       else if(kind==='repay'){CTX={k:'repay',r:'Paid back '+(b||'a neighbour')+(c==='cookie'?' with cookies':'')};}
       else if(kind==='fed'){pre=()=>award('fed',{t:a});}
       else if(kind==='courage'&&a==='troll'){pre=()=>award('courage');}}catch(er){}
@@ -52036,7 +52036,7 @@ function cardHtml(){const sc=S.tot,ti=tierOf(sc),td=today(),yd=yesterday(),e=err
   try{if(window.__SPIRIT&&__SPIRIT.cardBar)h+=__SPIRIT.cardBar();}catch(er){}/*spirit*/
   h+='<h4>THE ROAD TO THE 24TH</h4><div class="nlbar"><i style="width:'+Math.max(2,pct)+'%"></i><u>🎄</u></div><div class="nlsub" style="margin-top:4px">'+esc(dayLine())+'</div>';
   h+='<h4>TODAY’S KIND ERRAND (+5)</h4><div class="nlc">'+esc(e.t)+' · <b class="'+(done?'up':'')+'">'+(done?'done, +5':ep+' / '+e.n)+'</b></div>';
-  /*doorscore C*/h+='<h4>WHAT RAISES YOUR NICE POINTS</h4><div class="nlc">Feeding hungry animals · finishing jobs for the town · tipping carol singers and sharing cookies · helping neighbours (snow, groceries, litter, a dark lantern) · visiting someone lonely · paying back what you owe · opening each day’s door (+3, once a day; a missed door can still be opened later for a small −1, but doors left unopened by the evening of 24 Dec cost −2 each)<small>Every kind of deed has a daily limit, so a little of everything beats a lot of one thing. Today’s kind errand is worth +5.</small></div>'
+  /*doorscore C*/h+='<h4>WHAT RAISES YOUR NICE POINTS</h4><div class="nlc">Feeding hungry animals · finishing jobs for the town · tipping carol singers and sharing cookies · helping neighbours (snow, groceries, litter, a dark lantern) · visiting someone lonely · paying back what you owe · opening each day’s door (+3, once a day; a missed door can still be opened later for a small −1, but doors left unopened by the evening of 24 Dec cost −2 each)<small>A favour you can only do once always counts. Deeds you can repeat have a daily limit, so a little of everything beats a lot of one thing. Today’s kind errand is worth +5.</small></div>'
   +'<h4>WHAT LOWERS THEM</h4><div class="nlc">Hurting people or animals · taking, denting or wrecking cars · running someone over · firing a gun in town · drunk driving · setting fires · not paying people back<small>Bad deeds have daily limits too. Santa writes it down, and then it is Christmas.</small></div>'
   +'<h4>HOW THE 24TH IS DECIDED</h4><div class="nlc">Nice points + Julestemning = your total. The highest total on Christmas Eve is the nicest in downtown. The lowest gets the lump of coal (a joke: it takes nothing away).<small>Right now: Nice '+esc(fmt(sc))+' + Julestemning '+(window.__SPIRIT&&__SPIRIT.get?Math.round(__SPIRIT.get()):0)+' = '+esc(fmt(tot({s:sc,sp:(window.__SPIRIT&&__SPIRIT.get)?__SPIRIT.get():0})))+'. A 0 early on is normal: nobody is born nice. Start with the errand.</small></div>';
   h+='<h4>THE RACE (EXACT SCORES)</h4>'+standHtml();
@@ -52089,10 +52089,20 @@ function morning(){if(!S||!calm())return;const id=String(dayId());if(S.lastToast
   else msg='Nice List · yesterday: '+(y==null?'–':fmt(y))+' · you: '+fmt(S.tot)+(m?' (#'+m.rank+' of '+m.of+')':'')+' · '+l+' day'+(l===1?'':'s')+' to Christmas Eve';
   say(msg,6500);}
 let tm=null,wired=0;
+/*favourpts: every finished one-time favour is worth 10; add the ones the daily limit took*/
+function owed(){const Q=window.__QUESTS;if(S.owed1||!Q||!Q.ready||!Q.list)return;
+  const done=Q.list.filter(q=>Q.giv[q.giver]&&!q.repeatable&&Q.st[q.id]==='done').length;
+  const paid=S.ev.filter(e=>e.k==='helped'&&e.p>0&&/^Helped .+ with “/.test(e.r)).length;
+  const n=Math.max(0,done-paid);S.owed1=1;
+  if(n){rollDay();const e={d:adv(),m:minOfDay(),k:'helped',p:10*n,r:'Favours that never got counted ('+n+')',g:(window.__TOD&&window.__TOD.d)|0};
+    S.ev.push(e);S.tot+=e.p;S.days[S.cap.id]=(S.days[S.cap.id]||0)+e.p;flash(e);pushDirty=true;uiDirty=true;}
+  markDirty();NL.owed={done,paid,added:10*n};}
+NL.owedRun=()=>{owed();return NL.owed||null;};
 function tick(){const t0=performance.now();try{if(!S)return;
   if(wired<40&&(!(window.__MORAL&&window.__MORAL.__nl)||!(window.__TOWN&&window.__TOWN.good&&window.__TOWN.good.__nl))){wired++;wrapMoral();wrapTown();}
   rollDay();
   const st=typeof started!=='undefined'&&started&&!window.__INTRO_ON&&!window.__BOSS_ON&&!(window.__OPENING&&window.__OPENING.on);
+  if(st)owed();/*favourpts*/
   if(st){if(!pill)css();showPill(true);}else if(pill)showPill(false);
   if(st&&pill&&uiDirty){uiDirty=false;pillUpdate();if(open_&&mode==='card')render();}
   if(st)morning();
@@ -81767,14 +81777,16 @@ setInterval(tick,250);
 try{(()=>{const W=window,D=document,QS=new URLSearchParams(location.search);if(W.__TOWERS||QS.get('towers')==='0')return;
 const T_=W.__TOWERS={err:null,store:'',shown:0,playing:0,builds:0};
 /* LOCAL OWNER TEST (this Mac only, ?towergm): God mode panel without a password, every tower starts unopened, NOTHING is stored or sent to anybody. */
-const TESTGM=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&/[?&]towergm\b/.test(location.search);W.__TOWERGM=TESTGM;T_.testgm=TESTGM;
+/* ?towerlit=7,5 (this Mac only): those towers are lit for this page load and you are put in the treasury (&towerat=temple|town). Stores and sends nothing. */
+const LITQ=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)?((/[?&]towerlit=([0-9,]+)/.exec(location.search)||[])[1]||'').split(',').map(Number).filter(n=>n>0&&n<100):[];
+const TESTGM=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&(/[?&]towergm\b/.test(location.search)||LITQ.length>0);W.__TOWERGM=TESTGM;T_.testgm=TESTGM;
 const er=e=>{T_.err=String(e&&e.stack||e);console.warn('startowers',e);};
 const hyp=Math.hypot,me=()=>String(W.__PLAYER||'').toLowerCase(),NAMES=['marius','chris','martin'];
 let who='',SV={open:[],seen:[],lit:[]},DATA=null,loading=false;const T=new Map(),FILE=new Set(),FLIT=new Set();
 const key=()=>'kv-towers-'+who;
 const save=()=>{try{if(who&&!TESTGM)localStorage.setItem(key(),JSON.stringify(SV));}catch(_){}};
 const ids=a=>Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>0&&n<100):[];
-function login(){const p=me();if(!NAMES.includes(p))return false;if(p!==who){who=p;let o=null;try{if(!TESTGM)o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}SV={open:ids(o&&o.open),seen:ids(o&&o.seen),lit:ids(o&&o.lit),told:!!(o&&o.told)};add(Array.from(FILE),'file');gift.start();}return true;}
+function login(){const p=me();if(!NAMES.includes(p))return false;if(p!==who){who=p;let o=null;try{if(!TESTGM)o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}SV={open:ids(o&&o.open),seen:ids(o&&o.seen),lit:ids(o&&o.lit),told:!!(o&&o.told)};if(LITQ.length){SV={open:LITQ.slice(),seen:LITQ.slice(),lit:LITQ.slice(),told:true};need();}add(Array.from(FILE),'file');gift.start();}return true;}
 function add(list,from){let n=0;for(const id of ids(list))if(!SV.open.includes(id)){SV.open.push(id);n++;}if(n){save();T_.last=from;need();}return n;}
 const isOpen=id=>SV.open.includes(id);
 /* shown = built and on the map: only once its reveal has been seen */
@@ -81910,6 +81922,7 @@ function beacons(){const list=SV.open.filter(id=>T.get(id)&&isShown(id)&&!isLit(
 const goal=t=>{prepare(t);return [t.doorW[0],t.doorW[2]+1.5];};
 function guide(t){try{const G=W.__GPS,R=W.__PLACES&&W.__PLACES.REG;if(!G||!G.start||!R)return false;const id='tw'+t.id;let r=R.get(id);if(!r){r={id,name:t.name,short:t.name,kind:'Map',cat:'maptmp',map:false};R.set(id,r);}
   const g=goal(t);r.name=r.short=t.name;r.x=g[0];r.z=g[1];return !!G.start(r);}catch(e){er(e);return false;}}
+T_.litList=()=>DATA?SV.open.filter(id=>T.get(id)&&isLit(id)).map(id=>{const t=T.get(id);return {id,name:t.name,d:t.d,colors:DATA.colors};}):[];
 /* test hook only (nothing in the game lights a tower yet): dev pages, or the owner with the password typed */
 T_.light=(id,on)=>{if(W.__PUBLIC_HOST&&!owner())return false;if(!isShown(id))return false;SV.lit=SV.lit.filter(i=>i!==id);if(on!==false)SV.lit.push(id);save();beams();beacons();return true;};
 /* numbers for the checks: sample every tower's arc (lit or not, needs data/towers.json) against ground, the other towers and the blocks of the temple */
@@ -81939,7 +81952,7 @@ function tick(){const now=performance.now();
       if(d<800)nearMesh(t);else if(d>1100)drop(t,'near');
       const inFull=!!t.near&&d<850;if(t.near)t.near.visible=inFull;if(t.far)t.far.visible=!inFull&&d<9500&&!(playing&&playing.t===t);
       if(d<(t.rad||60)+60){solidSet(t);armed.push(t);if(t.doorW&&hyp(P.x-t.doorW[0],P.z-t.doorW[2]-1.5)<4&&Math.abs(P.y-t.doorW[1])<3&&!playing&&!P.driving)door=true;}else if(d>600)t.solid=null;}
-    ARMED=armed;TWSOLID=armed.length?solidAtT:null;prompt_(door);
+    ARMED=armed;TWSOLID=armed.length?solidAtT:W.__TOWERSTAR_SOLID||null;prompt_(door);
     if(FMAT&&scene.fog){const c=scene.fog.color,T0=W.__TOD,Dn=T0&&typeof T0.D==='number'?Math.max(0,Math.min(1,T0.D)):1;FMAT.color.setRGB((c.r+.45)*(1-Dn)+c.r*1.3*Dn,(c.g+.5)*(1-Dn)+c.g*1.35*Dn,(c.b+.65)*(1-Dn)+c.b*1.5*Dn);}}
   awakeAll();
   beams();
@@ -82064,6 +82077,9 @@ T_.pull=()=>gift.pull();
 if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)){
   T_.demo=id=>{if(!login())return false;SV.open=SV.open.filter(i=>i!==id).concat(id);SV.seen=SV.seen.filter(i=>i!==id);save();need();return true;};
   const q=new URLSearchParams(location.search),tt=parseInt(q.get('towertest'),10),go=()=>typeof started!=='undefined'&&started&&!opening_();
+  if(LITQ.length&&q.get('towerat')!=='town'){const at=q.get('towerat')==='temple'?'temple':'treasury';let n=0;const iv=setInterval(()=>{try{const S=W.__SKYTEMPLE,TR=W.__SKYTREAS;if(!go()||!S||!TR||!login())return;
+      W.__eyeOff=true;W.__DAY=Math.max(W.__DAY|0,4);S.S.placed=Math.max(1,S.S.placed|0);S.RV.seen=1;S.hear('temple_done');S.hear('siblings');if(!S.on||!S.spec||++n<4)return;clearInterval(iv);
+      P.fly=false;P.glide=false;P.vx=P.vy=P.vz=0;if(at==='temple'){P.x=S.cx;P.z=S.cz+12;P.y=S.top+19;P.yaw=0;P.pitch=.25;}else{P.x=S.cx;P.z=S.cz+42;P.y=S.top-27.8;P.yaw=0;P.pitch=.03;}T_.litAt=at;}catch(e){er(e);clearInterval(iv);}},500);}
   if(tt>0){const iv=setInterval(()=>{if(go()&&T_.demo(tt))clearInterval(iv);},500);}
   if(TESTGM){/* nothing may move or finish off the tester: no Eye, no damage, map clicks set GPS instead of teleporting */
     let hk=false,moved=false;const g=setInterval(()=>{if(typeof started==='undefined'||!started)return;W.__eyeOff=true;
@@ -82077,6 +82093,82 @@ if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)){
 }
 })();}catch(e){console.warn('startowers',e);window.__TOWERS_ERR=String(e&&e.stack||e);}
 /* /startowers */
+/* towerstar */
+/* A lit tower's light goes on from the sky temple's roof straight down into the Sky Treasury, and a small copy of that tower's own star
+   lights up above one of the eight closed alcoves (4 Dec 2026). Everything follows from the lit towers in the save, so nothing new is stored.
+   No counts anywhere. Draws: one mesh for all the stars, one set of halo points, one instanced ribbon. Nothing per frame except a time uniform.
+   Debug: window.__TOWERSTAR {state(), curves()} */
+try{(()=>{const W=window;if(W.__TOWERSTAR||!W.__TOWERS)return;
+const TS=W.__TOWERSTAR={err:null,slots:[],stars:0,shaft:false,tris:0};
+const er=e=>{TS.err=String(e&&e.stack||e);console.warn('towerstar',e);},hyp=Math.hypot;
+/* alcove 0..3 = upper floor, 4..7 = the vault, in this order. A lit spare takes a free one (from the far end); extras are not shown. */
+const PLAN=["Seven Sisters","Wolf's Jaw","Favdna's Bow","Thjazi's Eyes","Lokabrenna","Woman's Wagon","Aurvandil's Toe","The Fishermen"];
+const assign=list=>{const s=new Array(8).fill(null),spare=[];for(const t of list){const i=PLAN.indexOf(t.name);if(i>=0)s[i]=t;else spare.push(t);}
+  let k=7;for(const t of spare){while(k>=0&&s[k])k--;if(k<0)break;s[k]=t;}return s;};
+TS.assign=names=>assign(names.map(n=>({name:n}))).map(t=>t&&t.name);
+const R=2.1,HIGH=16,KNOT=[0,-17,-10],AXIS=-6,ROOF=102.1;
+/* where star i hangs, relative to the island's top centre: above its alcove, a little out into the room */
+const spot=(TR,i)=>{const q=TR.places[i],x=q.x-TR.cx,z=q.z-TR.cz,r=hyp(x,z),k=(r+3)/r;return [x*k,q.y-TR.top+HIGH,z*k,-x/r,-z/r];};
+const colorOf=t=>'#'+((t.d.star&&t.d.star[4])||'dfe8ff');
+/* ---- the little stars: the tower's own glowing boxes round its star, scaled down, turned to face the room ---- */
+const FACES=[[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]],QUAD=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
+function starBoxes(t){const s=t.d.star,rad=s[3]||6;return (t.d.l||[]).filter(v=>hyp(v[0]-s[0],v[1]-s[1],v[2]-s[2])<=rad*1.35&&Math.max(hyp(v[3],v[4],v[5]),hyp(v[6],v[7],v[8]),hyp(v[9],v[10],v[11]))<=rad*2.6);}
+function starGeo(list){const P_=[],C_=[],col=new THREE.Color();
+  for(const e of list){const t=e.t,s=t.d.star,B=starBoxes(t),[sx,sy,sz,fx,fz]=e.at;
+    let ext=.001;for(const v of B)for(const [i,j,k] of [[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]])ext=Math.max(ext,hyp(v[0]-s[0]+(v[3]*i+v[6]*j+v[9]*k)/2,v[1]-s[1]+(v[4]*i+v[7]*j+v[10]*k)/2));
+    const k=R/Math.max(ext,s[3]||1);
+    /* local x/y/z (front = +z) -> turned so the front looks along (fx,fz) */
+    const put=(x,y,z)=>P_.push(sx+x*fz+z*fx,sy+y,sz-x*fx+z*fz);
+    const box=(c,ax,hex,sc)=>{col.set(hex);for(const [i,sg] of FACES){const u=ax[(i+1)%3],w=ax[(i+2)%3],f=ax[i],L=hyp(f[0],f[1],f[2])||1,ny=f[1]*sg/L,nz=f[2]*sg/L,sh=Math.min(1,.8+.14*ny+.14*nz);
+        for(const [p,r] of QUAD){const a=sg>0?p:r,b=sg>0?r:p;put((c[0]+(f[0]*sg+u[0]*a+w[0]*b)/2)*sc,(c[1]+(f[1]*sg+u[1]*a+w[1]*b)/2)*sc,(c[2]+(f[2]*sg+u[2]*a+w[2]*b)/2)*sc);C_.push(col.r*sh,col.g*sh,col.b*sh);}}};
+    for(const v of B)box([v[0]-s[0],v[1]-s[1],v[2]-s[2]],[[v[3],v[4],v[5]],[v[6],v[7],v[8]],[v[9],v[10],v[11]]],'#'+t.colors[v[12]],k);
+    /* a solid heart, so even a sparse star reads as one thing */
+    const h=R*.34,c45=.7071*h;box([0,0,0],[[c45,c45,0],[-c45,c45,0],[0,0,h]],colorOf(t),1);box([0,0,0],[[h,0,0],[0,h,0],[0,0,h*.8]],'#ffffff',.7);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.computeBoundingSphere();return g;}
+let MAT=null,HMAT=null,stars=null,halos=null,sig='';
+function haloMat(){if(HMAT)return HMAT;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,1,32,32,31);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.35,'rgba(255,255,255,.38)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
+  return HMAT=new THREE.PointsMaterial({size:R*5.5,map:new THREE.CanvasTexture(c),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});}
+const keep=o=>{o.userData.noHide=1;o.userData.skyKeep=1;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;return o;};
+function dropStars(){for(const o of [stars,halos])if(o){o.parent&&o.parent.remove(o);o.geometry.dispose();}stars=halos=null;}
+/* ---- the light: one thin shaft from the temple roof down to the knot over the great opening, and one branch from there to each star ---- */
+const MAXN=9;let ray=null;
+function rayMake(){if(ray)return ray;const N=48,pos=new Float32Array((N+1)*6),idx=[];for(let i=0;i<=N;i++){const u=i/N;pos.set([u,-1,0,u,1,0],i*6);if(i<N){const k=i*2;idx.push(k,k+1,k+3,k,k+3,k+2);}}
+  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);for(const [n,s] of [['p0',3],['p1',3],['p2',3],['p3',3],['tint',3],['wd',1]])g.setAttribute(n,new THREE.InstancedBufferAttribute(new Float32Array(MAXN*s),s));g.instanceCount=0;
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false,uniforms:{t:{value:0}},
+    vertexShader:'attribute vec3 p0,p1,p2,p3,tint;attribute float wd;varying vec3 vC;varying float vS,vU;void main(){float u=position.x,v=1.-u;vec3 p=v*v*v*p0+3.*v*v*u*p1+3.*v*u*u*p2+u*u*u*p3;vec3 d=3.*v*v*(p1-p0)+6.*v*u*(p2-p1)+3.*u*u*(p3-p2);vec4 mv=viewMatrix*vec4(p,1.);vec3 s=cross((viewMatrix*vec4(d,0.)).xyz,mv.xyz);float l=length(s);s=l>1e-5?s/l:vec3(1.,0.,0.);mv.xyz+=s*position.y*wd;vS=position.y;vU=u*length(p3-p0);vC=tint;gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform float t;varying vec3 vC;varying float vS,vU;void main(){float a=1.-abs(vS);float core=pow(a,4.),halo=a*a*.45;float run=.84+.16*sin(vU*.35-t*3.2);gl_FragColor=vec4((vec3(1.,.96,.86)*core+vC*halo)*run,1.);}'});
+  ray=keep(new THREE.Mesh(g,m));ray.renderOrder=4;ray.visible=false;ray.onBeforeRender=()=>{m.uniforms.t.value=performance.now()/1000;};scene.add(ray);return ray;}
+let curves=[];TS.curves=()=>curves.map(c=>c.p);
+function rayFill(TR,list){const o=rayMake(),g=o.geometry,K=KNOT,C=new THREE.Color();
+  curves=[{p:[[0,ROOF,AXIS],[0,60,AXIS],[0,4,AXIS],K],w:.9,c:'#8ca8ff'}];
+  for(const e of list){const [x,y,z]=e.at,r=hyp(x,z),ux=x/r,uz=z/r,S=[x,y,z],c=e.slot<4?[K,[ux*18,-7,uz*18],[ux*50,-6.5,uz*50]]:[K,[ux*22,-22,uz*22],[ux*23,-37,uz*23]];
+    /* the branch stops at the star's skin, not across its face */
+    const a=c[2],L=hyp(a[0]-x,a[1]-y,a[2]-z)||1;c.push(S.map((v,i)=>v+(a[i]-v)*R*.75/L));curves.push({p:c,w:.5,c:colorOf(e.t)});}
+  curves.forEach((c,i)=>{c.p.forEach((q,k)=>g.attributes['p'+k].array.set([TR.cx+q[0],TR.top+q[1],TR.cz+q[2]],i*3));C.set(c.c);g.attributes.tint.array.set([C.r,C.g,C.b],i*3);g.attributes.wd.array[i]=c.w;});
+  for(const n of ['p0','p1','p2','p3','tint','wd'])g.attributes[n].needsUpdate=true;g.instanceCount=curves.length;}
+/* the stars are out of reach, but solid all the same */
+let SOL=null;
+function solidMake(TR,list){const S=list.map(e=>[TR.cx+e.at[0],TR.top+e.at[1],TR.cz+e.at[2]]),r=R*.75;
+  return (ix,iy,iz)=>{for(let i=0;i<S.length;i++){const a=ix+.5-S[i][0],b=iy+.5-S[i][1],c=iz+.5-S[i][2];if(a*a+b*b+c*c<r*r)return true;}return false;};}
+function sync(){const TR=W.__SKYTREAS,S=W.__SKYTEMPLE;if(!TR||!S||!W.__TOWERS.litList)return;
+  const lit=W.__TOWERS.litList().filter(t=>t.d&&t.d.star),on=lit.length>0&&!!S.on;
+  const near=on&&hyp(P.x-TR.cx,P.z-TR.cz)<400&&P.y>TR.top-70;
+  const s=on?lit.map(t=>t.id).join(',')+(TR.group?'|b':''):'';
+  if(s!==sig){sig=s;dropStars();SOL=null;TS.slots=[];TS.stars=0;TS.tris=0;
+    if(on){const slots=assign(lit),list=[];for(let i=0;i<8;i++)if(slots[i])list.push({slot:i,t:slots[i],at:spot(TR,i)});
+      TS.slots=slots.map(t=>t&&t.name);rayFill(TR,list);SOL=solidMake(TR,list);
+      if(TR.group){if(!MAT)MAT=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide});
+        stars=keep(new THREE.Mesh(starGeo(list),MAT));stars.name='towerstars';TR.group.add(stars);
+        const hp=new Float32Array(list.length*3),hc=new Float32Array(list.length*3),C=new THREE.Color();list.forEach((e,i)=>{hp.set([e.at[0],e.at[1],e.at[2]],i*3);C.set(colorOf(e.t));hc.set([C.r*.55,C.g*.55,C.b*.55],i*3);});
+        const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(hp,3));hg.setAttribute('color',new THREE.BufferAttribute(hc,3));halos=keep(new THREE.Points(hg,haloMat()));halos.name='towerhalos';TR.group.add(halos);
+        TS.stars=list.length;TS.tris=stars.geometry.attributes.position.count/3;}}}
+  W.__TOWERSTAR_SOLID=near&&TR.inside()?SOL:null;
+  /* not during the temple's own scenes */
+  TS.shaft=near&&!S.scene;if(ray)ray.visible=TS.shaft;}
+setInterval(()=>{try{if(typeof started==='undefined'||!started)return;sync();}catch(e){er(e);}},400);
+TS.state=()=>({slots:TS.slots.slice(),stars:TS.stars,shaft:TS.shaft,rays:ray&&ray.visible?ray.geometry.instanceCount:0,tris:TS.tris,inTreasury:!!stars&&!!stars.parent,err:TS.err});
+})();}catch(e){console.warn('towerstar',e);}
+/* /towerstar */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
