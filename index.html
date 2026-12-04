@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 08:49';
+const VRAW='04 Dec 2026 09:22';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -31176,6 +31176,7 @@ function scatterSeeds(){if(!handOK()){return false;}if(!seedsHeld())return false
   placeBlock=function(){if(seedsHeld()){try{armSwing=1;}catch(_){}scatterSeeds();return;}
     try{if(HD.fdCD<=0&&FD.length&&started){const fx=-Math.sin(P_.yaw),fz=-Math.cos(P_.yaw);for(const o of FD){const dx=o.x-P_.x,dz=o.z-P_.z,d=Math.hypot(dx,dz);if(d<3&&(dx*fx+dz*fz)/Math.max(.01,d)>.55&&!o.seedTaken){o.seedTaken=1;HD.fdCD=20;armSwing=1;give('birdseed',1);toast('A little bag of seeds was left by the feeder.');return;}}}}catch(_){}
     return _pb.apply(this,arguments);};}
+try{if(SHOP_ITEMS.grocery)SHOP_ITEMS.grocery.push({n:'Fyrstikker (matches), box of 8',p:20,give:'fyrstikker',gn:8});window.__MATCHES={open:()=>openShop({cat:'grocery',biz:{name:'Extra Kvinesdal',kind:''},name:'Kari',line:0})};}catch(_){}/*matches*/
 try{if(SHOP_ITEMS.grocery)SHOP_ITEMS.grocery.push({n:'Fuglefrø (bird seeds)',p:25,give:'birdseed'});if(SHOP_ITEMS.kiosk)SHOP_ITEMS.kiosk.push({n:'Fuglefrø (bird seeds)',p:25,give:'birdseed'});}catch(_){}
 /* ---------- the controller, once per frame ---------- */
 const SMALL=b=>SMB[b.sp]&&(b.st==='ground'||b.st==='perch')&&!b.hnd&&b.m.visible&&b.hid<=0&&!b.fd0;
@@ -33457,7 +33458,7 @@ function score(){if(typeof P==='undefined'||typeof buildingAt!=='function')retur
 setInterval(()=>{try{
  if(typeof started==='undefined'||!started||document.hidden)return;
  const nk=W.__NIGHTK==null?1:W.__NIGHTK;const tgt=score();civ+=(tgt-civ)*(tgt<civ?.05:.12);W.__CIV=+civ.toFixed(3);
- const t=Math.min(1,Math.max(0,(civ-.15)/.65)),sm=t*t*(3-2*t);W.__NIGHTE=nk+(Math.max(1,nk)-nk)*sm;
+ const t=Math.min(1,Math.max(0,(civ-.15)/.65)),sm=t*t*(3-2*t);const dw=.12*nk,dt_=.48*Math.max(1,nk);W.__NIGHTE=dw+(dt_-dw)*sm;/*darknight: open country .12, among houses .48*/
 }catch(e){}},500);
 })();}catch(e){console.warn('nightciv',e);}
 /* /nightciv */
@@ -38683,7 +38684,7 @@ function upd(now){
   if(!own){
    if(hemi){hemi.intensity=mix(T.cfg.hemiNight*(window.__NIGHTE||window.__NIGHTK||1),T.cfg.HEM_D,D);hemi.color.copy(cHemiN).lerp(cHemiD,D);hemi.color.lerp(cTw,.16*bump);hemi.groundColor.copy(cGndN).lerp(cGndD,D);}
    moon.intensity=mix(T.cfg.moonNight*(window.__NIGHTE||window.__NIGHTK||1)*(.92+.08*mUp),T.cfg.SUN_I,ws);moon.color.copy(cMoonN).lerp(cSunL,ws);{const SK=window.__SIREN_K||0;if(SK>0){if(hemi)hemi.intensity*=1-.5*SK;moon.intensity*=1-.4*SK;}}/*sirens*/if(DK>0){/*skytemple-dim*/if(hemi){hemi.intensity*=1-.8*DK;hemi.color.lerp(cLkSk,DK*.75);hemi.groundColor.lerp(cLkGr,DK*.8);}moon.intensity*=1-.84*DK;moon.color.lerp(cLkSk,DK*.5);if(scene.fog&&scene.fog.color)scene.fog.color.lerp(cLkFg,DK);if(scene.background&&scene.background.isColor)scene.background.lerp(cLkFg,DK);}
-   const fg=scene.fog.color;fg.setRGB(tmpA[0]*.549+su.uBandK.value*.03,tmpA[1]*.6+su.uBandK.value*.012,tmpA[2]*.66,THREE.SRGBColorSpace);WEATHER.greyK(fg);{const SK=window.__SIREN_K||0;if(SK>0){fg.multiplyScalar(1-SK*mix(.82,.5,D));fg.r*=1+.22*SK;fg.g*=1+.04*SK;fg.b*=1-.12*SK;}}/*sirens: darker, faint red-brown*/
+   const fg=scene.fog.color;fg.setRGB(tmpA[0]*.549+su.uBandK.value*.03,tmpA[1]*.6+su.uBandK.value*.012,tmpA[2]*.66,THREE.SRGBColorSpace);WEATHER.greyK(fg);{const NE=window.__NIGHTE;if(NE)fg.multiplyScalar(mix(Math.min(1,.3+.75*NE),1,D));}/*darknight: haze and far snow too*/{const SK=window.__SIREN_K||0;if(SK>0){fg.multiplyScalar(1-SK*mix(.82,.5,D));fg.r*=1+.22*SK;fg.g*=1+.04*SK;fg.b*=1-.12*SK;}}/*sirens: darker, faint red-brown*/
    if(scene.background&&scene.background.isColor)scene.background.copy(fg);
   }
   /* look rig (CINEMATIC / REALISTIC multipliers read by look.js) */
@@ -53749,8 +53750,8 @@ const earn=n=>{try{const M=W.__MONEY;if(M){M.cash=(M.cash||0)+n;if(M.save)M.save
 GD.earn=earn;
 const doorZone=(id,h,txt,ok,act,rB)=>zoneAdd({id,x:h.x,z:h.z,rB:rB||40,rD:70,build:z=>{z.ia.push({x:h.x,z:h.z,r:3.6,txt,ok,act:()=>act(z)});}});
 /* ================================================================ 4. LIGHT LANTERNS ================================================================ */
-{const A=actAdd({id:'lanterns',phase:2,title:'Light the street lanterns',how:'Unlit lanterns stand around town. At dusk press E next to one with matches (a stick + coal makes some) or a torch; it stays lit all night. Tiny points, small cap.',status:'works'});
-  defItem('fyrstikker','Fyrstikker (matches)','decor','#d8c8a0','A box of matches. Light a street lantern with one (stand next to it, press E). Craft: stick + coal.',{stack:16});
+{const A=actAdd({id:'lanterns',phase:2,title:'Light the street lanterns',how:'Unlit lanterns stand around town. At dusk press E next to one with matches (sold at Coop and Nico Mat); it stays lit all night. Tiny points, small cap.',status:'works'});
+  defItem('fyrstikker','Fyrstikker (matches)','decor','#d8c8a0','A box of matches. Light a street lantern with one (stand next to it, press E). Sold at Coop (Extra) and Nico Mat.',{stack:16});
   try{RC.push({out:'fyrstikker',n:8,list:['stick','coal']});}catch(_){}
   const FIRE=['fyrstikker','torch','th_torch'];const fire=()=>FIRE.find(id=>IT[id]&&countOf(id)>0)||null;
   const dusk=()=>{const h=todH();return h>=15||h<8;};
@@ -53765,7 +53766,7 @@ const doorZone=(id,h,txt,ok,act,rB)=>zoneAdd({id,x:h.x,z:h.z,rB:rB||40,rD:70,bui
           const lt=new Mg();lt.box(.4,.6,.4,0,2.78,0,0xffd27a);const lm=lt.mesh();lm.material=MATG;lm.position.set(s.x,y,s.z);z.root.add(lm);z.lit=lm;
           const gl=new THREE.Sprite(gm());gl.scale.set(5,5,1);gl.position.set(s.x,y+2.8,s.z);gl.renderOrder=19;gl.userData.noHide=1;z.root.add(gl);z.gl=gl;
           const set=()=>{const l=isLit(s.id);dm.visible=!l;lm.visible=l;gl.visible=l;};set();z.set=set;
-          z.ia.push({x:s.x,z:s.z,r:3.8,txt:()=>fire()?'Light the lantern <small>'+itemName(fire())+'</small>':'Unlit lantern <small>needs matches (stick + coal) or a torch</small>',ok:()=>!isLit(s.id)&&dusk(),act:()=>{const f=fire();if(!f){toast('You need matches. Craft: stick + coal. Or a torch.');return;}if(f==='fyrstikker')take('fyrstikker',1);
+          z.ia.push({x:s.x,z:s.z,r:3.8,txt:()=>fire()?'Light the lantern <small>'+itemName(fire())+'</small>':'Unlit lantern <small>needs matches (sold at Coop / Extra)</small>',ok:()=>!isLit(s.id)&&dusk(),act:()=>{const f=fire();if(!f){toast('You need matches. Buy a box at Coop (Extra) or Nico Mat.');return;}if(f==='fyrstikker')take('fyrstikker',1);
             SV.lit[s.id]=nightStamp();persist();z.set();beep(1200,.05,'square',.04);chime();popFx(s.x,y+3.4,s.z,'✦','#ffd27a',3);award('lantern',{r:'Lit a street lantern for the night'});lg('lantern lit '+s.id);}});},
         tick(z,dt,t){if(z.gl&&z.gl.visible){const k=1+Math.sin(t*9+s.i)*.03+Math.sin(t*23+s.i*3)*.02;z.gl.scale.set(5*k,5*k,1);}}});
       sites.push(s);});return sites;}
@@ -78629,6 +78630,117 @@ W.addEventListener('resize',()=>{setTimeout(layout,60);});W.addEventListener('or
 restart();setTimeout(layout,1500);
 })();}catch(e){window.__HUDLAYOUT_ERR=String(e&&e.stack||e);console.warn('hudoverlap',e);}
 /* /hudoverlap */
+/* verhist */
+/* Version history (Marius only): button next to the clock + the = key. Every changelog entry newest first, the running version, and a REAL check of the published page.
+   Data: data/changelog.json (local copy); the public site publishes that file empty (nospoil), so there it reads data/history.dat (written by build/deploy.sh, packed by build/stamp_changelog.py). */
+try{(()=>{
+const W=window,D=document;
+const init=who=>{if((who||W.__PLAYER)!=='marius'||W.__VERHIST)return;
+const PUBLIC='https://marius207.github.io/xmas-calender/index.html';
+const st=D.createElement('style');st.id='verHistCss';
+st.textContent=`#vhBtn{position:fixed;top:16px;right:300px;z-index:20;display:none;box-sizing:border-box;height:34px;margin:0;padding:0 10px;border:0;cursor:pointer;pointer-events:auto;font:bold 12px/34px Verdana,Geneva,sans-serif;color:#ffd36e;background:rgba(12,9,18,.78);box-shadow:0 -2px 0 rgba(255,211,110,.38),0 2px 0 rgba(255,211,110,.38),-2px 0 0 rgba(255,211,110,.38),2px 0 0 rgba(255,211,110,.38),0 5px 0 #000;white-space:nowrap}
+#vhBtn.on{display:block}
+#hudBar #vhBtn{position:static;height:40px;line-height:40px;flex:none}
+html body:is(.hudHide,.film,.hm-cutscene,.hm-modal,.hm-dead) #vhBtn{display:none!important}
+#vhBox{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(0,0,0,.66);cursor:auto}
+#vhBox[hidden]{display:none}
+#vhBox,#vhBox *{font-family:Verdana,Geneva,sans-serif!important;letter-spacing:0;text-transform:none}
+#vhBox .vp{box-sizing:border-box;width:min(760px,94vw);height:min(86vh,900px);display:flex;flex-direction:column;background:#171a23;color:#fbf6e8;border:3px solid #000;box-shadow:0 0 0 2px rgba(255,211,110,.4);text-align:left;text-shadow:none}
+#vhBox header{padding:16px 22px 12px;border-bottom:2px solid #000}
+#vhBox h3{margin:0 0 8px;font-size:20px;color:#ffd36e}
+#vhBox .vs{font-size:16px;font-weight:bold;margin:6px 0 2px}
+#vhBox .vs.ok{color:#8dff9a}#vhBox .vs.new{color:#ffb14a}#vhBox .vs.un{color:#c9d2ea}
+#vhBox .vm{font-size:13px;line-height:1.5;color:#c9d2ea}
+#vhBox .vl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 22px 18px}
+#vhBox h4{margin:18px 0 4px;font-size:15px;color:#fff}
+#vhBox h4 small{display:block;font-size:13px;font-weight:normal;color:#9ad0ff;margin-bottom:2px}
+#vhBox h4 em{font-style:normal;font-size:12px;color:#ffb14a;margin-left:8px}
+#vhBox ul{margin:2px 0;padding-left:20px;font-size:14px;line-height:1.55}
+#vhBox footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 22px;border-top:2px solid #000;font-size:12px;color:#9aa7c4}
+#vhBox button{font-size:13px;font-weight:bold;background:#ffd36e;color:#14101c;border:2px solid #000;padding:7px 14px;cursor:pointer;margin-left:6px}`;
+D.head.appendChild(st);
+const btn=D.createElement('button');btn.id='vhBtn';btn.type='button';btn.textContent='HISTORY  =';btn.title='Version history (the = key)';btn.setAttribute('aria-label','Version history');
+const box=D.createElement('div');box.id='vhBox';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Version history');box.setAttribute('data-hud','off');
+box.innerHTML='<div class="vp"><header><h3>Version history</h3><div class="vs un" id="vhState">Checking online...</div><div class="vm" id="vhVer"></div></header><div class="vl" id="vhList">Loading...</div><footer><span id="vhFoot">Esc closes. Scroll with the mouse or the arrow keys.</span><span><button type="button" id="vhAgain">CHECK AGAIN</button><button type="button" id="vhClose">CLOSE</button></span></footer></div>';
+D.body.appendChild(box);
+const $v=id=>D.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const when=v=>{const m=/^(\d\d) (\w{3}) (\d{4}) (\d\d):(\d\d)$/.exec(String(v||''));if(!m||MON.indexOf(m[2])<0)return '';return m[3]+'-'+String(MON.indexOf(m[2])+1).padStart(2,'0')+'-'+m[1]+' '+m[4]+':'+m[5];};
+const nice=(date,time)=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(date||''));return (m?(+m[3])+' '+MON[m[2]-1]+' '+m[1]:String(date||''))+(/^\d\d:\d\d$/.test(time||'')?' at '+time:'');};
+const running=()=>String(W.__VERSION||'');
+const S={state:'',online:'',n:0,src:'',err:''};let seq=0;
+/* the published page itself is the truth: read it just far enough to find its build stamp (deploy.sh writes it), then stop the download */
+async function onlineVersion(){
+ const here=/(^|\.)github\.io$/.test(location.hostname)||location.hostname==='game.test';
+ const url=(here?location.origin+location.pathname:PUBLIC)+'?vchk='+Date.now();
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+ try{const r=await fetch(url,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);
+  const rd=r.body.getReader(),dec=new TextDecoder();let tail='';
+  for(;;){const {done,value}=await rd.read();if(value)tail+=dec.decode(value,{stream:!done});
+   const m=/const VRAW='([^'_][^']*)';/.exec(tail);if(m){try{rd.cancel();}catch(_){}return m[1];}
+   if(done)break;tail=tail.slice(-200);}
+  throw new Error('no version stamp found');
+ }finally{clearTimeout(to);}}
+function verdict(online,err){
+ const e=$v('vhState'),v=$v('vhVer'),run=running(),a=when(run),b=when(online);S.online=online||'';S.err=err||'';
+ let cls='un',txt;
+ if(!online){S.state='unknown';txt='Could not check online right now';}
+ else if(!a){S.state='dev';txt='This is a local working copy, not the published game';}
+ else if(b>a){S.state='newer';cls='new';txt='A newer version is online: reload with Cmd+Shift+R';}
+ else{S.state='newest';cls='ok';txt='You have the newest version';}
+ e.className='vs '+cls;e.textContent=txt;
+ v.innerHTML='This tab is running: <b>'+esc(a?'the version published '+nice(a.slice(0,10),a.slice(11)):run||'unknown')+'</b><br>Online right now: <b>'+esc(b?'published '+nice(b.slice(0,10),b.slice(11)):(err?'no answer ('+err+')':'checking...'))+'</b>';}
+async function entries(){
+ let r=await fetch('data/changelog.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+ if(r&&r.entries&&r.entries.length){S.src='changelog';return r.entries;}
+ const f=await fetch('data/history.dat?t='+Date.now(),{cache:'no-store'});if(!f.ok)throw new Error('HTTP '+f.status);
+ const u=new Uint8Array(await f.arrayBuffer());for(let i=0;i<u.length;i++)u[i]^=0x5A;
+ r=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json();S.src='history';return r.entries||[];}
+function draw(list){
+ const stamped=e=>/^\d\d:\d\d$/.test(e.time||'');
+ const key=e=>stamped(e)?e.date+' '+e.time:'9999';
+ const L=list.slice().sort((x,y)=>key(x)<key(y)?1:key(x)>key(y)?-1:0),run=when(running());S.n=L.length;
+ $v('vhList').innerHTML=L.map(e=>{
+  const w=stamped(e)?nice(e.date,e.time):(e.time===''||e.time==='auto'||!e.time?'Not published yet':nice(e.date,''));
+  const miss=e.stamped&&run&&e.date+' '+e.time>run;
+  return '<h4><small>'+esc(w)+(miss?'<em>not in this tab yet: reload</em>':'')+'</small>'+esc(e.title)+'</h4><ul>'+(e.items||[]).map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>';}).join('')
+  +'<p class="vm">'+L.length+' entries, back to '+esc(L.length?nice(L[L.length-1].date,''):'-')+'. Older times were typed by hand and can be wrong; entries from now on get the real publish time.</p>';}
+function check(){const n=++seq;$v('vhState').className='vs un';$v('vhState').textContent='Checking online...';S.state='checking';
+ $v('vhVer').innerHTML='This tab is running: <b>'+esc(running())+'</b>';
+ onlineVersion().then(v=>{if(n===seq)verdict(v,'');},e=>{if(n===seq)verdict('',String(e&&e.message||e).slice(0,60));});
+ entries().then(l=>{if(n===seq)draw(l);},e=>{if(n===seq)$v('vhList').textContent='Could not load the history ('+String(e&&e.message||e).slice(0,60)+'). Try CHECK AGAIN.';});}
+const open=()=>{if(!box.hidden)return;try{D.exitPointerLock();}catch(_){}box.hidden=false;$v('vhList').scrollTop=0;check();};
+const close=()=>{box.hidden=true;};
+const typing=()=>{const a=D.activeElement;return !!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);};
+addEventListener('keydown',e=>{
+ if(box.hidden){if(e.code==='Equal'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!typing()&&!D.body.classList.contains('hm-cutscene')){e.preventDefault();e.stopImmediatePropagation();open();}return;}
+ if(e.metaKey||e.ctrlKey||/^F\d+$/.test(e.code))return; /* Cmd+Shift+R still reloads */
+ e.stopImmediatePropagation();
+ if(e.code==='Escape'||e.code==='Equal'){e.preventDefault();if(!e.repeat)close();return;}
+ const l=$v('vhList'),step={ArrowDown:60,ArrowUp:-60,PageDown:l.clientHeight-40,PageUp:40-l.clientHeight,Space:l.clientHeight-40,Home:-1e7,End:1e7}[e.code];
+ if(step){e.preventDefault();l.scrollTop+=step;}},true);
+for(const t of ['wheel','mousedown','mouseup','click','pointerdown','pointerup','touchstart'])box.addEventListener(t,e=>e.stopPropagation());
+box.addEventListener('click',e=>{if(e.target===box)close();});
+$v('vhClose').onclick=close;$v('vhAgain').onclick=check;
+for(const t of ['pointerdown','mousedown','pointerup','mouseup'])btn.addEventListener(t,e=>e.stopPropagation());
+btn.addEventListener('click',e=>{e.stopPropagation();btn.blur();open();});
+/* next to the clock: player view = left of the clock chip; dev view = in the top bar, where the clock sits */
+const place=()=>{try{
+ if(D.body.classList.contains('hudPlayer')){
+  const c=D.getElementById('hudClockTop');if(btn.parentNode!==D.body){D.body.appendChild(btn);}
+  const r=c&&c.classList.contains('on')?c.getBoundingClientRect():null;const on=!!r&&r.width>5;btn.classList.toggle('on',on);
+  if(on){const a=Math.max(4,Math.round(innerWidth-r.left+12))+'px',b=Math.round(r.top)+'px';if(btn.style.right!==a)btn.style.right=a;if(btn.style.top!==b)btn.style.top=b;}
+ }else{const c=D.getElementById('hbClock');if(c&&btn.previousSibling!==c)c.after(btn);btn.classList.add('on');}
+}catch(e){}};
+D.body.appendChild(btn);place();setInterval(place,500);
+try{if(!D.body.classList.contains('hudPlayer')){}else if(W.__HUDLAYOUT)W.__HUDLAYOUT.register(btn,{priority:46,anchor:'top'});}catch(e){}
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('verhist','ui',()=>!box.hidden);}catch(e){}
+W.__VERHIST={open,close,check,isOpen:()=>!box.hidden,state:()=>Object.assign({},S),btn};
+};
+if(W.__LOGIN_READY)W.__LOGIN_READY.then(init);else init();
+})();}catch(e){window.__VERHIST_ERR=String(e&&e.stack||e);console.warn('verhist',e);}
+/* /verhist */
 /* phoneheld */
 /* Held phone fix (16 Nov 2026, Marius: "the phone is fucked up"). The open / ringing flip phone (#nokiaPh) was never registered with the HUD
    overlap guard (__HUDLAYOUT). The guard saw it as a plain wrapper and judged its pieces one by one: the lid, the key half, the LCD and the key
