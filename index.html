@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 20:43';
+const VRAW='04 Dec 2026 22:03';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -7143,7 +7143,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!padMenu.hidden)padMenu.hidd
 {const st=document.createElement('style');st.textContent='#padCur{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid #ffe36e;border-radius:50%;box-shadow:0 0 0 2px #000;pointer-events:none;z-index:100002;display:none}#padMenu .pmh{margin:0;font-size:12px;color:#b9b19c}#padCtl{position:fixed;inset:0;z-index:90;background:#0b0d15;color:#fff;font-family:var(--body,sans-serif);display:flex;flex-direction:column}#padCtl[hidden]{display:none!important}#padCtl .pc-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px;border-bottom:3px solid #000;background:#2b2118;box-shadow:inset 0 -3px 0 #6b4426}#padCtl h2{margin:0;font-family:var(--label,monospace);font-size:24px;letter-spacing:.04em;flex:1;min-width:140px}#padCtl button{font:12px var(--label);background:#8b8b8b;color:#111;border:3px solid #000;padding:9px 13px;cursor:pointer}#padCtl button.on{background:#ffe36e}#padCtl .pc-body{flex:1;overflow:auto;padding:16px 18px 40px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}@media(max-width:900px){#padCtl .pc-body{grid-template-columns:1fr}}#padCtl svg{width:100%;height:auto;display:block;border:3px solid #000;box-shadow:inset 0 0 0 2px #3a3328}#padCtl .pc-note{font-size:12px;color:#b9b19c;margin:8px 0}#padCtl h3{font:13px var(--label);color:#ffe36e;margin:18px 0 6px;border-bottom:2px solid #4a3a28;padding-bottom:5px}#padCtl .pc-tab h3:first-child{margin-top:0}#padCtl table{border-collapse:collapse;width:100%;font-size:14px}#padCtl td{padding:6px 8px;border-bottom:1px solid #33291f;vertical-align:top}#padCtl td:first-child{color:#ddd6c6;width:50%}#padCtl td:last-child{color:#ffe36e;font-family:var(--label);font-size:12px}#padCtl td b{font-size:16px}#padCtl kbd{display:inline-block;min-width:1.5em;text-align:center;background:#c6c6c6;color:#111;border:2px solid #000;border-bottom-width:4px;padding:1px 6px;margin:1px 2px;font:11px var(--label)}#padCtl .pc-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:14px;background:#11131c;border:3px solid #000}#padCtl .pc-keys div{display:flex;gap:8px;align-items:center}#padCtl .pc-keys kbd{font-size:13px;padding:5px 9px}#padCtl .pc-keys span{font-size:13px;color:#ddd6c6}';document.head.appendChild(st);}
 const padCurEl=document.createElement('div');padCurEl.id='padCur';document.body.appendChild(padCurEl);
 function padModal(){try{return BOWLX.modal||null;}catch(_){return null;}}
-function padCanvasOf(ov){for(const c of ov.querySelectorAll('canvas')){if(c.getClientRects().length){const r=c.getBoundingClientRect();if(r.width>120&&r.height>80&&getComputedStyle(c).display!=='none')return c;}}return null;}
+function padCanvasOf(ov){for(const c of ov.querySelectorAll('canvas')){if(c.id==='juCv'||c.id==='gaCv')continue;/*jetplane: preview pictures*/if(c.getClientRects().length){const r=c.getBoundingClientRect();if(r.width>120&&r.height>80&&getComputedStyle(c).display!=='none')return c;}}return null;}
 function padMouse(el,type,x,y,btn){const o={bubbles:true,cancelable:true,clientX:x,clientY:y,button:btn||0,buttons:(type==='mousedown'||type==='pointerdown')?(btn===2?2:1):0,view:window};try{el.dispatchEvent(type.startsWith('pointer')?new PointerEvent(type,Object.assign({pointerType:'mouse',isPrimary:true},o)):new MouseEvent(type,o));}catch(_){}}
 function padArrows(lx,ly,vert,B){const want={ArrowLeft:lx<-.5||!!(B&&B(PAD_MAP.dLeft)),ArrowRight:lx>.5||!!(B&&B(PAD_MAP.dRight)),ArrowUp:!!vert&&(ly<-.5||!!(B&&B(PAD_MAP.dUp))),ArrowDown:!!vert&&(ly>.5||!!(B&&B(PAD_MAP.dDown)))};PAD.arr=PAD.arr||{};for(const k in want){if(!!PAD.arr[k]!==want[k]){PAD.arr[k]=want[k];padKey(want[k]?'keydown':'keyup',k,k);}}}
 function padScrollEl(ov,now){if(PAD.scOv===ov&&now-PAD.scT<600)return PAD.scEl;PAD.scOv=ov;PAD.scT=now;let best=null,bh=0;for(const el of [ov,...ov.querySelectorAll('*')]){if(el.scrollHeight-el.clientHeight>24){const oy=getComputedStyle(el).overflowY;if(oy==='auto'||oy==='scroll'){if(el.clientHeight>bh){bh=el.clientHeight;best=el;}}}}PAD.scEl=best;return best;}
@@ -7332,6 +7332,7 @@ def('talk','Talk to Lykta (hold)','KeyY','Y',ALL,{pad:'hold ▢',touch:'hold USE
 /* cameras, map, search, sound */
 def('view','Camera view','KeyV','V',ALL,{pad:'D-pad left',touch:'VIEW',primary:true,pk:{ps:'D-pad left',touch:'VIEW'}});
 def('camcycle','Camera view (vehicle)','KeyC','C',['drive'],{pad:'D-pad left',touch:'VIEW'});
+def('plane','Airplane mode (jetpack attachment)','Digit0','0',['foot','fly'],{pad:'D-pad right',touch:'PLANE'});/*jetplane*/
 def('flydown','Fly down','KeyC','C',['fly'],{pad:'D-pad down',touch:'DOWN',pk:{touch:'DOWN'}});
 def('map','Big map','KeyN','N',ALL,{pad:'L1 + R1',touch:'BIG MAP (menu)',panel:7,pk:{touch:'MAP'}});
 def('search','Search places',['KeyT','Slash'],'T',ALL,{pad:'Create',touch:'SEARCH',primary:true,panel:8,pk:{ps:'Create',touch:'SEARCH'}});
@@ -7536,7 +7537,7 @@ function padFrame(now){const gp=padCur();if(!gp){padLoop.on=false;return;}
       if(!drv&&((dn(PAD_MAP.prevSlot)&&B(PAD_MAP.nextSlot))||(dn(PAD_MAP.nextSlot)&&B(PAD_MAP.prevSlot)))){if(window.__BIGMAP)window.__BIGMAP.toggle();}
       if(dn(PAD_MAP.run)&&!(window.__MOVE&&__MOVE.padL3())){const on=!$('bRun').classList.contains('on');$('bRun').classList.toggle('on',on);$('bRun').setAttribute('aria-pressed',on);P.run=on;}
       if(dn(PAD_MAP.options)){try{document.exitPointerLock();}catch(_){}padTap('Escape','Escape');padMenuRefresh();padMenu.hidden=false;PAD.focus=null;}
-      if(!mod){if(dn(PAD_MAP.dLeft))padTap('v','KeyV');if(dn(PAD_MAP.dRight))padTap('f','KeyF');}
+      if(!mod){if(dn(PAD_MAP.dLeft))padTap('v','KeyV');if(dn(PAD_MAP.dRight)){if(window.__PLANE&&__PLANE.padWants())padTap('0','Digit0');else padTap('f','KeyF');}/*jetplane*/}
       if(dn(PAD_MAP.dUp)&&!P.fly)padTap('o','KeyO');if(dn(PAD_MAP.dDown)&&!P.fly)padTap('m','KeyM');
       /* fly up / down on the d-pad share the touch jump / down buttons */
       const du=B(PAD_MAP.dUp)&&P.fly,dd=B(PAD_MAP.dDown)&&P.fly;if(dd){btnIn.down=true;PAD.hold.dd=1;}else if(PAD.hold.dd){btnIn.down=false;PAD.hold.dd=0;}
@@ -7738,7 +7739,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   // input relative to where you look (Minecraft style)
   let fwd=-input.z,str=input.x;if(keys['w']||(keys['arrowup']&&!P.fly))fwd+=1;if(keys['s']||(keys['arrowdown']&&!P.fly))fwd-=1;if(keys['a']||keys['arrowleft'])str-=1;if(keys['d']||keys['arrowright'])str+=1;
   const im=Math.min(1,Math.hypot(fwd,str));if(im>1e-3){fwd/=Math.max(1,Math.hypot(fwd,str));str/=Math.max(1,Math.hypot(fwd,str));}
-  if(P.driving&&P.driving.nafHold>performance.now()){P.driving.v=0;}else if(P.driving){if(!(P.driving.kind==='nightwing'&&window.__NW&&window.__NW.step(dt,started?fwd:0,started?str:0))){if(!(window.__GARAGE&&P.driving.gu&&window.__GARAGE.step(P.driving,dt,started?fwd:0,started?str:0)))drive(dt,started?fwd:0,started?str:0);if(window.__GARAGE&&P.driving&&P.driving.gu)window.__GARAGE.post(P.driving,dt);}}else if(window.__NRUN&&__NRUN.on){__NRUN.step(dt,fwd,str);}else if(window.__RIDE&&__RIDE.on){__RIDE.step(dt,fwd,str);}/*riding*/else if(window.__BALLOON&&__BALLOON.on){__BALLOON.step(dt,fwd,str);}else if(window.__SKYRIDE&&__SKYRIDE.on){__SKYRIDE.step(dt);}/*skytemple-ride*//*balloons*/else if(window.__SLINGFLY){window.__SLINGFLY(dt);}/*sling:loop*/else if(P.glide){glide(dt);unstick();}else{
+  if(P.driving&&P.driving.nafHold>performance.now()){P.driving.v=0;}else if(P.driving){if(!(P.driving.kind==='nightwing'&&window.__NW&&window.__NW.step(dt,started?fwd:0,started?str:0))){if(!(window.__GARAGE&&P.driving.gu&&window.__GARAGE.step(P.driving,dt,started?fwd:0,started?str:0)))drive(dt,started?fwd:0,started?str:0);if(window.__GARAGE&&P.driving&&P.driving.gu)window.__GARAGE.post(P.driving,dt);}}else if(window.__NRUN&&__NRUN.on){__NRUN.step(dt,fwd,str);}else if(window.__RIDE&&__RIDE.on){__RIDE.step(dt,fwd,str);}/*riding*/else if(window.__BALLOON&&__BALLOON.on){__BALLOON.step(dt,fwd,str);}else if(window.__SKYRIDE&&__SKYRIDE.on){__SKYRIDE.step(dt);}/*skytemple-ride*//*balloons*/else if(window.__SLINGFLY){window.__SLINGFLY(dt);}/*sling:loop*/else if(window.__PLANE&&__PLANE.on){__PLANE.step(dt,started?fwd:0,started?str:0);}/*jetplane*/else if(P.glide){glide(dt);unstick();}else{
   if(window.__MOVE)__MOVE.pre(dt,fwd,str,im);/*mcmove*/const SPD=window.__SPD||1;const spd=(P.fly?(P.run?22:11):(window.__JET&&window.__JET.on&&!P.onGround?(P.run?16:10)*(window.__JETUP?__JETUP.spd():1)/*jetshop*/:(window.__MOVE?__MOVE.base(P.run):(P.run?5.6:4.3))))*(P.fly?SPD:Math.min(SPD,3))*(P.fly?1:(window.__RSLOW||1))*(window.__MOVE&&__MOVE.on?1:(keys['shift']&&!P.fly?.45:1));const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const tx=(-sy*fwd+cy*str)*spd,tz=(-cy*fwd-sy*str)*spd;const acc=(P.fly&&document.body.classList.contains('film'))?2.2:(P.onGround||P.fly?(window.__MOVE&&!P.fly?__MOVE.accG():14):(window.__MOVE?__MOVE.accA():3));
   if(started){if(window.__PCH&&__PCH.open)__PCH.steer(dt,fwd,str);else{const acj=window.__JETUP?__JETUP.acc(acc):acc;/*jetshop*/P.vx+=(tx-P.vx)*Math.min(1,dt*acj);P.vz+=(tz-P.vz)*Math.min(1,dt*acj);}}
@@ -7769,7 +7770,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   // Martin model (third person)
   const u=martin.userData;martin.visible=thirdPerson&&!P.driving;martin.position.set(P.x,P.y,P.z);if(P.speed>.3)martin.rotation.y=Math.atan2(P.vx,P.vz);const amp=Math.min(1.25,P.speed/4.3);walkPh+=dt*P.speed*2.2;const sw=Math.sin(walkPh)*.9*(window.__MOVE?__MOVE.legAmp(P.speed):amp);/*w3controls*/
   {const sp=(P.glide||martin.userData.hip.rotation.x>1)?1:0;for(const [pv,sd] of wings.userData.w){pv.rotation.z+=((sd*(sp?1.05:.16))-pv.rotation.z)*.25;pv.rotation.y+=((sd*(sp?.35:.08))-pv.rotation.y)*.25;const wm=pv.children[0];const tw=sp?1:.5;wm.scale.x+=((sd<0?-tw:tw)-wm.scale.x)*.25;wm.position.x=sd*.29*Math.abs(wm.scale.x);}}
-  if(P.glide){martin.rotation.y=P.yaw+Math.PI;martin.rotation.x=0;u.legs[0].rotation.x=u.legs[1].rotation.x=0;u.arms[0].rotation.x=u.arms[1].rotation.x=0;u.hip.rotation.x=window.__RK?window.__RK.hip():1.25;}else{u.hip.rotation.x=0;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw;u.arms[1].rotation.x=sw*.6-.25;}try{if(window.__B2HAND)window.__B2HAND.handHook(u);}catch(_){}u.head.rotation.y=0;
+  if(P.glide){martin.rotation.y=P.yaw+Math.PI;martin.rotation.x=0;u.legs[0].rotation.x=u.legs[1].rotation.x=0;u.arms[0].rotation.x=u.arms[1].rotation.x=0;u.hip.rotation.x=window.__RK?window.__RK.hip():1.25;}else{u.hip.rotation.x=0;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw;u.arms[1].rotation.x=sw*.6-.25;}try{if(window.__B2HAND)window.__B2HAND.handHook(u);}catch(_){}u.head.rotation.y=0;if(window.__PLANE)__PLANE.pose(u);/*jetplane*/
   fpDist+=(P.fly||!P.onGround||P.driving)?0:P.speed*dt;/*softsteps: no footsteps or footprints while driving (P.speed is the car's speed there)*/if(fpDist>(window.__MOVE?__MOVE.stride():.6)){fpDist=0;fpSide*=-1;dm.position.set(P.x+Math.cos(P.yaw)*.13*fpSide,P.y+.03,P.z-Math.sin(P.yaw)*.13*fpSide);dm.rotation.set(-Math.PI/2,0,P.yaw);dm.updateMatrix();fpIM.setMatrixAt(fpI%FP,dm.matrix);fpI++;fpIM.count=Math.min(FP,fpI);fpIM.instanceMatrix.needsUpdate=true;crunch();}
   const dcx=P.x-chris.position.x,dcz=P.z-chris.position.z;if(chris.parent&&Math.hypot(dcx,dcz)<12){let a=Math.atan2(dcx,dcz)-chris.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));chris.rotation.y+=a*dt*3;}
   chris.userData.arms[0].rotation.x=Math.sin(t*1.3)*.06;
@@ -43884,6 +43885,184 @@ setInterval(()=>{try{if(document.hidden)return;S=load();dress();
   if(!P.onGround&&!P.fly)air+=.7;if(air>=6&&P.onGround&&U.owns()){S.tip=1;store();say('Tip: the VERKSTED at Åmot Bil can make your jetpack faster and give it a new look. It is on the map.');}}catch(e){U.err=String(e&&e.stack||e);}},700);
 })();}catch(e){console.warn('jetshop',e);}
 /* /jetshop */
+/* jetplane */
+/* AIRPLANE ATTACHMENT (job jetplane, 4 Dec 2026). A 2,000 kr add-on for the jetpack, sold on the JETPACK page of the workshop (Amot Bil VERKSTED / your garage).
+   0 (controller: D-pad right) switches between jetpack and airplane. Plane mode: needs forward speed (take-off roll or switch in the air), banking turns, climb / dive, never hurts you:
+   touching down or bumping into something simply puts you back in jetpack mode. It runs on the jetpack's own switch and thrust (J.on / J.thrust, endless fuel), so everything that already grounds or
+   holds back a flying jetpack (force fields, crater downdraft, races, scenes) acts on the plane too; anything that moves you from outside ends plane mode.
+   Speed is held back while the world is still building round you. Saved per player (kv-sq-plane-v1). Friends see the wings (their own 'plane' game message; old clients ignore it).
+   Per-frame work: __PLANE.step (movement chain) and __PLANE.pose (model code), both patched into the frame loop, NOT __ONF. ?plane=0 turns it off. window.__PLANE */
+try{(()=>{
+const W=window,D=document;
+if(/[?&]plane=0/.test(location.search))return;
+const KEY='kv-sq-plane-v1',PRICE=2000,MIN_V=22,ROLL_UP=14,CAP=95;
+const PL=W.__PLANE={on:false,air:false,v:0,h:0,vy:0,bank:0,err:null,last:null,why_:'',price:PRICE,cap:CAP,limit:CAP,flights:0,ends:[]};
+const er=e=>{PL.err=String(e&&e.stack||e);};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const say=t=>{try{toast(t);}catch(e){}};
+const own=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return !!(v&&v.own);}catch(e){return false;}};
+const JET=()=>W.__JET;
+const how=()=>{try{return W.__KEYS?__KEYS.how('plane'):'press 0';}catch(e){return 'press 0';}};
+const cap_=()=>{try{return W.__KEYS?__KEYS.say('plane'):'0';}catch(e){return '0';}};
+PL.owns=own;
+/* ---------- speed: always clearly faster than the pack you have ---------- */
+const jetTop=()=>16*(W.__JETUP?__JETUP.spd():1);
+PL.cruise=()=>clamp(jetTop()*1.2,42,CAP-5);
+PL.boost=()=>clamp(Math.max(PL.cruise()*1.3,jetTop()*1.3),55,CAP);
+/* ---------- what already stops flying stops the plane ---------- */
+function why(){try{
+  const J=JET();if(!J)return 'no jetpack';
+  if(!own())return 'You have no airplane attachment yet. The workshop at Åmot Bil sells it (JETPACK page).';
+  if(!J.worn())return 'The wings clip onto your jetpack: wear it on your back first.';
+  if(P.driving||(W.__RIDE&&W.__RIDE.on)||(W.__BALLOON&&W.__BALLOON.on)||(W.__SKYRIDE&&W.__SKYRIDE.on)||W.__SLINGFLY||(W.__NRUN&&W.__NRUN.on))return 'Not while something else is carrying you.';
+  if(P.glide||P.fly||(W.__PCH&&W.__PCH.open))return 'Not while you are already gliding.';
+  if((W.__RACES&&W.__RACES.mode)||W.__RACE)return 'No airplanes in a race.';
+  if((W.__UG&&W.__UG.on)||(W.__TROLLCAVE&&W.__TROLLCAVE.in)||W.__BACKROOMS_IN||(W.__HIVE&&W.__HIVE.in)||(W.__THRESH&&W.__THRESH.on)||(W.__MAPTHINGS&&W.__MAPTHINGS.backrooms&&W.__MAPTHINGS.backrooms.in)||P.y<Hm(P.x,P.z)-3)return 'No room for wings down here.';
+  const b=buildingAt(P.x,P.z);if(b&&!b.gone&&P.y<b.base+b.eaveH)return 'The wings do not fit indoors.';
+  const T=W.__SKYTEMPLE;if(T&&T.keyHeld&&T.keyHeld())return 'Not while you carry the key.';
+  if((T&&T.silent&&T.silent())||(W.__SKYSHIELD&&W.__SKYSHIELD.inside))return 'The wings stay folded up here.';
+  if(W.__SPEECH_BLOCK||W.__ITEMGET_ON||(W.__CINE&&W.__CINE.f)||D.body.classList.contains('cineOn')||(W.__BUSY&&W.__BUSY('scene,dead,-cine')))return 'Not right now.';
+  return '';}catch(e){er(e);return 'not now';}}
+PL.why=why;
+/* ---------- on / off ---------- */
+PL.start=()=>{if(PL.on)return true;const w=why();if(w){PL.why_=w;say(w);return false;}const J=JET();
+  if(!J.on){J.set(true);}J.userOff=false;if(!J.on)return false;
+  PL.on=true;PL.air=!P.onGround&&!overlaps(P.x,P.y-1.2,P.z);const hs=Math.hypot(P.vx,P.vz);
+  PL.h=P.yaw;PL.v=PL.air?Math.max(hs,MIN_V+4):Math.min(hs,8);PL.vy=PL.air?Math.max(P.vy,2):0;PL.lift=PL.air?.5:0;PL.bank=0;PL.noGround=0;PL.last=[P.x,P.y,P.z];PL.flights++;PL.ft=17;PL.tp=0;
+  if(PL.air)P.onGround=false;
+  say(PL.air?'Wings out! Look or steer to turn · '+(padish()?'✕ climbs':'Space climbs, C dives')+' · '+how()+' for the jetpack.':'Wings out! Hold '+(padish()?'the stick forward':'W')+' to roll, then '+(padish()?'✕':'Space')+' to take off.');
+  wings(true);hud();net(true);return true;};
+const padish=()=>!!W.__PAD_ACTIVE;
+PL.stop=(msg,keep)=>{if(!PL.on)return;PL.on=false;PL.ends.push(msg||'');if(PL.ends.length>12)PL.ends.shift();const J=JET();if(J)J.thrust=false;
+  const k=keep===undefined?8:keep,hs=Math.hypot(P.vx,P.vz);if(hs>k){P.vx*=k/hs;P.vz*=k/hs;}if(P.vy<-6)P.vy=-6;if(P.vy>3)P.vy=3;PL.air=false;PL.v=0;
+  try{martin.rotation.set(0,Math.atan2(-Math.sin(PL.h),-Math.cos(PL.h)),0,'XYZ');}catch(e){}wings(false);hud();net(true);if(msg)say(msg);};
+PL.toggle=()=>{if(PL.on){PL.stop(P.onGround?'Wings folded. Jetpack mode.':'Jetpack mode: hold '+(padish()?'✕':'Space')+' to stay up.');return false;}return PL.start();};
+/* ---------- flight (called by the movement chain instead of walking) ---------- */
+PL.step=(dt,fwd,str)=>{try{
+  const J=JET(),L=PL.last;
+  if(!J||!J.on){PL.stop();return;}
+  if(L&&Math.hypot(P.x-L[0],P.y-L[1],P.z-L[2])>.2){PL.stop('Wings folded: something pushed you off course. Jetpack mode.',0);return;}/* a force field, a respawn, a teleport */
+  const w=why();if(w){PL.stop(w);return;}
+  if(!(dt>0))return;
+  const jump=!!(keys[' ']||btnIn.jump),dive=!!(keys['c']||btnIn.down),fast=!!(P.run||keys['shift']);
+  J.thrust=true;J.fuel=J.max;
+  if(Math.abs(str)>.15)P.yaw-=str*1.4*dt;
+  const dh=wrap(P.yaw-PL.h),mr=PL.air?1.5:2.4,turn=clamp(dh*Math.min(1,dt*4),-mr*dt,mr*dt);PL.h=wrap(PL.h+turn);
+  PL.bank+=(clamp(-turn/dt*.55,-.8,.8)*(PL.air?1:0)-PL.bank)*Math.min(1,dt*5);
+  /* the world must be built ahead of you: ease off while the rings round you are still empty (weak computers) */
+  const now=performance.now(),raw=now-(PL.tp||now);PL.tp=now;if(raw>0&&raw<400)PL.ft+=(raw-PL.ft)*Math.min(1,dt*1.5);/* smoothed frame time: a computer that draws slowly also flies slower */
+  const want=Math.min(2,RAD),lim=Math.min(builtR>=want?CAP:builtR>=1?52:34,PL.ft>40?42:PL.ft>24?55:CAP);PL.limit+=(lim-PL.limit)*Math.min(1,dt*(lim<PL.limit?3:.8));PL.ring=builtR;
+  let vy=PL.vy;
+  if(!PL.air){let v=PL.v;if(fwd>.1||jump)v+=18*dt;else v-=14*dt;if(fwd<-.1)v-=25*dt;PL.v=clamp(v,0,30);vy-=28*dt;
+    if((PL.v>=ROLL_UP&&(jump||P.pitch>.15))||PL.v>=27){PL.air=true;PL.lift=1.1;vy=8;P.y+=.1;}}
+  else{const tgt=Math.max(MIN_V,Math.min(PL.limit,fwd<-.1?MIN_V:fast?PL.boost():PL.cruise()));PL.v+=clamp(tgt-PL.v,-34*dt,16*dt);
+    const g=P.pitch>.12?P.pitch-.12:P.pitch<-.2?P.pitch+.2:0;let ty=Math.sin(clamp(g,-1,1))*PL.v*.7+(jump?15:0)-(dive?16:0);
+    if(PL.lift>0){PL.lift-=dt;ty=Math.max(ty,8);}
+    const h0=Hm(P.x,P.z),ux=-Math.sin(PL.h),uz=-Math.cos(PL.h);let need=0;
+    if(!dive)for(const t of[.5,1,1.8,2.8]){const H=Hm(P.x+ux*PL.v*t,P.z+uz*PL.v*t);if(H>h0+4&&H>P.y-6)need=Math.max(need,(H+8-P.y)/t);}
+    if(need>0){ty=Math.max(ty,clamp(need*1.3,6,45));if(need>22)PL.v=Math.max(MIN_V,PL.v-24*dt);}/* a hill or mountain ahead: the nose comes up by itself (and it eases off for a steep one) */
+    if(!dive&&P.pitch>-.3&&PL.lift<=0&&P.y-h0<30){for(const t of[.4,.8]){const d=PL.v*t;if(overlaps(P.x+ux*d,P.y-1.5,P.z+uz*d)){ty=Math.max(ty,20);break;}}}/* low over trees or roofs: lifts over them unless you are coming down on purpose */
+    if(ty>0&&(P.y-h0>500||P.y>578))ty=0;/* the same ceiling as the jetpack */
+    vy+=(ty-vy)*Math.min(1,dt*4);
+    if(vy<-5){let h=-1;for(let d=1;d<=22;d++)if(overlaps(P.x,P.y-d,P.z)){h=d-1;break;}if(h>=0)vy=Math.max(vy,-(4+h*1.2));}/* flare: always a soft touchdown */}
+  const ux=-Math.sin(PL.h),uz=-Math.cos(PL.h);P.vx=ux*PL.v;P.vz=uz*PL.v;P.vy=vy;
+  const n=Math.max(1,Math.ceil(Math.max(PL.v,Math.abs(vy))*dt));let hx=false,hz=false,hy=false;
+  for(let i=0;i<n&&!hx&&!hz&&!hy;i++){if(P.vx)hx=moveAxis(0,P.vx*dt/n);if(P.vz)hz=moveAxis(2,P.vz*dt/n);if(vy)hy=moveAxis(1,vy*dt/n);}
+  P.x=Math.max(XMIN+2,Math.min(XMAX-2,P.x));P.z=Math.max(ZMIN+2,Math.min(ZMAX-2,P.z));
+  const down=vy<=0;
+  if(hx||hz){const low=!overlaps(P.x+ux*.8,P.y+1.25,P.z+uz*.8)&&!overlaps(P.x,P.y+1.05,P.z);
+    if(low){P.y+=1.05;hx=hz=false;}
+    else if(PL.air){PL.last=null;try{thud(110);}catch(e){}PL.stop('Bonk! No harm done. Jetpack mode.',0);unstick();return;}
+    else PL.v=0;}
+  if(hy&&down){P.onGround=true;vy=0;if(PL.air){PL.last=null;try{thud(100);}catch(e){}PL.stop('Landed. Jetpack mode.',7);P.vy=0;return;}PL.noGround=0;}
+  else{if(hy)vy=0;P.onGround=false;if(!PL.air){PL.noGround+=dt;if(PL.noGround>.45&&PL.v>=ROLL_UP){PL.air=true;PL.lift=.6;}}}
+  PL.vy=P.vy=vy;
+  if(unstick())PL.v*=.5;
+  if(P.y<-40){P.y=spawnY(P.x,P.z);PL.stop();return;}
+  PL.last=[P.x,P.y,P.z];
+}catch(e){er(e);PL.stop();}};
+/* ---------- the wings: one merged vertex-coloured mesh on your back, a pair of wing tips on screen in first person ---------- */
+const cols=id=>{try{const l=__JETUP.LOOKS.find(q=>q.id===id)||__JETUP.LOOKS[0];return l.c;}catch(e){return ['#9aa0a8','#c8102e','#2b2d33'];}};
+const myLook=()=>{try{return __JETUP.get().look;}catch(e){return 'std';}};
+function merged(boxes){const pos=[],nor=[],col=[],c=new THREE.Color(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+  for(const [w,h,d,x,y,z,rz,cc] of boxes){const g0=new THREE.BoxGeometry(w,h,d),g=g0.toNonIndexed();m.compose(new THREE.Vector3(x,y,z),q.setFromEuler(e.set(0,0,rz||0)),new THREE.Vector3(1,1,1));g.applyMatrix4(m);
+    pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);c.set(cc);for(let i=0;i<g.attributes.position.count;i++)col.push(c.r,c.g,c.b);g0.dispose();g.dispose();}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));return G;}
+/* coordinates are the standing body's: y = towards the head (the nose once you lie flat), -z = out of the back (up in flight) */
+function makeWings(look){const [a,b,n]=cols(look),wh='#e9edf4',B=[];
+  B.push([.26,1.2,.18,0,.98,-.5,0,a],[.14,.9,.12,0,.12,-.46,0,n]);
+  for(const s of[-1,1]){B.push([1.15,.56,.08,s*.68,1.02,-.5,s*-.1,wh],[1.0,.44,.07,s*1.7,.89,-.5,s*-.13,wh],[.28,.42,.09,s*2.32,.8,-.5,s*-.13,b],[.9,.09,.095,s*.75,1.24,-.5,s*-.1,b],
+    [.18,.46,.18,s*.8,.84,-.38,0,n],[.6,.3,.06,s*.38,-.2,-.46,s*-.12,wh],[.14,.28,.07,s*.72,-.25,-.46,s*-.12,b]);}
+  B.push([.07,.38,.62,0,-.18,-.76,0,b],[.075,.1,.62,0,-.34,-.76,0,wh]);
+  const m=new THREE.Mesh(merged(B),new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x22252c}));m.name='plane-wings';m.userData.noLOD=true;return m;}
+function makeFirst(look){const [,b]=cols(look),g=new THREE.Group();g.name='plane-first';
+  const mat=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x2a2d34});
+  for(const s of[-1,1]){const m=new THREE.Mesh(merged([[.85,.035,.34,s*.42,0,0,0,'#e9edf4'],[.16,.045,.35,s*.9,0,0,0,b],[.8,.04,.06,s*.42,.004,-.15,0,b]]),mat);m.position.set(s*.62,-.58,-1.5);m.rotation.set(.1,s*.28,s*.1);m.frustumCulled=false;m.renderOrder=996;g.add(m);}
+  g.userData.vm=1;g.visible=false;return g;}
+const drop=o=>{if(!o)return;if(o.parent)o.parent.remove(o);o.traverse(q=>{if(q.isMesh){q.geometry.dispose();q.material.dispose();}});};
+let mesh=null,first=null,built='';
+function wings(on){try{if(on){const l=myLook();if(built!==l){drop(mesh);drop(first);mesh=makeWings(l);martin.add(mesh);first=makeFirst(l);cam.add(first);built=l;}mesh.visible=true;}else{if(mesh)mesh.visible=false;if(first)first.visible=false;}}catch(e){er(e);}}
+const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),AX=new THREE.Vector3(1,0,0),AY=new THREE.Vector3(0,1,0);
+/* every frame, after the walking pose has been applied: lie flat, bank, climb */
+PL.pose=u=>{if(!PL.on)return;try{
+  if(P.driving||(W.__RIDE&&W.__RIDE.on)||(W.__BALLOON&&W.__BALLOON.on)||(W.__SKYRIDE&&W.__SKYRIDE.on)||W.__SLINGFLY||(W.__NRUN&&W.__NRUN.on)||P.glide||P.fly){PL.stop();return;}
+  const J=JET();if(!J||!J.on||!J.worn()){PL.stop();return;}
+  const face=Math.atan2(-Math.sin(PL.h),-Math.cos(PL.h));
+  if(PL.air){const th=clamp(1.42-Math.atan2(PL.vy,Math.max(12,PL.v)),.5,2.2),s=Math.sin(th),c=Math.cos(th);
+    martin.quaternion.setFromAxisAngle(AY,face).multiply(qa.setFromAxisAngle(AX,th)).multiply(qb.setFromAxisAngle(AY,PL.bank));
+    martin.position.set(P.x-Math.sin(face)*.9*s,P.y+.9-.9*c,P.z-Math.cos(face)*.9*s);
+    u.legs[0].rotation.x=u.legs[1].rotation.x=.04;u.arms[0].rotation.x=u.arms[1].rotation.x=.12;u.head.rotation.x=-.9;PL.headSet=true;}
+  else martin.rotation.set(0,face,0);
+  if(first){first.visible=!thirdPerson&&!D.body.classList.contains('film');first.rotation.z=-PL.bank*.55;}
+}catch(e){er(e);}};
+{const o=PL.stop;PL.stop=(m,k)=>{const was=PL.on;o(m,k);if(was&&PL.headSet){PL.headSet=false;try{martin.userData.head.rotation.x=0;}catch(e){}}};}
+/* ---------- HUD ---------- */
+{const st=D.createElement('style');st.textContent="#planeHud{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:4;pointer-events:none;font:12px 'Silkscreen',monospace;color:#dff1ff;background:rgba(0,0,0,.6);border:3px solid #111;padding:5px 10px;white-space:nowrap;text-shadow:1px 1px 0 #000}#planeHud[hidden]{display:none}body.film #planeHud,body.cineOn #planeHud{display:none}";D.head.appendChild(st);}
+const el=D.createElement('div');el.id='planeHud';el.hidden=true;D.body.appendChild(el);let reg=false,hudT='';
+function hud(){try{el.hidden=!PL.on;if(!PL.on)return;if(!reg&&W.__HUDLAYOUT&&W.__HUDLAYOUT.register){reg=true;W.__HUDLAYOUT.register(el,{priority:55,anchor:'bottom'});}
+  const t='AIRPLANE · '+(PL.air?Math.round(PL.v*3.6)+' km/h':PL.v<1?'roll to take off':'rolling')+' · '+cap_()+': jetpack';if(t!==hudT){hudT=t;el.textContent=t;}}catch(e){er(e);}}
+setInterval(()=>{if(PL.on)hud();},200);
+/* ---------- key + controller (D-pad right sends the same key) ---------- */
+addEventListener('keydown',e=>{try{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(W.__KEYS?!__KEYS.is(e,'plane')&&e.code!=='Numpad0':e.key!=='0')return;
+  if(typeof started==='undefined'||!started)return;const tg=e.target;if(tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))return;
+  if(W.__BUSY&&W.__BUSY('ui,phone,builder'))return;if(!$('inv').hidden||!$('search').hidden)return;
+  const J=JET();if(!PL.on&&!own()&&!(J&&J.worn()))return;/* nothing to say to somebody without a jetpack */
+  PL.toggle();}catch(x){er(x);}});
+PL.padWants=()=>{try{if(PL.on)return true;const J=JET();if(!own()||!J||!J.worn()||P.driving||P.fly)return false;
+  const freeFly=!W.__PUBLIC_HOST||!!(W.__GODMODE&&W.__GODMODE.flyOk());return !freeFly||!!J.air;/* god mode keeps D-pad right = free flight on the ground */}catch(e){return false;}};
+try{const sec=PAD_CTX.find(s=>/^Flying/.test(s[0]));if(sec){sec[1].push(['Airplane mode on / off (jetpack + attachment)','{dRight}','0']);sec[1].push(['Airplane: turn · climb · dive · faster','Left / right stick · {jump} · look down · {run}','A D / mouse · Space · C · Shift']);}}catch(e){er(e);}
+/* ---------- buying: top of the workshop's JETPACK page ---------- */
+const GA=()=>W.__GARAGE;
+const free=()=>!!(GA()&&GA().free);
+const cash=()=>{try{return MONEY.cash+(MONEY.acct?MONEY.bank:0);}catch(e){return 0;}};
+const fmt=n=>{try{return MONEY.fmt(n);}catch(e){return String(n);}};
+PL.buy=()=>{try{if(own()){say('The airplane attachment is already on your pack: '+how()+' while you wear it.');return false;}
+  if(!(W.__JETUP&&__JETUP.owns())){say('It clips onto a jetpack. Get a jetpack first.');return false;}
+  if(!free()){let ok=false;try{ok=MONEY.pay(PRICE);}catch(e){}if(!ok){say('Not enough money.');return false;}}
+  localStorage.setItem(KEY,JSON.stringify({own:1}));say('AIRPLANE ATTACHMENT fitted. Wear the jetpack and '+how()+' to switch.');
+  try{W.__STATS&&__STATS.send('jetshop',{name:String(W.__PLAYER||''),kind:'airplane',price:PRICE,tags:'jetshop'});}catch(e){}
+  try{if(ac&&master){[523,784,1047].forEach((f,i)=>{const T=ac.currentTime+i*.1,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(.07,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+.16);o.connect(g);g.connect(master);o.start(T);o.stop(T+.18);});}}catch(e){}
+  return true;}catch(e){er(e);return false;}};
+{const U=W.__JETUP;if(U){const h0=U.html,a0=U.act,k0=U.key;
+  U.html=()=>{const h=h0();if(!U.owns())return h;const has=own(),dis=!has&&!free()&&cash()<PRICE;
+    const row='<button class="it'+(has?' own':'')+'" id="juPlane" data-a="jet:plane"'+((has||dis)?' disabled':'')+'><kbd>5</kbd><span>AIRPLANE ATTACHMENT<small>'+(dis?'You are '+fmt(PRICE-cash())+' kr short. ':'')+'Wings and a tail for the pack. Wear it, then '+how()+' to become an airplane: much faster, banking turns, lands safely.</small></span><em>'+(has?'FITTED':fmt(PRICE)+' kr')+'</em></button>';
+    const i=h.indexOf('<button class="it');return i<0?h+row:h.slice(0,i)+row+h.slice(i);};
+  U.act=a=>a==='jet:plane'?PL.buy():a0(a);
+  U.key=k=>k==='5'?(PL.buy(),true):k0(k);}else er('jetshop missing');}
+/* ---------- friends see the wings ---------- */
+const R={};let hook=null,sent='',sentAt=0,keyN='';PL.friends=R;
+function onNet(ev){try{if(typeof ev.data!=='string'||ev.data.length>120||ev.data.indexOf('"plane"')<0)return;const m=JSON.parse(ev.data);
+  if(m&&m.t==='game'&&m.k==='plane'&&(m.n==='chris'||m.n==='martin'||m.n==='marius')){const g=/^([01]);([a-z]{1,8})$/.exec(String(m.d));if(g)(R[m.n]||(R[m.n]={})).want={on:g[1]==='1',look:g[2]};}}catch(e){}}
+function net(force){try{const O=W.__ONLINE;if(!O||O.status!=='open'||!O.send)return;const d=(PL.on?'1':'0')+';'+myLook(),now=performance.now();
+  const peers=Object.keys(O.R||{}).join(',');if(!peers){keyN=peers;return;}
+  if((d!==sent&&(force||now-sentAt>300))||peers!==keyN||(PL.on&&now-sentAt>20000)){sent=d;keyN=peers;sentAt=now;O.send({t:'game',k:'plane',d});}}catch(e){er(e);}}
+PL.parse=onNet;
+setInterval(()=>{try{const O=W.__ONLINE;if(!O)return;const ws=O.ws&&O.ws();if(ws&&ws!==hook){hook=ws;ws.addEventListener('message',onNet);sent='';keyN='';}
+  if(typeof started!=='undefined'&&started)net(false);
+  for(const n in R){const r=R[n],av=O.R&&O.R[n];if(!av){drop(r.m);delete R[n];continue;}if(!av.hip||!r.want)continue;const look=r.want.on?r.want.look:'';
+    if(r.hip!==av.hip||r.look!==look){drop(r.m);r.m=null;r.hip=av.hip;r.look=look;if(look){r.m=makeWings(look);r.m.position.set(0,-.72,.06);av.hip.add(r.m);}}}}catch(e){er(e);}},300);
+})();}catch(e){window.__PLANE_ERR=String(e&&e.stack||e);console.warn('jetplane',e);}
+/* /jetplane */
 /* verksted */
 /* Marius (27 Oct): the public car workshop (VERKSTED) belongs at AMOT BIL AS on Industrigata in Amot (where it is done in real life), in a real garage with a roller door
    that opens, you DRIVE the car in, and only THAT car can be worked on (no list of every car any more).
