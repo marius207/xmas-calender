@@ -1426,7 +1426,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 06:24';
+const VRAW='04 Dec 2026 06:35';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -43465,9 +43465,9 @@ try{(()=>{
 if(/[?&]jetshop=0/.test(location.search))return;
 const KEY='kv-sq-jetshop-v1';
 const U=window.__JETUP={err:null,sel:null,braking:false};
-const SPD=[1,1.3,1.6,2],CLM=[1,1.3,1.6,2],ACC=[0,5,10];
+const SPD=[1,1.3,1.6,2,3,4,4.8],CLM=[1,1.3,1.6,2],ACC=[0,5,10];
 const TUNE=[
- {id:'thr',n:'THRUSTERS',k:'1',pr:[150,300,500],val:l=>Math.round(16*SPD[l]*3.6)+' km/h',what:'Top speed forward (hold sprint)'},
+ {id:'thr',n:'THRUSTERS',k:'1',pr:[150,300,500,900,1500,2500],val:l=>Math.round(16*SPD[l]*3.6)+' km/h',what:'Top speed forward (hold sprint)'},
  {id:'clm',n:'CLIMB ENGINE',k:'2',pr:[120,250,400],val:l=>Math.round(11*CLM[l])+' m/s up',what:'Shoot up faster when you hold jump'},
  {id:'hnd',n:'HANDLING',k:'3',pr:[120,250],val:l=>['drifty','steady','razor sharp'][l],what:'Turn and stop quickly in the air'},
  {id:'soft',n:'SOFT LANDING',k:'4',pr:[150],val:l=>l?'on':'off',what:'The pack catches you just above the ground'}];
@@ -43483,7 +43483,7 @@ const LOOKS=[
 U.TUNE=TUNE;U.LOOKS=LOOKS;
 const lk=id=>LOOKS.find(l=>l.id===id)||LOOKS[0];
 function load(){let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!v||typeof v!=='object')v={};
-  const n=(x,m)=>Math.max(0,Math.min(m,x|0));return {thr:n(v.thr,3),clm:n(v.clm,3),hnd:n(v.hnd,2),soft:n(v.soft,1),look:lk(v.look).id,own:Object.assign({std:1},v.own&&typeof v.own==='object'?v.own:{}),tip:v.tip?1:0};}
+  const n=(x,m)=>Math.max(0,Math.min(m,x|0));return {thr:n(v.thr,6),clm:n(v.clm,3),hnd:n(v.hnd,2),soft:n(v.soft,1),look:lk(v.look).id,own:Object.assign({std:1},v.own&&typeof v.own==='object'?v.own:{}),tip:v.tip?1:0};}
 let S=load();
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 U.owns=()=>{try{const E=window.__ELY9;if(E&&E.owns)return E.owns();return countOf('jetpack')>0;}catch(e){return false;}};
@@ -43551,7 +43551,7 @@ function dress(){const J=window.__JET;if(!J||!J.pack)return;
     for(const o of base)o.visible=l.id==='std';
     if(l.id!=='std'){skin=makeSkin(l.id);J.pack.add(skin);}
     J.flameM.color.setRGB(l.fl[0],l.fl[1],l.fl[2]);tint(J.core,l.fl);J.light.color.setRGB(Math.min(1,l.fl[0]),Math.min(1,l.fl[1]/1.4),Math.min(1,l.fl[2]));J.spark=l.sp;worn=l.id;shownThr=-1;}
-  if(shownThr!==S.thr){shownThr=S.thr;const k=1+S.thr*.18;for(const f of J.flames){f.scale.x=f.scale.z=k;}for(const n of J.nozzles)n.scale.set(k,1,k);}}
+  if(shownThr!==S.thr){shownThr=S.thr;const k=1+Math.min(4,S.thr)*.18;for(const f of J.flames){f.scale.x=f.scale.z=k;}for(const n of J.nozzles)n.scale.set(k,1,k);}}
 U.dress=dress;
 /* dev only: a clean render of the real pack model in one look, flames on (for pictures) */
 U.shot=(id,w,h,ang)=>{if(!window.__ELY9||!window.__ELY9.dev)return null;const J=window.__JET;if(!J||!J.pack)return null;const keep=S,ks=S.thr;S=Object.assign({},keep,{look:id,thr:0});dress();
@@ -43587,9 +43587,9 @@ U.html=()=>{S=load();if(!U.owns())return '<div class="ln">You have no jetpack ye
 U.draw=cv=>{if(!cv)return;const l=lk(U.sel||S.look),[a,b,n]=l.c,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.imageSmoothingEnabled=false;
   const R=(c,X,Y,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(X),Math.round(Y),w,h);};
   R('#232b40',0,0,W,H);for(let i=0;i<16;i++)R('#3a4466',(i*37)%W,(i*23)%80,2,2);
-  const flc='rgb('+l.fl.map(v=>Math.round(255*Math.pow(Math.min(1,v),1/2.2))).join(',')+')',len=12+S.thr*4,id=l.id;
+  const flc='rgb('+l.fl.map(v=>Math.round(255*Math.pow(Math.min(1,v),1/2.2))).join(',')+')',len=12+Math.min(3,S.thr)*4,id=l.id;
   for(const s of[-1,1]){const cx=120+s*15,w=id==='gold'||id==='steam'?22:18;
-    R(flc,cx-5-S.thr,64,10+S.thr*2,len);R('#fff',cx-2,64,4,len*.5);
+    R(flc,cx-5-Math.min(3,S.thr),64,10+Math.min(3,S.thr)*2,len);R('#fff',cx-2,64,4,len*.5);
     if(id==='rally'||id==='aurora'){for(let i=0;i<10;i++)R(i<5&&id==='aurora'?b:a,cx+s*(w/2+i)-(s<0?1:0),38+i*2,2,12);}
     if(id==='black')for(let i=0;i<22;i++)R(b,cx+s*(w/2+i)-(s<0?2:0),24+i*1.6,2,10);
     if(id==='polar')for(let i=0;i<3;i++){const L_=34-i*8;R(a,s<0?cx-w/2-L_:cx+w/2,18+i*10,L_,6);R(b,s<0?cx-w/2-L_:cx+w/2+L_-7,18+i*10,7,6);}
@@ -77159,7 +77159,7 @@ function read(){
  if(manual)return manual;
  const qs=$('qsHud'),fq=$('fqHud'),mt=$('mtQuest');let src=null,full='';
  /*oldtree*/let past=false;try{const s=W.__LANTERNGUIDE.state(),d=s.today|0,gs=D.querySelector('#hudDay .hdG span');past=d>=2&&!(gs&&gs.textContent.trim()&&!(Array.isArray(s.done)&&s.done.indexOf(String(d))>=0));}catch(_){}
- for(const e of [qs,fq,mt]){if(!e)continue;const t=(e.textContent||'').trim();const old=past&&/tree for chris/i.test(t);e.classList.toggle('kvTreeOld',old);if(old||!t||e.style.display==='none')continue;src=e;full=t;break;}
+ for(const e of [qs,fq,mt]){if(!e)continue;const t=(e.textContent||'').trim();const old=past&&/tree for chris/i.test(t);e.classList.toggle('kvTreeOld',old);if(old||!t||e.style.display==='none')continue;src=e;const hb=e.querySelector('b'),ht=hb?(hb.textContent||'').trim():'';full=ht&&t.startsWith(ht)&&t.length>ht.length?ht+' · '+t.slice(ht.length).trim():t;break;}
  if(!src)return null;
  const b=src.querySelector('b');let title=(b?b.textContent:full.split('\n')[0]).trim();title=title.replace(/^first quest:\s*/i,'');
  /*testfix_02: the day-1 tree quest must not pin the tracker for ever; from day 2 today's goal (the day chip) takes over until it is done*/
