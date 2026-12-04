@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 23:02';
+const VRAW='04 Dec 2026 23:46';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -7353,6 +7353,7 @@ def('quests','Quests · journal','KeyQ','Q',ALL,{touch:'QUESTS (menu)',pk:{touch
 def('casefile','Case file','KeyU','U',ALL,{touch:'CASE FILE (menu)',pk:{touch:'CASE FILE'}});
 def('sense','Hollow sense (hold)','KeyZ','Z',['foot'],{pad:'PS button',touch:'sense button'});def('whistle','(unused)',['Quote','Backslash','IntlBackslash'],"' / Æ",['foot'],{name:'apostrophe (the Æ key on a Norwegian keyboard)',pad:'hold ◯',touch:'WHISTLE (shows outdoors under the northern lights)',panel:18,how:{pad:'hold ◯',touch:'tap and hold WHISTLE'}});/*nordlys*/
 /* vehicles and flying */
+def('starpower','Star power (the Flock)','Semicolon','Ø',['foot','fly'],{pad:'D-pad down',touch:'',tap:';'});
 def('rocket','Rocket · glide boost','KeyR','R',FD,{pad:'R2 or touchpad',touch:'ROCKET',primary:true,pk:{ps:'touchpad',touch:'ROCKET'}});
 def('reload','Reload (gun in hand)','KeyR','R',['foot'],{when:'gun held',pad:'touchpad',touch:'tap'});
 def('radio','Car radio','KeyR','R',['drive'],{pad:'touchpad',touch:'RADIO'});
@@ -7538,7 +7539,7 @@ function padFrame(now){const gp=padCur();if(!gp){padLoop.on=false;return;}
       if(dn(PAD_MAP.run)&&!(window.__MOVE&&__MOVE.padL3())){const on=!$('bRun').classList.contains('on');$('bRun').classList.toggle('on',on);$('bRun').setAttribute('aria-pressed',on);P.run=on;}
       if(dn(PAD_MAP.options)){try{document.exitPointerLock();}catch(_){}padTap('Escape','Escape');padMenuRefresh();padMenu.hidden=false;PAD.focus=null;}
       if(!mod){if(dn(PAD_MAP.dLeft))padTap('v','KeyV');if(dn(PAD_MAP.dRight)){if(window.__PLANE&&__PLANE.padWants())padTap('0','Digit0');else padTap('f','KeyF');}/*jetplane*/}
-      if(dn(PAD_MAP.dUp)&&!P.fly)padTap('o','KeyO');if(dn(PAD_MAP.dDown)&&!P.fly)padTap('m','KeyM');
+      if(dn(PAD_MAP.dUp)&&!P.fly)padTap('o','KeyO');if(dn(PAD_MAP.dDown)&&!P.fly){if(!(window.__SISTERS&&window.__SISTERS.pad&&window.__SISTERS.pad()))padTap('m','KeyM');}
       /* fly up / down on the d-pad share the touch jump / down buttons */
       const du=B(PAD_MAP.dUp)&&P.fly,dd=B(PAD_MAP.dDown)&&P.fly;if(dd){btnIn.down=true;PAD.hold.dd=1;}else if(PAD.hold.dd){btnIn.down=false;PAD.hold.dd=0;}
       if(du){btnIn.jump=true;PAD.hold.du=true;}else if(PAD.hold.du){PAD.hold.du=false;btnIn.jump=false;}
@@ -7870,7 +7871,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   if(window.__torchFlicker)window.__torchFlicker(t);
   {const dl=$('roseDial');if(dl){const dv=new THREE.Vector3();cam.getWorldDirection(dv);const hd=Math.atan2(dv.x,-dv.z);dl.style.transform='rotate('+(-hd*180/Math.PI)+'deg)';}}
   if(window.__RACEF)window.__RACEF(dt,t);if(window.__FILM)window.__FILM(t);
-  if(window.__THF)window.__THF(dt,t);/* threshold world */if(window.__ONF)window.__ONF(dt,t);/* online play */if(window.__TOWERS_F)window.__TOWERS_F();/*startowers-frame*/if(window.__TBOOKS_F)window.__TBOOKS_F();/*towerbooks-frame*/if(window.__WEV_F)window.__WEV_F();/*woodevents-frame*/
+  if(window.__THF)window.__THF(dt,t);/* threshold world */if(window.__ONF)window.__ONF(dt,t);/* online play */if(window.__TOWERS_F)window.__TOWERS_F();/*startowers-frame*/if(window.__SIS_F)window.__SIS_F(dt);/*sisters-frame*/if(window.__TBOOKS_F)window.__TBOOKS_F();/*towerbooks-frame*/if(window.__WEV_F)window.__WEV_F();/*woodevents-frame*/
   try{window.__BOWLLIGHT&&window.__BOWLLIGHT(dt);}catch(_){}/*bowllight hook*/try{window.__BALLOON&&__BALLOON.tick(dt,fwd,str);}catch(_){}/*balloons*/try{window.__SHELTER&&__SHELTER.tick(dt);}catch(_){}/*shelter1*/try{window.__IWX_FN&&window.__IWX_FN(dt);}catch(_){}/*indoorweather hook*/try{window.__DARKFN&&window.__DARKFN(dt);}catch(_){}/*jumpscares hook*/try{window.__POPFN&&window.__POPFN(dt);}catch(_){}/*creaturedensity hook*/try{if(window.__DIRF)window.__DIRF(dt,t);}catch(_){}/*director*/try{if(window.__PHOTOF)window.__PHOTOF(dt,t);}catch(_){}/*photomode*/try{if(window.__BRCAM)window.__BRCAM(dt);}catch(_){}/*mapthings_05*/if(!(window.__LOOK&&window.__LOOK.n>1&&window.__LOOK.render&&window.__LOOK.render(dt,t))){composer?composer.render():r.render(scene,cam);}try{if(window.__PHOTOPOST)window.__PHOTOPOST();}catch(_){}/*photomode*/}
 
 // ================= the witch downstairs (Chris's ground floor): never comes out, screams, hates noise, leaves notes =================
@@ -82117,6 +82118,10 @@ const goal=t=>{prepare(t);return [t.doorW[0],t.doorW[2]+1.5];};
 function guide(t){try{const G=W.__GPS,R=W.__PLACES&&W.__PLACES.REG;if(!G||!G.start||!R)return false;const id='tw'+t.id;let r=R.get(id);if(!r){r={id,name:t.name,short:t.name,kind:'Map',cat:'maptmp',map:false};R.set(id,r);}
   const g=goal(t);r.name=r.short=t.name;r.x=g[0];r.z=g[1];return !!G.start(r);}catch(e){er(e);return false;}}
 T_.litList=()=>DATA?SV.open.filter(id=>T.get(id)&&isLit(id)).map(id=>{const t=T.get(id);return {id,name:t.name,d:t.d,colors:DATA.colors};}):[];
+/* sisters: the mini game inside lights its own tower (build/patches/sisters_block.js) */
+T_.finish=id=>{if(!isShown(id))return false;if(!SV.lit.includes(id)){SV.lit.push(id);save();}bsig='';beams();beacons();return true;};
+T_.starOf=id=>{const t=T.get(id);if(!t)return null;prepare(t);return starAt(t);};
+T_.show=id=>{if(!TESTGM||!login())return false;let n=0;for(const a of [SV.open,SV.seen])if(!a.includes(id)){a.push(id);n++;}if(n)need();return true;};
 /* test hook only (nothing in the game lights a tower yet): dev pages, or the owner with the password typed */
 T_.light=(id,on)=>{if(W.__PUBLIC_HOST&&!owner())return false;if(!isShown(id))return false;SV.lit=SV.lit.filter(i=>i!==id);if(on!==false)SV.lit.push(id);save();beams();beacons();return true;};
 /* numbers for the checks: sample every tower's arc (lit or not, needs data/towers.json) against ground, the other towers and the blocks of the temple */
@@ -83044,6 +83049,372 @@ if(/^(localhost|127\.0\.0\.1|\[::1\]|game\.test)$/.test(location.hostname))B_.pr
 B_.endPreview=()=>{close('api');U.test=false;armed=false;};
 })();}catch(e){console.warn('towerbooks',e);window.__TBOOKS_ERR=String(e&&e.stack||e);}
 /* /towerbooks */
+/* sisters */
+/* THE SEVEN SISTERS, the first star tower mini game (4 Dec 2026). Inside the tower: seven rooms stacked, climbed on foot; the Flock is found halfway.
+   N64 tricks: nothing is built until you step in; one voxel grid = collision AND picture (only the faces you can see); light is baked into vertex colours (no lamps added);
+   inside, the camera only sees layer 1, so the outside world is not drawn; one instanced mesh for the sisters and one for the flock; nothing is allocated per frame.
+   Frame hook: window.__SIS_F (patched into the frame loop, NOT __ONF). Save: kv-sisters-<player>. Debug (read only): window.__SISTERS {state(), spots()} */
+try{(()=>{const W=window,D=document,QS=new URLSearchParams(location.search);if(W.__SISTERS||!W.__TOWERS||QS.get('sisters')==='0')return;
+const TID=7,N=7,H=10,Y0=520,REWARD=10000,LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const SS=W.__SISTERS={err:null,builds:0,falls:0,snaps:0,flocks:0,cuts:0};
+let errs=0;const er=e=>{SS.err=String(e&&e.stack||e);if(errs++<5)console.warn('sisters',e);};
+const hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,K=()=>W.__KEYS,cap=(id,d)=>{try{return K().say(id)||d;}catch(_){return d;}};
+const side=i=>i%2?-1:1;   /* which side the stair out of room i climbs */
+/* ---------------- save ---------------- */
+let who='',SV=null;
+const blank=()=>({at:0,done:[0,0,0,0,0,0,0],gift:0,lit:0,paid:0,niche:0});
+const key=()=>'kv-sisters-'+who;
+function load(){const p=String(W.__PLAYER||'').toLowerCase();if(!p)return false;if(p!==who){who=p;let o=null;try{if(!W.__TOWERGM)o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}
+    SV=blank();if(o){SV.at=cl(o.at|0,0,N-1);for(let i=0;i<N;i++)SV.done[i]=o.done&&o.done[i]?1:0;SV.gift=o.gift?1:0;SV.lit=o.lit?1:0;SV.paid=o.paid?1:0;SV.niche=(o.niche|0)&3;}else SV.niche=(Math.random()*4)|0;}return true;}
+const save=()=>{try{if(who&&SV&&!W.__TOWERGM)localStorage.setItem(key(),JSON.stringify(SV));}catch(_){}};
+/* ---------------- the grid: x -12..11, y -2..77, z -9..9 (local); 0 = air ---------------- */
+const X0=-12,Z0=-9,GY0=-2,NX=24,NY=84,NZ=19;
+let G=null,ORG=null;   /* ORG = world position of local 0,0,0 */
+const gi=(x,y,z)=>((y-GY0)*NZ+(z-Z0))*NX+(x-X0);
+const inG=(x,y,z)=>x>=X0&&x<X0+NX&&y>=GY0&&y<GY0+NY&&z>=Z0&&z<Z0+NZ;
+const get=(x,y,z)=>inG(x,y,z)?G[gi(x,y,z)]:255;
+const fill=(x0,x1,y0,y1,z0,z1,v)=>{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(inG(x,y,z))G[gi(x,y,z)]=v;};
+const DYN=new Map();   /* gates, bridges: local cell index -> 1 while solid */
+const solid=(ix,iy,iz)=>{const x=ix-ORG.x,y=iy-ORG.y,z=iz-ORG.z;if(!inG(x,y,z))return false;const i=gi(x,y,z);return G[i]!==0||DYN.has(i);};
+const COL=[null,0x4a5578,0x4f6a72,0x665a7e,0x546a5c,0x6e585e,0x484c72,0x333c6a,   /* 1-7 wall per room */
+  0x77705f/*8 floor*/,0x958a76/*9 stair*/,0xb3a283/*10 pillar*/,0x8a6236/*11 wood*/,0x160a24/*12 gloom*/,0xffd98a/*13 lamp*/,0xcfe0ff/*14 star speck*/,0x6a4426/*15 door*/,0x58e0ff/*16 start-over stone*/,0xffa838/*17 way-down stone*/,0xd9b45a/*18 straw*/,0x9a64d8/*19 gloom speck*/,0x0a0812/*20 niche dark*/];
+const GLOW={13:1,14:.9,16:.95,17:.95,19:.75};
+function carve(){G=new Uint8Array(NX*NY*NZ);
+  for(let y=GY0;y<GY0+NY;y++){const r=cl(Math.floor((y+1)/H),0,N-1);fill(X0,X0+NX-1,y,y,Z0,Z0+NZ-1,1+r);}
+  for(let i=0;i<N;i++){const b=i*H,top=i===N-1?b+12:b+7;fill(-7,7,b-1,b-1,-7,7,8);fill(-6,6,b,top,-6,6,0);
+    for(const x of [-7,7])for(const z of [-3,3])G[gi(x,b+5,z)]=13;for(const x of [-3,3])for(const z of [-7,7])G[gi(x,b+5,z)]=13;
+    /* start-over stone and way-down stone beside where you come in */
+    const se=i?side(i-1):1;G[gi(se*2,b-1,6)]=16;G[gi(-se*2,b-1,6)]=17;
+    if(i<N-1){const s=side(i);
+      /* the stair: two wide, outside the wall, climbing south */
+      for(let z=-6;z<=6;z++){const h=cl(z+5,0,10);for(const x of [s*8,s*9]){fill(x,x,b+h,b+14,z,z,0);if(h>0)fill(x,x,b+h-1,b+h-1,z,z,9);else G[gi(x,b-1,z)]=8;}}
+      fill(s*7,s*7,b,b+2,-6,-5,0);fill(s*7,s*7,b-1,b-1,-6,-5,8);          /* door out */
+      fill(s*7,s*7,b+H,b+H+2,5,6,0);fill(s*7,s*7,b+H-1,b+H-1,5,6,9);      /* door into the next room */
+      for(let y=b+3;y<b+12;y+=4)G[gi(s*10,y,0)]=13;}}
+  fill(-1,0,0,2,7,7,15);   /* the way you came in */
+  /* gloom floors (rooms 1, 3, 4, 5) */
+  for(const i of [1,3,4,5]){const b=i*H;for(let x=-6;x<=6;x++)for(let z=-4;z<=3;z++)G[gi(x,b-1,z)]=((x*7+z*13+i*5)%11+11)%11===0?19:12;}
+  /* room 0: the beam she sits on, the seed sack */
+  fill(-1,1,4,4,-6,-6,11);fill(-5,-5,0,0,2,2,18);
+  /* room 1: stepping pillars and the nest */
+  fill(-4,-3,H,H,1,2,10);fill(-1,1,H,H,-2,0,18);fill(3,4,H,H,-3,-2,10);
+  /* room 2: her low perch */
+  fill(0,0,2*H,2*H,-4,-4,11);
+  /* room 4: the narrow way */
+  fill(-1,0,4*H,4*H,-4,3,10);
+  /* room 5: two pillars; the island between them comes with the bell */
+  fill(-4,-3,5*H,5*H,1,2,10);fill(3,4,5*H,5*H,-3,-2,10);
+  /* room 6: seven perches, the lantern, four niches */
+  const b6=6*H;for(const p of PERCH)G[gi(p[0],b6,p[1])]=11;G[gi(0,b6,-1)]=13;
+  for(const n of NICHES){fill(n.c[0],n.c[0],b6+2,b6+3,n.c[1],n.c[1],0);const bx=n.c[0]+n.o[0],bz=n.c[1]+n.o[1];fill(bx,bx,b6+2,b6+3,bz,bz,20);}
+}
+const PERCH=[];for(let k=0;k<7;k++){const a=k*Math.PI*2/7;PERCH.push([Math.round(Math.sin(a)*4),Math.round(-1+Math.cos(a)*4)]);}
+const NICHES=[{c:[7,-2],o:[1,0],p:[7.1,-1.5]},{c:[-7,-2],o:[-1,0],p:[-6.1,-1.5]},{c:[0,-7],o:[0,-1],p:[.5,-6.1]},{c:[7,2],o:[1,0],p:[7.1,2.5]}];
+/* ---------------- geometry ---------------- */
+let C_=null;const rgb=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b];};
+const FACE=[[1,0,0,.74],[-1,0,0,.74],[0,1,0,1],[0,-1,0,.55],[0,0,1,.86],[0,0,-1,.86]];
+const CORN=[[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]];
+function light(r,x,y,z){const b=r*H+5.5;let L=0;for(let i=0;i<8;i++){const lx=i<4?(i&1?7:-6):(i&1?3.5:-2.5),lz=i<4?(i&2?3.5:-2.5):(i&2?7:-6);const d=hyp(x-lx,(y-b)*1.1,z-lz);if(d<9)L+=Math.pow(1-d/9,1.6);}return Math.min(1.25,L);}
+function roomGeo(r){const y0=r===0?GY0:r*H-1,y1=r===N-1?GY0+NY-1:(r+1)*H-2,pos=[],col=[],idx=[];
+  for(let y=y0;y<=y1;y++)for(let z=Z0;z<Z0+NZ;z++)for(let x=X0;x<X0+NX;x++){const v=G[gi(x,y,z)];if(!v)continue;const base=C_[v],noise=.9+((x*73856093^y*19349663^z*83492791)>>>0)%100/500,g=GLOW[v];
+    for(let f=0;f<6;f++){const F=FACE[f],ax=x+F[0],ay=y+F[1],az=z+F[2];if(!inG(ax,ay,az)||G[gi(ax,ay,az)])continue;const o=pos.length/3;
+      for(const c of CORN[f]){const px=x+c[0],py=y+c[1],pz=z+c[2];pos.push(px,py,pz);
+        if(g){const k=g*(.8+.2*F[3]);col.push(base[0]*k,base[1]*k,base[2]*k);}
+        else if(v===12||v===20)col.push(base[0]*noise,base[1]*noise,base[2]*noise);
+        else{const L=light(r,px+F[0]*.5,py+F[1]*.5,pz+F[2]*.5),s=F[3]*noise;col.push(base[0]*s*(.34+L*1.05),base[1]*s*(.37+L*.9),base[2]*s*(.46+L*.66));}}
+      idx.push(o,o+1,o+2,o,o+2,o+3);}}
+  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('color',new THREE.Float32BufferAttribute(col,3));q.setIndex(idx);q.computeBoundingSphere();return q;}
+/* little stars on the walls of one room (thin plus shapes, one mesh) */
+function wallStars(r){const L=[];for(let k=0;k<44;k++){const h=n=>{const v=Math.sin((r*97+k*13+n)*12.9898)*43758.5453;return v-Math.floor(v);},w=k%4,u=-5.4+h(1)*11.8,y=r*H+1.2+h(2)*6.2,s=.1+h(3)*.16,x=w<2?(w?6.98:-5.98):u,z=w<2?u:(w===2?-5.98:6.98),col=h(4)<.3?0xfff0b0:0xcfe0ff;
+    if(w<2){L.push([.02,s,s*.28,x,y,z,col],[.02,s*.28,s,x,y,z,col]);}else{L.push([s,s*.28,.02,x,y,z,col],[s*.28,s,.02,x,y,z,col]);}}return boxes(L);}
+/* a bundle of coloured boxes as one geometry: [w,h,d,x,y,z,colour] */
+function boxes(list){const pos=[],col=[],idx=[];for(const b of list){const c=rgb(b[6]);for(let f=0;f<6;f++){const o=pos.length/3,s=FACE[f][3];for(const v of CORN[f]){pos.push(b[3]+(v[0]-.5)*b[0],b[4]+(v[1]-.5)*b[1],b[5]+(v[2]-.5)*b[2]);col.push(c[0]*s,c[1]*s,c[2]*s);}idx.push(o,o+1,o+2,o,o+2,o+3);}}
+  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('color',new THREE.Float32BufferAttribute(col,3));q.setIndex(idx);q.computeBoundingSphere();return q;}
+let MAT=null,GEO=null;
+function shared(){if(GEO)return GEO;MAT=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});
+  const hen=[[.5,.38,.68,0,.32,0,0xfdfbf4],[.34,.34,.32,0,.62,.28,0xffffff],[.1,.1,.18,0,.6,.5,0xffa620],[.07,.16,.2,0,.85,.26,0xe0303a],[.07,.09,.06,.14,.68,.42,0x14141c],[.07,.09,.06,-.14,.68,.42,0x14141c],
+    [.1,.26,.46,.3,.36,-.02,0xe8e4d8],[.1,.26,.46,-.3,.36,-.02,0xe8e4d8],[.34,.34,.16,0,.55,-.38,0xf4f0e4],[.2,.22,.12,0,.78,-.44,0xfffaf0],[.08,.18,.08,.12,.07,0,0xffa620],[.08,.18,.08,-.12,.07,0,0xffa620]];
+  GEO={hen:boxes(hen),bird:boxes([[.1,.09,.2,0,0,0,0xfff6c8],[.07,.07,.07,0,.03,.12,0xffffff],[.04,.03,.06,0,.02,.18,0xffb020],[.2,.025,.1,.14,.03,-.01,0xffe27a],[.2,.025,.1,-.14,.03,-.01,0xffe27a],[.08,.03,.09,0,.01,-.13,0xffd050]]),
+    jawU:boxes([[2.1,.75,1.5,0,.55,0,0x241032],[1.6,.4,1.1,0,1.05,-.1,0x1a0a26],[.3,.28,.1,.5,.7,.76,0xff3a5a],[.3,.28,.1,-.5,.7,.76,0xff3a5a],[.16,.34,.16,-.82,.03,.66,0xf4eadc],[.16,.26,.16,-.4,.07,.68,0xf4eadc],[.16,.34,.16,0,.03,.68,0xf4eadc],[.16,.26,.16,.4,.07,.68,0xf4eadc],[.16,.34,.16,.82,.03,.66,0xf4eadc]]),
+    jawL:boxes([[2,.55,1.4,0,-.45,0,0x2c1440],[1.4,.12,.9,0,-.13,0,0x8a1a3a],[.15,.28,.15,-.62,-.05,.62,0xe8dcc8],[.15,.28,.15,-.2,-.05,.64,0xe8dcc8],[.15,.28,.15,.2,-.05,.64,0xe8dcc8],[.15,.28,.15,.62,-.05,.62,0xe8dcc8]]),
+    bell:boxes([[.16,.2,.16,0,.5,0,0x6a4a24],[.5,.36,.5,0,.22,0,0xe8b838],[.68,.2,.68,0,-.05,0,0xf2c848],[.8,.12,.8,0,-.2,0,0xffd860],[.18,.22,.18,0,-.34,0,0x8a5a1a]]),
+    dish:boxes([[.9,.08,.9,0,.04,0,0x6a4426],[.9,.16,.1,0,.12,.4,0x8a6236],[.9,.16,.1,0,.12,-.4,0x8a6236],[.1,.16,.7,.4,.12,0,0x8a6236],[.1,.16,.7,-.4,.12,0,0x8a6236]]),
+    seeds:boxes([[.12,.07,.12,0,.12,0,0xf2c84a],[.1,.06,.1,.2,.11,.12,0xe0a830],[.1,.06,.1,-.18,.11,.16,0xffd862],[.1,.06,.1,.12,.11,-.2,0xffd862],[.1,.06,.1,-.16,.11,-.12,0xe0a830]]),
+    star:boxes([[1.5,1.5,1.5,0,0,0,0xffffff],[4.2,.5,.5,0,0,0,0xdcebff],[.5,4.2,.5,0,0,0,0xdcebff],[.5,.5,4.2,0,0,0,0xdcebff],[.9,2.4,.4,0,0,0,0xbcd6ff],[2.4,.9,.4,0,0,0,0xbcd6ff]]),
+    twinkle:boxes([[.34,.07,.07,0,0,0,0xffffff],[.07,.34,.07,0,0,0,0xffffff],[.07,.07,.34,0,0,0,0xffffff]])};
+  return GEO;}
+/* ---------------- the built interior ---------------- */
+let I=null;
+const mk=(g,geo,x,y,z,m)=>{const o=new THREE.Mesh(geo,m||MAT);o.position.set(x,y,z);o.userData.noHide=1;o.userData.skyKeep=1;g.add(o);return o;};
+function dynBoxes(g,cells,col){const L=[],ids=[];for(const [x,y,z,h] of cells){ids.push(gi(x,y,z));L.push([1,h||1,1,x+.5,y+.5,z+.5,col]);L.push([.8,.04,.8,x+.5,y+1.001,z+.5,0xffffff]);}
+  const o=mk(g,boxes(L),0,0,0);return {m:o,ids,set(on){this.on=on;o.visible=!!on;for(const i of ids){if(on)DYN.set(i,1);else DYN.delete(i);}},on:0};}
+function build(){shared();C_=COL.map(c=>c===null?null:rgb(c));carve();DYN.clear();SS.builds++;
+  const g=new THREE.Group();g.name='sistersInside';g.userData.noHide=1;g.userData.skyKeep=1;g.position.set(ORG.x,ORG.y,ORG.z);
+  const o={g,rooms:[],gates:[],bridges:[],bells:[],mouths:[]};
+  for(let r=0;r<N;r++){const m=mk(g,roomGeo(r),0,0,0);m.add(new THREE.Mesh(wallStars(r),MAT));o.rooms.push(m);}
+  for(let i=0;i<N-1;i++){const x=side(i)*7,b=i*H,L=[],ids=[];for(let y=b;y<=b+2;y++)for(const z of [-6,-5])ids.push(gi(x,y,z));
+    for(let k=0;k<5;k++)L.push([.14,3,.14,x+.5,b+1.5,-6+.2+k*.4,0xffd45a]);L.push([.2,.14,2,x+.5,b+1.1,-5,0xfff0b0]);L.push([.2,.14,2,x+.5,b+2.4,-5,0xfff0b0]);
+    const m=mk(g,boxes(L),0,0,0);o.gates.push({m,ids,set(on){m.visible=!!on;for(const k of ids){if(on)DYN.set(k,1);else DYN.delete(k);}}});}
+  /* light bridges (room 3) and the island (room 5) */
+  const cells=(x0,x1,z0,z1,y)=>{const a=[];for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)a.push([x,y,z]);return a;};
+  o.bridges.push(dynBoxes(g,cells(-1,0,0,3,3*H),0x6ad8c8),dynBoxes(g,cells(-1,0,-4,-1,3*H),0x6ad8c8),dynBoxes(g,cells(-1,0,-1,0,5*H),0x6ad8c8));
+  /* bells: [room, local x,y,z] */
+  for(const b of [[2,.5,2*H+4.6,-5.6],[3,-5.4,3*H+3,1.5],[3,6.4,3*H+3,-.5],[5,.5,5*H+4.5,-5.6]])o.bells.push({room:b[0],x:b[1],y:b[2],z:b[3],m:mk(g,GEO.bell,b[1],b[2],b[3]),ring:0});
+  for(const q of [[4,3.2,4*H+1.4,.5,4.2],[5,1.8,5*H+1.8,1.8,3],[5,2.2,5*H+1.4,-4.6,3.2]]){const m={room:q[0],hx:q[1],y:q[2],hz:q[3],x:q[1],z:q[3],R:q[4],warn:0,open:0,g:new THREE.Group()};m.g.userData.noHide=1;g.add(m.g);m.u=mk(m.g,GEO.jawU,0,0,0);m.l=mk(m.g,GEO.jawL,0,0,0);m.g.position.set(m.x,m.y,m.z);o.mouths.push(m);}
+  o.dish=mk(g,GEO.dish,.5,0,.5);o.seeds=mk(g,GEO.seeds,.5,0,.5);o.sack=mk(g,GEO.seeds,-4.5,.9,2.5);
+  o.star=mk(g,GEO.star,.5,6*H+8.6,-.5,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,color:0x3a4260}));o.twinkle=mk(g,GEO.twinkle,0,0,0);
+  /* the seven sisters: one instanced mesh, one colour each */
+  const sm=new THREE.InstancedMesh(GEO.hen,new THREE.MeshBasicMaterial({vertexColors:true,fog:false}),7);sm.frustumCulled=false;sm.userData.noHide=1;sm.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const tint=[0xfff0b8,0xaed6ff,0xffc0dc,0xc0ffca,0xffd09a,0xdcc6ff,0xffffff],c=new THREE.Color();tint.forEach((t,i)=>{c.set(t);sm.setColorAt(i,c);});g.add(sm);o.sisters=sm;
+  g.traverse(q=>q.layers.set(1));g.updateMatrixWorld(true);
+  return I=o;}
+function dispose(){if(!I)return;scene.remove(I.g);I.g.traverse(q=>{if(q.geometry&&!Object.values(GEO).includes(q.geometry))q.geometry.dispose();});I.sisters.material.dispose();I.sisters.dispose();I.star.material.dispose();I=null;}
+/* ---------------- sisters' places ---------------- */
+const HOME=[[.5,5,-5.5],[2.2,H+1,-.5],[.5,2*H+1,-3.5],[-3.5,3*H,-5.3],[3.5,4*H,-5.3],[4.5,5*H,-5.3],[0,6*H+3,0]];
+const perchPos=k=>[PERCH[k][0]+.5,6*H+1,PERCH[k][1]+.5];
+const SIS=[];for(let i=0;i<7;i++)SIS.push({x:0,y:0,z:0,hd:0,s:1,t:0,mode:'wait',a:i});
+function placeSisters(){for(let i=0;i<7;i++){const q=SIS[i];q.t=0;q.s=1;q.hd=0;if(i<6){const p=HOME[i];q.x=p[0];q.y=p[1];q.z=p[2];q.mode=SV.done[i]?'gone':'wait';}else{q.mode=SV.lit?'roost':'hidden';const p=perchPos(6);q.x=p[0];q.y=p[1];q.z=p[2];}}}
+const DM=new THREE.Object3D(),V3=new THREE.Vector3(),EYEV=new THREE.Vector3();
+/* ---------------- room state (not saved: every room can simply be started over) ---------------- */
+const R={seed:0,dish:0,feed:0,still:0,niche:0,flyT:0,away:0,peep:0};
+let cur=0,inside=false,busyUntil=0,prevJet=null,prevEye=null,tNow=0;
+function resetRoom(i,quiet){R.still=0;R.away=0;R.flyT=0;if(i===0){R.seed=0;R.dish=0;R.feed=0;}
+  if(!SV.done[i]){if(i<6){const q=SIS[i],p=HOME[i];q.x=p[0];q.y=p[1];q.z=p[2];q.mode='wait';q.t=0;q.s=1;}else{R.niche=0;SIS[6].mode='hidden';}
+    if(i===3){I.bridges[0].set(0);I.bridges[1].set(0);}if(i===5)I.bridges[2].set(0);for(const m of I.mouths)if(m.room===i){m.warn=0;m.x=m.hx;m.z=m.hz;}
+    for(const b of I.bells)if(b.room===i){b.ring=0;b.t=0;}   /* a bell that stayed rung could never make its bridge again */
+    FL.until=0;FL.on=false;FL.next=0;if(FL.m)FL.m.visible=false;if(!quiet)say('Started over.',2.5);}
+  else if(!quiet)say('All is well here.',2.5);}
+function syncWorld(){for(let i=0;i<N-1;i++)I.gates[i].set(!SV.done[i]);I.bridges[0].set(SV.done[3]);I.bridges[1].set(SV.done[3]);I.bridges[2].set(SV.done[5]);}
+function solve(i){if(SV.done[i])return;SV.done[i]=1;if(i<N-1){I.gates[i].set(0);const q=SIS[i];q.mode='fly';q.t=0;SV.at=Math.max(SV.at,i);}save();chime([523,659,784,1047],110,.07);if(i<N-1)say('The way up is open.',3);}
+const landing=i=>{const se=i?side(i-1):1;return i?[se*4.5,i*H,5]:[.5,0,3.5];};
+function toLanding(i){const l=landing(i);P.x=ORG.x+l[0];P.y=ORG.y+l[1]+.02;P.z=ORG.z+l[2];P.vx=P.vy=P.vz=0;P.onGround=true;P.yaw=0;P.pitch=.05;}
+/* ---------------- words on the screen (the book's own words, and which key to press) ---------------- */
+const LINES=['One will only come for seed.','One will only come for silence.','One will come the moment you stop wanting her to.','Watch before you grab.','Every one of them has her own weakness.','They quarrel. They wander.','Most people reach six and lose the seventh, who likes it that way.'];
+let UI=null;
+function ui(){if(UI)return UI;const st=D.createElement('style');st.textContent='.sisBox{position:fixed;left:50%;transform:translateX(-50%);z-index:30;box-sizing:border-box;max-width:min(620px,86vw);background:rgba(12,12,34,.9);border:3px solid #000;box-shadow:inset 0 0 0 2px #8ab8ff;color:#eef3ff;font:13px/1.6 Silkscreen,monospace;text-align:center;padding:7px 14px;pointer-events:none;width:max-content}.sisBox[hidden]{display:none!important}#sisLine{top:16%;color:#ffe9a0}#sisPrompt{bottom:22%}#sisCard{top:30%;width:min(520px,86vw);box-shadow:inset 0 0 0 2px #ffd23f}#sisCard b{display:block;color:#ffd23f;letter-spacing:.2em;font-size:11px}#sisCard i{display:block;font-style:normal;font-size:19px;margin:4px 0}#sisFade{position:fixed;inset:0;background:#05040c;opacity:0;pointer-events:none;z-index:55;transition:opacity .25s}#sisChip{position:fixed;right:12px;bottom:96px;z-index:4;background:rgba(10,12,30,.82);border:3px solid #111;color:#ffe9a0;font:12px/1.4 Silkscreen,monospace;padding:5px 9px;pointer-events:none;overflow:hidden}#sisChip[hidden]{display:none!important}#sisChip u{position:absolute;left:0;bottom:0;height:3px;background:#8ab8ff;width:0}body.cineOn #sisChip,body.film #sisChip,body.cineOn .sisBox,body.film .sisBox{display:none!important}#sisGifts{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(3,5,12,.82);font-family:Silkscreen,monospace;color:#eef3ff}#sisGifts[hidden]{display:none!important}#sisGifts .p{width:min(520px,92vw);max-height:90vh;overflow:auto;background:#141a38;border:4px solid #000;box-shadow:inset 0 0 0 3px #8ab8ff;padding:18px}#sisGifts h2{margin:0 0 10px;font:20px Silkscreen,monospace;color:#ffd23f}#sisGifts .g{border:2px solid #4a5890;padding:10px 12px;font-size:12px;line-height:1.6}#sisGifts button,.sisBtn{font:12px Silkscreen,monospace;background:#8b8b8b;color:#111;border:3px solid #000;padding:8px 12px;cursor:pointer;margin-top:10px}';D.head.appendChild(st);
+  const mkd=(id,cls)=>{const d=D.createElement('div');d.id=id;if(cls)d.className=cls;d.hidden=true;D.body.appendChild(d);return d;};
+  UI={line:mkd('sisLine','sisBox'),prompt:mkd('sisPrompt','sisBox'),card:mkd('sisCard','sisBox'),fade:mkd('sisFade'),chip:mkd('sisChip'),gifts:mkd('sisGifts'),lineT:0,cardT:0};UI.fade.hidden=false;UI.chip.innerHTML='<span></span><u></u>';
+  try{const L=W.__HUDLAYOUT;if(L&&L.register){L.register(UI.line,{priority:58,anchor:'top'});L.register(UI.prompt,{priority:64,anchor:'bottom'});L.register(UI.card,{priority:61,anchor:'top'});L.register(UI.chip,{priority:34,anchor:'bottom'});}}catch(_){}
+  UI.gifts.addEventListener('click',e=>{if(e.target===UI.gifts||e.target.closest('[data-x]'))gifts(false);});
+  return UI;}
+function say(t,s){const u=ui();u.line.textContent=t;u.line.hidden=false;u.lineT=performance.now()+(s||5)*1000;}
+function card(big,small){const u=ui();u.card.innerHTML='<b>A STAR GIFT</b><i></i><span></span>';u.card.querySelector('i').textContent=big;u.card.querySelector('span').textContent=small;u.card.hidden=false;u.cardT=performance.now()+9000;}
+let prT='';function prompt_(t){if(t===prT)return;prT=t;const u=ui();u.prompt.hidden=!t;if(t)u.prompt.textContent=t;}
+const chime=(n,g,v)=>{try{W.__SKYAUDIO&&W.__SKYAUDIO.chime(n,g,v);}catch(_){}};
+const growl=()=>{try{W.__SKYAUDIO&&W.__SKYAUDIO.drone(55,.9,.14);}catch(_){}};
+function fadeDo(fn){const u=ui();busyUntil=performance.now()+700;u.fade.style.opacity='1';setTimeout(()=>{try{fn();}catch(e){er(e);}setTimeout(()=>{u.fade.style.opacity='0';},120);},280);}
+const toast_=t=>{try{toast(t);}catch(_){}};
+/* ---------------- the STAR GIFTS page: its own place, never the bag ---------------- */
+const owned=()=>!!(SV&&SV.lit);
+const canFlock=()=>!!(SV&&(SV.lit||(inside&&SV.gift)));
+const GIFT_TEXT='The sisters did not come up into the sky empty-handed. Each brought her birds. When the great hunger-things of the first winter came nosing after them, it was not the sisters who saved themselves but the flock, bursting up bright and scolding on every side, so that the dark mouths snapped here and there and caught nothing.';
+function gifts(on){const u=ui();if(on){if(!owned())return false;u.gifts.innerHTML='<div class="p"><h2>STAR GIFTS</h2><div class="g"><b style="color:#ffd23f">POWER · The little flock</b><br>Key '+((K()&&K().cap('starpower'))||'0')+' · controller D-pad down<br>Sends the birds where you look. Hungry things go after them.<br><br><span></span></div><button data-x="1" type="button">Close (Esc / ◯)</button></div>';u.gifts.querySelector('.g span').textContent=GIFT_TEXT;try{D.exitPointerLock();}catch(_){}}
+  u.gifts.hidden=!on;return true;}
+let btnT=0;
+function buttons(){if(!owned())return;const inv=D.getElementById('inv');if(inv&&!D.getElementById('sisInvBtn')){const b=D.createElement('button');b.id='sisInvBtn';b.type='button';b.className='sisBtn';b.textContent='✦ STAR GIFTS';b.style.cssText='position:absolute;right:12px;top:10px;z-index:7;margin:0';b.onclick=()=>{try{inv.hidden=true;}catch(_){}gifts(true);};inv.appendChild(b);}
+  const row=D.querySelector('#padMenu .row');if(row&&!D.getElementById('sisPadBtn')){const b=D.createElement('button');b.id='sisPadBtn';b.type='button';b.textContent='✦ Star gifts';b.onclick=e=>{e.stopPropagation();D.getElementById('padMenu').hidden=true;gifts(true);};row.appendChild(b);}}
+/* ---------------- the Flock ---------------- */
+const NB=26,FL={m:null,on:false,t0:0,until:0,next:0,x:0,y:0,z:0,sx:0,sy:0,sz:0,bell:null,niche:-1,popT:0};
+function birds(){if(FL.m)return FL.m;shared();const m=new THREE.InstancedMesh(GEO.bird,new THREE.MeshBasicMaterial({vertexColors:true,fog:false}),NB);m.frustumCulled=false;m.userData.noHide=1;m.userData.skyKeep=1;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.layers.enable(1);m.visible=false;scene.add(m);return FL.m=m;}
+const aimAt=(wx,wy,wz,lim)=>{const dx=wx-P.x,dy=wy-(P.y+1.62),dz=wz-P.z,d=hyp(dx,dy,dz)||1;return (dx*EYEV.x+dy*EYEV.y+dz*EYEV.z)/d>Math.cos(lim)?d:0;};
+const look=()=>EYEV.set(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));
+function flock(){if(!canFlock()||CUT.on||typeof started==='undefined'||!started||P.driving)return false;const now=performance.now();if(now<FL.next)return false;
+  try{if(W.__BUSY&&W.__BUSY('ui,phone,dead,builder'))return false;if(!inside&&W.__BUSY&&W.__BUSY('scene'))return false;}catch(_){}
+  look();birds();const eye=P.y+1.62;let tx=0,ty=0,tz=0,got=false;FL.bell=null;FL.niche=-1;
+  if(inside){let best=1e9;for(const b of I.bells){if(b.room!==cur||b.ring)continue;const wx=ORG.x+b.x,wy=ORG.y+b.y,wz=ORG.z+b.z,d=aimAt(wx,wy,wz,.3);if(d&&d<best){best=d;FL.bell=b;tx=wx;ty=wy;tz=wz;got=true;}}
+    if(cur===6&&!SV.lit)for(let i=0;i<4;i++){const n=NICHES[i],wx=ORG.x+n.p[0],wy=ORG.y+6*H+3,wz=ORG.z+n.p[1],d=aimAt(wx,wy,wz,.26);if(d&&d<best){best=d;FL.niche=i;tx=wx;ty=wy;tz=wz;got=true;}}}
+  if(!got){const max=inside?9:14;let d=1.5;for(;d<max;d+=.5){if(blockSolid(Math.floor(P.x+EYEV.x*(d+.5)),Math.floor(eye+EYEV.y*(d+.5)),Math.floor(P.z+EYEV.z*(d+.5))))break;}tx=P.x+EYEV.x*d;ty=eye+EYEV.y*d;tz=P.z+EYEV.z*d;}
+  FL.sx=P.x+EYEV.x*.8;FL.sy=eye-.3;FL.sz=P.z+EYEV.z*.8;FL.x=tx;FL.y=ty;FL.z=tz;FL.on=true;FL.t0=now;FL.until=now+8000;FL.next=now+(inside?5500:14000);FL.hit=false;SS.flocks++;FL.m.visible=true;
+  chime([1568,2093,1760,2349,2637,2093],55,.045);return true;}
+function flockArrive(){const b=FL.bell;if(b&&inside&&!b.ring){b.ring=1;b.t=performance.now();chime([392,784,1175],180,.11);const k=I.bells.indexOf(b);
+    if(k===0&&SV.gift&&!SV.done[2]){solve(2);}else if(k===0&&!SV.gift)b.ring=0;
+    if(k===1||k===2){I.bridges[k-1].set(1);say('A bridge of light.',3);}
+    if(k===3){I.bridges[2].set(1);say('A step of light.',3);}}
+  if(inside&&cur===6&&FL.niche>=0&&!SV.lit&&SIS[6].mode==='hidden'){if(FL.niche===SV.niche){const n=NICHES[FL.niche],q=SIS[6];q.mode='loose';q.t=0;q.x=n.p[0];q.y=6*H+2.5;q.z=n.p[1];R.away=0;R.niche=1;chime([880,659,988],90,.09);say('There she is. One will come the moment you stop wanting her to.',6);}else say('Nobody there.',2.5);}}
+function flockStep(now){if(!FL.on)return;const t=(now-FL.t0)/1000,m=FL.m,go=Math.min(1,t/.55),gone=cl((t-7.2)/.8,0,1);
+  if(t>=8){FL.on=false;m.visible=false;return;}
+  if(!FL.hit&&go>=1){FL.hit=true;flockArrive();}
+  const e=go*(2-go),cx=FL.sx+(FL.x-FL.sx)*e,cy=FL.sy+(FL.y-FL.sy)*e,cz=FL.sz+(FL.z-FL.sz)*e,spread=(.15+1.25*cl(t/.9,0,1))*(inside?.8:1.15);
+  for(let i=0;i<NB;i++){const a=i*2.399+t*(2.2+(i%5)*.5)*(i&1?1:-1),r=spread*(.35+((i*37)%17)/20),y=Math.sin(t*3+i*1.7)*spread*.55+((i%7)-3)*.1*spread;
+    DM.position.set(cx+Math.cos(a)*r,cy+y,cz+Math.sin(a)*r);DM.rotation.set(0,Math.atan2(-Math.sin(a),Math.cos(a))*(i&1?1:-1),Math.sin(t*22+i)*.5);DM.scale.setScalar(1.25*(1-gone)+.001);DM.updateMatrix();m.setMatrixAt(i,DM.matrix);}
+  m.instanceMatrix.needsUpdate=true;
+  /* out in the world: creatures near the birds forget about you for a while */
+  if(!inside&&now>FL.popT){FL.popT=now+300;try{const O=W.__POP;if(O&&O.act)for(const r of O.act){const a=r.main||r.acts[0];if(!a||r.st==='dead'||hyp(a.x-FL.x,a.z-FL.z)>18)continue;r.__stall=1.2;r.calm=Math.max(r.calm||0,2);a.hd=Math.atan2(FL.x-a.x,FL.z-a.z);SS.drawn=(SS.drawn|0)+1;}}catch(e){er(e);}}}
+/* ---------------- in and out ---------------- */
+let doorAt=null,hooked=false;
+function hooks(){const S=W.__SKYTEMPLE;if(S&&S.silent&&!S.silent.__sis){const o=S.silent;const f=function(){return inside||o.apply(this,arguments);};f.__sis=1;S.silent=f;}   /* nobody talks in here */
+  const RP=W.__REALP;if(RP&&RP.indoors&&!RP.indoors.__sis){const o=RP.indoors;const f=function(){return inside||o.apply(this,arguments);};f.__sis=1;RP.indoors=f;}   /* the climb is indoors: no cold, no lonely-in-the-dark */
+  const nd=W.__NODIG;if(!nd||!nd.__sis){const f=function(){return inside||!!(nd&&nd.apply(this,arguments));};f.__sis=1;W.__NODIG=f;}
+  const HL=W.__HEALTH;if(HL&&HL.hurt&&!hooked){hooked=true;const h0=HL.hurt,h=function(){if(inside||CUT.on)return;return h0.apply(this,arguments);};Object.assign(h,h0);HL.hurt=h;}}
+function enter(){if(inside||!load()||!doorAt)return false;ORG={x:Math.round(doorAt.x),y:Y0,z:Math.round(doorAt.z)};if(I&&(I.g.position.x!==ORG.x||I.g.position.z!==ORG.z))dispose();if(!I)build();
+  hooks();ui();scene.add(I.g);TCSOLID=solid;inside=true;W.__SIS_IN=true;
+  cur=SV.lit?0:SV.at;resetRoomState();toLanding(cur);
+  scene.traverse(o=>{if(o.isLight)o.layers.enable(1);});try{cam.traverse(o=>o.layers.enable(1));martin.traverse(o=>o.layers.enable(1));}catch(_){}cam.layers.set(1);
+  W.__AUDIO3D_ZONE='tunnel';prevEye=W.__eyeOff;W.__eyeOff=true;const J=W.__JET;prevJet=J?J.on:null;try{if(W.__POP){W.__POP.hold=true;W.__POP.clear();}}catch(_){}
+  prompt_('');say(LINES[cur],6);return true;}
+function resetRoomState(){R.seed=R.dish=R.feed=R.still=R.niche=R.away=0;placeSisters();syncWorld();for(const b of I.bells)b.ring=(b.room===2?SV.done[2]:SV.done[b.room]);for(const m of I.mouths){m.warn=0;m.x=m.hx;m.z=m.hz;}FL.until=0;}
+/* clean: put the player at the door. false: something else already moved him */
+function leave(toDoor){if(!inside)return;inside=false;W.__SIS_IN=false;TCSOLID=null;cam.layers.set(0);if(I)scene.remove(I.g);FL.on=false;FL.until=0;if(FL.m)FL.m.visible=false;
+  W.__AUDIO3D_ZONE=undefined;W.__eyeOff=prevEye;try{if(W.__JET&&prevJet!==null)W.__JET.on=prevJet;}catch(_){}try{if(W.__POP)W.__POP.hold=false;}catch(_){}
+  if(toDoor!==false&&doorAt){P.x=doorAt.door[0];P.z=doorAt.door[2]+3.5;P.y=doorAt.door[1]+.6;P.vx=P.vy=P.vz=0;P.yaw=Math.PI;P.pitch=.05;try{streamChunks(P.x,P.z,500);}catch(_){}}
+  prompt_('');if(UI){UI.line.hidden=true;}}
+/* ---------------- what G does right here ---------------- */
+const near=(x,z,r,y)=>hyp(P.x-ORG.x-x,P.z-ORG.z-z)<r&&Math.abs(P.y-ORG.y-(y===undefined?cur*H:y))<2.5;
+function action(){const se=cur?side(cur-1):1,b=cur*H;
+  if(cur===0&&near(.5,6,1.7))return {t:'leave the tower',f:()=>fadeDo(()=>leave())};
+  if(near(-se*2+.5,6.5,1.2))return {t:'go back down and outside',f:()=>fadeDo(()=>leave())};
+  if(near(se*2+.5,6.5,1.2))return {t:'start this room over',f:()=>resetRoom(cur)};
+  if(cur===0&&!SV.done[0]){if(!R.seed&&!R.dish&&near(-4.5,2.5,2.2))return {t:'take a handful of seed',f:()=>{R.seed=1;chime([660,880],80,.05);say('Seed in your hand. Where does she eat?',4);}};
+    if(R.seed&&near(.5,.5,2))return {t:'put the seed in the dish',f:()=>{R.seed=0;R.dish=1;chime([523,659],90,.05);say('Watch before you grab.',4);}};
+    if(R.dish&&near(.5,.5,3.2)&&SIS[0].mode!=='wait')return {t:'catch her',f:()=>{const q=SIS[0],p=HOME[0];q.mode='wait';q.t=0;q.x=p[0];q.y=p[1];q.z=p[2];R.feed=0;say('She flutters back up. Let her be.',4);chime([988,740,587],70,.05);}};}
+  if(cur===6&&!SV.lit&&allRoost()&&near(.5,-.5,2.6))return {t:'light the star',f:()=>finish()};
+  return null;}
+const allRoost=()=>SIS[6].mode==='roost';
+/* ---------------- each frame while inside ---------------- */
+const lookingAt=(q)=>{const dx=ORG.x+q.x-P.x,dz=ORG.z+q.z-P.z,d=hyp(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d;};
+let calmAt=0;
+function puzzles(dt,now){if(now>calmAt){calmAt=now+1000;const TN=W.__TENSION;if(TN&&TN.set&&TN.value>0)TN.set(0,3);}/* no dread build-up in here: nothing may cost the Julestemning */
+ const lx=P.x-ORG.x,ly=P.y-ORG.y,lz=P.z-ORG.z,b=cur*H,flying=now<FL.until;
+  if(cur===0&&!SV.done[0]){const q=SIS[0],far=hyp(lx-.5,lz-.5)>4.6;
+    if(q.mode==='wait'&&R.dish&&far){q.mode='come';q.t=0;chime([880,1175],90,.05);}
+    else if(q.mode==='come'){if(hyp(lx-.5,lz-.5)<3.6){q.mode='wait';q.t=0;const p=HOME[0];q.x=p[0];q.y=p[1];q.z=p[2];say('Too close. She will not eat while you hover.',4);chime([740,587],70,.05);}
+      else{q.t+=dt;const k=cl(q.t/2,0,1),p=HOME[0];q.x=p[0]+(1.15-p[0])*k;q.z=p[2]+(.5-p[2])*k;q.y=p[1]*(1-k)+Math.sin(k*Math.PI)*.8;q.hd=-1.57;if(k>=1){q.mode='eat';q.t=0;}}}
+    else if(q.mode==='eat'){q.t+=dt;if(hyp(lx-.5,lz-.5)<2.2){q.mode='wait';const p=HOME[0];q.x=p[0];q.y=p[1];q.z=p[2];say('Too close. She will not eat while you hover.',4);}else if(q.t>2.6)solve(0);}}
+  if(cur===1&&!SV.done[1]){const q=SIS[1],on=lx>-1.2&&lx<2.2&&lz>-2.2&&lz<1.2&&Math.abs(ly-b-1)<.3&&P.onGround,still=on&&hyp(P.vx,P.vz)<.25&&!keys['w']&&!keys['a']&&!keys['s']&&!keys['d']&&!keys[' ']&&hyp(input.x,input.z)<.1;
+    if(still){if(!R.still)say('Hush.',3);R.still+=dt;}else{if(R.still>.6){chime([740,988],60,.04);say('She hops back. Not a sound, not a step.',3);}R.still=0;}
+    const k=cl(R.still/3.5,0,1),p=HOME[1];q.x=p[0]+(lx-p[0])*k*.8;q.z=p[2]+(lz-p[2])*k*.8;q.y=p[1]+Math.sin(k*Math.PI)*.9+(on&&!still?.35:0);q.hd=Math.atan2(lx-q.x,lz-q.z);if(k>=1)solve(1);}
+  if(cur===2&&!SV.gift){const q=SIS[2],see=lookingAt(q),dx=lx-q.x,dz=lz-q.z,d=hyp(dx,dz)||1;q.hd=Math.atan2(dx,dz);
+    if(see<-.15&&ly<b+1){const s=1.5*dt;q.x=cl(q.x+dx/d*s,-5.2,6.2);q.z=cl(q.z+dz/d*s,-5.2,6.2);q.y+=(b+.05-q.y)*Math.min(1,dt*3);if(now>R.peep){R.peep=now+900;chime([1760],0,.03);}
+      if(d<1.35){SV.gift=1;save();q.mode='given';chime([784,988,1175,1568,2093],120,.08);card('The little flock','Press '+cap('starpower','Ø')+' to send the birds where you look.');say('Send them to the bell above the way up.',9);}}
+    else if(see>.35){const p=HOME[2],hx=p[0]-q.x,hz=p[2]-q.z,hd=hyp(hx,hz);if(hd>.1){const s=Math.min(hd,(d<3?3.2:.8)*dt);q.x+=hx/hd*s;q.z+=hz/hd*s;}q.y+=(p[1]-q.y)*Math.min(1,dt*2);}}
+  if(cur===2&&SV.gift&&!SV.done[2]){const q=SIS[2];q.x=cl(lx+Math.cos(P.yaw)*.75,-5.5,6.5);q.z=cl(lz-Math.sin(P.yaw)*.75,-5.5,6.5);q.y=ly+1.1;q.hd=P.yaw+Math.PI;}
+  if(cur>=3&&cur<=5&&!SV.done[cur]){const p=HOME[cur];if(hyp(lx-p[0],lz-p[2])<1.7&&Math.abs(ly-p[1])<1.6)solve(cur);else SIS[cur].hd=Math.atan2(lx-p[0],lz-p[2]);}
+  if(cur===6&&!SV.lit){const q=SIS[6];
+    if(q.mode==='loose'){q.t+=dt;const a=q.t*1.5,tx=.5+Math.cos(a)*3.2,tz=-.5+Math.sin(a)*3.2,k=Math.min(1,dt*3);q.x+=(tx-q.x)*k;q.z+=(tz-q.z)*k;q.y+=(6*H+3.2+Math.sin(a*2)*.4-q.y)*k;q.hd=-a;
+      if(q.t>1.2&&lookingAt(q)<.1)R.away+=dt;else R.away=Math.max(0,R.away-dt*2);if(R.away>1.6){q.mode='land';q.t=0;q.fx=q.x;q.fy=q.y;q.fz=q.z;}}
+    else if(q.mode==='land'){q.t+=dt;const k=cl(q.t/1.4,0,1),p=perchPos(6);q.x=q.fx+(p[0]-q.fx)*k;q.y=q.fy+(p[1]-q.fy)*k+Math.sin(k*Math.PI)*.7;q.z=q.fz+(p[2]-q.fz)*k;if(k>=1){q.mode='roost';chime([523,659,784,988,1175,1319,1568],100,.07);say('All home to roost. The lantern is waiting.',8);}}}
+  /* the hunger-things */
+  for(const m of I.mouths){if(m.room!==cur)continue;let wx=m.hx,wz=m.hz,want=.12+.05*Math.sin(now/500+m.hx);
+    if(flying){const dx=FL.x-ORG.x-m.hx,dz=FL.z-ORG.z-m.hz,l=hyp(dx,dz)||1,s=Math.min(2.6,l)/l;wx=m.hx+dx*s;wz=m.hz+dz*s;want=.35+.35*Math.abs(Math.sin(now/110));m.warn=0;m.g.rotation.y=Math.atan2(FL.x-ORG.x-m.x,FL.z-ORG.z-m.z);}
+    else{const hot=!SV.done[m.room]&&hyp(lx-m.hx,lz-m.hz)<m.R&&ly>b-.5&&ly<b+3.6&&performance.now()>busyUntil;if(hot){if(!m.warn)growl();m.warn+=dt;want=.75;wx=m.hx+(lx-m.hx)*cl(m.warn-.25,0,.6);wz=m.hz+(lz-m.hz)*cl(m.warn-.25,0,.6);if(m.warn>.55){m.warn=0;SS.snaps++;m.open=0;say('Snap. It wants something else to chase.',3.5);growl();fadeDo(()=>toLanding(cur));}}else m.warn=Math.max(0,m.warn-dt*2);m.g.rotation.y=Math.atan2(lx-m.x,lz-m.z);}
+    const k=Math.min(1,dt*(m.warn?6:2.5));m.x+=(wx-m.x)*k;m.z+=(wz-m.z)*k;m.open+=(want-m.open)*Math.min(1,dt*10);m.g.position.set(m.x,m.y+Math.sin(now/700+m.hz)*.12,m.z);m.u.position.y=m.open*.6;m.l.position.y=-m.open*.6;}
+  /* the gloom: touch it and you are back at the door of this room, nothing lost */
+  if((cur===1||cur===3||cur===4||cur===5)&&now>busyUntil&&P.onGround&&ly<b+.2&&ly>b-1&&lz>-3.75&&lz<3.75&&Math.abs(lx-.5)<6.6){SS.falls++;chime([330,247,185],90,.06);fadeDo(()=>toLanding(cur));}}
+function draw(now){const t=now/1000;
+  for(let r=0;r<N;r++)I.rooms[r].visible=Math.abs(r-cur)<=1;
+  const m=I.sisters;for(let i=0;i<7;i++){const q=SIS[i];let x=q.x,y=q.y,z=q.z,s=1.15,hd=q.hd;
+    if(q.mode==='fly'){q.t+=.016;y=q.y+q.t*q.t*2.2;x+=Math.sin(q.t*5)*.4;if(y>q.y+7)q.mode='gone';}
+    if(q.mode==='gone'||q.mode==='hidden')s=.001;
+    if(cur===6&&i<6&&!CUT.on){const p=perchPos(i);x=p[0];y=p[1];z=p[2];hd=Math.atan2(.5-x,-.5-z);s=1.15;}
+    if(CUT.on){const k=cl((CUT.t-.6-i*.12)/3.2,0,1),p=perchPos(i),a=i*Math.PI*2/7+CUT.t*1.4,r=3.6-1.1*k;x=k?.5+Math.cos(a)*r:p[0];z=k?-.5+Math.sin(a)*r:p[2];y=p[1]+k*6.4+(k?Math.sin(a*2)*.3:0);hd=-a;s=1.15;}
+    const bob=Math.sin(t*3+i*1.9)*.05;DM.position.set(x,y+bob,z);DM.rotation.set(0,hd,0);DM.scale.setScalar(s);DM.updateMatrix();m.setMatrixAt(i,DM.matrix);}
+  m.instanceMatrix.needsUpdate=true;
+  I.dish.visible=true;I.seeds.visible=!!R.dish||!!SV.done[0];
+  for(const b of I.bells){const a=b.ring&&b.t?Math.max(0,1-(now-b.t)/2500):0;b.m.rotation.z=a*Math.sin(now/90)*.6;b.m.scale.setScalar(b.ring?1:1.12+.06*Math.sin(t*3));}
+  const tw=I.twinkle,n=NICHES[SV.niche],ph=(t%2.6);tw.visible=cur===6&&!SV.lit&&SIS[6].mode==='hidden'&&ph<.7;if(tw.visible){tw.position.set(n.p[0],6*H+2.9+(ph<.35?0:-.25),n.p[1]);tw.scale.setScalar(.4+Math.sin(ph/.7*Math.PI));tw.rotation.z=t*3;}
+  I.star.rotation.y=t*.35;if(!CUT.on){const k=SV.lit?1:allRoost()?.45+.12*Math.sin(t*4):.2;I.star.material.color.setRGB(k,k,Math.min(1,k*1.25));I.star.scale.setScalar(SV.lit?1:.6);}}
+function frame(dt){const now=performance.now();tNow=now;
+  if(FL.on)flockStep(now);
+  if(!inside)return;
+  /* teleported away, put in a car, dead: let go cleanly wherever the player now is */
+  if(!CUT.on){const lx=P.x-ORG.x,ly=P.y-ORG.y,lz=P.z-ORG.z;if(Math.abs(lx)>13||Math.abs(lz)>11||ly<-6||ly>NY+4||P.driving||(W.__HEALTH&&W.__HEALTH.dead)){leave(false);return;}}
+  else return draw(now);
+  /* climbed on foot: no flying, gliding, jetpack or launch */
+  if(P.fly)P.fly=false;if(P.glide)P.glide=false;if(P.vy>9)P.vy=0;if(W.__SLINGFLY)W.__SLINGFLY=null;const J=W.__JET;if(J&&J.on)J.on=false;
+  const lx=P.x-ORG.x,ly=P.y-ORG.y,lz=P.z-ORG.z;
+  if(Math.abs(lx-.5)<6.6&&Math.abs(lz-.5)<6.6){const r=cl(Math.floor((ly+.6)/H),0,N-1);
+    if(r!==cur&&ly-r*H<4&&(r===0||SV.done[r-1])){cur=r;R.still=0;if(r>SV.at){SV.at=r;save();}say(LINES[r],6);}}
+  puzzles(dt,now);draw(now);
+  const a=now>busyUntil?action():null;prompt_(a?'Press '+cap('interact','G')+' to '+a.t:R.seed&&cur===0?'Carrying seed':'');}
+W.__SIS_F=dt=>{try{frame(Math.min(.05,dt||.016));}catch(e){er(e);if(errs>8&&inside){try{CUT.on=false;leave();}catch(_){TCSOLID=null;cam.layers.set(0);}}}};
+/* ---------------- lighting the star ---------------- */
+const CUT={on:false,t:0};
+function reward(){if(!SV.paid){SV.paid=1;save();try{const M=W.__MONEY||MONEY;M.cash+=REWARD;M.save();}catch(e){er(e);}return true;}return false;}
+function finish(){if(CUT.on||SV.lit||!inside)return false;const C=W.__CINE;SV.lit=1;SV.done[6]=1;SV.at=6;save();const paid=reward();try{W.__TOWERS.finish(TID);}catch(e){er(e);}buttons();prompt_('');
+  const done=()=>{card('The little flock','Yours to keep. Press '+cap('starpower','Ø')+' to send the birds.'+(paid?' You also receive 10 000 kr.':''));toast_('✦ A star is awake.');};
+  if(!C||C.f){done();return true;}
+  const ov=D.createElement('div');ov.id='sisScene';ov.setAttribute('data-hud','off');ov.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;font-family:Silkscreen,monospace';
+  ov.innerHTML='<div class="fl" style="position:absolute;inset:0;background:#05040c;opacity:0"></div><div style="position:absolute;left:0;right:0;top:0;height:7%;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:7%;background:#000"></div><div class="ln" style="position:absolute;left:50%;bottom:11%;transform:translateX(-50%);width:min(86vw,720px);text-align:center;color:#ffe9a0;font-size:clamp(16px,2.4vw,26px);line-height:1.5;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #6a5cff,0 2px 3px #000"></div><div class="sk" style="position:absolute;right:16px;top:8%;color:#c8c8e0;font-size:10px;text-align:right">HOLD → FASTER · DOUBLE-TAP SPACE TO JUMP AHEAD · HOLD Esc (○) TO SKIP<div style="height:4px;margin-top:5px;background:#333050"><div style="height:4px;width:0;background:#ffd23f"></div></div></div>';
+  D.body.appendChild(ov);D.body.classList.add('cineOn','film');SS.cuts++;
+  const fl=ov.querySelector('.fl'),ln=ov.querySelector('.ln'),bar=ov.querySelector('.sk div div');
+  CUT.on=true;CUT.t=0;FL.on=false;FL.until=0;if(FL.m)FL.m.visible=false;const S={last:performance.now(),fast:false,tap:0,esc:0,out:false,ready:false,born:0,text:'',lit:false,pad0:false,padB:false};CUT.S=S;
+  try{for(const k in keys)keys[k]=false;}catch(_){}
+  const t=doorAt,A=Math.atan2(t.door[0]-t.x,t.door[2]-t.z)+.35,Dist=t.h*1.5+45,vx=t.x+Math.sin(A)*Dist,vz=t.z+Math.cos(A)*Dist,star=t.star,E=k=>{k=cl(k,0,1);return k*k*(3-2*k);};
+  const jump=()=>{const n=performance.now();if(n-S.tap<330)CUT.t+=3.5;S.tap=n;};
+  const kd=e=>{if(e.key==='Escape'){if(!e.repeat)S.esc=performance.now();}else if(e.key==='ArrowRight')S.fast=true;else if(e.key===' '&&!e.repeat)jump();if(e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopImmediatePropagation();};
+  const ku=e=>{if(e.key==='ArrowRight')S.fast=false;if(e.key==='Escape')S.esc=0;};
+  addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
+  const end=skipped=>{if(!CUT.on)return;CUT.on=false;removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);C.f=null;C.fogFar=C.fogNear=undefined;ov.remove();D.body.classList.remove('cineOn','film');
+    if(inside)leave();else{P.x=t.door[0];P.z=t.door[2]+3.5;P.y=t.door[1]+.6;P.vx=P.vy=P.vz=0;P.yaw=Math.PI;try{streamChunks(P.x,P.z,500);}catch(_){}}P.yaw=0;P.pitch=.35;SS.lastCut={skipped,t:+CUT.t.toFixed(1)};done();};
+  CUT.end=end;
+  C.fogFar=Math.max(1600,Dist*6);C.fogNear=Math.max(600,Dist*2);
+  C.f=function(C2){try{const now=performance.now(),dt=Math.min(.1,(now-S.last)/1000);S.last=now;if(C2.martin)C2.martin.visible=false;
+    let pf=false,pb=false,pa=false;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g){pf=pf||!!(g.buttons[15]&&g.buttons[15].pressed);pb=pb||!!(g.buttons[1]&&g.buttons[1].pressed);pa=pa||!!(g.buttons[0]&&g.buttons[0].pressed);}}catch(_){}
+    if(pb&&!S.esc)S.esc=now;if(!pb&&S.padB)S.esc=0;S.padB=pb;if(pa&&!S.pad0)jump();S.pad0=pa;
+    const q=S.esc?Math.min(1,(now-S.esc)/1500):0;bar.style.width=q*100+'%';if(q>=1){end(true);return;}
+    const T=CUT.t;
+    if(!S.out){CUT.t+=dt*(S.fast||pf?4:1);
+      /* inside: the seven go home, the star wakes */
+      const a=-.5+T*.22,bx=ORG.x+.5,bz=ORG.z-.5,b=ORG.y+6*H;C2.cam.position.set(bx+Math.sin(a)*5.2,b+2.4+T*.45,bz+Math.cos(a)*5.2);C2.cam.lookAt(bx,b+3.2+E(T/3.5)*5,bz);
+      const lit=E((T-3.6)/1.2);I.star.material.color.setRGB(.2+.8*lit,.2+.8*lit,.3+.7*lit);I.star.scale.setScalar(.6+lit*(.8+.12*Math.sin(T*7)));
+      if(!S.lit&&T>3.8){S.lit=true;chime([523,784,1047,1568,2093,3136],130,.09);try{W.__SKYAUDIO&&W.__SKYAUDIO.choirChord(196,10,.24);}catch(_){}}
+      fl.style.background=T>3.8&&T<4.5?'#fff':'#05040c';fl.style.opacity=String(T>3.8&&T<4.5?Math.max(0,.9-(T-3.8)*1.3):cl(1-(7-T)/.8,0,1));
+      if(S.text!=='a'&&T>4.6){S.text='a';ln.textContent='Seven small fussing lights, home to roost.';ln.style.opacity='1';}
+      if(T>=7){S.out=true;CUT.t=7;S.born=now;ln.style.opacity='0';fl.style.background='#05040c';fl.style.opacity='1';inside=false;W.__SIS_IN=false;TCSOLID=null;cam.layers.set(0);scene.remove(I.g);W.__AUDIO3D_ZONE=undefined;W.__eyeOff=prevEye;try{if(W.__JET&&prevJet!==null)W.__JET.on=prevJet;if(W.__POP)W.__POP.hold=false;}catch(_){}}
+      draw(now);return;}
+    /* outside: only once the ground is really there. The player waits unseen where the camera will be */
+    P.x=vx;P.z=vz;P.y=Math.round(Hm(vx,vz))+1;P.vx=P.vy=P.vz=0;
+    if(!S.ready){streamChunks(P.x,P.z,60);if((builtR>=Math.min(2,RAD)&&now-S.born>900)||now-S.born>12000){S.ready=true;S.last=now;}fl.style.opacity='1';C2.cam.position.set(vx,P.y+20,vz);C2.cam.lookAt(t.x,t.door[1]+t.h*.6,t.z);return;}
+    CUT.t+=dt*(S.fast||pf?4:1);const s=CUT.t-7,base=t.door[1],k=E((s-3.5)/4),an=A-.3+s*.07,rr=Dist*(1+.2*k),x=t.x+Math.sin(an)*rr,z=t.z+Math.cos(an)*rr;
+    C2.cam.position.set(x,Math.max(base+t.h*(.6-.25*k),Hm(x,z)+22),z);
+    const ux=527-t.x,uz=-720-t.z,ul=hyp(ux,uz)||1;C2.cam.lookAt(star[0]+ux/ul*k*160,star[1]-t.h*.15*(1-k)+k*190,star[2]+uz/ul*k*160);
+    fl.style.opacity=String(Math.max(1-s/1,1-(9-s)/.8,0));
+    if(S.text!=='b'&&s>1){S.text='b';ln.textContent='The Seven Sisters';ln.style.opacity='1';}
+    if(s>=9)end(false);}catch(e){er(e);end(true);}};
+  return true;}
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('sisters','scene',()=>inside||CUT.on);}catch(_){}
+/* ---------------- keys ---------------- */
+const typing=()=>{const a=D.activeElement;return !!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));};
+addEventListener('keydown',e=>{try{if(CUT.on||typing()||typeof started==='undefined'||!started||e.metaKey||e.ctrlKey||e.altKey)return;
+  const eat=()=>{e.preventDefault();e.stopImmediatePropagation();};
+  if(UI&&!UI.gifts.hidden){if(e.key==='Escape'||e.code==='KeyG'||e.code==='KeyE'){gifts(false);eat();}return;}
+  const k=K();if(k&&k.get('starpower')?k.is(e,'starpower'):e.code==='Semicolon'){if(canFlock()&&!(W.__BUSY&&W.__BUSY('ui,phone'))){if(!e.repeat)flock();eat();}return;}
+  const g=e.code==='KeyG'||(!e.code&&e.key==='g');
+  if(inside){if(g){eat();if(!e.repeat&&performance.now()>busyUntil){const a=action();if(a)a.f();}return;}
+    /* no flying, rockets, jetpack or travelling while climbing */
+    if(e.code==='KeyF'||e.code==='KeyX'||e.code==='KeyR'||e.code==='KeyT'||e.code==='KeyN'||e.code==='Slash'){eat();return;}}
+  else if(g&&atDoor){const bk=D.getElementById('twTip');if((bk&&!bk.hidden)||W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))return;/* at the lectern G reads the book */eat();if(!e.repeat&&performance.now()>busyUntil)fadeDo(()=>{enter();});}
+}catch(x){er(x);}},true);
+/* controller: D-pad down is the power slot once there is one (music stays in the Options menu) */
+SS.pad=()=>{if(!canFlock())return false;flock();return true;};
+/* ---------------- outside: the door, the chip ---------------- */
+let atDoor=false,doorMsg=null,ready=0;
+function slow(){if(typeof started==='undefined'||!started||!load())return;const T=W.__TOWERS;
+  const open=T.marks().some(m=>m.id==='tw'+TID);
+  if(open&&!doorAt){const i=T.info(TID);if(i){const s=T.starOf(TID);doorAt={x:i.x,z:i.z,h:i.h,door:i.door,star:s||[i.x,i.door[1]+i.h,i.z]};}}
+  if(open&&SV.lit&&ready<20){ready++;const st=T.state();if(!st.lit.includes(TID))T.finish(TID);}
+  if(open&&doorAt)hooks();
+  atDoor=!!(!inside&&!CUT.on&&open&&doorAt&&!P.driving&&!P.fly&&TCSOLID===null&&hyp(P.x-doorAt.door[0],P.z-doorAt.door[2]-1.5)<4&&Math.abs(P.y-doorAt.door[1])<3);
+  const el=D.getElementById('towerDoor');
+  if(el){if(atDoor){if(doorMsg===null)doorMsg=el.textContent;const t=(SV.lit?'The star above is awake. ':'The star above is still asleep. ')+'Press '+cap('interact','G')+' to step inside.';if(el.textContent!==t)el.textContent=t;}else if(doorMsg!==null){el.textContent=doorMsg;doorMsg=null;}}
+  /* a reload or a save that remembers a place up inside: back to the door */
+  if(!inside&&!CUT.on&&doorAt&&TCSOLID===null&&P.y>Y0-40&&hyp(P.x-doorAt.x,P.z-doorAt.z)<20&&!P.fly){P.x=doorAt.door[0];P.z=doorAt.door[2]+3.5;P.y=doorAt.door[1]+.6;P.vx=P.vy=P.vz=0;}
+  if(!inside&&I&&!CUT.on&&doorAt&&hyp(P.x-doorAt.x,P.z-doorAt.z)>250)dispose();
+  const now=performance.now();
+  if(UI){if(!UI.line.hidden&&now>UI.lineT)UI.line.hidden=true;if(!UI.card.hidden&&now>UI.cardT)UI.card.hidden=true;}
+  const can=canFlock()&&!CUT.on;if(can||UI){const u=ui();u.chip.hidden=!can;if(can){const left=Math.max(0,FL.next-now)/(inside?5500:14000),t='✦ FLOCK  ['+cap('starpower','Ø')+']';const s=u.chip.firstChild;if(s.textContent!==t)s.textContent=t;u.chip.lastChild.style.width=(left*100)+'%';u.chip.style.opacity=left>0?'.6':'1';}}
+  if(now>btnT){btnT=now+2000;buttons();}}
+setInterval(()=>{try{slow();}catch(e){er(e);}},200);
+try{if(typeof PAD_CTX!=='undefined')PAD_CTX[0][1].push(['Star power (once you have one)','D-pad down','Ø']);}catch(_){}
+SS.state=()=>({who,inside,cur,save:SV&&JSON.parse(JSON.stringify(SV)),atDoor,door:doorAt&&{door:doorAt.door,x:doorAt.x,z:doorAt.z},org:ORG&&[ORG.x,ORG.y,ORG.z],flock:FL.on,next:Math.max(0,FL.next-performance.now()),flocks:SS.flocks,falls:SS.falls,snaps:SS.snaps,builds:SS.builds,cut:CUT.on?+CUT.t.toFixed(2):null,cutOut:!!(CUT.on&&CUT.S&&CUT.S.out),canFlock:canFlock(),room:{seed:R.seed,dish:R.dish,still:+R.still.toFixed(2),away:+R.away.toFixed(2)},sisters:SIS.map(q=>({mode:q.mode,x:+q.x.toFixed(2),y:+q.y.toFixed(2),z:+q.z.toFixed(2)})),bridges:I?I.bridges.map(b=>b.on):null,gates:I?I.gates.map(g=>g.m.visible):null,mouths:I?I.mouths.map(m=>({room:m.room,warn:+m.warn.toFixed(2)})):null,drawn:SS.drawn|0,err:SS.err});
+SS.spots=()=>I&&{bells:I.bells.map(b=>[b.x,b.y,b.z]),niches:NICHES.map(n=>[n.p[0],6*H+3,n.p[1]]),niche:SV.niche,landings:[0,1,2,3,4,5,6].map(landing)};
+/* this Mac only: ?towergm=1&online=0&sisters=door  (or &sisters=3 to start at the fourth landing)  puts you at the tower. Nothing is saved or sent. */
+const q=QS.get('sisters');
+if(LOCAL&&W.__TOWERGM&&q&&q!=='0'){let n=0;const iv=setInterval(()=>{try{if(typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on))return;if(!load())return;W.__TOWERS.show(TID);if(!doorAt)return;if(++n<6)return;clearInterval(iv);
+    const k=parseInt(q,10);if(k>0){const r=Math.min(6,k);SV.at=r;for(let i=0;i<r;i++)SV.done[i]=1;if(r>=2)SV.gift=r>=3?1:0;}
+    P.fly=false;P.x=doorAt.door[0];P.z=doorAt.door[2]+3;P.y=doorAt.door[1]+1;P.vx=P.vy=P.vz=0;P.yaw=0;P.pitch=.1;streamChunks(P.x,P.z,800);}catch(e){er(e);clearInterval(iv);}},500);}
+})();}catch(e){console.warn('sisters',e);window.__SISTERS_ERR=String(e&&e.stack||e);}
+/* /sisters */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
