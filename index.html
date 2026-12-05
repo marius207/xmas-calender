@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='05 Dec 2026 17:53';
+const VRAW='05 Dec 2026 18:19';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -43904,6 +43904,86 @@ setInterval(()=>{try{if(document.hidden)return;S=load();dress();
   if(!P.onGround&&!P.fly)air+=.7;if(air>=6&&P.onGround&&U.owns()){S.tip=1;store();say('Tip: the VERKSTED at Åmot Bil can make your jetpack faster and give it a new look. It is on the map.');}}catch(e){U.err=String(e&&e.stack||e);}},700);
 })();}catch(e){console.warn('jetshop',e);}
 /* /jetshop */
+/* neonsign */
+/* GIANT NEON MARQUEE (job neonsign, 5 Dec 2026) on a steel scaffold on the roof of Amot Bil. Only for players who have the jetpack.
+   Solid (window.__XSOLID) while shown. 4 draw calls: two faces, one instanced steel frame, one instanced set of chasing bulbs. ?neonsign=0 turns it off. window.__NEONSIGN */
+try{(()=>{
+const W=window;
+if(/[?&]neonsign=0/.test(location.search))return;
+const S=W.__NEONSIGN={on:false,built:false,err:null,solid:0,x0:212,x1:262,z:-772,y0:0,y1:0};
+const base=()=>(W.__VKS&&isFinite(W.__VKS.base))?W.__VKS.base:11;
+let g=null,bulbs=null,keys=[],phase=0;
+function face(){
+  const c=document.createElement('canvas');c.width=2048;c.height=736;const q=c.getContext('2d');
+  q.fillStyle='#0b0f28';q.fillRect(0,0,2048,736);
+  const tube=(col,lw,x,y,w,h,r)=>{q.save();q.strokeStyle=col;q.shadowColor=col;q.shadowBlur=60;q.lineWidth=lw;q.beginPath();q.roundRect(x,y,w,h,r);q.stroke();q.stroke();q.shadowBlur=0;q.strokeStyle='#fff';q.globalAlpha=.7;q.lineWidth=lw*.3;q.stroke();q.restore();};
+  const word=(t,y,size,col)=>{q.save();q.font='900 '+size+'px "Arial Rounded MT Bold",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=col;q.shadowColor=col;q.shadowBlur=60;q.fillText(t,1024,y,1840);q.fillText(t,1024,y,1840);q.shadowBlur=8;q.globalAlpha=.45;q.fillStyle='#fff';q.fillText(t,1024,y,1840);q.restore();};
+  tube('#ff3fa4',26,62,62,1924,612,80);
+  word('CARS + JETPACKS',232,196,'#35e6ff');word('FITTED HERE!',450,232,'#ffd83a');word('COME ON IN',606,80,'#ff3fa4');
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+}
+function build(){
+  const B=base(),X0=S.x0,X1=S.x1,Z=S.z,Y0=B+10,Y1=B+28,CX=(X0+X1)/2,CY=(Y0+Y1)/2,WID=X1-X0,HGT=Y1-Y0;
+  S.y0=Y0;S.y1=Y1;
+  g=new THREE.Group();g.name='neonSign';g.userData.keep=true;
+  const mat=new THREE.MeshBasicMaterial({map:face(),toneMapped:false,fog:false});
+  const geo=new THREE.PlaneGeometry(WID,HGT);
+  const f=new THREE.Mesh(geo,mat);f.position.set(CX,CY,Z+.45);g.add(f);
+  const bk=new THREE.Mesh(geo,mat);bk.position.set(CX,CY,Z-.45);bk.rotation.y=Math.PI;g.add(bk);
+  /* steel: every strut is one instance of a unit box */
+  const struts=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),bar=(a,b,t)=>struts.push([a,b,t]);
+  const xs=[];for(let i=0;i<=4;i++)xs.push(X0+.6+i*(WID-1.2)/4);
+  const zf=Z-.9,zb=Z-4.4,foot=B+5;
+  const levels=[foot,B+9.4,B+15.4,B+21.4,Y1];
+  for(const x of xs){bar(V(x,foot,zf),V(x,Y1,zf),.55);bar(V(x,foot,zb),V(x,Y1-4,zb),.55);bar(V(x,Y1-4,zb),V(x,Y1,zf),.4);
+    for(let i=1;i<levels.length-1;i++)bar(V(x,levels[i],zf),V(x,levels[i],zb),.3);
+    for(let i=0;i<levels.length-2;i++)bar(V(x,levels[i],i%2?zf:zb),V(x,levels[i+1],i%2?zb:zf),.22);
+    bar(V(x,foot,zf-.8),V(x,foot,zf+.8),1.1);bar(V(x,foot,zb-.8),V(x,foot,zb+.8),1.1);}
+  for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1];
+    for(let j=1;j<levels.length;j++){bar(V(a,levels[j],zf),V(b,levels[j],zf),.3);if(levels[j]<=Y1-4)bar(V(a,levels[j],zb),V(b,levels[j],zb),.3);}
+    for(let j=0;j<levels.length-2;j++){bar(V(a,levels[j],zb),V(b,levels[j+1],zb),.2);bar(V(b,levels[j],zb),V(a,levels[j+1],zb),.2);}}
+  /* frame round the sign, catwalk under it with a rail, a ladder up the side */
+  bar(V(X0,Y0,Z),V(X1,Y0,Z),1);bar(V(X0,Y1,Z),V(X1,Y1,Z),1);bar(V(X0,Y0,Z),V(X0,Y1,Z),1);bar(V(X1,Y0,Z),V(X1,Y1,Z),1);
+  const cw=B+9.4;
+  for(let k=0;k<5;k++)bar(V(X0-.5,cw,Z-.3+k*.42),V(X1+.5,cw,Z-.3+k*.42),.3);
+  for(let x=X0-.5;x<=X1+.51;x+=(WID+1)/17)bar(V(x,cw,Z+1.5),V(x,cw+1.1,Z+1.5),.14);
+  bar(V(X0-.5,cw+1.1,Z+1.5),V(X1+.5,cw+1.1,Z+1.5),.16);bar(V(X0-.5,cw+.55,Z+1.5),V(X1+.5,cw+.55,Z+1.5),.1);
+  const lx=X0-1;bar(V(lx,foot,zf-.4),V(lx,cw+1.2,zf-.4),.16);bar(V(lx,foot,zf+.4),V(lx,cw+1.2,zf+.4),.16);
+  for(let y=foot+.4;y<cw+1.2;y+=.45)bar(V(lx,y,zf-.4),V(lx,y,zf+.4),.09);
+  const steel=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0x6d7688,emissive:0x1c2030}),struts.length);
+  const o=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
+  struts.forEach(([a,b,t],i)=>{const d=b.clone().sub(a),L=d.length();o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,d.normalize());o.scale.set(t,L,t);o.updateMatrix();steel.setMatrixAt(i,o.matrix);});
+  steel.frustumCulled=false;g.add(steel);
+  /* chasing bulbs round both faces */
+  const pts=[];const nx=26,ny=9;
+  for(let i=0;i<nx;i++)pts.push([X0+i*WID/nx,Y1]);for(let i=0;i<ny;i++)pts.push([X1,Y1-i*HGT/ny]);
+  for(let i=0;i<nx;i++)pts.push([X1-i*WID/nx,Y0]);for(let i=0;i<ny;i++)pts.push([X0,Y0+i*HGT/ny]);
+  bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.46,8,6),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,fog:false}),pts.length*2);
+  let n=0;for(const s of [1,-1])for(const [x,y] of pts){o.position.set(x,y,Z+s*.65);o.quaternion.identity();o.scale.setScalar(1);o.updateMatrix();bulbs.setMatrixAt(n++,o.matrix);}
+  bulbs.userData.n=pts.length;bulbs.frustumCulled=false;g.add(bulbs);chase();
+  scene.add(g);S.built=true;S.struts=struts.length;
+}
+const LIT=new THREE.Color(1,.95,.65),DIM=new THREE.Color(.32,.24,.07);
+function chase(){if(!bulbs)return;phase=(phase+1)%3;const n=bulbs.userData.n;for(let i=0;i<n*2;i++)bulbs.setColorAt(i,((i%n)+phase)%3?DIM:LIT);bulbs.instanceColor.needsUpdate=true;}
+/* solid: the sign face itself, and the posts it stands on */
+function solid(yes){const X=W.__XSOLID;if(!X)return;
+  if(!yes){for(const k of keys)X.delete(k);keys=[];S.solid=0;return;}
+  if(keys.length)return;
+  const add=(x,y,z)=>{const k=x+','+y+','+z;if(!X.has(k)){X.add(k);keys.push(k);}};
+  const z=Math.floor(S.z),B=base();
+  for(let x=Math.floor(S.x0);x<Math.ceil(S.x1);x++)for(let y=Math.floor(S.y0);y<Math.ceil(S.y1);y++)add(x,y,z);
+  for(let i=0;i<=4;i++){const x=Math.floor(S.x0+.6+i*(S.x1-S.x0-1.2)/4);for(const zz of [S.z-.9,S.z-4.4])for(let y=Math.floor(B+6);y<Math.floor(S.y0);y++)add(x,y,Math.floor(zz));}
+  S.solid=keys.length;}
+function owns(){try{return !!(W.__JETUP&&__JETUP.owns());}catch(e){return false;}}
+function sync(){try{const o=owns();
+  if(o&&!g)build();
+  if(g)g.visible=o;
+  if(g)solid(o);
+  S.on=!!(g&&g.visible);}catch(e){S.err=String(e&&e.stack||e);}}
+setInterval(sync,1000);
+setInterval(()=>{try{if(g&&g.visible)chase();}catch(e){S.err=String(e);}},220);
+})();}catch(e){console.warn('neonsign',e);}
+/* /neonsign */
 /* jetplane */
 /* AIRPLANE ATTACHMENT (job jetplane, 4 Dec 2026). A 2,000 kr add-on for the jetpack, sold on the JETPACK page of the workshop (Amot Bil VERKSTED / your garage).
    0 (controller: D-pad right) switches between jetpack and airplane. Plane mode: needs forward speed (take-off roll or switch in the air), banking turns, climb / dive, never hurts you:
