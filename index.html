@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='04 Dec 2026 23:46';
+const VRAW='05 Dec 2026 17:53';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -7853,7 +7853,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
     for(const L of window.__SL){const d2=(L.x-P.x)**2+(L.y-P.y)**2+(L.z-P.z)**2;if(d2<(L.d*1.6)**2)near.push({...L,s:d2*.7});}
     if(window.__BLNEAR)window.__BLNEAR(near,lightPool);/*builderlights*/
     near.sort((a,b)=>a.s-b.s);lightPool.forEach((l,i)=>{const s2=near[i];if(s2){l.position.set(s2.x,s2.y,s2.z);l.intensity=s2.lamp?s2.i*(window.__TODL===undefined?1:window.__TODL):s2.i;l.distance=s2.d;l.decay=s2.k;if(s2.c)l.color.copy(s2.c);else l.color.set(0xffe2b8);}else l.intensity=0;});if(window.__BLPOST)window.__BLPOST(near,lightPool);/*builderlights*/}
-  {const q=(!started&&window.__INTRO_ON&&window.__INTRO_STR)?window.__INTRO_STR():null;/*iceintro02: terrain ring streamed ahead of the flying camera*/streamChunks(q?q.x:P.x,q?q.z:P.z,started?((window.__SPD||1)>3?18:(TOUCH?5:(QTIER.cfg.streamMs||7))):(q?q.ms:(window.__INTRO_ON?14:40)));}/* intro cutscene: lighter budget while it flies */
+  {const q=(!started&&window.__INTRO_ON&&window.__INTRO_STR)?window.__INTRO_STR():null;/*iceintro02: terrain ring streamed ahead of the flying camera*/streamChunks(q?q.x:P.x+(window.__PLANE&&__PLANE.lx||0),q?q.z:P.z+(window.__PLANE&&__PLANE.lz||0),started?((window.__SPD||1)>3?18:window.__PLANE&&__PLANE.on&&__PLANE.v>60&&__PLANE.ft<=24?12:/*planespeed*/(TOUCH?5:(QTIER.cfg.streamMs||7))):(q?q.ms:(window.__INTRO_ON?14:40)));}/* intro cutscene: lighter budget while it flies */
   // snow
   WEATHER.step(dt);if(!(window.__snowCineT&&performance.now()-window.__snowCineT<250)){const W=WEATHER,INTRO=!!window.__INTRO_ON&&!!window.__CINE&&!!window.__CINE.cam,Ci=INTRO?Math.max(W.i,.7):W.i,PC=INTRO?window.__CINE.cam.position:P,n=Math.floor(SN*Ci*QTIER.k.snow);/* the intro always snows, round the flying camera (Marius) */sg.setDrawRange(0,n);if(!W._cT||t-W._cT>.4){W._cT=t;let cov=false;const ix=Math.floor(P.x),iz=Math.floor(P.z);for(let yy=Math.floor(P.y)+2;yy<P.y+14&&!cov;yy++)if(blockSolid(ix,yy,iz))cov=true;W._cov=cov;}snowPts.visible=n>0&&(INTRO||(!W._cov&&!(typeof indoorLight!=='undefined'&&indoorLight.visible)));snowPts.material.size=(.1+.16*Ci)*(1+.5*(1-QTIER.k.snow));if(typeof aurora!=='undefined')aurora.visible=(window.__TOD?window.__TOD.auroraK>=.01:W.i<.75)&&(window.__NORDK===undefined||window.__NORDK>.01);/*nordlys*/
     const wx=Math.cos(W.windDir)*W.wind,wz=Math.sin(W.windDir)*W.wind,fall=(1.2+W.i*1.2)*(window.__THSN?.45:1);
@@ -24356,6 +24356,24 @@ function siblings(){const m='siblings',S_=W.__STAR,L=((S_&&S_.get(m))||[]).filte
       end:()=>{see('heard_siblings');try{S_.hide();}catch(_){}}});};
   let done=false;const once=()=>{if(!done){done=true;go();}};try{S_.preload(m).then(once,once);}catch(e){once();}setTimeout(once,6000);return true;}
 T.siblings=siblings;
+/* starafter: one speech per woken star, same staging and skip controls as the siblings speech. A star with no recording has no moment: not played, not marked. */
+let aftAt=0,aftBusy=false;
+function afterNext(){const S_=W.__STAR,TW=W.__TOWERS;if(!S_||!S_.lines||!TW||!TW.litList)return null;
+  const lit=TW.litList().map(t=>t.id),order=((TW.state&&TW.state().lit)||[]).filter(id=>lit.includes(id));for(const id of lit)if(!order.includes(id))order.push(id);
+  for(const id of order)for(const m in S_.lines){if(m.indexOf('after_')!==0||T.heard(m))continue;const L=S_.lines[m];if(L&&L[0]&&L[0].tower===id&&L[0].text)return m;}return null;}
+/* one long recording, its words shown a few sentences at a time */
+function afterParts(l,my){if(!l.parts||l.parts.length<2)return;const S_=W.__STAR;let t0=0,was=-1;const iv=setInterval(()=>{const c=S_.cur;if(c!==l||my!==T.scene){if(t0)clearInterval(iv);else if(my!==T.scene)clearInterval(iv);return;}
+    const el=document.querySelector('#starSub span');if(!el)return;if(!t0)t0=performance.now();const s=(performance.now()-t0)/1000;let i=0;while(i+1<l.parts.length&&s>=l.parts[i+1][0])i++;if(i!==was){was=i;el.textContent=l.parts[i][1];}},100);
+  const el=document.querySelector('#starSub span');if(el)el.textContent=l.parts[0][1];}
+function afterSpeech(m){const S_=W.__STAR;m=m||afterNext();const L=m?((S_&&S_.get(m))||[]).filter(l=>l&&l.text):[];if(cine||aftBusy||!L.length)return false;aftBusy=true;
+  const go=()=>{aftBusy=false;if(cine||!T.inTemple())return;const shots=explainShots(m,L);let said=-1;
+    play('story_after',shots,{hold:true,fogFar:5000,fogNear:1500,tick:(tm,i,lt)=>{const s=shots[i];if(s.line!==undefined&&said<s.line&&lt>.15){said=s.line;try{S_.show(m,said);afterParts(L[said],'story_after');}catch(e){er(e);}}
+        if(s.line!==undefined&&lt>s.d-.25&&S_.speaking&&S_.speaking()&&(s.waited|0)<80){s.d+=.2;s.waited=(s.waited|0)+1;}},
+      end:()=>{see('heard_'+m);T.afterHeard=m;try{S_.hide();}catch(_){}}});};
+  let done=false;const once=()=>{if(!done){done=true;go();}};try{S_.preload(m).then(once,once);}catch(e){once();}setTimeout(once,6000);return true;}
+T.afterSpeech=afterSpeech;T.afterNext=afterNext;
+setInterval(()=>{try{if(typeof started==='undefined'||!started||!T.on||!T.heard('siblings')||!T.heard('temple_done')||GS.pend||cine||placing||T.explaining||RIDE.on||have()>S.placed||!T.inTemple()||(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__OPNX&&W.__OPNX.pending()))||W.__ITEMGET_ON||(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))||(W.__STAR&&W.__STAR.speaking&&W.__STAR.speaking())||!afterNext()){aftAt=0;return;}
+  if(!aftAt)aftAt=performance.now()+3000;if(performance.now()>aftAt){aftAt=performance.now()+8000;afterSpeech();}}catch(e){er(e);}},500);
 /* the sky temple is a sanctuary: nothing can see or hurt you there or while one of its scenes plays, so a scene is never cut by waking up at home */
 {let hk=false;const safe_=()=>{try{return !!(T.scene||(T.inTemple&&T.inTemple()));}catch(_){return false;}};
   const iv=setInterval(()=>{const H=W.__HEALTH;if(hk||!H||!H.step||!H.hurt)return;hk=true;clearInterval(iv);
@@ -43908,8 +43926,14 @@ const cap_=()=>{try{return W.__KEYS?__KEYS.say('plane'):'0';}catch(e){return '0'
 PL.owns=own;
 /* ---------- speed: always clearly faster than the pack you have ---------- */
 const jetTop=()=>16*(W.__JETUP?__JETUP.spd():1);
-PL.cruise=()=>clamp(jetTop()*1.2,42,CAP-5);
-PL.boost=()=>clamp(Math.max(PL.cruise()*1.3,jetTop()*1.3),55,CAP);
+/*planespeed*/
+const SPDM=[1,1.3,1.65,2],SPDP=[0,4000,8000,16000],SPDN=['','I','II','III'];
+const tier=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.own?clamp(v.spd|0,0,3):0;}catch(e){return 0;}};
+const cruise0=()=>clamp(jetTop()*1.2,42,CAP-5);
+const boost0=()=>clamp(Math.max(cruise0()*1.3,jetTop()*1.3),55,CAP);
+PL.tier=tier;PL.lx=0;PL.lz=0;PL.held=false;
+PL.cruise=()=>cruise0()*SPDM[tier()];
+PL.boost=()=>boost0()*SPDM[tier()];
 /* ---------- what already stops flying stops the plane ---------- */
 function why(){try{
   const J=JET();if(!J)return 'no jetpack';
@@ -43934,7 +43958,7 @@ PL.start=()=>{if(PL.on)return true;const w=why();if(w){PL.why_=w;say(w);return f
   say(PL.air?'Wings out! Look or steer to turn · '+(padish()?'✕ climbs':'Space climbs, C dives')+' · '+how()+' for the jetpack.':'Wings out! Hold '+(padish()?'the stick forward':'W')+' to roll, then '+(padish()?'✕':'Space')+' to take off.');
   wings(true);hud();net(true);return true;};
 const padish=()=>!!W.__PAD_ACTIVE;
-PL.stop=(msg,keep)=>{if(!PL.on)return;PL.on=false;PL.ends.push(msg||'');if(PL.ends.length>12)PL.ends.shift();const J=JET();if(J)J.thrust=false;
+PL.stop=(msg,keep)=>{if(!PL.on)return;PL.on=false;PL.lx=PL.lz=0;PL.held=false;/*planespeed*/PL.ends.push(msg||'');if(PL.ends.length>12)PL.ends.shift();const J=JET();if(J)J.thrust=false;
   const k=keep===undefined?8:keep,hs=Math.hypot(P.vx,P.vz);if(hs>k){P.vx*=k/hs;P.vz*=k/hs;}if(P.vy<-6)P.vy=-6;if(P.vy>3)P.vy=3;PL.air=false;PL.v=0;
   try{martin.rotation.set(0,Math.atan2(-Math.sin(PL.h),-Math.cos(PL.h)),0,'XYZ');}catch(e){}wings(false);hud();net(true);if(msg)say(msg);};
 PL.toggle=()=>{if(PL.on){PL.stop(P.onGround?'Wings folded. Jetpack mode.':'Jetpack mode: hold '+(padish()?'✕':'Space')+' to stay up.');return false;}return PL.start();};
@@ -43952,21 +43976,22 @@ PL.step=(dt,fwd,str)=>{try{
   PL.bank+=(clamp(-turn/dt*.55,-.8,.8)*(PL.air?1:0)-PL.bank)*Math.min(1,dt*5);
   /* the world must be built ahead of you: ease off while the rings round you are still empty (weak computers) */
   const now=performance.now(),raw=now-(PL.tp||now);PL.tp=now;if(raw>0&&raw<400)PL.ft+=(raw-PL.ft)*Math.min(1,dt*1.5);/* smoothed frame time: a computer that draws slowly also flies slower */
-  const want=Math.min(2,RAD),lim=Math.min(builtR>=want?CAP:builtR>=1?52:34,PL.ft>40?42:PL.ft>24?55:CAP);PL.limit+=(lim-PL.limit)*Math.min(1,dt*(lim<PL.limit?3:.8));PL.ring=builtR;
+  const want=Math.min(2,RAD),tm=SPDM[tier()],top=CAP*tm,hi=tm===1?CAP:RAD>=3?(builtR>=3?top:CAP):(builtR>=RAD?Math.min(top,124):CAP),lim=Math.min(builtR>=want?hi:builtR>=1?52:34,PL.ft>40?42:PL.ft>24?55:top);/*planespeed*/PL.limit+=(lim-PL.limit)*Math.min(1,dt*(lim<PL.limit?3:.8));PL.ring=builtR;
   let vy=PL.vy;
   if(!PL.air){let v=PL.v;if(fwd>.1||jump)v+=18*dt;else v-=14*dt;if(fwd<-.1)v-=25*dt;PL.v=clamp(v,0,30);vy-=28*dt;
     if((PL.v>=ROLL_UP&&(jump||P.pitch>.15))||PL.v>=27){PL.air=true;PL.lift=1.1;vy=8;P.y+=.1;}}
-  else{const tgt=Math.max(MIN_V,Math.min(PL.limit,fwd<-.1?MIN_V:fast?PL.boost():PL.cruise()));PL.v+=clamp(tgt-PL.v,-34*dt,16*dt);
-    const g=P.pitch>.12?P.pitch-.12:P.pitch<-.2?P.pitch+.2:0;let ty=Math.sin(clamp(g,-1,1))*PL.v*.7+(jump?15:0)-(dive?16:0);
+  else{const tgt=Math.max(MIN_V,Math.min(PL.limit,fwd<-.1?MIN_V:fast?PL.boost():PL.cruise()));PL.v+=clamp(tgt-PL.v,-34*tm*dt,16*tm*dt);PL.held=Math.min(fast?PL.boost():PL.cruise(),top)-PL.limit>4&&fwd>=-.1;/*planespeed*/
+    const g=P.pitch>.12?P.pitch-.12:P.pitch<-.2?P.pitch+.2:0;let ty=clamp(Math.sin(clamp(g,-1,1))*PL.v*.7,-55,55)/*planespeed*/+(jump?15:0)-(dive?16:0);
     if(PL.lift>0){PL.lift-=dt;ty=Math.max(ty,8);}
     const h0=Hm(P.x,P.z),ux=-Math.sin(PL.h),uz=-Math.cos(PL.h);let need=0;
-    if(!dive)for(const t of[.5,1,1.8,2.8]){const H=Hm(P.x+ux*PL.v*t,P.z+uz*PL.v*t);if(H>h0+4&&H>P.y-6)need=Math.max(need,(H+8-P.y)/t);}
+    if(!dive)for(const t of PL.v>95?[.25,.5,.75,1,1.4,1.8,2.3,2.8,3.5]:[.5,1,1.8,2.8]){/*planespeed*/const H=Hm(P.x+ux*PL.v*t,P.z+uz*PL.v*t);if(H>h0+4&&H>P.y-6)need=Math.max(need,(H+8-P.y)/t);}
     if(need>0){ty=Math.max(ty,clamp(need*1.3,6,45));if(need>22)PL.v=Math.max(MIN_V,PL.v-24*dt);}/* a hill or mountain ahead: the nose comes up by itself (and it eases off for a steep one) */
-    if(!dive&&P.pitch>-.3&&PL.lift<=0&&P.y-h0<30){for(const t of[.4,.8]){const d=PL.v*t;if(overlaps(P.x+ux*d,P.y-1.5,P.z+uz*d)){ty=Math.max(ty,20);break;}}}/* low over trees or roofs: lifts over them unless you are coming down on purpose */
+    if(!dive&&P.pitch>-.3&&PL.lift<=0&&P.y-h0<30){for(let d=PL.v>95?12:PL.v*.4;d<=PL.v*.8+.1;d+=PL.v>95?10:PL.v*.4){if(overlaps(P.x+ux*d,P.y-1.5,P.z+uz*d)){ty=Math.max(ty,PL.v>95?30:20);break;}}}/*planespeed*//* low over trees or roofs: lifts over them unless you are coming down on purpose */
     if(ty>0&&(P.y-h0>500||P.y>578))ty=0;/* the same ceiling as the jetpack */
     vy+=(ty-vy)*Math.min(1,dt*4);
     if(vy<-5){let h=-1;for(let d=1;d<=22;d++)if(overlaps(P.x,P.y-d,P.z)){h=d-1;break;}if(h>=0)vy=Math.max(vy,-(4+h*1.2));}/* flare: always a soft touchdown */}
   const ux=-Math.sin(PL.h),uz=-Math.cos(PL.h);P.vx=ux*PL.v;P.vz=uz*PL.v;P.vy=vy;
+  {const lead=PL.air&&RAD>=3&&PL.v>(PL.lx||PL.lz?85:100)?64/*one chunk*/:0;PL.lx=ux*lead;PL.lz=uz*lead;}/*planespeed*/
   const n=Math.max(1,Math.ceil(Math.max(PL.v,Math.abs(vy))*dt));let hx=false,hz=false,hy=false;
   for(let i=0;i<n&&!hx&&!hz&&!hy;i++){if(P.vx)hx=moveAxis(0,P.vx*dt/n);if(P.vz)hz=moveAxis(2,P.vz*dt/n);if(vy)hy=moveAxis(1,vy*dt/n);}
   P.x=Math.max(XMIN+2,Math.min(XMAX-2,P.x));P.z=Math.max(ZMIN+2,Math.min(ZMAX-2,P.z));
@@ -44021,7 +44046,7 @@ PL.pose=u=>{if(!PL.on)return;try{
 {const st=D.createElement('style');st.textContent="#planeHud{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:4;pointer-events:none;font:12px 'Silkscreen',monospace;color:#dff1ff;background:rgba(0,0,0,.6);border:3px solid #111;padding:5px 10px;white-space:nowrap;text-shadow:1px 1px 0 #000}#planeHud[hidden]{display:none}body.film #planeHud,body.cineOn #planeHud{display:none}";D.head.appendChild(st);}
 const el=D.createElement('div');el.id='planeHud';el.hidden=true;D.body.appendChild(el);let reg=false,hudT='';
 function hud(){try{el.hidden=!PL.on;if(!PL.on)return;if(!reg&&W.__HUDLAYOUT&&W.__HUDLAYOUT.register){reg=true;W.__HUDLAYOUT.register(el,{priority:55,anchor:'bottom'});}
-  const t='AIRPLANE · '+(PL.air?Math.round(PL.v*3.6)+' km/h':PL.v<1?'roll to take off':'rolling')+' · '+cap_()+': jetpack';if(t!==hudT){hudT=t;el.textContent=t;}}catch(e){er(e);}}
+  const t='AIRPLANE · '+(PL.air?Math.round(PL.v*3.6)+' km/h'+(PL.held?' (held back)':''):PL.v<1?'roll to take off':'rolling')+' · '+cap_()+': jetpack';if(t!==hudT){hudT=t;el.textContent=t;}}catch(e){er(e);}}
 setInterval(()=>{if(PL.on)hud();},200);
 /* ---------- key + controller (D-pad right sends the same key) ---------- */
 addEventListener('keydown',e=>{try{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(W.__KEYS?!__KEYS.is(e,'plane')&&e.code!=='Numpad0':e.key!=='0')return;
@@ -44033,6 +44058,17 @@ PL.padWants=()=>{try{if(PL.on)return true;const J=JET();if(!own()||!J||!J.worn()
   const freeFly=!W.__PUBLIC_HOST||!!(W.__GODMODE&&W.__GODMODE.flyOk());return !freeFly||!!J.air;/* god mode keeps D-pad right = free flight on the ground */}catch(e){return false;}};
 try{const sec=PAD_CTX.find(s=>/^Flying/.test(s[0]));if(sec){sec[1].push(['Airplane mode on / off (jetpack + attachment)','{dRight}','0']);sec[1].push(['Airplane: turn · climb · dive · faster','Left / right stick · {jump} · look down · {run}','A D / mouse · Space · C · Shift']);}}catch(e){er(e);}
 /* ---------- buying: top of the workshop's JETPACK page ---------- */
+/*planespeed: the upgrades*/
+PL.buySpeed=n=>{try{if(!own())return false;const t=tier(),name='PLANE SPEED '+SPDN[n];
+  if(n<=t){say(name+' is already fitted.');return false;}
+  if(n!==t+1){say('Fit PLANE SPEED '+SPDN[t+1]+' first.');return false;}
+  if(!free()){let ok=false;try{ok=MONEY.pay(SPDP[n]);}catch(e){}if(!ok){say('Not enough money.');return false;}}
+  localStorage.setItem(KEY,JSON.stringify({own:1,spd:n}));say(name+' fitted. The airplane is faster now.');
+  try{W.__STATS&&__STATS.send('jetshop',{name:String(W.__PLAYER||''),kind:'planespeed'+n,price:SPDP[n],tags:'jetshop'});}catch(e){}
+  try{if(ac&&master){[659,880,1175].forEach((f,i)=>{const T=ac.currentTime+i*.09,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(.07,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+.15);o.connect(g);g.connect(master);o.start(T);o.stop(T+.17);});}}catch(e){}
+  return true;}catch(e){er(e);return false;}};
+PL.speedRows=()=>{if(!own())return '';const t=tier();let h='';for(let n=1;n<=3;n++){const has=n<=t,next=n===t+1,short_=next&&!free()&&cash()<SPDP[n],dis=has||!next||short_;
+  h+='<button class="it'+(has?' own':'')+'" id="juSpd'+n+'" data-a="jet:spd'+n+'"'+(dis?' disabled':'')+'><kbd>'+(5+n)+'</kbd><span>PLANE SPEED '+SPDN[n]+'<small>'+(short_?'You are '+fmt(SPDP[n]-cash())+' kr short. ':!has&&!next?'Fit PLANE SPEED '+SPDN[n-1]+' first. ':'')+'Airplane up to '+Math.round(boost0()*SPDM[n]*3.6)+' km/h. Held back while the world loads or on a slow computer.</small></span><em>'+(has?'FITTED':fmt(SPDP[n])+' kr')+'</em></button>';}return h;};
 const GA=()=>W.__GARAGE;
 const free=()=>!!(GA()&&GA().free);
 const cash=()=>{try{return MONEY.cash+(MONEY.acct?MONEY.bank:0);}catch(e){return 0;}};
@@ -44047,9 +44083,9 @@ PL.buy=()=>{try{if(own()){say('The airplane attachment is already on your pack: 
 {const U=W.__JETUP;if(U){const h0=U.html,a0=U.act,k0=U.key;
   U.html=()=>{const h=h0();if(!U.owns())return h;const has=own(),dis=!has&&!free()&&cash()<PRICE;
     const row='<button class="it'+(has?' own':'')+'" id="juPlane" data-a="jet:plane"'+((has||dis)?' disabled':'')+'><kbd>5</kbd><span>AIRPLANE ATTACHMENT<small>'+(dis?'You are '+fmt(PRICE-cash())+' kr short. ':'')+'Wings and a tail for the pack. Wear it, then '+how()+' to become an airplane: much faster, banking turns, lands safely.</small></span><em>'+(has?'FITTED':fmt(PRICE)+' kr')+'</em></button>';
-    const i=h.indexOf('<button class="it');return i<0?h+row:h.slice(0,i)+row+h.slice(i);};
-  U.act=a=>a==='jet:plane'?PL.buy():a0(a);
-  U.key=k=>k==='5'?(PL.buy(),true):k0(k);}else er('jetshop missing');}
+    const i=h.indexOf('<button class="it'),rows=row+PL.speedRows()/*planespeed*/;return i<0?h+rows:h.slice(0,i)+rows+h.slice(i);};
+  U.act=a=>a==='jet:plane'?PL.buy():/^jet:spd[123]$/.test(a)?PL.buySpeed(+a.slice(7)):/*planespeed*/a0(a);
+  U.key=k=>k==='5'?(PL.buy(),true):(k==='6'||k==='7'||k==='8')&&own()?(PL.buySpeed(+k-5),true):/*planespeed*/k0(k);}else er('jetshop missing');}
 /* ---------- friends see the wings ---------- */
 const R={};let hook=null,sent='',sentAt=0,keyN='';PL.friends=R;
 function onNet(ev){try{if(typeof ev.data!=='string'||ev.data.length>120||ev.data.indexOf('"plane"')<0)return;const m=JSON.parse(ev.data);
@@ -82293,79 +82329,79 @@ if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)){
 })();}catch(e){console.warn('startowers',e);window.__TOWERS_ERR=String(e&&e.stack||e);}
 /* /startowers */
 /* towerstar */
-/* A lit tower's light goes on from the sky temple's roof straight down into the Sky Treasury, and a small copy of that tower's own star
-   lights up above one of the eight closed alcoves (4 Dec 2026). Everything follows from the lit towers in the save, so nothing new is stored.
-   No counts anywhere. Draws: one mesh for all the stars, one set of halo points, one instanced ribbon. Nothing per frame except a time uniform.
-   Debug: window.__TOWERSTAR {state(), curves()} */
+/* THE BROTHERS AND SISTERS (5 Dec 2026, Marius: not in the treasury but with her, floating round her). A small copy of each woken tower's
+   own star drifts in two arcs over and beside the North Star in the temple chamber, a little behind her, never in front of her and
+   always above head height. Everything follows from the lit towers in the save. No counts. One mesh + one set of halo points, both moved
+   by the vertex shader (nothing per frame on the CPU except a time uniform). Opaque and solid. The light arcs outside are startowers'.
+   Debug: window.__TOWERSTAR {state(), spots(), assign(names)} */
 try{(()=>{const W=window;if(W.__TOWERSTAR||!W.__TOWERS)return;
-const TS=W.__TOWERSTAR={err:null,slots:[],stars:0,shaft:false,tris:0};
+const TS=W.__TOWERSTAR={err:null,slots:[],stars:0,tris:0};
 const er=e=>{TS.err=String(e&&e.stack||e);console.warn('towerstar',e);},hyp=Math.hypot;
-/* alcove 0..3 = upper floor, 4..7 = the vault, in this order. A lit spare takes a free one (from the far end); extras are not shown. */
-const PLAN=["Seven Sisters","Wolf's Jaw","Favdna's Bow","Thjazi's Eyes","Lokabrenna","Woman's Wagon","Aurvandil's Toe","The Fishermen"];
-const assign=list=>{const s=new Array(8).fill(null),spare=[];for(const t of list){const i=PLAN.indexOf(t.name);if(i>=0)s[i]=t;else spare.push(t);}
-  let k=7;for(const t of spare){while(k>=0&&s[k])k--;if(k<0)break;s[k]=t;}return s;};
+/* every star has its own place for good, so none of them moves house when another is woken */
+const ORDER=["Seven Sisters","Wolf's Jaw","Favdna's Bow","Thjazi's Eyes","Lokabrenna","Woman's Wagon","Aurvandil's Toe","The Fishermen","Fiddler's Star","Frigg's Distaff","Odin's Wagon","Great Elk","Winter Road","The Smith","Morning Star"];
+const assign=list=>{const s=new Array(15).fill(null),spare=[];for(const t of list){const i=ORDER.indexOf(t.name);if(i>=0&&!s[i])s[i]=t;else spare.push(t);}
+  for(const t of spare){const k=s.indexOf(null);if(k>=0)s[k]=t;}return s;};
 TS.assign=names=>assign(names.map(n=>({name:n}))).map(t=>t&&t.name);
-const R=2.1,HIGH=16,KNOT=[0,-17,-10],AXIS=-6,ROOF=102.1;
-/* where star i hangs, relative to the island's top centre: above its alcove, a little out into the room */
-const spot=(TR,i)=>{const q=TR.places[i],x=q.x-TR.cx,z=q.z-TR.cz,r=hyp(x,z),k=(r+3)/r;return [x*k,q.y-TR.top+HIGH,z*k,-x/r,-z/r];};
+/* places, relative to the North Star's centre (skylady: top+23.4, z cz-6): [angle in degrees, half width, half height, depth]. +x is the right as you face her */
+const R=.65,HER_Y=23.4,HER_Z=-6,ang=(n,i)=>8+i*164/(n-1);
+const PLACES=[...[4,2,5,1,3,6,0].map(i=>[ang(7,i),5.4,5,-.7]),...[4,3,5,2,6,1,7,0].map(i=>[ang(8,i),7.8,6,-1.5])];
+const rest=k=>{const [d,rx,ry,z]=PLACES[k],a=d*Math.PI/180;return [Math.cos(a)*rx,Math.sin(a)*ry,z];};
 const colorOf=t=>'#'+((t.d.star&&t.d.star[4])||'dfe8ff');
 /* ---- the little stars: the tower's own glowing boxes round its star, scaled down, turned to face the room ---- */
 const FACES=[[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]],QUAD=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
 function starBoxes(t){const s=t.d.star,rad=s[3]||6;return (t.d.l||[]).filter(v=>hyp(v[0]-s[0],v[1]-s[1],v[2]-s[2])<=rad*1.35&&Math.max(hyp(v[3],v[4],v[5]),hyp(v[6],v[7],v[8]),hyp(v[9],v[10],v[11]))<=rad*2.6);}
-function starGeo(list){const P_=[],C_=[],col=new THREE.Color();
-  for(const e of list){const t=e.t,s=t.d.star,B=starBoxes(t),[sx,sy,sz,fx,fz]=e.at;
+/* all stars in one geometry, each built round its own origin; orb = (angle, half width, half height, phase), oz = depth */
+function starGeo(list){const P_=[],C_=[],O_=[],Z_=[],col=new THREE.Color();
+  for(const e of list){const t=e.t,s=t.d.star,B=starBoxes(t),[d,rx,ry,z]=PLACES[e.slot],o=[d*Math.PI/180,rx,ry,e.slot*1.7];
     let ext=.001;for(const v of B)for(const [i,j,k] of [[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]])ext=Math.max(ext,hyp(v[0]-s[0]+(v[3]*i+v[6]*j+v[9]*k)/2,v[1]-s[1]+(v[4]*i+v[7]*j+v[10]*k)/2));
     const k=R/Math.max(ext,s[3]||1);
-    /* local x/y/z (front = +z) -> turned so the front looks along (fx,fz) */
-    const put=(x,y,z)=>P_.push(sx+x*fz+z*fx,sy+y,sz-x*fx+z*fz);
+    const put=(x,y,zz)=>{P_.push(x,y,zz);O_.push(o[0],o[1],o[2],o[3]);Z_.push(z);};
     const box=(c,ax,hex,sc)=>{col.set(hex);for(const [i,sg] of FACES){const u=ax[(i+1)%3],w=ax[(i+2)%3],f=ax[i],L=hyp(f[0],f[1],f[2])||1,ny=f[1]*sg/L,nz=f[2]*sg/L,sh=Math.min(1,.8+.14*ny+.14*nz);
         for(const [p,r] of QUAD){const a=sg>0?p:r,b=sg>0?r:p;put((c[0]+(f[0]*sg+u[0]*a+w[0]*b)/2)*sc,(c[1]+(f[1]*sg+u[1]*a+w[1]*b)/2)*sc,(c[2]+(f[2]*sg+u[2]*a+w[2]*b)/2)*sc);C_.push(col.r*sh,col.g*sh,col.b*sh);}}};
     for(const v of B)box([v[0]-s[0],v[1]-s[1],v[2]-s[2]],[[v[3],v[4],v[5]],[v[6],v[7],v[8]],[v[9],v[10],v[11]]],'#'+t.colors[v[12]],k);
     /* a solid heart, so even a sparse star reads as one thing */
     const h=R*.34,c45=.7071*h;box([0,0,0],[[c45,c45,0],[-c45,c45,0],[0,0,h]],colorOf(t),1);box([0,0,0],[[h,0,0],[0,h,0],[0,0,h*.8]],'#ffffff',.7);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.computeBoundingSphere();return g;}
-let MAT=null,HMAT=null,stars=null,halos=null,sig='';
-function haloMat(){if(HMAT)return HMAT;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,1,32,32,31);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.35,'rgba(255,255,255,.38)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
-  return HMAT=new THREE.PointsMaterial({size:R*5.5,map:new THREE.CanvasTexture(c),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});}
-const keep=o=>{o.userData.noHide=1;o.userData.skyKeep=1;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;return o;};
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));
+  g.setAttribute('orb',new THREE.Float32BufferAttribute(O_,4));g.setAttribute('oz',new THREE.Float32BufferAttribute(Z_,1));return g;}
+/* the drifting, done on the graphics card: a slow sway along the arc, a soft bob and a little turn of each star */
+const UT={value:0};
+function drift(m){m.onBeforeCompile=sh=>{sh.uniforms.uOT=UT;
+    sh.vertexShader='uniform float uOT;attribute vec4 orb;attribute float oz;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float ya=.4*sin(uOT*.21+orb.w),c_=cos(ya),s_=sin(ya);transformed.xz=vec2(c_*transformed.x+s_*transformed.z,c_*transformed.z-s_*transformed.x);float a=orb.x+.035*sin(uOT*.13+orb.w);transformed+=vec3(cos(a)*orb.y,sin(a)*orb.z+.18*sin(uOT*.55+orb.w),oz);}');};
+  m.customProgramCacheKey=()=>'towerstar-drift-'+m.type;return m;}
+let MAT=null,HMAT=null,stars=null,halos=null,sig='',SOL=null;
+function haloMat(){if(HMAT)return HMAT;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,1,32,32,31);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.35,'rgba(255,255,255,.3)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
+  return HMAT=drift(new THREE.PointsMaterial({size:R*4,map:new THREE.CanvasTexture(c),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));}
+const keep=o=>{o.userData.noHide=1;o.userData.skyKeep=1;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;o.visible=false;o.onBeforeRender=()=>{UT.value=performance.now()/1000;};return o;};
 function dropStars(){for(const o of [stars,halos])if(o){o.parent&&o.parent.remove(o);o.geometry.dispose();}stars=halos=null;}
-/* ---- the light: one thin shaft from the temple roof down to the knot over the great opening, and one branch from there to each star ---- */
-const MAXN=9;let ray=null;
-function rayMake(){if(ray)return ray;const N=48,pos=new Float32Array((N+1)*6),idx=[];for(let i=0;i<=N;i++){const u=i/N;pos.set([u,-1,0,u,1,0],i*6);if(i<N){const k=i*2;idx.push(k,k+1,k+3,k,k+3,k+2);}}
-  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);for(const [n,s] of [['p0',3],['p1',3],['p2',3],['p3',3],['tint',3],['wd',1]])g.setAttribute(n,new THREE.InstancedBufferAttribute(new Float32Array(MAXN*s),s));g.instanceCount=0;
-  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false,uniforms:{t:{value:0}},
-    vertexShader:'attribute vec3 p0,p1,p2,p3,tint;attribute float wd;varying vec3 vC;varying float vS,vU;void main(){float u=position.x,v=1.-u;vec3 p=v*v*v*p0+3.*v*v*u*p1+3.*v*u*u*p2+u*u*u*p3;vec3 d=3.*v*v*(p1-p0)+6.*v*u*(p2-p1)+3.*u*u*(p3-p2);vec4 mv=viewMatrix*vec4(p,1.);vec3 s=cross((viewMatrix*vec4(d,0.)).xyz,mv.xyz);float l=length(s);s=l>1e-5?s/l:vec3(1.,0.,0.);mv.xyz+=s*position.y*wd;vS=position.y;vU=u*length(p3-p0);vC=tint;gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'uniform float t;varying vec3 vC;varying float vS,vU;void main(){float a=1.-abs(vS);float core=pow(a,4.),halo=a*a*.45;float run=.84+.16*sin(vU*.35-t*3.2);gl_FragColor=vec4((vec3(1.,.96,.86)*core+vC*halo)*run,1.);}'});
-  ray=keep(new THREE.Mesh(g,m));ray.renderOrder=4;ray.visible=false;ray.onBeforeRender=()=>{m.uniforms.t.value=performance.now()/1000;};scene.add(ray);return ray;}
-let curves=[];TS.curves=()=>curves.map(c=>c.p);
-function rayFill(TR,list){const o=rayMake(),g=o.geometry,K=KNOT,C=new THREE.Color();
-  curves=[{p:[[0,ROOF,AXIS],[0,60,AXIS],[0,4,AXIS],K],w:.9,c:'#8ca8ff'}];
-  for(const e of list){const [x,y,z]=e.at,r=hyp(x,z),ux=x/r,uz=z/r,S=[x,y,z],c=e.slot<4?[K,[ux*18,-7,uz*18],[ux*50,-6.5,uz*50]]:[K,[ux*22,-22,uz*22],[ux*23,-37,uz*23]];
-    /* the branch stops at the star's skin, not across its face */
-    const a=c[2],L=hyp(a[0]-x,a[1]-y,a[2]-z)||1;c.push(S.map((v,i)=>v+(a[i]-v)*R*.75/L));curves.push({p:c,w:.5,c:colorOf(e.t)});}
-  curves.forEach((c,i)=>{c.p.forEach((q,k)=>g.attributes['p'+k].array.set([TR.cx+q[0],TR.top+q[1],TR.cz+q[2]],i*3));C.set(c.c);g.attributes.tint.array.set([C.r,C.g,C.b],i*3);g.attributes.wd.array[i]=c.w;});
-  for(const n of ['p0','p1','p2','p3','tint','wd'])g.attributes[n].needsUpdate=true;g.instanceCount=curves.length;}
-/* the stars are out of reach, but solid all the same */
-let SOL=null;
-function solidMake(TR,list){const S=list.map(e=>[TR.cx+e.at[0],TR.top+e.at[1],TR.cz+e.at[2]]),r=R*.75;
+/* above head height and out of reach, but solid all the same */
+function solidMake(list,T){const S=list.map(e=>{const p=rest(e.slot);return [T.cx+p[0],T.top+HER_Y+p[1],T.cz+HER_Z+p[2]];}),r=.9;/* at least one voxel, wherever the star sits in the grid */
+  TS.spots=()=>S.map(p=>p.slice());
   return (ix,iy,iz)=>{for(let i=0;i<S.length;i++){const a=ix+.5-S[i][0],b=iy+.5-S[i][1],c=iz+.5-S[i][2];if(a*a+b*b+c*c<r*r)return true;}return false;};}
-function sync(){const TR=W.__SKYTREAS,S=W.__SKYTEMPLE;if(!TR||!S||!W.__TOWERS.litList)return;
-  const lit=W.__TOWERS.litList().filter(t=>t.d&&t.d.star),on=lit.length>0&&!!S.on;
-  const near=on&&hyp(P.x-TR.cx,P.z-TR.cz)<400&&P.y>TR.top-70;
-  const s=on?lit.map(t=>t.id).join(',')+(TR.group?'|b':''):'';
-  if(s!==sig){sig=s;dropStars();SOL=null;TS.slots=[];TS.stars=0;TS.tris=0;
-    if(on){const slots=assign(lit),list=[];for(let i=0;i<8;i++)if(slots[i])list.push({slot:i,t:slots[i],at:spot(TR,i)});
-      TS.slots=slots.map(t=>t&&t.name);rayFill(TR,list);SOL=solidMake(TR,list);
-      if(TR.group){if(!MAT)MAT=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide});
-        stars=keep(new THREE.Mesh(starGeo(list),MAT));stars.name='towerstars';TR.group.add(stars);
-        const hp=new Float32Array(list.length*3),hc=new Float32Array(list.length*3),C=new THREE.Color();list.forEach((e,i)=>{hp.set([e.at[0],e.at[1],e.at[2]],i*3);C.set(colorOf(e.t));hc.set([C.r*.55,C.g*.55,C.b*.55],i*3);});
-        const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(hp,3));hg.setAttribute('color',new THREE.BufferAttribute(hc,3));halos=keep(new THREE.Points(hg,haloMat()));halos.name='towerhalos';TR.group.add(halos);
-        TS.stars=list.length;TS.tris=stars.geometry.attributes.position.count/3;}}}
-  W.__TOWERSTAR_SOLID=near&&TR.inside()?SOL:null;
-  /* not during the temple's own scenes */
-  TS.shaft=near&&!S.scene;if(ray)ray.visible=TS.shaft;}
-setInterval(()=>{try{if(typeof started==='undefined'||!started)return;sync();}catch(e){er(e);}},400);
-TS.state=()=>({slots:TS.slots.slice(),stars:TS.stars,shaft:TS.shaft,rays:ray&&ray.visible?ray.geometry.instanceCount:0,tris:TS.tris,inTreasury:!!stars&&!!stars.parent,err:TS.err});
+TS.spots=()=>[];
+function sync(){const T=W.__SKYTEMPLE;if(!T||!W.__TOWERS.litList)return;
+  const lit=W.__TOWERS.litList().filter(t=>t.d&&t.d.star),on=lit.length>0&&!!T.on;
+  const s=on?lit.map(t=>t.id).sort((a,b)=>a-b).join(','):'';
+  if(s!==sig){sig=s;dropStars();SOL=null;TS.spots=()=>[];TS.slots=[];TS.stars=0;TS.tris=0;
+    if(on){const slots=assign(lit),list=[];for(let i=0;i<15;i++)if(slots[i])list.push({slot:i,t:slots[i]});
+      TS.slots=slots.map(t=>t&&t.name);SOL=solidMake(list,T);
+      if(!MAT)MAT=drift(new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide}));
+      stars=keep(new THREE.Mesh(starGeo(list),MAT));stars.name='towerstars';
+      const hp=new Float32Array(list.length*3),hc=new Float32Array(list.length*3),ho=new Float32Array(list.length*4),hz=new Float32Array(list.length),C=new THREE.Color();
+      list.forEach((e,i)=>{const [d,rx,ry,z]=PLACES[e.slot];ho.set([d*Math.PI/180,rx,ry,e.slot*1.7],i*4);hz[i]=z-.15;C.set(colorOf(e.t));hc.set([C.r*.45,C.g*.45,C.b*.45],i*3);});
+      const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(hp,3));hg.setAttribute('color',new THREE.BufferAttribute(hc,3));hg.setAttribute('orb',new THREE.BufferAttribute(ho,4));hg.setAttribute('oz',new THREE.BufferAttribute(hz,1));
+      halos=keep(new THREE.Points(hg,haloMat()));halos.name='towerhalos';
+      for(const o of [stars,halos]){o.position.set(T.cx,T.top+HER_Y,T.cz+HER_Z);scene.add(o);}
+      TS.stars=list.length;TS.tris=stars.geometry.attributes.position.count/3;}}
+  /* seen exactly when she is (skylady): from the sanctuary, or when a scene's camera is in it; not during the first reveal */
+  const inRoom=p=>hyp(p.x-T.cx,p.z-T.cz)<39&&p.y>T.top+16&&p.y<T.top+60;
+  const cam=W.__CINE&&W.__CINE.cam,vis=!!(stars&&(inRoom(P)||(T.scene&&cam&&inRoom(cam.position)))&&T.scene!=='reveal');
+  if(stars){stars.visible=vis;halos.visible=vis;}
+  W.__TOWERSTAR_SOLID=stars&&inRoom(P)?SOL:null;}
+setInterval(()=>{try{if(typeof started==='undefined'||!started)return;sync();}catch(e){er(e);}},250);
+/* for the test: what is really in the scene */
+TS.objs=()=>{const m=[],h=[],TR=W.__SKYTREAS;scene.traverse(o=>{if(o.name==='towerstars')m.push(o);if(o.name==='towerhalos')h.push(o);});
+  return {n:m.length,h:h.length,opaque:m.length?!m[0].material.transparent:null,inTreasury:!!(TR&&TR.group&&TR.group.getObjectByName('towerstars'))};};
+TS.state=()=>({slots:TS.slots.slice(),stars:TS.stars,tris:TS.tris,visible:!!(stars&&stars.visible),err:TS.err});
 })();}catch(e){console.warn('towerstar',e);}
 /* /towerstar */
 /* xmasclear */
