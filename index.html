@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='05 Dec 2026 18:49';
+const VRAW='05 Dec 2026 23:53';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -17857,7 +17857,7 @@ function typeOut(S){const l1=box.querySelector('.l1'),l2=box.querySelector('.l2'
   const step=()=>{if(IG.cur!==S)return;if(S.skip){while(si<segs.length){put(segs[si][0].slice(ci));si++;ci=0;cur=null;}fin();return;}
     if(si>=segs.length){fin();return;}const sg=segs[si];if(ci>=sg[0].length){si++;ci=0;cur=null;S.tt=setTimeout(step,si===3?260:0);return;}put(sg[0][ci]);ci++;if(ci%2)blip();S.tt=setTimeout(step,si===3?24:38);};
   const put=ch=>{if(!ch)return;const sg=segs[si];if(!cur){cur=document.createElement('span');if(sg[1])cur.className=sg[1];sg[2].appendChild(cur);}cur.textContent+=ch;};
-  const fin=()=>{S.typing=false;box.classList.add('done');S.ready=performance.now()+250;};S.tt=setTimeout(step,450);}
+  const fin=()=>{S.typing=false;box.classList.add('done');S.ready=performance.now()+700;/*chestfast: an early press must not close it unread*/};S.skip=true;/*chestfast: all the words at once*/S.tt=setTimeout(step,360);}
 /* ---------- show ---------- */
 function play(o){return new Promise(res=>{const C=window.__CINE;
   const S={...o,t0:performance.now()/1000,res,pre:o.pre??'You got the ',post:o.post??'!',name:o.name||o.id||'something',gold:o.color?/ffd|gold|ff9a|e0b0|ffe/i.test(o.color):false};
@@ -22755,6 +22755,34 @@ setInterval(()=>{try{if(box||C.off||!ready()){return;}const today=W.__DAY|0;let 
   if(!id||!calm()){wait=0;return;}if(++wait<4)return;wait=0;panel(text,id);}catch(x){C.err=String(x&&x.stack||x);}},700);
 })();}catch(e){window.__CARRY_ERR=String(e&&e.stack||e);console.warn('carryover',e);}
 /* /carryover */
+/* dayleft */
+/* DAY NOT FINISHED (job dayleft, 5 Dec 2026): a player opened the door, did its task and wandered off before the rest of the day happened, with nothing on screen saying there was more.
+   While today's door is done but today still has a step left (__CARRY.DAYS), a banner says what to do and stays until it is done. It blocks nothing and needs no click.
+   EVERY NEW DAY WITH A LINE IN __DAYFIN NEEDS AN ENTRY IN __CARRY.DAYS (test: build/tests/features/dayleft.py fails otherwise). ?dayleft=0 turns it off. window.__DAYLEFT */
+try{(()=>{const W=window,D=document;
+if(/[?&]dayleft=0/.test(location.search))return;
+const S=W.__DAYLEFT={err:null,text:'',on:false};
+const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(_){return {};}};
+const door=n=>{try{return !!J('kv-lantern-done')[n]||!!W.__LANTERNGUIDE.isDone(n);}catch(_){return !!J('kv-lantern-done')[n];}};
+/* the plain next step; day 3 has two */
+const step=e=>{if(e.day===3)return J('kv-hunt-keys').k1?'Take key 1 to the shrine':'Find key 1';return e.next();};
+const away=()=>{if(typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||D.getElementById('gameLock'))return true;
+  if(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))return true;
+  if((W.__CINE&&W.__CINE.f)||W.__DAYCARD_ON||W.__ITEMGET_ON||(W.__DAYOPEN&&W.__DAYOPEN.on))return true;
+  const c=D.body.classList;return ['film','cineOn','scOn','dnOn','dsOn','mtOn','kvSetOpen','hm-cutscene','hm-dead','skyhush'].some(k=>c.contains(k));};
+let el=null;
+function make(){el=D.createElement('div');el.id='dayLeft';el.setAttribute('role','status');el.hidden=true;
+  el.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:20;max-width:min(560px,80vw);padding:7px 14px;text-align:center;pointer-events:none;background:rgba(16,14,36,.92);border:3px solid #000;box-shadow:inset 0 0 0 2px #d8a83a;color:#ffd23f;font:12px/1.6 Silkscreen,monospace';
+  D.body.appendChild(el);try{W.__HUDLAYOUT.register(el,{priority:62,anchor:'top'});}catch(_){}}
+function tick(){const C=W.__CARRY,n=W.__DAY|0,e=C&&!C.off&&C.DAYS.find(q=>q.day===n);
+  const text=e&&door(n)&&!e.done()?'Day '+n+' is not finished: '+step(e):'';
+  const on=!!text&&!away();
+  if(on&&!el)make();
+  if(el){if(on&&el.textContent!==text)el.textContent=text;if(el.hidden===on)el.hidden=!on;}
+  S.text=text;S.on=on;}
+setInterval(()=>{try{tick();}catch(x){S.err=String(x&&x.stack||x);}},700);
+})();}catch(e){console.warn('dayleft',e);}
+/* /dayleft */
 /* mayorcable */
 /* Lykta says it plainly (3 Dec): after the jetpack, and after the day 3 cable. She flies up in front of you, once each per player. Text now; her recording plays too as soon as the file exists
    (voice/lyktanew/jet.m4a, voice/lyktanew/cable.m4a) - never a computer voice. */
@@ -78515,6 +78543,37 @@ M.state=()=>({ver:M.ver,built,vis,mode:H.mode,nice:nlV,tier:nlT,spirit:spV,state
 M.demo=(which,d,why)=>{if(!built)return false;pop(which==='spirit'?SPM:NI,+d||1,why||'Test');return true;};
 })();}catch(e){window.__METERHUD_ERR=String(e&&e.stack||e);console.warn('meterhud',e);}
 /* /meterhud */
+/* hungerbar */
+/* HUNGER BAR (job hungerbar, 5 Dec 2026). Marius: "make a hunger bar appear ... make this make sense" - it was a tiny bread icon with four blocks that only showed when low.
+   Now a named bar under the other two meters, always there: HUNGER + a plain word (the fill is how full you are). WARMTH shows the same way, only when you are getting cold.
+   Reads window.__REALP.needs only; same switch as before (?needs=0 / phone settings). window.__HUNGERBAR */
+try{(()=>{const W=window,D=document,H=W.__HUD;
+if(!H||H.off)return;
+const S=W.__HUNGERBAR={err:null,food:null,word:'',shown:false,warm:false};
+H.css('hungerbar',`html body #hudNeeds,html body.hudNeedsLow #hudNeeds{display:none!important}
+#hmFood,#hmWarm{cursor:default}#hmFood[hidden],#hmWarm[hidden]{display:none!important}
+#hmFood .hmIc.end,#hmWarm .hmIc.end{display:none}
+@media (hover:hover){#hmFood:hover .hmTip,#hmWarm:hover .hmTip{display:block}}`);H.rebuild&&H.rebuild();
+function mk(id,label,icon,tip){const b=D.createElement('div');b.id=id;b.className='hmM';b.setAttribute('role','meter');b.setAttribute('aria-label',label);b.hidden=true;
+  b.innerHTML='<span class="hmT"><span class="hmL"></span><b class="hmV"></b></span><span class="hmR"><span class="hmIc"></span><span class="hmTr"><i class="hmFill"></i></span></span><span class="hmTip"></span>';
+  b.querySelector('.hmL').textContent=label;b.querySelector('.hmTip').textContent=tip;b.querySelector('.hmIc').style.backgroundImage='var(--hud-i-'+icon+')';
+  return {b,val:b.querySelector('.hmV'),fill:b.querySelector('.hmFill'),key:''};}
+let F=null,C=null;
+const word=v=>v>=.8?['Full','#7be08a']:v>=.55?['Fine','#c9d86a']:v>=.3?['Peckish','#ffb35a']:['Eat!','#ff6a5a'];
+const cold=v=>v>=.3?['Chilly','#9fd8ff']:['Freezing','#6fa8ff'];
+function paint(m,v,w){const pct=Math.round(v*100),key=pct+w[0];if(key===m.key)return;m.key=key;m.val.textContent=w[0];m.val.style.color=w[1];m.fill.style.transform='scaleX('+(pct/100)+')';m.fill.style.backgroundColor=w[1];m.b.setAttribute('aria-valuenow',pct);}
+H.tick(()=>{try{const root=W.__METERHUD&&W.__METERHUD.el;if(!root)return;
+  if(!F){F=mk('hmFood','Hunger','bread','How full you are. Eat from your bag: press USE on food, or hold it and click. When you are hungry you sprint a little slower. It never hurts you.');
+    C=mk('hmWarm','Warmth','scarf','You are getting cold. Drink gløgg or stand by a fire.');root.append(F.b,C.b);}
+  const R=W.__REALP,n=R&&R.needs,on=!!(n&&typeof n.food==='number'&&(!R.needsOn||R.needsOn()));
+  if(F.b.hidden===on)F.b.hidden=!on;
+  const chill=on&&n.warm<.6;if(C.b.hidden===chill)C.b.hidden=!chill;
+  S.shown=on;S.warm=chill;if(!on)return;
+  const f=Math.max(0,Math.min(1,n.food)),w=word(f);paint(F,f,w);S.food=Math.round(f*100);S.word=w[0];
+  if(chill)paint(C,Math.max(0,Math.min(1,n.warm)),cold(n.warm));
+}catch(e){S.err=S.err||String(e&&e.stack||e);}});
+})();}catch(e){console.warn('hungerbar',e);}
+/* /hungerbar */
 /* warmth */
 /* WARMTH gauge (job warmth, 12 Nov 2026, Marius approved). A small, quiet gauge for the player HUD plus gentle cold effects, built ON TOP of the meters that already exist:
    the warmth number is the one in window.__REALP.needs.warm (hunger+warmth, realism_needs: drains slowly outdoors, comes back indoors / by a fire / in a car, gløgg and hot food and
