@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='05 Dec 2026 18:19';
+const VRAW='05 Dec 2026 18:49';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -82111,13 +82111,13 @@ const gift={url:'',room:'',timer:0,start(){if(this.timer||TESTGM)return;this.tim
     if(!/^wss?:\/\//.test(u||'')||((loc||navigator.webdriver)&&!isLocal(u)))return;/* dev and test pages never touch the real server */
     this.url=u.replace(/^ws/,'http').replace(/\/+$/,'')+'/gift';this.room=c.room;this.pull();this.timer=setInterval(()=>this.pull(),60000);}).catch(()=>{this.timer=0;});},
   post(body){body.k=this.room;body.p=who;return fetch(this.url,{method:'POST',mode:'cors',headers:{'content-type':'text/plain'},body:JSON.stringify(body),keepalive:true}).then(r=>r.json().then(j=>{if(j&&j.ok)return j;throw new Error((j&&j.error)||('http '+r.status));}));},
-  pull(){if(!this.url||!who)return;if(who==='marius'){if(SV.open.length&&T_.store!=='stored')this.push();return;}
-    this.post({op:'get'}).then(j=>{for(const n of (j.notes||[]))if(n&&n.c==='towers'&&n.from==='marius'){const m=/^T:([0-9,]+)$/.exec(String(n.t));if(m)add(m[1].split(',').map(Number),'stored');}}).catch(()=>{});},
+  pull(){if(!this.url||!who)return;if(who==='marius'){if((SV.open.length||thLoad().v)&&T_.store!=='stored')this.push();return;}
+    this.post({op:'get'}).then(j=>{for(const n of (j.notes||[]))if(n&&n.c==='towers'&&n.from==='marius'){const m=/^T:([0-9,]*)(?:;H:([01]):([0-9]{1,16}))?$/.exec(String(n.t));if(m){add(m[1].split(',').map(Number),'stored');if(m[2])thSet({on:m[2]==='1',v:+m[3]});}}}).catch(()=>{});},
   push(){if(who!=='marius'||TESTGM)return Promise.resolve(false);if(!this.url){T_.store='not stored: no server in this page';return Promise.resolve(false);}
-    return this.post({op:'note',c:'towers',t:'T:'+SV.open.join(',')}).then(()=>{T_.store='stored';return true;},e=>{T_.store='not stored: '+e.message;return false;});}};
+    return this.post({op:'note',c:'towers',t:'T:'+SV.open.join(',')+thTag()}).then(()=>{T_.store='stored';return true;},e=>{T_.store='not stored: '+e.message;return false;});}};
 const ONL=()=>W.__ONLINE&&W.__ONLINE.status==='open'?W.__ONLINE:null;
-const tellNow=()=>{if(TESTGM)return;const O=ONL();if(O&&who==='marius')O.send({t:'game',k:'towers',d:{o:SV.open}});};
-let hooked=null,online0=0;setInterval(()=>{try{if(!login())return;const ws=W.__ONLINE&&W.__ONLINE.ws&&W.__ONLINE.ws();if(ws&&ws!==hooked){hooked=ws;ws.addEventListener('message',e=>{try{const m=JSON.parse(e.data);if(m&&m.t==='game'&&m.k==='towers'&&m.n==='marius'&&who!=='marius'&&m.d)add(m.d.o,'live');if(m&&m.t==='join'&&SV.open.length)setTimeout(tellNow,1500);}catch(_){}});if(SV.open.length)setTimeout(tellNow,2500);}need();}catch(e){er(e);}},1000);
+const tellNow=()=>{if(TESTGM)return;const O=ONL();if(O&&who==='marius')O.send({t:'game',k:'towers',d:{o:SV.open,th:thLoad()}});};
+let hooked=null,online0=0;setInterval(()=>{try{if(!login())return;const ws=W.__ONLINE&&W.__ONLINE.ws&&W.__ONLINE.ws();if(ws&&ws!==hooked){hooked=ws;ws.addEventListener('message',e=>{try{const m=JSON.parse(e.data);if(m&&m.t==='game'&&m.k==='towers'&&m.n==='marius'&&who!=='marius'&&m.d){add(m.d.o,'live');thSet(m.d.th);}if(m&&m.t==='join'&&(SV.open.length||thLoad().v))setTimeout(tellNow,1500);}catch(_){}});if(SV.open.length||thLoad().v)setTimeout(tellNow,2500);}need();}catch(e){er(e);}},1000);
 /* the witch opening starts a few seconds AFTER the intro ends and moves the player: nothing of ours may begin in that gap */
 const opening_=()=>!!(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__OPNX&&W.__OPNX.pending()));T_.opening=opening_;
 /* ---------------- ground ---------------- */
@@ -82276,6 +82276,55 @@ function tick(){const now=performance.now();
   waiting();}
 /* called by the frame loop itself (patch 'frame'). NOT hung on __ONF: online/online.js replaces that without calling what was there */
 W.__TOWERS_F=()=>{try{if(who)tick();}catch(e){er(e);}};
+/* ---------------- owner's THRESHOLD ON / OFF for everybody (5 Dec): the game's own switch (window.__THRESH), applied only when it is safe ----------------
+   Travels with the tower message: live {t:'game',k:'towers',d:{o,th}} and the stored note 'T:ids;H:on:time'. Only marius's messages count.
+   An ON ends by itself after 3 hours, so nobody is left in there if the owner just closes the game. */
+const TH_MS=3*3600e3;let thW='',thS={th:{on:false,v:0},mine:null},thCalm=0,thHurt=false,thDrain=false;
+function thSt(){if(who&&who!==thW){thW=who;let o=null;try{if(!TESTGM)o=JSON.parse(localStorage.getItem('kv-threshold-gm-'+who)||'null');}catch(_){}
+  thS={th:{on:!!(o&&o.th&&o.th.on),v:(o&&o.th&&+o.th.v)||0},mine:(o&&o.mine)||null};}return thS;}
+function thSave(){try{if(who&&!TESTGM)localStorage.setItem('kv-threshold-gm-'+who,JSON.stringify(thS));}catch(_){}}
+function thLoad(){return thSt().th;}
+function thTag(){const t=thLoad();return t.v?';H:'+(t.on?1:0)+':'+t.v:'';}
+function thSet(n){const S=thSt();if(!n||!Number.isFinite(+n.v)||!(+n.v>S.th.v))return;S.th={on:!!n.on,v:+n.v};thSave();}
+function thWant(){const t=thLoad();return t.on&&Date.now()-t.v<TH_MS;}
+const thForced=()=>!!(who&&thS.mine);
+function thWait(entering){try{if(typeof started==='undefined'||!started)return 'not playing';
+  const H=W.__HEALTH;if(H&&H.dead)return 'dead';
+  const i=D.getElementById('intro');if((i&&!i.hidden)||opening_()||(W.__INTROSTORY&&W.__INTROSTORY.state&&W.__INTROSTORY.state().on))return 'intro';
+  /* '-intro': the game counts the Threshold itself as an intro scene, which would stop OFF from ever happening */
+  if(playing||W.__ITEMGET_ON||W.__BOSS_ON||(W.__CINE&&W.__CINE.f)||D.body.classList.contains('film')||D.body.classList.contains('cineOn')||(W.__BUSY&&W.__BUSY('scene,dead,builder,-intro')))return 'busy';
+  if(W.__BACKROOMS_IN||W.__LASER_IN||W.__ARENA_IN)return 'inside another world';
+  if(!entering)return '';
+  if(P.driving)return 'driving';if(P.fly||P.glide||W.__SLINGFLY||!P.onGround)return 'in the air';
+  if(P.y>Hm(P.x,P.z)+40)return 'high up';
+  if(TCSOLID!==null||(W.__SKYRIDE&&W.__SKYRIDE.on)||W.__RACE||(W.__RACES&&W.__RACES.mode)||(W.__PLAYNET&&W.__PLAYNET.busy())||(W.__HIVE&&W.__HIVE.in)||(W.__TROLLCAVE&&W.__TROLLCAVE.in)||(W.__UG&&W.__UG.on))return 'game';
+  return '';}catch(e){er(e);return 'error';}}
+/* while the owner holds it open nothing may be lost: Hollows cannot finish anybody off (no hospital bill) and Julestemning does not drain */
+function thGuard(){const H=W.__HEALTH,SP=W.__SPIRIT&&W.__SPIRIT.thresh;
+  if(!thHurt&&H&&H.hurt){thHurt=true;const h0=H.hurt,h=function(n,src){if(src==='hollow'&&thForced()){n=Math.min(n,H.hp-1);if(!(n>0))return;}return h0.call(this,n,src);};Object.assign(h,h0);H.hurt=h;}
+  if(!thDrain&&SP&&SP.intensity){thDrain=true;const i0=SP.intensity,f=function(){return thForced()?0:i0.apply(this,arguments);};Object.assign(f,i0);SP.intensity=f;}}
+function thTick(){const TH=W.__THRESH;if(!TH||!who)return;const S=thSt(),want=thWant(),mine=!!S.mine;if(!want&&!mine){T_.thWhy='';return;}thGuard();
+  if(want&&mine&&TH.on){T_.thWhy='';return;}
+  /* a story Threshold already running: leave it alone, take over when it has ended */
+  const st=W.__STORY&&W.__STORY.threshold;if(want&&TH.on&&st&&st.active){T_.thWhy='story';return;}
+  const why=thWait(want);T_.thWhy=why;const now=performance.now();if(why){thCalm=0;return;}if(!thCalm)thCalm=now;if(now-thCalm<1500)return;thCalm=0;
+  if(want){if(!S.mine){S.mine={prev:TH.on?Object.assign({},TH.parts):null};thSave();}TH.set(true);try{toast('The Threshold opens.');}catch(_){}}
+  else{const prev=S.mine.prev,was=TH.on;S.mine=null;thSave();TH.set(false);if(prev)for(const k in prev)if(prev[k])TH.setPart(k,true);if(was&&!prev)try{toast('The Threshold closes.');}catch(_){}}}
+setInterval(()=>{try{if(who)thTick();}catch(e){er(e);}},500);
+T_.th=()=>({th:thLoad(),want:thWant(),forced:thForced(),why:T_.thWhy||'',on:!!(W.__THRESH&&W.__THRESH.on)});
+/* the owner's row in the God mode panel (same gate as the tower buttons) */
+function thPanel(host,ui){try{if(me()!=='marius'||!login())return;const box=D.createElement('div');box.id='godThresh';box.className='r';let arm='',at=0;
+  const draw=()=>{box.textContent='';box.appendChild(D.createElement('b')).textContent='Threshold (everybody)';
+    if(!owner()){box.appendChild(D.createElement('span')).textContent='Leave god mode to use it.';return;}
+    const want=thWant();
+    for(const on of [true,false]){const cur=want===on,key=on?'on':'off',b=ui.B(arm===key?(on?'Pull everybody in? Click again':'Bring everybody back? Click again'):(on?'THRESHOLD ON':'THRESHOLD OFF')+(cur?' ✓':''),()=>click(on),cur);b.dataset.thr=key;b.disabled=cur;box.appendChild(b);}
+    const n=box.appendChild(D.createElement('div'));n.id='godThreshNote';n.style.cssText='flex-basis:100%;color:#ffd23f';
+    const till=new Date(thLoad().v+TH_MS),hm=String(till.getHours()).padStart(2,'0')+':'+String(till.getMinutes()).padStart(2,'0');
+    n.textContent=(want?'ON for everybody until you turn it off, or '+hm+' at the latest. ':'')+(TESTGM?'Test copy on this Mac: nothing is sent to anyone.':T_.store==='stored'||!thLoad().v?'':T_.store?'Only friends online right now got it: '+T_.store+'.':'');};
+  const click=on=>{if(!owner())return;const a=on?'on':'off';if(arm!==a||performance.now()-at>8000){arm=a;at=performance.now();draw();return;}if(performance.now()-at<350)return;arm='';
+    thSt().th={on,v:Math.max(Date.now(),thLoad().v+1)};thSave();tellNow();T_.store='';gift.push().then(draw,draw);ui.show(false);};
+  host.appendChild(box);draw();}catch(e){er(e);}}
+
 /* ---------------- the reveal: queued until it is safe, one at a time ---------------- */
 let playing=null,calm=0,hpWas=null,hurtAt=-1e9,gapAt=0;
 function danger(){try{if(typeof started==='undefined'||!started||D.hidden)return 'not playing';
@@ -82366,7 +82415,8 @@ T_.marks=()=>{const o=[];for(const id of SV.open){const t=T.get(id);if(t&&isShow
 /* ---------------- the owner's buttons (called by the owner panel; refuses anybody else) ---------------- */
 const owner=()=>{try{if(TESTGM)return me()==='marius';const s=W.__GODMODE&&W.__GODMODE.state();return me()==='marius'&&!!(s&&s.pw&&!s.on);}catch(_){return false;}};
 let LIST=null,armed=0,armT=0;
-T_.panel=(host,ui)=>{try{if(me()!=='marius'||!login())return;const box=D.createElement('div');box.id='godTowers';box.className='r';
+T_.panel=(host,ui)=>{try{if(me()!=='marius'||!login())return;thPanel(host,ui);/*threshbtn*/
+  const box=D.createElement('div');box.id='godTowers';box.className='r';
   const draw=()=>{box.textContent='';box.appendChild(D.createElement('b')).textContent='Star towers';
     if(!owner()){box.appendChild(D.createElement('span')).textContent='Leave god mode to open towers.';return;}
     if(!LIST){box.appendChild(D.createElement('span')).textContent='loading…';return;}
