@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='05 Dec 2026 23:53';
+const VRAW='06 Dec 2026 08:08';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -83640,6 +83640,103 @@ if(LOCAL&&W.__TOWERGM&&q&&q!=='0'){let n=0;const iv=setInterval(()=>{try{if(type
     P.fly=false;P.x=doorAt.door[0];P.z=doorAt.door[2]+3;P.y=doorAt.door[1]+1;P.vx=P.vy=P.vz=0;P.yaw=0;P.pitch=.1;streamChunks(P.x,P.z,800);}catch(e){er(e);clearInterval(iv);}},500);}
 })();}catch(e){console.warn('sisters',e);window.__SISTERS_ERR=String(e&&e.stack||e);}
 /* /sisters */
+/* tipi6 */
+/* DAY 6 REWORK (job tipiday6, 6 Dec 2026). Everybody already owns a jetpack. On day 6 or later the FIRST real flight (20 m up) ends in a cutaway:
+   the pack sputters and dies, you fall, black, and wake outside the hospital. Free, once per player, skippable (hold Right / Esc / double-tap Space).
+   The dead pack keeps all its upgrades. At Camp Botnan (tipi village) the folk hand over the OLD RADLEY: a basic mode of the pack (short fuel, no upgrades) so you can still get around.
+   Holding the Radley makes a huge "99% OFF ON ALL REPAIRS" sign appear on top of the Åmot Bil neon sign; the JETPACK page of the workshop gets a REPAIR row (full price 2000 kr, 20 kr with the sale).
+   Also in the tipi village: overheard talk about the Hive (an underground facility, "a red barn"). Save: kv-sq-tipi6-v1. window.__TIPI6 */
+try{(()=>{
+const W=window;
+if(/[?&]tipi6=0/.test(location.search))return;
+const KEY='kv-sq-tipi6-v1',CAMP={x:784,z:-1637,r:25},FULL=2000,SALE=20,RADLEY_MAX=120;
+const T=W.__TIPI6={err:null,cut:null,log:[],force:false};
+const ld=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!v||typeof v!=='object')v={};return {broke:v.broke?1:0,radley:v.radley?1:0,fixed:v.fixed?1:0,hint:v.hint?1:0};};
+let st=ld();const sv=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+T.st=()=>JSON.parse(JSON.stringify(st=ld()));
+const DAY=()=>typeof W.__DAY==='number'?W.__DAY:0;
+const say=t=>{try{toast(t);}catch(e){}};
+const bp=(f,d)=>{try{beep(f,d);}catch(e){}};
+const dev=()=>!!(W.__ELY9&&W.__ELY9.dev)&&!T.force;
+const radleyMode=()=>st.broke&&!st.fixed&&st.radley;
+const dead=()=>st.broke&&!st.fixed&&!st.radley;
+T.radleyMode=radleyMode;
+/* ---------- the pack: blocked while dead, short fuel in Radley mode ---------- */
+let wrapped=0;
+function wrap(){const J=W.__JET,U=W.__JETUP,H=W.__HEALTH;if(!J||wrapped)return;
+  const oset=J.set;J.set=function(v){if(v&&dead()){say('The jetpack is dead. Folk at Camp Botnan, the tipi village, may have something for you.');return;}return oset.apply(this,arguments);};
+  if(U){const spd=U.spd,clm=U.clm,acc=U.acc,fly=U.fly;U.spd=()=>radleyMode()?1:spd();U.clm=()=>radleyMode()?1:clm();U.acc=a=>radleyMode()?a:acc(a);U.fly=function(){if(radleyMode())return;return fly.apply(this,arguments);};
+    const oh=U.html,oa=U.act;
+    U.html=()=>{let h=oh();if(st.broke&&!st.fixed){const sale=!!st.radley,pr=sale?SALE:FULL,cash=(()=>{try{return MONEY.cash+(MONEY.acct?MONEY.bank:0);}catch(e){return 0;}})();
+        const fm=n=>{try{return MONEY.fmt(n);}catch(e){return String(n);}};
+        h='<div class="ln" style="color:#ff9a3a">YOUR JETPACK IS DEAD. All your upgrades are still on it.</div><button class="it" data-a="jet:repair:x"'+(cash<pr?' disabled':'')+'><span>REPAIR THE JETPACK<small>'+(sale?'SALE: 99% off all repairs! Normally '+fm(FULL)+' kr.':'The workshop wants '+fm(FULL)+' kr to fix it.')+'</small></span><em>'+fm(pr)+' kr</em></button>'+h;}
+      return h;};
+    U.act=a=>{const p=a.split(':');if(p[1]==='repair')return T.repair();return oa(a);};}
+  if(H&&H.hurt){const hh=H.hurt;H.hurt=function(){if(T.cut)return;return hh.apply(this,arguments);};}
+  wrapped=1;}
+T.repair=()=>{if(!st.broke||st.fixed)return false;const pr=st.radley?SALE:FULL;let ok=true;try{if(!(W.__ELY9&&W.__ELY9.dev&&W.__JETUP&&0))ok=MONEY.pay(pr);}catch(e){ok=false;}
+  if(!ok){say('Not enough money.');bp(160,.18);return false;}
+  st.fixed=1;sv();const J=W.__JET;if(J){J.max=420;J.fuel=420;}banner();say('The jetpack hums again. Everything you fitted still works. The old Radley goes on the shelf.');bp(660,.1);setTimeout(()=>bp(880,.12),120);return true;};
+/* ---------- the cutaway ---------- */
+const fade=(title,sub,on)=>{const fd=document.getElementById('plFade');if(!fd)return;fd.style.transition='none';fd.innerHTML='<div>'+title+'<small>'+sub+'</small></div>';fd.style.opacity=on?1:0;};
+const fadeOut=ms=>{const fd=document.getElementById('plFade');if(!fd)return;fd.style.transition='opacity .9s';fd.style.opacity=0;};
+let sk=0;
+addEventListener('keydown',e=>{if(!T.cut)return;if(e.key==='ArrowRight'||e.key==='Escape'||e.key==='Enter'){T.cut.skip=1;}else if(e.key===' '){const n=performance.now();if(n-sk<350)T.cut.skip=1;sk=n;}},true);
+function place(){const GR=W.__GTARESPAWN;let sp=null;try{sp=GR&&GR.spot('hospital');}catch(e){}
+  if(sp){try{if(P.driving&&typeof exitCar==='function')exitCar();}catch(e){}P.fly=false;P.glide=false;P.x=sp.x;P.z=sp.z;try{P.y=typeof spawnY==='function'?spawnY(sp.x,sp.z):Hm(sp.x,sp.z)+.2;}catch(e){P.y=Hm(sp.x,sp.z)+.2;}P.vx=P.vy=P.vz=0;P.yaw=sp.yaw||0;P.pitch=-.05;try{if(typeof unstick==='function')unstick();}catch(e){}}
+  const H=W.__HEALTH;if(H){try{H.hp=H.max;H.dead=false;}catch(e){}}}
+T.breakNow=()=>{if(T.cut||st.broke)return false;const J=W.__JET;st.broke=1;sv();T.cut={t0:performance.now(),skip:0};
+  const C=T.cut,wait=ms=>new Promise(r=>{const t0=performance.now();const k=setInterval(()=>{if(C.skip||performance.now()-t0>=ms){clearInterval(k);r();}},40);});
+  (async()=>{try{
+    say('The jetpack coughs.');for(let i=0;i<5&&!C.skip;i++){bp(300-i*40,.12);if(J){J.flameM.opacity=.3+Math.random()*.6;}await wait(260);}
+    if(J){J.fuel=0;J.thrust=false;J.set(false);}if(!C.skip){say('…and stops.');bp(90,.4);await wait(1300);}
+    fade('','',1);bp(70,.5);await wait(C.skip?0:2300);
+    place();J&&(J.fuel=Math.min(J.fuel,0));
+    fade('KVINESDAL LEGESENTER','You wake up in a hospital bed. The jetpack is in pieces beside you. No bill this time.',1);await wait(C.skip?500:2600);fadeOut();
+    if(J&&J.flameM)J.flameM.opacity=.9;
+    setTimeout(()=>say('Camp Botnan, the tipi village east of town. The folk there fix things. (Press M for the map.)'),1800);
+  }catch(e){T.err=String(e&&e.stack||e);}finally{T.cut=null;}})();return true;};
+/* ---------- first flight watcher ---------- */
+function watch(){try{if(typeof started==='undefined'||!started||st.broke||T.cut)return;if(DAY()<6&&!T.force)return;const J=W.__JET;if(!J||!J.on||!J.air)return;
+  if(W.__BUSY&&W.__BUSY())return;if(dev())return;if(P.y-Hm(P.x,P.z)>=20)T.breakNow();}catch(e){T.err=String(e&&e.stack||e);}}
+/* ---------- the tipi village ---------- */
+const HAND=['Old man by the fire: "Saw you come down. Well. Heard it."','Woman with the kettle: "Yours is dead as a doornail. Take the old Radley. Short on fuel, no frills, but it flies."','Old man: "Get yours fixed at the Åmot Bil workshop. They say repairs are dear. Ask again once you hold a Radley."'];
+const HIVE=['Woman with the kettle: "Funny thing about this town. Everyone hears the hum at night."','Old man: "That hum comes from under the ground. A whole facility down there. The Hive, my uncle called it."','Woman: "The Mayor\'s machine runs off it, they say. Nobody knows the way in. Somebody once mentioned a red barn."'];
+const VB={};
+async function clip(id){try{if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return 3500;if(window.__NPCV&&window.__NPCV.state&&window.__NPCV.state().silent)return 3500;
+  const u='voice/tipi/'+id+'.m4a';const buf=await (VB[u]||(VB[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(x=>ac.decodeAudioData(x))));
+  const so=ac.createBufferSource();so.buffer=buf;const g=ac.createGain();g.gain.value=.95;so.connect(g);g.connect(master);so.start();T.log.push(id);return buf.duration*1000;}catch(e){return 3800;}}
+let seq=0;async function lines(arr,ids,done){const my=++seq;for(let i=0;i<arr.length;i++){if(seq!==my)return;say(arr[i]);const ms=await clip(ids[i]);await new Promise(r=>setTimeout(r,ms+700));}if(done)done();}
+T.grant=()=>{if(st.radley)return false;st.radley=1;sv();const J=W.__JET;if(J){J.max=RADLEY_MAX;J.fuel=Math.min(J.fuel,RADLEY_MAX);}
+  lines(HAND,['h1','h2','h3'],()=>{try{if(W.__ITEMGET&&W.__ITEMGET.got)W.__ITEMGET.got('jetpack',{name:'Old Radley jetpack',desc:'Short fuel and no upgrades, but it flies. Your own pack keeps its upgrades and can be repaired at the workshop.',color:'#8a6a3a',big:true});}catch(e){}banner();
+    setTimeout(()=>{st.hint=1;sv();lines(HIVE,['v1','v2','v3']);},1500);});return true;};
+function camp(){try{if(typeof started==='undefined'||!started||T.cut||W.__INTRO_ON||(W.__BUSY&&W.__BUSY()))return;
+  if(!st.radley&&st.broke&&Math.hypot(P.x-CAMP.x,P.z-CAMP.z)<CAMP.r)T.grant();
+  else if(st.broke&&!st.radley&&DAY()>6){}}catch(e){T.err=String(e&&e.stack||e);}}
+/* radley mode keeps the tank small */
+function tank(){const J=W.__JET;if(!J)return;const want=radleyMode()?RADLEY_MAX:420;if(J.max!==want){J.max=want;if(J.fuel>want)J.fuel=want;}
+  const ui=document.getElementById('jetFuel');if(ui){let c=ui.querySelector('.rdl');if(radleyMode()){if(!c){c=document.createElement('span');c.className='rdl';c.style.cssText='margin-left:6px;font-size:10px;color:#ffb060;letter-spacing:1px';c.textContent='OLD RADLEY';ui.appendChild(c);}}else if(c)c.remove();}}
+/* ---------- the sale sign on top of the neon sign ---------- */
+let bn=null,keys=[];
+function face(){const c=document.createElement('canvas');c.width=2048;c.height=460;const q=c.getContext('2d');q.fillStyle='#8a0a14';q.fillRect(0,0,2048,460);
+  q.strokeStyle='#ffe23a';q.lineWidth=22;q.strokeRect(24,24,2000,412);q.strokeStyle='#fff';q.lineWidth=6;q.strokeRect(46,46,1956,368);
+  q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';q.shadowColor='#ffe23a';q.shadowBlur=40;q.font='900 250px Arial Black,Arial,sans-serif';q.fillText('99% OFF',1024,170,1900);
+  q.font='900 120px Arial Black,Arial,sans-serif';q.fillStyle='#ffe23a';q.fillText('ON ALL REPAIRS!',1024,350,1900);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
+function banner(){const N=W.__NEONSIGN,want=st.radley&&!st.fixed;
+  if(!want){if(bn){scene.remove(bn);bn=null;}const X=W.__XSOLID;if(X)for(const k of keys)X.delete(k);keys=[];return;}
+  if(bn||!N||!N.built)return;
+  const Y0=N.y1,Hh=10,X0=N.x0,X1=N.x1,Z=N.z,g=new THREE.Group();g.name='saleSign';g.userData.keep=true;
+  const mat=new THREE.MeshBasicMaterial({map:face(),toneMapped:false,fog:false}),geo=new THREE.PlaneGeometry(X1-X0,Hh);
+  const f=new THREE.Mesh(geo,mat);f.position.set((X0+X1)/2,Y0+Hh/2,Z+.45);g.add(f);const b=new THREE.Mesh(geo,mat);b.position.set((X0+X1)/2,Y0+Hh/2,Z-.45);b.rotation.y=Math.PI;g.add(b);
+  scene.add(g);bn=g;
+  const X=W.__XSOLID;if(X){const z=Math.floor(Z);for(let x=Math.floor(X0);x<Math.ceil(X1);x++)for(let y=Math.floor(Y0);y<Math.ceil(Y0+Hh);y++){const k=x+','+y+','+z;if(!X.has(k)){X.add(k);keys.push(k);}}}}
+T.banner=banner;
+T.state=()=>({st:T.st(),cut:!!T.cut,dead:dead(),radley:radleyMode(),banner:!!bn,err:T.err,wrapped,max:W.__JET&&W.__JET.max});
+setInterval(()=>{try{wrap();tank();watch();camp();banner();}catch(e){T.err=String(e&&e.stack||e);}},400);
+if(W.__BUSY&&W.__BUSY.add)try{W.__BUSY.add('tipi6','scene',()=>!!T.cut);}catch(e){}
+})();}catch(e){console.warn('tipi6',e);}
+/* /tipi6 */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
