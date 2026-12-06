@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='06 Dec 2026 08:10';
+const VRAW='06 Dec 2026 09:42';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -83651,7 +83651,7 @@ const W=window;
 if(/[?&]tipi6=0/.test(location.search))return;
 const KEY='kv-sq-tipi6-v1',CAMP={x:784,z:-1637,r:25},FULL=2000,SALE=20,RADLEY_MAX=120;
 const T=W.__TIPI6={err:null,cut:null,log:[],force:false};
-const ld=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!v||typeof v!=='object')v={};return {broke:v.broke?1:0,radley:v.radley?1:0,fixed:v.fixed?1:0,hint:v.hint?1:0};};
+const ld=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!v||typeof v!=='object')v={};return {broke:v.broke?1:0,radley:v.radley?1:0,fixed:v.fixed?1:0,hint:v.hint?1:0,note:v.note?1:0};};
 let st=ld();const sv=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 T.st=()=>JSON.parse(JSON.stringify(st=ld()));
 const DAY=()=>typeof W.__DAY==='number'?W.__DAY:0;
@@ -83697,7 +83697,7 @@ T.breakNow=()=>{if(T.cut||st.broke)return false;const J=W.__JET;st.broke=1;sv();
     setTimeout(()=>say('Camp Botnan, the tipi village east of town. The folk there fix things. (Press M for the map.)'),1800);
   }catch(e){T.err=String(e&&e.stack||e);}finally{T.cut=null;}})();return true;};
 /* ---------- first flight watcher ---------- */
-function watch(){try{if(typeof started==='undefined'||!started||st.broke||T.cut)return;if(DAY()<6&&!T.force)return;const J=W.__JET;if(!J||!J.on||!J.air)return;
+function watch(){try{if(T.off||typeof started==='undefined'||!started||st.broke||T.cut)return;if(DAY()<6&&!T.force)return;const J=W.__JET;if(!J||!J.on||!J.air)return;
   if(W.__BUSY&&W.__BUSY())return;if(dev())return;if(P.y-Hm(P.x,P.z)>=20)T.breakNow();}catch(e){T.err=String(e&&e.stack||e);}}
 /* ---------- the tipi village ---------- */
 const HAND=['Old man by the fire: "Saw you come down. Well. Heard it."','Woman with the kettle: "Yours is dead as a doornail. Take the old Radley. Short on fuel, no frills, but it flies."','Old man: "Get yours fixed at the Åmot Bil workshop. They say repairs are dear. Ask again once you hold a Radley."'];
@@ -83716,6 +83716,21 @@ function camp(){try{if(typeof started==='undefined'||!started||T.cut||W.__INTRO_
 /* radley mode keeps the tank small */
 function tank(){const J=W.__JET;if(!J)return;const want=radleyMode()?RADLEY_MAX:420;if(J.max!==want){J.max=want;if(J.fuel>want)J.fuel=want;}
   const ui=document.getElementById('jetFuel');if(ui){let c=ui.querySelector('.rdl');if(radleyMode()){if(!c){c=document.createElement('span');c.className='rdl';c.style.cssText='margin-left:6px;font-size:10px;color:#ffb060;letter-spacing:1px';c.textContent='OLD RADLEY';ui.appendChild(c);}}else if(c)c.remove();}}
+/* ---------- the note under a stone in the camp (optional find) ---------- */
+const NOTE={x:CAMP.x+3,z:CAMP.z+2},NOTE_TXT=['A note pinned to the board:','"The hum is worst at night. I followed it as far as a red barn and lost my nerve. If you go in, you suffer the consequences. R."'];
+let nm=null,nearT=0,dwell=0;
+function noteMesh(){if(nm||typeof scene==='undefined')return;const g=new THREE.Group();g.name='tipiNote';g.userData.keep=true;
+  const y=Hm(NOTE.x,NOTE.z),wood=new THREE.MeshLambertMaterial({color:0x6a4a2a});
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.14,1.7,.14),wood);post.position.y=.85;g.add(post);
+  const board=new THREE.Mesh(new THREE.BoxGeometry(.9,.6,.06),wood);board.position.y=1.5;g.add(board);
+  const paper=new THREE.Mesh(new THREE.BoxGeometry(.5,.38,.03),new THREE.MeshLambertMaterial({color:0xf6edcf,emissive:0x8a7a40}));paper.position.set(0,1.5,.05);g.add(paper);
+  const cv=document.createElement('canvas');cv.width=cv.height=64;const q=cv.getContext('2d'),gr=q.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,220,140,.9)');gr.addColorStop(1,'rgba(255,170,60,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,opacity:.7}));glow.scale.set(2.2,2.2,1);glow.position.set(0,1.5,.2);g.add(glow);
+  g.position.set(NOTE.x,y,NOTE.z);g.rotation.y=-.6;scene.add(g);nm=g;
+  const X=W.__XSOLID;if(X)for(let yy=Math.floor(y);yy<Math.floor(y)+2;yy++)X.add(Math.floor(NOTE.x)+','+yy+','+Math.floor(NOTE.z));}
+T.readNote=()=>{st.note=1;sv();NOTE_TXT.forEach((t,i)=>setTimeout(()=>say(t),i*3200));return true;};
+addEventListener('keydown',e=>{if((e.key==='g'||e.key==='G')&&!e.repeat&&nm&&!T.cut&&Math.hypot(P.x-NOTE.x,P.z-NOTE.z)<3.2)T.readNote();},true);
+function noteTick(){if(DAY()<6&&!T.force)return;noteMesh();if(!nm)return;const d=Math.hypot(P.x-NOTE.x,P.z-NOTE.z);if(d<3.2){const n=performance.now();if(!st.note&&n-nearT>20000){nearT=n;say('A note is pinned to the board. Press G to read it.');}}if(!st.note&&d<2.2&&!T.cut){if(++dwell>=3)T.readNote();}else if(d>=2.2)dwell=0;}
 /* ---------- the sale sign on top of the neon sign ---------- */
 let bn=null,keys=[];
 function face(){const c=document.createElement('canvas');c.width=2048;c.height=460;const q=c.getContext('2d');q.fillStyle='#8a0a14';q.fillRect(0,0,2048,460);
@@ -83732,8 +83747,8 @@ function banner(){const N=W.__NEONSIGN,want=st.radley&&!st.fixed;
   scene.add(g);bn=g;
   const X=W.__XSOLID;if(X){const z=Math.floor(Z);for(let x=Math.floor(X0);x<Math.ceil(X1);x++)for(let y=Math.floor(Y0);y<Math.ceil(Y0+Hh);y++){const k=x+','+y+','+z;if(!X.has(k)){X.add(k);keys.push(k);}}}}
 T.banner=banner;
-T.state=()=>({st:T.st(),cut:!!T.cut,dead:dead(),radley:radleyMode(),banner:!!bn,err:T.err,wrapped,max:W.__JET&&W.__JET.max});
-setInterval(()=>{try{wrap();tank();watch();camp();banner();}catch(e){T.err=String(e&&e.stack||e);}},400);
+T.state=()=>({st:T.st(),cut:!!T.cut,dead:dead(),radley:radleyMode(),banner:!!bn,note:!!nm,err:T.err,wrapped,max:W.__JET&&W.__JET.max});
+setInterval(()=>{try{wrap();tank();watch();camp();banner();noteTick();}catch(e){T.err=String(e&&e.stack||e);}},400);
 if(W.__BUSY&&W.__BUSY.add)try{W.__BUSY.add('tipi6','scene',()=>!!T.cut);}catch(e){}
 })();}catch(e){console.warn('tipi6',e);}
 /* /tipi6 */
