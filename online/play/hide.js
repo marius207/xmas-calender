@@ -28,7 +28,55 @@ export default function init(N, ONL) {
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
 
-  function clear() { cover(false); hudOff(); W.__PLAY_NOMAP = false; G = null; hint = ''; outT = 0; }
+  /* hidering: the edge of the play area. Two small meshes (720 + 720 triangles), built when a game starts and thrown away when it ends. */
+  const RING = 360, WALL = 2.6;
+  let ring = null;
+  function ringY(x, z) {   /* the surface you see there: road or verge, block top, or the water */
+    const F = W.__PHYS, b = Math.round(F.Hm(x, z));
+    if (F.typeAt(x, z) === 3) return b;
+    const y = W.__gt ? W.__gt(x, z, b) : b;
+    return isFinite(y) ? y : b;
+  }
+  function ringOn() {
+    try {
+      const C = W.__CINE; if (!G || !C || !C.scene || !W.__PHYS) return;
+      const T = C.THREE, r = G.cfg.radius, cx = G.c[0], cz = G.c[1];
+      if (!ring) {
+        const mesh = (itemSize) => {
+          const g = new T.BufferGeometry(), idx = [];
+          g.setAttribute('position', new T.BufferAttribute(new Float32Array(RING * 12), 3));
+          if (itemSize) g.setAttribute('color', new T.BufferAttribute(new Float32Array(RING * 16), 4));
+          for (let i = 0; i < RING; i++) { const v = i * 4; idx.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); }
+          g.setIndex(idx);
+          const m = new T.MeshBasicMaterial(itemSize ? { vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide } : { color: 0xffa200, side: T.DoubleSide });
+          m.toneMapped = false;
+          const o = new T.Mesh(g, m); o.userData.noHide = 1; return o;
+        };
+        ring = { line: mesh(0), wall: mesh(4), g: new T.Group() };
+        const col = ring.wall.geometry.attributes.color.array, c = new T.Color(0xffb52e);
+        for (let i = 0; i < RING * 4; i++) col.set([c.r, c.g, c.b, i % 4 < 2 ? .42 : 0], i * 4);   /* 0,1 = foot, 2,3 = top */
+        ring.wall.renderOrder = 5; ring.g.userData.noHide = 1; ring.g.add(ring.line, ring.wall); C.scene.add(ring.g);
+      }
+      const lp = ring.line.geometry.attributes.position, wp = ring.wall.geometry.attributes.position, ys = [];
+      for (let i = 0; i <= RING; i++) { const a = (i % RING) / RING * Math.PI * 2; ys.push(ringY(cx + Math.cos(a) * r, cz + Math.sin(a) * r)); }
+      for (let i = 0; i < RING; i++) {
+        const a = i / RING * Math.PI * 2, b = (i + 1) / RING * Math.PI * 2, y = Math.max(ys[i], ys[i + 1]);
+        const ax = Math.cos(a), az = Math.sin(a), bx = Math.cos(b), bz = Math.sin(b), i0 = r - .35, i1 = r + .35, k = i * 12;
+        lp.array.set([cx + ax * i0, y + .14, cz + az * i0, cx + bx * i0, y + .14, cz + bz * i0, cx + ax * i1, y + .14, cz + az * i1, cx + bx * i1, y + .14, cz + bz * i1], k);
+        const lo = Math.min(ys[i], ys[i + 1]) - .3;
+        wp.array.set([cx + ax * r, lo, cz + az * r, cx + bx * r, lo, cz + bz * r, cx + ax * r, y + WALL, cz + az * r, cx + bx * r, y + WALL, cz + bz * r], k);
+      }
+      for (const o of [ring.line, ring.wall]) { o.geometry.attributes.position.needsUpdate = true; o.geometry.computeBoundingSphere(); }
+    } catch (e) { console.warn('hide ring', e); ringOff(); }
+  }
+  function ringOff() {
+    if (!ring) return;
+    try { if (ring.g.parent) ring.g.parent.remove(ring.g); for (const o of [ring.line, ring.wall]) { o.geometry.dispose(); o.material.dispose(); } } catch (_) {}
+    ring = null;
+  }
+  /* /hidering */
+
+  function clear() { ringOff(); cover(false); hudOff(); W.__PLAY_NOMAP = false; G = null; hint = ''; outT = 0; }
   const ses = session(N, 'hide', {
     prefix: 'hs', title: 'HIDE AND SEEK', button: 'HIDE AND SEEK', label: 'Hide and seek',
     canStart: () => (P.driving || P.glide || P.fly ? 'Stand on the ground first.' : elsewhere() ? 'You cannot start hide and seek from here.' : ''),
@@ -39,6 +87,7 @@ export default function init(N, ONL) {
       G = { S, c: x.c || [P.x, P.z], cfg: Object.assign({}, cfg, x.cfg), order: (x.order || S.players).slice(), r: 0, ph: 'wait', s: '', caught: [], left: 0, sc: {}, sent: 0, t: performance.now(), got: performance.now() };
       for (const n of S.players) G.sc[n] = 0;
       W.__PLAY_NOMAP = true;
+      ringOn();
       N.toast('Hide and seek! Stay within ' + G.cfg.radius + ' m of the start spot.');
       if (S.host === ME) round(0);
     },
@@ -99,7 +148,7 @@ export default function init(N, ONL) {
   }
 
   /* ---------- everybody ---------- */
-  function entered() { outT = 0; hint = ''; hintT = performance.now(); if (G.ph === 'count' && G.s !== ME) N.toast('Hide! ' + nice(G.s) + ' is counting.'); if (G.ph === 'seek') N.toast(G.s === ME ? 'Ready or not, here you come!' : nice(G.s) + ' is coming!'); }
+  function entered() { ringOn(); outT = 0; hint = ''; hintT = performance.now(); if (G.ph === 'count' && G.s !== ME) N.toast('Hide! ' + nice(G.s) + ' is counting.'); if (G.ph === 'seek') N.toast(G.s === ME ? 'Ready or not, here you come!' : nice(G.s) + ' is coming!'); }
   const mmss = (v) => { const l = Math.max(0, Math.ceil(v)); return Math.floor(l / 60) + ':' + ('0' + (l % 60)).slice(-2); };
   function draw() {
     if (!G) return;
@@ -123,6 +172,7 @@ export default function init(N, ONL) {
   }
   N.onFrame((dt) => {
     if (!G) return;
+    if (ring) ring.wall.material.opacity = .8 + .2 * Math.sin(performance.now() / 500);
     if (frozen) {
       const D = P.driving;   /* a seeker sitting in a car (or on a controller's throttle) stays parked */
       if (D) { if (car !== D) { car = D; cx = D.x; cz = D.z; } D.x = cx; D.z = cz; D.v = 0; if (D.m) { D.m.position.x = cx; D.m.position.z = cz; } P.x = cx; P.z = cz; }
@@ -157,7 +207,7 @@ export default function init(N, ONL) {
   N.on('hs_out', (d, from) => { if (ses.mine(d, from) && G && G.S.host === ME) caught(from); });
   N.on('hs_end', (d, from) => { if (ses.mine(d, from) && G && from === G.S.host) result(d.sc); });
   const api = W.__PLAY_HIDE = {
-    cfg, last: null, ask: (n) => ses.ask(n), quit: () => ses.quit(),
+    cfg, ring: () => (ring ? { on: !!ring.g.parent, tris: (ring.line.geometry.index.count + ring.wall.geometry.index.count) / 3, line: ring.line.geometry.attributes.position.array, wall: ring.wall } : null), last: null, ask: (n) => ses.ask(n), quit: () => ses.quit(),
     state: () => (G ? { on: true, ph: G.ph, r: G.r, seeker: G.s, caught: G.caught.slice(), sc: Object.assign({}, G.sc), covered: frozen, host: G.S.host, players: G.S.players.slice() } : { on: false, covered: frozen }),
   };
 }
