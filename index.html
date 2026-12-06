@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='06 Dec 2026 20:40';
+const VRAW='06 Dec 2026 21:26';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -83960,13 +83960,23 @@ function build(){shared();C_=COL.map(c=>c===null||c===0?null:rgb(c));carve();WS.
   const g=new THREE.Group();g.name='wolfsjawInside';g.userData.noHide=1;g.userData.skyKeep=1;g.position.set(ORG.x,ORG.y,ORG.z);
   const o={g,rooms:[],wolves:[],bones:[],pile:[]};
   for(let r=0;r<N;r++){const m=mk(g,roomGeo(r),0,0,0);o.rooms.push(m);}
+  /* glowing floor arrows along the quiet path of every maze room: they point from the door to the exit */
+  o.arrows=[];for(let r=0;r<6;r++){const L=layout(r),pos=[],col=[],b=r*H+.07,cx=c=>mid(c[0])+.5,cz=c=>mid(c[1])+.5;
+    const pts=[[cx(L.ent)+(L.ent[0]===0?-3.2:L.ent[0]===4?3.2:0),cz(L.ent)+(L.ent[1]===4?3.2:0)]];for(const c of L.path)pts.push([cx(c),cz(c)]);
+    pts.push([cx(L.ext)+(L.ext[0]===0?-3.2:L.ext[0]===4?3.2:0),cz(L.ext)-(L.ext[1]===0?3.2:0)]);
+    for(let k=0;k+1<pts.length;k++){const a=pts[k],e=pts[k+1],dx=e[0]-a[0],dz=e[1]-a[1],len=Math.hypot(dx,dz);if(len<.5)continue;const ux=dx/len,uz=dz/len,px=-uz,pz=ux;
+      for(let t=1.4;t<len-.6;t+=2.2){const x=a[0]+ux*t,z=a[1]+uz*t,tp=[x+ux*.95,z+uz*.95],wl=[x-ux*.55+px*.95,z-uz*.55+pz*.95],wr=[x-ux*.55-px*.95,z-uz*.55-pz*.95],nt=[x-ux*.05,z-uz*.05];
+        for(const tri of [[tp,wl,nt],[tp,nt,wr]])for(const q of tri){pos.push(q[0],b,q[1]);col.push(.05,.95,.85);}}}
+    const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ge.setAttribute('color',new THREE.Float32BufferAttribute(col,3));ge.computeBoundingSphere();
+    const am=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    const mm=new THREE.Mesh(ge,am);mm.userData.noHide=1;mm.userData.skyKeep=1;mm.frustumCulled=false;g.add(mm);o.arrows.push(mm);}
   for(let i=0;i<6;i++){const L=layout(i),b=i*H;for(const w of L.wolves){w.room=i;w.y=b+0;w.giant=0;w.a=0;wolfMesh(g,w,1);w.g.position.set(w.x,b,w.z);w.g.rotation.y=w.hd;o.wolves.push(w);}
     for(const p of L.bones){p.room=i;p.m=mk(g,GEO.pile,p.x,b,p.z);p.got=0;o.pile.push(p);}}
   const gw=GIANT;gw.room=6;gw.giant=1;wolfMesh(g,gw,4.2);gw.g.position.set(gw.x,6*H,gw.z);gw.g.rotation.y=gw.hd;gw.sw=mk(gw.g,GEO.sword,0,.9,2.2);o.wolves.push(gw);
   o.spindle=mk(g,GEO.spindle,PAWS[0],6*H,PAWS[1]);o.star=mk(g,GEO.star,PEDESTAL[0]+.5,6*H+8.6,PEDESTAL[1]+.5,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,color:0x3a4260}));
   o.bone=mk(g,GEO.bone,0,0,0);o.bone.visible=false;
   g.traverse(q=>q.layers.set(1));g.updateMatrixWorld(true);return I=o;}
-function dispose(){if(!I)return;scene.remove(I.g);I.g.traverse(q=>{if(q.geometry&&!Object.values(GEO).includes(q.geometry))q.geometry.dispose();});I.star.material.dispose();I=null;}
+function dispose(){if(!I)return;scene.remove(I.g);I.g.traverse(q=>{if(q.geometry&&!Object.values(GEO).includes(q.geometry))q.geometry.dispose();});I.star.material.dispose();for(const a of I.arrows||[]){a.geometry.dispose();a.material.dispose();}I=null;}
 /* ---------------- state of the rooms (not saved: every room can be started over) ---------------- */
 const R={bones:0,noise:0,burst:0,pg:true,prevY:0,thrown:null};
 let cur=0,inside=false,busyUntil=0,prevJet=null,prevEye=null,tNow=0,doorAt=null,hooked=false;
@@ -84051,7 +84061,7 @@ function puzzles(dt,now){if(now>calmAt){calmAt=now+1000;const TN=W.__TENSION;if(
  /* falling into the dark: out of the room is not possible, only the door stairs */
  }
 function draw(now){const t=now/1000;
-  for(let r=0;r<N;r++)I.rooms[r].visible=Math.abs(r-cur)<=1;
+  for(let r=0;r<N;r++)I.rooms[r].visible=Math.abs(r-cur)<=1;for(let r=0;r<I.arrows.length;r++)I.arrows[r].visible=r===cur;
   for(const w of I.wolves){const v=Math.abs(w.room-cur)<=1;w.g.visible=v;if(!v)continue;const br=Math.sin(t*1.6+w.x)*.02;w.g.scale.y=(w.giant?4.2:1)*(1+br);
     w.head.rotation.x=-Math.min(.5,w.a*.6)-(w.stir>0?.12:0);w.g.rotation.y=w.hd;
     w.eyeM.visible=true;w.eyeM.scale.set(.5+Math.min(1,w.a+(w.stir>0?.3:0))*1.1,w.a>.12||w.stir>0?.7+Math.min(1,w.a)*.6:.18,1);w.eyeM.rotation.x=w.head.rotation.x;w.eyeM.position.copy(w.head.position);w.eyeM.updateMatrix&&0;}
