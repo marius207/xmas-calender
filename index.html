@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='06 Dec 2026 23:26';
+const VRAW='06 Dec 2026 23:44';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -88458,6 +88458,30 @@ function boss(e,dt){const f=e.f,pt=f.userData.part;e.t+=dt;if(e.st==='gone'){con
 /* ---------- prompts inside ---------- */
 const at=(x,z,r)=>hyp(P.x-R.Ox-x,P.z-R.Oz-z)<(r||2.2);
 const P_=(t,f)=>({text:()=>t,use:()=>{if(R)f();}});
+/* hivelaser */
+const LSC_LINE={ragna:'Wait there. I clean these floors. I know every tile.',sunde:'Stay behind me. I wrote the safety manual for this corridor.',pal:'Guards go first. That is the rule. Stay back.',liv:'I can run really fast! Watch me!',torbjorn:'I have walked past worse. Stay there, young one.'};
+let LOV=null;
+function lscOv(){if(!LOV){LOV=D.createElement('div');LOV.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:99998;transition:none';D.body.appendChild(LOV);
+  setInterval(()=>{if(!R&&LOV.style.opacity!=='0')LOV.style.opacity='0';},300);}return LOV;}
+function laserScene(dt){if(!R||R.zi!==5)return false;const Z=R.Z;
+  if(!R.sc){if(R.lostOne||!R.fol.length||R.saved.length<1||P.z-R.Oz<Z.d-6)return false;
+    const f=R.fol.shift(),key=R.saved[R.fol.length]||R.saved[0];R.lostOne=1;R.sc={t:0,f,key,ph:0,px:P.x,pz:P.z,fl:0};lscOv();
+    const nm=(SURV[key]||{n:'Survivor'}).n;say(nm,LSC_LINE[key]||'Wait there. I know the pattern.');tone(300,300,.2,.04);H.scene='go';}
+  const S=R.sc,K=W.keys||keys,fast=(K&&(K.arrowright||K.ArrowRight))?4:1;dt*=fast;S.t+=dt;P.x=S.px;P.z=S.pz;P.vx=P.vz=0;
+  const f=S.f,ov=lscOv(),part=f.userData.part;
+  const walk=(tx,tz,v)=>{const dx=tx-f.position.x,dz=tz-f.position.z,d=hyp(dx,dz);if(d<.08)return true;const s=Math.min(d,v*dt);f.position.x+=dx/d*s;f.position.z+=dz/d*s;f.rotation.y=Math.atan2(dx,dz);
+    const sw=Math.sin(S.t*9);part.legL.rotation.x=sw*.6;part.legR.rotation.x=-sw*.6;part.armL.rotation.x=-sw*.4;part.armR.rotation.x=sw*.4;return false;};
+  if(S.ph===0){if(walk(R.Ox+3.5,R.Oz+25.6,3))S.ph=1;}
+  else if(S.ph===1){if(S.t>1.0)S.ph=2;}
+  else if(S.ph===2){walk(R.Ox+3.5,R.Oz+19.6,2.2);if(f.position.z-R.Oz<20.5){S.ph=3;S.t=0;snd('stomp',.4);tone(1800,200,.3,.15,'sawtooth');tone(90,40,1.2,.2,'square',.1);ov.style.transition='opacity .12s';ov.style.opacity='1';H.scene='black';}}
+  else if(S.ph===3){if(S.t>.12&&!S.a){S.a=1;f.visible=false;snd('scream01',.55);}if(S.t>.9&&!S.b){S.b=1;tone(1200,300,.5,.05,'sawtooth');snd('drone',.5);}
+    if(S.t>2.2&&!S.c){S.c=1;const m=new THREE.Mesh(mgeo('lpile',[[-.35,0,-.2,.28,.28,.28,0x3c4146,2],[0,0,.1,.3,.3,.3,0x2e3236,2],[.25,0,-.15,.22,.22,.22,0x484e54,2],[-.1,.28,0,.24,.24,.24,0x353a3e,2],[.3,0,.2,.16,.16,.16,0x2a2e32,2]]),MAT);put(m,3.5,0,19.7);R.pile=m;}
+    if(S.t>3.2){S.ph=4;S.t=0;ov.style.transition='opacity .9s';ov.style.opacity='0';const k=R.saved.indexOf(S.key);if(k>=0)R.saved.splice(k,1);R.grp.remove(f);try{progKeep();}catch(_){}
+      toast('You lost someone. '+R.saved.length+' of 5 still with you.');tone(160,120,.7,.06,'triangle');}}
+  else if(S.ph===4){if(S.t>1.0){CT('laser1');R.sc=null;H.scene='done';}}
+  return true;}
+H.lsc={go:i=>{if(R)go(i);},give:k=>{if(R&&R.saved.indexOf(k)<0){R.saved.push(k);const f=put(figure(k,k==='liv'?.72:1),R.Z.entry[0],0,R.Z.entry[1]);R.fol.push(f);}},ph:()=>R&&R.sc?R.sc.ph:-1,saved:()=>R?R.saved.slice():null,lost:()=>R?!!R.lostOne:null,ov:()=>LOV?LOV.style.opacity:null,pile:()=>!!(R&&R.pile)};
+/* /hivelaser */
 function rescue(key){if(R.saved.indexOf(key)>=0)return;R.saved.push(key);progKeep();R.fol.push(R.sv_.f);R.sv_.f.scale.y=R.sv_.f.scale.x;R.sv_=null;say(SURV[key].n,SURV[key].l);tone(523,523,.15,.05);tone(784,784,.3,.05,'sine',.15);toast('Survivor '+R.saved.length+' of 5');}
 function openCell(){const c=R.cell;if(!c||c.open)return;c.open=true;cells(R.Z,c.b,0,R.grid);c.mesh.visible=false;tone(300,90,.7,.07,'sawtooth');snd('scrape1',.5);}
 function nextDoor(){const i=R.zi;if(R.sv_&&!R.warned){R.warned=true;toast('Someone is still here. Press again to leave them.');tone(200,150,.4,.06,'square');return;}
@@ -88513,6 +88537,7 @@ function step(now){const dt=Math.min(.06,Math.max(0,(now-R.last)/1000));R.last=n
     const near=hyp(s.m.position.x-P.x,s.m.position.z-P.z)<.55&&Math.abs(s.m.position.y-P.y-1)<1;if(near||s.t<=0||!free(s.m.position.x,s.m.position.z)&&s.t<6){R.grp.remove(s.m);R.shots.splice(k,1);if(near){hurt(1);if(!R)return;}}}
   for(let k=R.items.length-1;k>=0;k--){const it=R.items[k];if(it.kind!=='note')it.m.rotation.y+=dt*1.6;const d=hyp(it.x-P.x,it.z-P.z);
     if(it.kind==='note'){if(d<1.9&&!it.read){it.read=true;paper(it.text);tone(300,200,.2,.03,'triangle');}}else if(d<1.1&&collect(it)){R.grp.remove(it.m);R.items.splice(k,1);}}
+  if(laserScene(dt)){drawHud();return;}
   for(const l of R.lasers){const on=l.kind==='low'||((R.t+l.ph)%2.9)<1.5;if(on&&!l.on&&hyp(0,P.z-R.Oz-l.z)<6)tone(1500,1100,.08,.02,'square');l.on=l.m.visible=on;
     if(on&&Math.abs(P.z-R.Oz-l.z)<.28&&(l.kind==='blink'||P.y-Y0<.52)){P.z=R.Oz+l.z+1.4;P.vz=0;tone(1800,200,.3,.15,'sawtooth');R.lz=(R.lz||0)+1;R.grace=0;hurt(2);if(!R)return;if(R.lz===1)CT('laser1');if(R.lz===4)CT('laser2');}}
   for(const s of Z.steam||[]){if(rnd()<dt*9&&R.steam.length<24){const m=new THREE.Mesh(mgeo('steam',[[-.09,-.09,-.09,.18,.18,.18,0xc8d4d8,2]]),GMAT);put(m,s[0]+(rnd()-.5)*.3,.1,s[1]+(rnd()-.5)*.3);R.steam.push({m,t:0});if(rnd()<.08&&hyp(P.x-m.position.x,P.z-m.position.z)<7)tone(3000,1800,.5,.008,'sawtooth');}}
