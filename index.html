@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='06 Dec 2026 09:42';
+const VRAW='06 Dec 2026 13:31';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -7871,7 +7871,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   if(window.__torchFlicker)window.__torchFlicker(t);
   {const dl=$('roseDial');if(dl){const dv=new THREE.Vector3();cam.getWorldDirection(dv);const hd=Math.atan2(dv.x,-dv.z);dl.style.transform='rotate('+(-hd*180/Math.PI)+'deg)';}}
   if(window.__RACEF)window.__RACEF(dt,t);if(window.__FILM)window.__FILM(t);
-  if(window.__THF)window.__THF(dt,t);/* threshold world */if(window.__ONF)window.__ONF(dt,t);/* online play */if(window.__TOWERS_F)window.__TOWERS_F();/*startowers-frame*/if(window.__SIS_F)window.__SIS_F(dt);/*sisters-frame*/if(window.__TBOOKS_F)window.__TBOOKS_F();/*towerbooks-frame*/if(window.__WEV_F)window.__WEV_F();/*woodevents-frame*/
+  if(window.__THF)window.__THF(dt,t);/* threshold world */if(window.__ONF)window.__ONF(dt,t);/* online play */if(window.__TOWERS_F)window.__TOWERS_F();/*startowers-frame*/if(window.__SIS_F)window.__SIS_F(dt);/*sisters-frame*/if(window.__WJ_F)window.__WJ_F(dt);/*wolfsjaw-frame*/if(window.__TBOOKS_F)window.__TBOOKS_F();/*towerbooks-frame*/if(window.__WEV_F)window.__WEV_F();/*woodevents-frame*/
   try{window.__BOWLLIGHT&&window.__BOWLLIGHT(dt);}catch(_){}/*bowllight hook*/try{window.__BALLOON&&__BALLOON.tick(dt,fwd,str);}catch(_){}/*balloons*/try{window.__SHELTER&&__SHELTER.tick(dt);}catch(_){}/*shelter1*/try{window.__IWX_FN&&window.__IWX_FN(dt);}catch(_){}/*indoorweather hook*/try{window.__DARKFN&&window.__DARKFN(dt);}catch(_){}/*jumpscares hook*/try{window.__POPFN&&window.__POPFN(dt);}catch(_){}/*creaturedensity hook*/try{if(window.__DIRF)window.__DIRF(dt,t);}catch(_){}/*director*/try{if(window.__PHOTOF)window.__PHOTOF(dt,t);}catch(_){}/*photomode*/try{if(window.__BRCAM)window.__BRCAM(dt);}catch(_){}/*mapthings_05*/if(!(window.__LOOK&&window.__LOOK.n>1&&window.__LOOK.render&&window.__LOOK.render(dt,t))){composer?composer.render():r.render(scene,cam);}try{if(window.__PHOTOPOST)window.__PHOTOPOST();}catch(_){}/*photomode*/}
 
 // ================= the witch downstairs (Chris's ground floor): never comes out, screams, hates noise, leaves notes =================
@@ -83752,6 +83752,361 @@ setInterval(()=>{try{wrap();tank();watch();camp();banner();noteTick();}catch(e){
 if(W.__BUSY&&W.__BUSY.add)try{W.__BUSY.add('tipi6','scene',()=>!!T.cut);}catch(e){}
 })();}catch(e){console.warn('tipi6',e);}
 /* /tipi6 */
+/* wolfsjaw */
+/* THE WOLF'S JAW, star tower 5 (6 Dec 2026): a SNEAKING dungeon. Seven big rooms stacked, climbed on foot. Sleeping wolves hear noise: speed x floor (snow silent, stone, wood, gravel).
+   Hold Shift to sneak. Bones thrown with G pull a wolf's ear away for a few seconds. A wolf that wakes only snaps: you are back at the room's door, nothing lost.
+   Prize: SOFT PADS (boots you wear, never lost) = silent sneak everywhere. Same N64 tricks as the Seven Sisters: nothing built until you step in, one voxel grid = collision AND picture,
+   light baked into vertex colours, camera layer 1 inside. Frame hook window.__WJ_F. Save kv-wolfsjaw-<player>. Debug window.__WOLFSJAW {state(), spots()} */
+try{(()=>{const W=window,D=document,QS=new URLSearchParams(location.search);if(W.__WOLFSJAW||!W.__TOWERS||QS.get('wolfsjaw')==='0')return;
+const TID=5,N=7,H=12,Y0=520,REWARD=10000;
+const WS=W.__WOLFSJAW={err:null,builds:0,snaps:0,throws:0,cuts:0,takes:0};
+let errs=0;const er=e=>{WS.err=String(e&&e.stack||e);if(errs++<5)console.warn('wolfsjaw',e);};
+const hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,K=()=>W.__KEYS,cap=(id,d)=>{try{return K().say(id)||d;}catch(_){return d;}};
+const side=i=>i%2?-1:1;
+/* ---------------- save ---------------- */
+let who='',SV=null;
+const blank=()=>({at:0,paws:0,worn:1,lit:0,paid:0,seen:0});
+const key=()=>'kv-wolfsjaw-'+who;
+function load(){const p=String(W.__PLAYER||'').toLowerCase();if(!p)return false;if(p!==who){who=p;let o=null;try{if(!W.__TOWERGM)o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}
+    SV=blank();if(o){SV.at=cl(o.at|0,0,N-1);SV.paws=o.paws?1:0;SV.worn=o.worn===0?0:1;SV.lit=o.lit?1:0;SV.paid=o.paid?1:0;SV.seen=o.seen|0;}softpaws();}return true;}
+const save=()=>{try{if(who&&SV&&!W.__TOWERGM)localStorage.setItem(key(),JSON.stringify(SV));}catch(_){}};
+const softpaws=()=>{W.__SOFTPAWS=!!(SV&&SV.paws&&SV.worn);};
+/* ---------------- the rooms: a 5 x 5 maze of 5-tile cells (walls between), interior x,z -14..14, wall ring at +-15, doors out through +-16 ---------------- */
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const ck=(a,b)=>a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1])?a+'|'+b:b+'|'+a;
+const cc=c=>-14+6*c;           /* first tile of a cell */
+const mid=c=>cc(c)+2;          /* middle tile */
+const LAYOUT=[];
+function layout(i){if(LAYOUT[i])return LAYOUT[i];const rnd=mulberry(1000+i*77),se=i?side(i-1):0,s=side(i);
+  const ent=[i===0?2:(se>0?4:0),4],ext=[s>0?4:0,0],open=new Set(),seen=new Set([ent+'']),st=[ent],D4=[[1,0],[-1,0],[0,1],[0,-1]];
+  while(st.length){const c=st[st.length-1],nb=[];for(const d of D4){const n=[c[0]+d[0],c[1]+d[1]];if(n[0]>=0&&n[0]<5&&n[1]>=0&&n[1]<5&&!seen.has(n+''))nb.push(n);}
+    if(!nb.length){st.pop();continue;}const n=nb[Math.floor(rnd()*nb.length)];seen.add(n+'');open.add(ck(c,n));st.push(n);}
+  for(let k=0;k<5;k++){const c=[Math.floor(rnd()*5),Math.floor(rnd()*5)],d=D4[Math.floor(rnd()*2)*2],n=[c[0]+d[0],c[1]+d[1]];if(n[0]<5&&n[1]<5)open.add(ck(c,n));}
+  const prev={[ent+'']:null},q=[ent];while(q.length){const c=q.shift();for(const d of D4){const n=[c[0]+d[0],c[1]+d[1]];if(n[0]<0||n[0]>4||n[1]<0||n[1]>4||(n+'') in prev||!open.has(ck(c,n)))continue;prev[n+'']=c;q.push(n);}}
+  const path=[];for(let c=ext;c;c=prev[c+''])path.push(c);path.reverse();
+  const shuffle=a=>a.map(v=>[rnd(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+  const nw=i<6?[1,2,2,3,3,4][i]:0,inner=path.slice(1,-1);let wc=shuffle(inner).slice(0,i?Math.min(inner.length,Math.ceil(nw/2)):1);
+  const onp=new Set(path.map(c=>c+'')),off=Object.keys(prev).filter(k=>!onp.has(k)&&path.some(p=>open.has(ck(k.split(',').map(Number),p)))).map(k=>k.split(',').map(Number));
+  for(const c of shuffle(off).slice(0,Math.max(0,nw-wc.length)))wc.push(c);
+  const wolves=wc.map(c=>{const on=onp.has(c+''),k=path.findIndex(p=>p+''===c+'');let dx=0,dz=0;
+    if(on&&k>0&&k<path.length-1){dx=path[k+1][0]-path[k-1][0];dz=path[k+1][1]-path[k-1][1];}
+    const lx=Math.abs(dx)>=Math.abs(dz)&&dx!==0?1:0,sg=rnd()<.5?-1:1;   /* off the lane by 2 tiles, sideways to it */
+    return {c,on,x:mid(c[0])+.5+(on?(lx?0:sg*2):0),z:mid(c[1])+.5+(on?(lx?sg*2:0):0),hd:rnd()*6.28,a:0,dist:0,look:null,stir:0,eyes:0};});
+  const wset=new Set(wc.map(c=>c+'')),bones=(i>=2&&i<6?path.slice(0,-1).filter(c=>!wset.has(c+'')).slice(0,2):[]).map(c=>({x:mid(c[0])+.5+(path.indexOf(c)%2?-1.7:1.7),z:mid(c[1])+.5+1.7,got:0}));
+  return LAYOUT[i]={ent,ext,open,path,wolves,bones,se,s,wset};}
+/* the last room is one open hall: the giant sleeps in the middle */
+const GIANT={x:-3,z:-1,hd:0,R:14,a:0,dist:0,stir:0,eyes:0};
+const PAWS=[-7.5,-10.5],PEDESTAL=[7.5,-12.5];
+/* ---------------- the grid: x -20..20, y -2..103, z -18..18 ---------------- */
+const X0=-20,Z0=-18,GY0=-2,NX=41,NY=7*H+24,NZ=37;
+let G=null,ORG=null;
+const gi=(x,y,z)=>((y-GY0)*NZ+(z-Z0))*NX+(x-X0);
+const inG=(x,y,z)=>x>=X0&&x<X0+NX&&y>=GY0&&y<GY0+NY&&z>=Z0&&z<Z0+NZ;
+const fill=(x0,x1,y0,y1,z0,z1,v)=>{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(inG(x,y,z))G[gi(x,y,z)]=v;};
+const solid=(ix,iy,iz)=>{const x=ix-ORG.x,y=iy-ORG.y,z=iz-ORG.z;return inG(x,y,z)&&G[gi(x,y,z)]!==0;};
+const STONE=8,STAIR=9,WOOD=22,SNOW=21,GRAVEL=23,LAMP=13,BACK=16,DOWN=17,DOOR=15,SPECK=14;
+/* 1-7 wall per room, 8 stone, 9 stair, 13 lamp, 14 speck, 15 door, 16 start-over stone, 17 way-down stone, 21 snow, 22 wood, 23 gravel, 24 pedestal */
+const COL=[null,0x4a5460,0x5a5048,0x44546a,0x4e5a4a,0x56465e,0x40485e,0x30364e,0x77705f,0x958a76,0,0,0,0xffd98a,0xcfe0ff,0x6a4426,0x58e0ff,0xffa838,0,0,0,0xe4ecfa,0x7a5a34,0x8a8782,0xb3a283];
+const GLOW={13:1,14:.9,16:.95,17:.95,21:.9,24:.5};
+const THEME=[STONE,WOOD,STONE,GRAVEL,STONE,GRAVEL,GRAVEL];
+const LAMPS=[];
+function carve(){G=new Uint8Array(NX*NY*NZ);LAMPS.length=0;
+  for(let y=GY0;y<GY0+NY;y++){const r=cl(Math.floor((y+1)/H),0,N-1);fill(X0,X0+NX-1,y,y,Z0,Z0+NZ-1,1+r);}
+  for(let i=0;i<N;i++){const b=i*H,top=i===N-1?b+H+18:b+H-2,L=[];LAMPS.push(L);if(i===N-1)for(const x of[-9,0,9])for(const z of[-9,0,9])L.push([x+.5,b+9,z+.5]);/*hall: lit across the floor*/
+    fill(-15,15,b-1,b-1,-15,15,STONE);fill(-14,14,b,top,-14,14,0);
+    const lay=i<6?layout(i):null,floor=THEME[i];
+    for(let z=-14;z<=14;z++)for(let x=-14;x<=14;x++)G[gi(x,b-1,z)]=floor;
+    if(lay){
+      /* maze walls, full height, with 3-wide gaps where the passages are */
+      for(let a=0;a<4;a++)for(let k=0;k<5;k++){const xw=cc(a)+5,cell=[a,k],nx=[a+1,k],gap=lay.open.has(ck(cell,nx));
+        for(let t=0;t<5;t++){if(gap&&t>=1&&t<=3)continue;fill(xw,xw,b,top,cc(k)+t,cc(k)+t,1+i);}
+        const zw=cc(a)+5,c2=[k,a],n2=[k,a+1],gap2=lay.open.has(ck(c2,n2));
+        for(let t=0;t<5;t++){if(gap2&&t>=1&&t<=3)continue;fill(cc(k)+t,cc(k)+t,b,top,zw,zw,1+i);}}
+      for(let a=0;a<4;a++)for(let k=0;k<4;k++)fill(cc(a)+5,cc(a)+5,b,top,cc(k)+5,cc(k)+5,1+i);   /* the crossing posts */
+      /* the snow lane: along the way through the maze, 3 tiles wide; bare inside a cell with a sleeper in it (rooms 3+) */
+      const bare=(x,z)=>{if(i<2)return false;for(const w of lay.wolves){if(!w.on)continue;if(x>=cc(w.c[0])&&x<=cc(w.c[0])+4&&z>=cc(w.c[1])&&z<=cc(w.c[1])+4)return true;}return false;};
+      const paint=(xa,xb,za,zb)=>{for(let x=Math.min(xa,xb);x<=Math.max(xa,xb);x++)for(let z=Math.min(za,zb);z<=Math.max(za,zb);z++)if(inG(x,b-1,z)&&G[gi(x,b-1,z)]!==0&&!(G[gi(x,b,z)])&&!bare(x,z))G[gi(x,b-1,z)]=SNOW;};
+      const P=lay.path;for(let k=0;k<P.length-1;k++){const a=P[k],c=P[k+1];paint(mid(a[0])-1,mid(c[0])+1,mid(a[1])-1,mid(c[1])+1);}
+      paint(Math.min(mid(lay.ent[0])-1,lay.se*14),Math.max(mid(lay.ent[0])+1,lay.se*14),11,14);
+      paint(mid(lay.ext[0])-1,lay.s*14,-14,-11);
+      /* lamps on some wall tiles */
+      const r2=mulberry(i*31+5);for(let k=0;k<7;k++){const a=Math.floor(r2()*4),c=Math.floor(r2()*5),xw=cc(a)+5,z=cc(c)+2;if(G[gi(xw,b+4,z)]){G[gi(xw,b+4,z)]=LAMP;L.push([xw+.5,b+4.5,z+.5]);}}
+      for(const x of[-15,15])for(const z of[-8,0,8])if(G[gi(x,b+5,z)]){G[gi(x,b+5,z)]=LAMP;L.push([x+(x>0?-.5:1.5),b+5.5,z+.5]);}
+      if(i===0){/* the way in: south wall */for(const x of[0,1]){fill(x,x,b,b+2,15,16,0);G[gi(x,b-1,15)]=STONE;G[gi(x,b-1,16)]=STONE;}}
+    }else{
+      /* the Jaw: one open hall, a snow path round the giant, a pedestal for the star */
+      for(const [x0,x1,z0,z1] of [[11,13,-12,14],[1,13,-14,-12],[-8,0,-12,-9],[-13,-9,-13,-3]])for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)G[gi(x,b-1,z)]=SNOW;
+      for(let z=10;z<=14;z++)for(let x=-14;x<=-2;x++)G[gi(x,b-1,z)]=(x*5+z*3)%7===0?GRAVEL:GRAVEL;
+      fill(-14,14,b,b,-14,-14,1+i);   /* a low sill to keep the wall edge readable */fill(-14,14,b,b,-14,-14,0);
+      fill(PEDESTAL[0]-1,PEDESTAL[0]+1,b,b+1,PEDESTAL[1]-1,PEDESTAL[1]+1,24);
+      for(const x of[-15,15])for(const z of[-10,-2,6,12])G[gi(x,b+6,z)]=LAMP,LAMPS[i].push([x+(x>0?-.5:1.5),b+6.5,z+.5]);
+      for(const z of[-15])for(const x of[-9,0,9])G[gi(x,b+8,z)]=LAMP,LAMPS[i].push([x+.5,b+8.5,z+1.5]);}
+    /* start-over stone and way-down stone beside where you come in */
+    const se=i?side(i-1):1;G[gi(se*12,b-1,10)]=BACK;G[gi(se*12,b-1,13)]=DOWN;
+    if(i<N-1){const s=side(i);
+      for(let z=-14;z<=14;z++){const h=cl(z+14,0,H);for(const x of[s*17,s*18]){fill(x,x,b+h,b+H+3,z,z,0);if(h>0)fill(x,x,b+h-1,b+h-1,z,z,STAIR);else G[gi(x,b-1,z)]=STONE;}}
+      fill(s*15,s*16,b,b+2,-14,-13,0);fill(s*15,s*16,b-1,b-1,-14,-13,STONE);                  /* door out */
+      fill(s*15,s*16,b+H,b+H+2,13,14,0);fill(s*15,s*16,b+H-1,b+H-1,13,14,STAIR);             /* door into the next room */
+      for(let y=b+3;y<b+H;y+=4)G[gi(s*19,y,0)]=LAMP;}}
+  for(const x of[0,1])fill(x,x,0,2,15,16,0);
+}
+const landing=i=>{const se=i?side(i-1):1;return i?[se*13.5,i*H,12.5]:[1,0,12.5];};
+/* ---------------- geometry ---------------- */
+let C_=null;const rgb=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b];};
+const FACE=[[1,0,0,.74],[-1,0,0,.74],[0,1,0,1],[0,-1,0,.55],[0,0,1,.86],[0,0,-1,.86]];
+const CORN=[[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]];
+function light(r,x,y,z){let L=0;for(const l of LAMPS[r]){const d=hyp(x-l[0],(y-l[1])*1.1,z-l[2]);if(d<12)L+=Math.pow(1-d/12,1.5);}return Math.min(1.2,L);}
+function roomGeo(r){const y0=r===0?GY0:r*H-1,y1=r===N-1?GY0+NY-1:(r+1)*H-2,pos=[],col=[],idx=[];
+  for(let y=y0;y<=y1;y++)for(let z=Z0;z<Z0+NZ;z++)for(let x=X0;x<X0+NX;x++){const v=G[gi(x,y,z)];if(!v)continue;const base=C_[v],noise=.9+((x*73856093^y*19349663^z*83492791)>>>0)%100/500,g=GLOW[v];
+    for(let f=0;f<6;f++){const F=FACE[f],ax=x+F[0],ay=y+F[1],az=z+F[2];if(!inG(ax,ay,az)||G[gi(ax,ay,az)])continue;const o=pos.length/3;
+      for(const c of CORN[f]){const px=x+c[0],py=y+c[1],pz=z+c[2];pos.push(px,py,pz);
+        if(g){const k=g*(.8+.2*F[3]);col.push(base[0]*k,base[1]*k,base[2]*k);}
+        else{const L=light(r,px+F[0]*.5,py+F[1]*.5,pz+F[2]*.5),s=F[3]*noise;col.push(base[0]*s*(.5+L*.95),base[1]*s*(.55+L*.85),base[2]*s*(.68+L*.6));}}
+      idx.push(o,o+1,o+2,o,o+2,o+3);}}
+  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('color',new THREE.Float32BufferAttribute(col,3));q.setIndex(idx);q.computeBoundingSphere();return q;}
+function boxes(list){const pos=[],col=[],idx=[];for(const b of list){const c=rgb(b[6]);for(let f=0;f<6;f++){const o=pos.length/3,s=FACE[f][3];for(const v of CORN[f]){pos.push(b[3]+(v[0]-.5)*b[0],b[4]+(v[1]-.5)*b[1],b[5]+(v[2]-.5)*b[2]);col.push(c[0]*s,c[1]*s,c[2]*s);}idx.push(o,o+1,o+2,o,o+2,o+3);}}
+  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('color',new THREE.Float32BufferAttribute(col,3));q.setIndex(idx);q.computeBoundingSphere();return q;}
+/* a lying wolf faces +z: body, head, ears, tail, tucked legs */
+const FUR=0x6c6e7c,FUR2=0x8e909c,DARK=0x2a2a34;
+let MAT=null,GEO=null;
+function shared(){if(GEO)return GEO;MAT=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});
+  GEO={body:boxes([[.95,.62,1.8,0,.36,0,FUR],[.85,.3,1.5,0,.12,0,FUR2],[.5,.5,.5,0,.62,.55,FUR2],[.22,.2,1,0,.4,-1.35,FUR],[.18,.16,.5,0,.32,-1.95,FUR2],[.3,.3,.55,.38,.14,.7,FUR],[.3,.3,.55,-.38,.14,.7,FUR],[.32,.26,.5,.4,.12,-.6,FUR],[.32,.26,.5,-.4,.12,-.6,FUR]]),
+    head:boxes([[.62,.5,.62,0,0,0,FUR],[.3,.24,.42,0,-.1,.5,FUR2],[.1,.08,.1,0,-.02,.72,DARK],[.14,.22,.1,.2,.34,-.1,FUR],[.14,.22,.1,-.2,.34,-.1,FUR]]),
+    eyes:boxes([[.1,.05,.03,.15,.1,.32,0xffd23a],[.1,.05,.03,-.15,.1,.32,0xffd23a]]),
+    sword:boxes([[.14,1.5,.1,0,.4,.2,0xc9d2dc],[.5,.1,.14,0,-.4,.2,0x8a6a2a],[.12,.4,.12,0,-.62,.2,0x5a3a1a]]),
+    bone:boxes([[.5,.1,.1,0,.05,0,0xf4ead0],[.14,.14,.14,.25,.06,.04,0xf4ead0],[.14,.14,.14,.25,.06,-.04,0xf4ead0],[.14,.14,.14,-.25,.06,.04,0xf4ead0],[.14,.14,.14,-.25,.06,-.04,0xf4ead0]]),
+    pile:boxes([[.5,.1,.1,0,.05,0,0xf4ead0],[.5,.1,.1,.1,.17,.08,0xe8dcc0],[.1,.1,.5,-.1,.1,0,0xf4ead0],[.4,.1,.1,0,.27,.1,0xf4ead0],[.2,.2,.2,.1,.1,-.2,0xd8c8a0]]),
+    spindle:boxes([[.12,1.2,.12,0,.6,0,0x8a6a3a],[.5,.06,.5,0,.3,0,0xdde8ff],[.3,.04,.3,0,.8,0,0xb8d0ff],[.1,.5,.1,0,1.3,0,0xffffff]]),
+    star:boxes([[1.5,1.5,1.5,0,0,0,0xffffff],[4.2,.5,.5,0,0,0,0xdcebff],[.5,4.2,.5,0,0,0,0xdcebff],[.5,.5,4.2,0,0,0,0xdcebff],[.9,2.4,.4,0,0,0,0xbcd6ff],[2.4,.9,.4,0,0,0,0xbcd6ff]]),
+    boots:boxes([[.22,.14,.34,-.17,0,.04,0x9a8a74],[.22,.14,.34,.17,0,.04,0x9a8a74],[.24,.05,.38,-.17,-.08,.04,0xf2f0ea],[.24,.05,.38,.17,-.08,.04,0xf2f0ea]])};
+  return GEO;}
+/* ---------------- the built interior ---------------- */
+let I=null;
+const mk=(g,geo,x,y,z,m)=>{const o=new THREE.Mesh(geo,m||MAT);o.position.set(x,y,z);o.userData.noHide=1;o.userData.skyKeep=1;g.add(o);return o;};
+function wolfMesh(g,w,scale){const grp=new THREE.Group();grp.userData.noHide=1;grp.scale.setScalar(scale||1);g.add(grp);w.body=mk(grp,GEO.body,0,0,0);w.head=mk(grp,GEO.head,0,.62,.95);w.eyeM=mk(grp,GEO.eyes,0,.62,.95);w.eyeM.visible=false;w.g=grp;return grp;}
+function build(){shared();C_=COL.map(c=>c===null||c===0?null:rgb(c));carve();WS.builds++;
+  const g=new THREE.Group();g.name='wolfsjawInside';g.userData.noHide=1;g.userData.skyKeep=1;g.position.set(ORG.x,ORG.y,ORG.z);
+  const o={g,rooms:[],wolves:[],bones:[],pile:[]};
+  for(let r=0;r<N;r++){const m=mk(g,roomGeo(r),0,0,0);o.rooms.push(m);}
+  for(let i=0;i<6;i++){const L=layout(i),b=i*H;for(const w of L.wolves){w.room=i;w.y=b+0;w.giant=0;w.a=0;wolfMesh(g,w,1);w.g.position.set(w.x,b,w.z);w.g.rotation.y=w.hd;o.wolves.push(w);}
+    for(const p of L.bones){p.room=i;p.m=mk(g,GEO.pile,p.x,b,p.z);p.got=0;o.pile.push(p);}}
+  const gw=GIANT;gw.room=6;gw.giant=1;wolfMesh(g,gw,4.2);gw.g.position.set(gw.x,6*H,gw.z);gw.g.rotation.y=gw.hd;gw.sw=mk(gw.g,GEO.sword,0,.9,2.2);o.wolves.push(gw);
+  o.spindle=mk(g,GEO.spindle,PAWS[0],6*H,PAWS[1]);o.star=mk(g,GEO.star,PEDESTAL[0]+.5,6*H+8.6,PEDESTAL[1]+.5,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,color:0x3a4260}));
+  o.bone=mk(g,GEO.bone,0,0,0);o.bone.visible=false;
+  g.traverse(q=>q.layers.set(1));g.updateMatrixWorld(true);return I=o;}
+function dispose(){if(!I)return;scene.remove(I.g);I.g.traverse(q=>{if(q.geometry&&!Object.values(GEO).includes(q.geometry))q.geometry.dispose();});I.star.material.dispose();I=null;}
+/* ---------------- state of the rooms (not saved: every room can be started over) ---------------- */
+const R={bones:0,noise:0,burst:0,pg:true,prevY:0,thrown:null};
+let cur=0,inside=false,busyUntil=0,prevJet=null,prevEye=null,tNow=0,doorAt=null,hooked=false;
+const wolvesHere=()=>I?I.wolves.filter(w=>w.room===cur):[];
+function resetRoom(i,quiet){if(!I)return;for(const w of I.wolves)if(w.room===i){w.a=0;w.dist=0;w.look=null;w.eyes=0;}for(const p of I.pile)if(p.room===i){p.got=0;p.m.visible=true;}R.bones=0;R.thrown=null;I.bone.visible=false;if(!quiet)say('Started over.',2.5);}
+function resetAll(){if(!I)return;for(const w of I.wolves){w.a=0;w.dist=0;w.look=null;w.eyes=0;}for(const p of I.pile){p.got=0;p.m.visible=true;}R.bones=0;R.thrown=null;I.bone.visible=false;}
+function toLanding(i){const l=landing(i);P.x=ORG.x+l[0];P.y=ORG.y+l[1]+.02;P.z=ORG.z+l[2];P.vx=P.vy=P.vz=0;P.onGround=true;P.yaw=0;P.pitch=.05;}
+/* ---------------- words on the screen ---------------- */
+const LINES=['Hold Shift to sneak. Tread on snow. The white path is soft.','Wood talks. Walk the snow, or go slowly.','Bones make noise somewhere else. Press G to throw one.','Gravel shouts. Go slowly, or send a bone.','This one stirs in her sleep. Wait for her to settle.','Four of them. Take your time.','The jaw. The sword. Something soft behind it.'];
+let UI=null;
+function ui(){if(UI)return UI;const st=D.createElement('style');st.textContent='.wjBox{position:fixed;left:50%;transform:translateX(-50%);z-index:30;box-sizing:border-box;max-width:min(620px,86vw);background:rgba(12,12,34,.9);border:3px solid #000;box-shadow:inset 0 0 0 2px #8ab8ff;color:#eef3ff;font:13px/1.6 Silkscreen,monospace;text-align:center;padding:7px 14px;pointer-events:none;width:max-content}.wjBox[hidden]{display:none!important}#wjLine{top:16%;color:#ffe9a0}#wjPrompt{bottom:22%}#wjCard{top:30%;width:min(520px,86vw);box-shadow:inset 0 0 0 2px #ffd23f}#wjCard b{display:block;color:#ffd23f;letter-spacing:.2em;font-size:11px}#wjCard i{display:block;font-style:normal;font-size:19px;margin:4px 0}#wjFade{position:fixed;inset:0;background:#05040c;opacity:0;pointer-events:none;z-index:55;transition:opacity .25s}#wjChip{position:fixed;left:12px;bottom:96px;z-index:4;width:150px;background:rgba(10,12,30,.82);border:3px solid #111;color:#cfe0ff;font:11px/1.4 Silkscreen,monospace;padding:5px 8px;pointer-events:none}#wjChip[hidden]{display:none!important}#wjChip u{display:block;height:7px;margin-top:4px;background:#2a3050}#wjChip u i{display:block;height:7px;width:0;background:#58e0a0}body.cineOn #wjChip,body.film #wjChip,body.cineOn .wjBox,body.film .wjBox{display:none!important}#giftRow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}#giftRow button{font:11px Silkscreen,monospace;background:#242a52;color:#eef3ff;border:3px solid #000;box-shadow:inset 0 0 0 2px #8ab8ff;padding:6px 8px;min-width:96px;cursor:pointer;text-align:center}#giftRow button.on{box-shadow:inset 0 0 0 2px #ffd23f}#giftRow button i{display:block;font-style:normal;font-size:22px}#giftRow button small{display:block;color:#9fb0e0;font-size:9px}#giftRow button.off{opacity:.55}';D.head.appendChild(st);
+  const mkd=(id,cls)=>{const d=D.createElement('div');d.id=id;if(cls)d.className=cls;d.hidden=true;D.body.appendChild(d);return d;};
+  UI={line:mkd('wjLine','wjBox'),prompt:mkd('wjPrompt','wjBox'),card:mkd('wjCard','wjBox'),fade:mkd('wjFade'),chip:mkd('wjChip'),lineT:0,cardT:0};UI.fade.hidden=false;UI.chip.innerHTML='<span>SOUND</span><u><i></i></u>';
+  try{const L=W.__HUDLAYOUT;if(L&&L.register){L.register(UI.line,{priority:58,anchor:'top'});L.register(UI.prompt,{priority:64,anchor:'bottom'});L.register(UI.card,{priority:61,anchor:'top'});L.register(UI.chip,{priority:33,anchor:'bottom'});}}catch(_){}
+  return UI;}
+function say(t,s){const u=ui();u.line.textContent=t;u.line.hidden=false;u.lineT=performance.now()+(s||5)*1000;}
+function card(big,small){const u=ui();u.card.innerHTML='<b>A STAR GIFT</b><i></i><span></span>';u.card.querySelector('i').textContent=big;u.card.querySelector('span').textContent=small;u.card.hidden=false;u.cardT=performance.now()+9000;}
+let prT='';function prompt_(t){if(t===prT)return;prT=t;const u=ui();u.prompt.hidden=!t;if(t)u.prompt.textContent=t;}
+const chime=(n,g,v)=>{try{W.__SKYAUDIO&&W.__SKYAUDIO.chime(n,g,v);}catch(_){}};
+const growl=()=>{try{W.__SKYAUDIO&&W.__SKYAUDIO.drone(48,1.1,.16);}catch(_){}};
+function fadeDo(fn){const u=ui();busyUntil=performance.now()+700;u.fade.style.opacity='1';setTimeout(()=>{try{fn();}catch(e){er(e);}setTimeout(()=>{u.fade.style.opacity='0';},120);},280);}
+const toast_=t=>{try{toast(t);}catch(_){}};
+/* ---------------- the star gifts row in the E menu (one slot per gift, equip / unequip) ---------------- */
+W.__STARGIFTS=W.__STARGIFTS||[];
+W.__STARGIFTS.push({id:'paws',tag:'BOOTS',name:'Soft Paws',icon:'👣',lore:'The ribbon that holds the wolf was made of things that cannot be found. A little was left over on the spindle: the sound of a cat’s footfall. Wear them, and you walk as the cat walks.',owned:()=>!!(SV&&SV.paws),on:()=>!!(SV&&SV.worn),toggle(){if(!SV||!SV.paws)return false;SV.worn=SV.worn?0:1;softpaws();save();toast_(SV.worn?'Soft Paws on: your sneak makes no sound.':'Soft Paws off.');return true;},sub:()=>SV&&SV.worn?'WORN':'IN BAG'});
+function giftRow(){const inv=D.getElementById('inv');if(!inv||inv.hidden)return;
+  const list=[];try{const S=W.__SISTERS&&W.__SISTERS.state&&W.__SISTERS.state();if(S&&S.save&&S.save.lit)list.push({id:'flock',tag:'POWER',name:'The little flock',icon:'🐦',lore:'Key '+cap('starpower','Ø')+': sends the birds where you look.',owned:()=>true,on:()=>true,toggle:null,sub:()=>'KEY '+cap('starpower','Ø')});}catch(_){}
+  for(const g of W.__STARGIFTS)if(g.owned())list.push(g);
+  let row=D.getElementById('giftRow');
+  if(!list.length){if(row){row.previousSibling&&row.previousSibling.id==='giftLab'&&row.previousSibling.remove();row.remove();}return;}
+  if(!row){const inv_=D.getElementById('invMain');if(!inv_)return;const lab=D.createElement('div');lab.className='ilab';lab.id='giftLab';lab.textContent='STAR GIFTS';row=D.createElement('div');row.id='giftRow';let at=inv_.previousElementSibling;if(!at||!at.classList.contains('ilab'))at=null;(at||inv_).before(lab);lab.after(row);}
+  const sig=list.map(g=>g.id+g.on()+g.sub()).join('|');if(row.dataset.sig===sig)return;row.dataset.sig=sig;row.innerHTML='';
+  for(const g of list){const b=D.createElement('button');b.type='button';b.title=g.lore;b.className=g.on()?'on':'off';b.innerHTML='<i></i><b></b><small></small>';b.querySelector('i').textContent=g.icon;b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=g.tag+' · '+g.sub();if(g.toggle)b.onclick=()=>{g.toggle();row.dataset.sig='';};row.appendChild(b);}}
+/* ---------------- noise: speed x floor, and what a sleeping wolf makes of it ---------------- */
+const SURF={[STONE]:1,[STAIR]:1,[WOOD]:1.7,[GRAVEL]:2.5,[SNOW]:.04};
+function floorAt(lx,ly,lz){const y=Math.ceil(ly-.05)-1;if(!inG(Math.floor(lx),y,Math.floor(lz)))return STONE;const v=G[gi(Math.floor(lx),y,Math.floor(lz))];return v&&SURF[v]!==undefined?v:STONE;}
+function noiseNow(dt,lx,ly,lz){const v=hyp(P.vx,P.vz);let n=0;
+  if(P.onGround){n=cl(v/4.3,0,1.5)*SURF[floorAt(lx,ly,lz)];if(!R.pg&&R.fall<-6)R.burst=Math.max(R.burst,1.8*SURF[floorAt(lx,ly,lz)]+.4);}
+  R.pg=P.onGround;R.fall=P.vy;if(R.burst>0)R.burst=Math.max(0,R.burst-dt*3.5);
+  n+=R.burst;if(SV&&SV.paws&&SV.worn)n*=.2;const k=Math.min(1,dt*10);R.noise+=(n-R.noise)*k;return R.noise;}
+/* ---------------- the room preview: a Zelda-style flight over the maze, first time in each room ---------------- */
+const PV={on:false,t:0,room:0,fast:false,tap:0,dur:11,fov:0};
+let pvKd=null,pvKu=null;
+function pvEnd(){if(!PV.on)return;PV.on=false;try{if(typeof r!=='undefined'&&r&&r.clippingPlanes)r.clippingPlanes=PV.oldClip||[];}catch(_){}const C=W.__CINE;try{C.f=null;if(PV.fov&&C.cam){C.cam.fov=PV.fov;C.cam.updateProjectionMatrix();}}catch(_){}PV.fov=0;
+  removeEventListener('keydown',pvKd,true);removeEventListener('keyup',pvKu,true);try{ui().fade.style.opacity='0';}catch(_){}}
+function startPV(i){if(PV.on||!inside||CUT.on)return;const C=W.__CINE;if(!C)return;PV.on=true;PV.t=0;PV.room=i;PV.fast=false;PV.tap=0;WS.previews=(WS.previews||0)+1;
+  try{for(const k in keys)keys[k]=false;}catch(_){}P.vx=P.vz=0;
+  pvKd=e=>{if(e.metaKey||e.ctrlKey)return;if(e.key==='Escape'||e.key==='Enter'){pvEnd();}else if(e.key==='ArrowRight')PV.fast=true;else if(e.key===' '&&!e.repeat){const n=performance.now();if(n-PV.tap<330)pvEnd();PV.tap=n;}e.preventDefault();e.stopImmediatePropagation();};
+  pvKu=e=>{if(e.key==='ArrowRight')PV.fast=false;};
+  addEventListener('keydown',pvKd,true);addEventListener('keyup',pvKu,true);
+  try{if(C.cam){PV.fov=C.cam.fov;}}catch(_){}
+  const b=i*H;
+  try{if(typeof r!=='undefined'&&r){PV.oldClip=r.clippingPlanes||[];r.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,-1,0),ORG.y+b+(i===6?30:10.7))];}}catch(_){}
+  const lay=i<6?layout(i):null,pts=lay?lay.path.map(c=>[mid(c[0])+.5,mid(c[1])+.5]):[[0,12],[0,-8]];
+  const E=k=>{k=cl(k,0,1);return k*k*(3-2*k);},lerp=(a,c,k)=>a+(c-a)*k;
+  const at=u=>{const n=pts.length-1,f=cl(u,0,1)*n,j=Math.min(n-1,Math.floor(f)),k=f-j;return [lerp(pts[j][0],pts[j+1][0],k),lerp(pts[j][1],pts[j+1][1],k)];};
+  C.f=Cc=>{try{const c=Cc.cam;if(!PV.on)return;const t=PV.t;let ex,ey,ez,lx,ly,lz;
+    if(t<4.5){const k=E(t/4.5);ex=ORG.x+lerp(-6,6,k);ey=ORG.y+b+(i===6?26:33);ez=ORG.z+lerp(11,8,k);lx=ORG.x+lerp(3,-3,k);ly=ORG.y+b;lz=ORG.z-1;}
+    else if(t<9){const u=(t-4.5)/4.5,a=at(E(u)),a2=at(Math.min(1,E(u)+.12));ex=ORG.x+a[0];ey=ORG.y+b+7.4;ez=ORG.z+a[1]+4.5;lx=ORG.x+a2[0];ly=ORG.y+b+.3;lz=ORG.z+a2[1];}
+    else{const k=E((t-9)/2),px=P.x,py=P.y+1.62,pz=P.z,a=at(1);ex=lerp(ORG.x+a[0],px,k);ey=lerp(ORG.y+b+7.4,py,k);ez=lerp(ORG.z+a[1]+4.5,pz,k);lx=lerp(ORG.x+a[0],px-Math.sin(P.yaw)*3,k);ly=lerp(ORG.y+b+.3,py-.1,k);lz=lerp(ORG.z+a[1],pz-Math.cos(P.yaw)*3,k);}
+    c.position.set(ex,ey,ez);c.up.set(0,1,0);c.lookAt(lx,ly,lz);if(c.fov!==72){c.fov=72;c.updateProjectionMatrix();}}catch(_){}};
+  say(i===6?'The wolf is far bigger here. Take your time.':'Look at the room first. The white path is the quiet way. Hold Right to hurry, Esc to skip.',7);}
+function pvStep(dt){PV.t+=dt*(PV.fast?4:1);P.vx=P.vz=0;if(PV.t>=PV.dur)pvEnd();}
+/* ---------------- each frame while inside ---------------- */
+const lookingAt=(x,z)=>{const dx=ORG.x+x-P.x,dz=ORG.z+z-P.z,d=hyp(dx,dz)||1;return (-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d;};
+function snap(w){WS.snaps++;w.a=0;say(w.giant?'The giant opens one eye. You are back at the door.':'It lifts its head. Snap. Back to the door.',4);growl();resetAll();fadeDo(()=>toLanding(cur));}
+let calmAt=0;
+function puzzles(dt,now){if(now>calmAt){calmAt=now+1000;const TN=W.__TENSION;if(TN&&TN.set&&TN.value>0)TN.set(0,3);}
+ const lx=P.x-ORG.x,ly=P.y-ORG.y,lz=P.z-ORG.z,b=cur*H,n=noiseNow(dt,lx,ly,lz);
+ if(!(now<busyUntil))for(const w of wolvesHere()){const wx=w.giant?w.x:w.x,wz=w.z,Rh=w.giant?w.R:8.5;
+   w.stir-=dt;if(cur===4&&w.stir<=-5.5)w.stir=1.8;if(w.giant&&w.stir<=-7)w.stir=1.6;
+   const thr=w.stir>0?.05:.12;let L=0;
+   if(w.dist>0){w.dist-=dt;if(w.look)w.hd+=((Math.atan2(w.look[0]-w.x,w.look[1]-w.z)-w.hd+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*4);}
+   else{const d=hyp(lx-wx,lz-wz);if(d<Rh&&Math.abs(ly-b)<4)L=n*(1-d/Rh)*(w.giant?1.15:1);}
+   if(L>thr)w.a+=(L-thr)*2.4*dt;else w.a=Math.max(0,w.a-dt*.5);
+   if(w.a>.45&&!w.warned){w.warned=1;growl();}if(w.a<.2)w.warned=0;
+   if(w.a>=1){snap(w);return;}}
+ /* a thrown bone */
+ const t=R.thrown;if(t){t.t+=dt;const k=Math.min(1,t.t/.55);I.bone.visible=true;I.bone.position.set(t.x0+(t.x-t.x0)*k,t.y0+(t.y-t.y0)*k+Math.sin(k*Math.PI)*1.6,t.z0+(t.z-t.z0)*k);I.bone.rotation.set(t.t*9,t.t*7,0);
+   if(k>=1){R.thrown=null;I.bone.visible=false;WS.throws++;chime([220,196],40,.06);
+     for(const w of wolvesHere()){const d=hyp(t.x-w.x,t.z-w.z);if(d<(w.giant?14:10)){if(d<(w.giant?5.5:2.4)){w.a=1;}else{w.dist=6;w.look=[t.x,t.z];w.a=Math.max(0,w.a-.4);}}}}}
+ /* falling into the dark: out of the room is not possible, only the door stairs */
+ }
+function draw(now){const t=now/1000;
+  for(let r=0;r<N;r++)I.rooms[r].visible=Math.abs(r-cur)<=1;
+  for(const w of I.wolves){const v=Math.abs(w.room-cur)<=1;w.g.visible=v;if(!v)continue;const br=Math.sin(t*1.6+w.x)*.02;w.g.scale.y=(w.giant?4.2:1)*(1+br);
+    w.head.rotation.x=-Math.min(.5,w.a*.6)-(w.stir>0?.12:0);w.g.rotation.y=w.hd;
+    w.eyeM.visible=w.a>.12||w.stir>0;w.eyeM.scale.setScalar(.6+Math.min(1,w.a+(w.stir>0?.3:0))*.7);w.eyeM.rotation.x=w.head.rotation.x;w.eyeM.position.copy(w.head.position);w.eyeM.updateMatrix&&0;}
+  for(const p of I.pile)p.m.visible=!p.got&&Math.abs(p.room-cur)<=1;
+  I.spindle.visible=!(SV.paws);I.spindle.rotation.y=t*1.2;
+  I.star.rotation.y=t*.35;if(!CUT.on){const k=SV.lit?1:SV.paws?.45+.12*Math.sin(t*4):.2;I.star.material.color.setRGB(k,k,Math.min(1,k*1.25));I.star.scale.setScalar(SV.lit?1:.6);}}
+const near=(x,z,r,y)=>hyp(P.x-ORG.x-x,P.z-ORG.z-z)<r&&Math.abs(P.y-ORG.y-(y===undefined?cur*H:y))<2.5;
+function aimPoint(){const eye=P.y+1.62,dx=-Math.sin(P.yaw)*Math.cos(P.pitch),dy=Math.sin(P.pitch),dz=-Math.cos(P.yaw)*Math.cos(P.pitch);let d=1;
+  for(;d<16;d+=.4){const x=P.x+dx*d,y=eye+dy*d,z=P.z+dz*d;if(solid(Math.floor(x),Math.floor(y),Math.floor(z))||y<ORG.y+cur*H+.1)break;}
+  d=Math.max(1,d-.4);return [P.x+dx*d-ORG.x,Math.max(cur*H+.2,eye+dy*d-ORG.y),P.z+dz*d-ORG.z];}
+function action(){const se=cur?side(cur-1):1,b=cur*H;
+  if(near(se*12+.5,13.5,1.5)){return {t:'go back down and outside',f:()=>fadeDo(()=>leave())};}
+  if(near(se*12+.5,10.5,1.5))return {t:'start this room over',f:()=>{resetRoom(cur);startPV(cur);}};
+  for(const p of I.pile)if(p.room===cur&&!p.got&&R.bones<2&&near(p.x,p.z,1.9))return {t:'pick up a bone',f:()=>{p.got=1;R.bones++;WS.takes++;chime([330,440],60,.05);say('A bone. Press '+cap('interact','G')+' to throw it where you look.',4);}};
+  if(cur===6&&!SV.paws&&near(PAWS[0]+.5,PAWS[1]+.5,1.8))return {t:'take what is left on the spindle',f:()=>takePaws()};
+  if(cur===6&&SV.paws&&!SV.lit&&near(PEDESTAL[0]+.5,PEDESTAL[1]+.5,3.2))return {t:'wake the star',f:()=>finish()};
+  if(R.bones>0&&!R.thrown)return {t:'throw the bone where you look',f:()=>{const a=aimPoint(),eye=P.y+1.62;R.bones--;R.thrown={t:0,x0:P.x-ORG.x,y0:eye-ORG.y-.3,z0:P.z-ORG.z,x:a[0],y:a[1],z:a[2]};}};
+  return null;}
+function takePaws(){if(SV.paws)return;SV.paws=1;SV.worn=1;softpaws();save();chime([523,659,784,1047,1319],120,.08);card('Soft Paws','Boots for the sneak. Open the bag (E) to wear or take them off. They are yours for good.');say('Behind the sword, on the spindle. The star is waiting.',7);}
+function frame(dt){const now=performance.now();tNow=now;
+  if(!inside)return;
+  if(!CUT.on){const lx=P.x-ORG.x,ly=P.y-ORG.y,lz=P.z-ORG.z;if(Math.abs(lx)>21||Math.abs(lz)>19||ly<-6||ly>NY+4||P.driving||(W.__HEALTH&&W.__HEALTH.dead)){leave(false);return;}}
+  else return draw(now);
+  if(PV.on){pvStep(dt);draw(now);return;}
+  if(P.fly)P.fly=false;if(P.glide)P.glide=false;if(P.vy>9)P.vy=0;if(W.__SLINGFLY)W.__SLINGFLY=null;const J=W.__JET;if(J&&J.on)J.on=false;
+  /* no running in here; Shift = sneak (slow, quiet) */
+  P.run=false;{const sn=!!(keys['shift']);W.__RSLOW=sn?((W.__MOVE&&W.__MOVE.on)?.3:.67):1;}
+  const lx=P.x-ORG.x,ly=P.y-ORG.y,lz=P.z-ORG.z;
+  if(Math.abs(lx)<17&&Math.abs(lz)<17){const r=cl(Math.floor((ly+.6)/H),0,N-1);
+    if(r!==cur&&ly-r*H<4){cur=r;R.bones=0;R.thrown=null;if(r>SV.at){SV.at=r;save();}say(LINES[r],6);}}
+  if(!PV.on&&SV&&!((SV.seen>>cur)&1)&&P.onGround&&Math.abs(lx)<17&&Math.abs(lz)<17&&ly-cur*H<4&&now>busyUntil){SV.seen|=1<<cur;save();startPV(cur);}
+  puzzles(dt,now);draw(now);
+  const a=now>busyUntil?action():null;prompt_(a?'Press '+cap('interact','G')+' to '+a.t:R.bones?'Carrying '+R.bones+' bone'+(R.bones>1?'s':''):'');
+  const u=UI;if(u){u.chip.hidden=false;const k=cl(R.noise/1.4,0,1),f=u.chip.querySelector('i');f.style.width=(k*100)+'%';f.style.background=k<.25?'#58e0a0':k<.6?'#ffc34a':'#ff5a5a';}}
+W.__WJ_F=dt=>{try{frame(Math.min(.05,dt||.016));}catch(e){er(e);if(errs>8&&inside){try{CUT.on=false;leave();}catch(_){TCSOLID=null;cam.layers.set(0);}}}};
+/* ---------------- in and out ---------------- */
+function hooks(){const S=W.__SKYTEMPLE;if(S&&S.silent&&!S.silent.__wj){const o=S.silent;const f=function(){return inside||o.apply(this,arguments);};f.__wj=1;S.silent=f;}
+  const RP=W.__REALP;if(RP&&RP.indoors&&!RP.indoors.__wj){const o=RP.indoors;const f=function(){return inside||o.apply(this,arguments);};f.__wj=1;RP.indoors=f;}
+  const nd=W.__NODIG;if(!nd||!nd.__wj){const f=function(){return inside||!!(nd&&nd.apply(this,arguments));};f.__wj=1;W.__NODIG=f;}
+  const HL=W.__HEALTH;if(HL&&HL.hurt&&!hooked){hooked=true;const h0=HL.hurt,h=function(){if(inside||CUT.on)return;return h0.apply(this,arguments);};Object.assign(h,h0);HL.hurt=h;}}
+function enter(){if(inside||!load()||!doorAt)return false;if(W.__SIS_IN)return false;ORG={x:Math.round(doorAt.x),y:Y0,z:Math.round(doorAt.z)};if(I&&(I.g.position.x!==ORG.x||I.g.position.z!==ORG.z))dispose();if(!I)build();
+  hooks();ui();scene.add(I.g);TCSOLID=solid;inside=true;W.__WJ_IN=true;
+  cur=SV.lit?0:SV.at;R.bones=0;R.noise=0;R.burst=0;R.thrown=null;resetAll();toLanding(cur);
+  scene.traverse(o=>{if(o.isLight)o.layers.enable(1);});try{cam.traverse(o=>o.layers.enable(1));martin.traverse(o=>o.layers.enable(1));}catch(_){}cam.layers.set(1);
+  W.__AUDIO3D_ZONE='tunnel';prevEye=W.__eyeOff;W.__eyeOff=true;const J=W.__JET;prevJet=J?J.on:null;try{if(W.__POP){W.__POP.hold=true;W.__POP.clear();}}catch(_){}
+  prompt_('');say(LINES[cur],6);return true;}
+function leave(toDoor){if(!inside)return;pvEnd();inside=false;W.__WJ_IN=false;W.__RSLOW=1;TCSOLID=null;cam.layers.set(0);if(I)scene.remove(I.g);
+  W.__AUDIO3D_ZONE=undefined;W.__eyeOff=prevEye;try{if(W.__JET&&prevJet!==null)W.__JET.on=prevJet;}catch(_){}try{if(W.__POP)W.__POP.hold=false;}catch(_){}
+  if(toDoor!==false&&doorAt){P.x=doorAt.door[0];P.z=doorAt.door[2]+3.5;P.y=doorAt.door[1]+.6;P.vx=P.vy=P.vz=0;P.yaw=Math.PI;P.pitch=.05;try{streamChunks(P.x,P.z,500);}catch(_){}}
+  prompt_('');if(UI){UI.line.hidden=true;UI.chip.hidden=true;}}
+/* ---------------- lighting the star ---------------- */
+const CUT={on:false,t:0};
+function reward(){if(!SV.paid){SV.paid=1;save();try{const M=W.__MONEY||MONEY;M.cash+=REWARD;M.save();}catch(e){er(e);}return true;}return false;}
+function finish(){if(CUT.on||SV.lit||!inside)return false;const C=W.__CINE;SV.lit=1;SV.at=6;save();const paid=reward();try{W.__TOWERS.finish(TID);}catch(e){er(e);}prompt_('');
+  const done=()=>{card('Soft Paws','Yours to keep. Open the bag (E) to wear them.'+(paid?' You also receive 10 000 kr.':''));toast_('✦ A star is awake.');};
+  if(!C||C.f){done();return true;}
+  const ov=D.createElement('div');ov.id='wjScene';ov.setAttribute('data-hud','off');ov.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;font-family:Silkscreen,monospace';
+  ov.innerHTML='<div class="fl" style="position:absolute;inset:0;background:#05040c;opacity:0"></div><div style="position:absolute;left:0;right:0;top:0;height:7%;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:7%;background:#000"></div><div class="ln" style="position:absolute;left:50%;bottom:11%;transform:translateX(-50%);width:min(86vw,720px);text-align:center;color:#ffe9a0;font-size:clamp(16px,2.4vw,26px);line-height:1.5;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #6a5cff,0 2px 3px #000"></div><div class="sk" style="position:absolute;right:16px;top:8%;color:#c8c8e0;font-size:10px;text-align:right">HOLD → FASTER · DOUBLE-TAP SPACE TO JUMP AHEAD · HOLD Esc (○) TO SKIP<div style="height:4px;margin-top:5px;background:#333050"><div style="height:4px;width:0;background:#ffd23f"></div></div></div>';
+  D.body.appendChild(ov);D.body.classList.add('cineOn','film');WS.cuts++;
+  const fl=ov.querySelector('.fl'),ln=ov.querySelector('.ln'),bar=ov.querySelector('.sk div div');
+  CUT.on=true;CUT.t=0;const S={last:performance.now(),fast:false,tap:0,esc:0,out:false,ready:false,born:0,text:'',lit:false,pad0:false,padB:false};CUT.S=S;
+  try{for(const k in keys)keys[k]=false;}catch(_){}
+  const t=doorAt,A=Math.atan2(t.door[0]-t.x,t.door[2]-t.z)+.35,Dist=t.h*1.5+45,vx=t.x+Math.sin(A)*Dist,vz=t.z+Math.cos(A)*Dist,star=t.star,E=k=>{k=cl(k,0,1);return k*k*(3-2*k);};
+  const jump=()=>{const n=performance.now();if(n-S.tap<330)CUT.t+=3.5;S.tap=n;};
+  const kd=e=>{if(e.key==='Escape'){if(!e.repeat)S.esc=performance.now();}else if(e.key==='ArrowRight')S.fast=true;else if(e.key===' '&&!e.repeat)jump();if(e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopImmediatePropagation();};
+  const ku=e=>{if(e.key==='ArrowRight')S.fast=false;if(e.key==='Escape')S.esc=0;};
+  addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
+  const end=skipped=>{if(!CUT.on)return;CUT.on=false;removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);C.f=null;C.fogFar=C.fogNear=undefined;ov.remove();D.body.classList.remove('cineOn','film');
+    if(inside)leave();else{P.x=t.door[0];P.z=t.door[2]+3.5;P.y=t.door[1]+.6;P.vx=P.vy=P.vz=0;P.yaw=Math.PI;try{streamChunks(P.x,P.z,500);}catch(_){}}P.yaw=0;P.pitch=.35;WS.lastCut={skipped,t:+CUT.t.toFixed(1)};done();};
+  CUT.end=end;C.fogFar=Math.max(1600,Dist*6);C.fogNear=Math.max(600,Dist*2);
+  C.f=function(C2){try{const now=performance.now(),dt=Math.min(.1,(now-S.last)/1000);S.last=now;if(C2.martin)C2.martin.visible=false;
+    let pf=false,pb=false,pa=false;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g){pf=pf||!!(g.buttons[15]&&g.buttons[15].pressed);pb=pb||!!(g.buttons[1]&&g.buttons[1].pressed);pa=pa||!!(g.buttons[0]&&g.buttons[0].pressed);}}catch(_){}
+    if(pb&&!S.esc)S.esc=now;if(!pb&&S.padB)S.esc=0;S.padB=pb;if(pa&&!S.pad0)jump();S.pad0=pa;
+    const q=S.esc?Math.min(1,(now-S.esc)/1500):0;bar.style.width=q*100+'%';if(q>=1){end(true);return;}
+    const T=CUT.t;
+    if(!S.out){CUT.t+=dt*(S.fast||pf?4:1);
+      const a=-.5+T*.22,bx=ORG.x+PEDESTAL[0]+.5,bz=ORG.z+PEDESTAL[1]+.5,b=ORG.y+6*H;C2.cam.position.set(bx+Math.sin(a)*6,b+3+T*.45,bz+Math.cos(a)*6);C2.cam.lookAt(bx,b+4+E(T/3.5)*5,bz);
+      const lit=E((T-3.6)/1.2);I.star.material.color.setRGB(.2+.8*lit,.2+.8*lit,.3+.7*lit);I.star.scale.setScalar(.6+lit*(.8+.12*Math.sin(T*7)));
+      if(!S.lit&&T>3.8){S.lit=true;chime([523,784,1047,1568,2093,3136],130,.09);try{W.__SKYAUDIO&&W.__SKYAUDIO.choirChord(196,10,.24);}catch(_){}}
+      fl.style.background=T>3.8&&T<4.5?'#fff':'#05040c';fl.style.opacity=String(T>3.8&&T<4.5?Math.max(0,.9-(T-3.8)*1.3):cl(1-(7-T)/.8,0,1));
+      if(S.text!=='a'&&T>4.6){S.text='a';ln.textContent='The wolf slept on. Somewhere, a ribbon held.';ln.style.opacity='1';}
+      if(T>=7){S.out=true;CUT.t=7;S.born=now;ln.style.opacity='0';fl.style.background='#05040c';fl.style.opacity='1';inside=false;W.__WJ_IN=false;W.__RSLOW=1;TCSOLID=null;cam.layers.set(0);scene.remove(I.g);W.__AUDIO3D_ZONE=undefined;W.__eyeOff=prevEye;try{if(W.__JET&&prevJet!==null)W.__JET.on=prevJet;if(W.__POP)W.__POP.hold=false;}catch(_){}}
+      draw(now);return;}
+    P.x=vx;P.z=vz;P.y=Math.round(Hm(vx,vz))+1;P.vx=P.vy=P.vz=0;
+    if(!S.ready){streamChunks(P.x,P.z,60);if((builtR>=Math.min(2,RAD)&&now-S.born>900)||now-S.born>12000){S.ready=true;S.last=now;}fl.style.opacity='1';C2.cam.position.set(vx,P.y+20,vz);C2.cam.lookAt(t.x,t.door[1]+t.h*.6,t.z);return;}
+    CUT.t+=dt*(S.fast||pf?4:1);const s=CUT.t-7,base=t.door[1],k=E((s-3.5)/4),an=A-.3+s*.07,rr=Dist*(1+.2*k),x=t.x+Math.sin(an)*rr,z=t.z+Math.cos(an)*rr;
+    C2.cam.position.set(x,Math.max(base+t.h*(.6-.25*k),Hm(x,z)+22),z);
+    const ux=527-t.x,uz=-720-t.z,ul=hyp(ux,uz)||1;C2.cam.lookAt(star[0]+ux/ul*k*160,star[1]-t.h*.15*(1-k)+k*190,star[2]+uz/ul*k*160);
+    fl.style.opacity=String(Math.max(1-s/1,1-(9-s)/.8,0));
+    if(S.text!=='b'&&s>1){S.text='b';ln.textContent="The Wolf's Jaw";ln.style.opacity='1';}
+    if(s>=9)end(false);}catch(e){er(e);end(true);}};
+  return true;}
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('wolfsjaw','scene',()=>inside||CUT.on);}catch(_){}
+/* ---------------- keys ---------------- */
+const typing=()=>{const a=D.activeElement;return !!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));};
+addEventListener('keydown',e=>{try{if(CUT.on||typing()||typeof started==='undefined'||!started||e.metaKey||e.ctrlKey||e.altKey)return;
+  const eat=()=>{e.preventDefault();e.stopImmediatePropagation();};
+  const g=e.code==='KeyG'||(!e.code&&e.key==='g');
+  if(inside){if(g){eat();if(!e.repeat&&performance.now()>busyUntil){const a=action();if(a)a.f();}return;}
+    if(e.code==='KeyF'||e.code==='KeyX'||e.code==='KeyR'||e.code==='KeyT'||e.code==='KeyN'||e.code==='Slash'){eat();return;}}
+  else if(g&&atDoor){const bk=D.getElementById('twTip');if((bk&&!bk.hidden)||W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))return;eat();if(!e.repeat&&performance.now()>busyUntil)fadeDo(()=>{enter();});}
+}catch(x){er(x);}},true);
+/* ---------------- outside: the door ---------------- */
+let atDoor=false,doorMsg=null,ready=0,rowT=0;
+function slow(){if(typeof started==='undefined'||!started||!load())return;const T=W.__TOWERS;
+  const open=T.marks().some(m=>m.id==='tw'+TID);
+  if(open&&!doorAt){const i=T.info(TID);if(i){const s=T.starOf(TID);doorAt={x:i.x,z:i.z,h:i.h,door:i.door,star:s||[i.x,i.door[1]+i.h,i.z]};}}
+  if(open&&SV.lit&&ready<20){ready++;const st=T.state();if(!st.lit.includes(TID))T.finish(TID);}
+  if(open&&doorAt)hooks();
+  atDoor=!!(!inside&&!CUT.on&&open&&doorAt&&!P.driving&&!P.fly&&TCSOLID===null&&hyp(P.x-doorAt.door[0],P.z-doorAt.door[2]-1.5)<4&&Math.abs(P.y-doorAt.door[1])<3);
+  const el=D.getElementById('towerDoor');
+  if(el){if(atDoor){if(doorMsg===null)doorMsg=el.textContent;const t=(SV.lit?'The star above is awake. ':'The star above is still asleep. ')+'Press '+cap('interact','G')+' to step inside.';if(el.textContent!==t)el.textContent=t;}else if(doorMsg!==null){el.textContent=doorMsg;doorMsg=null;}}
+  if(!inside&&!CUT.on&&doorAt&&TCSOLID===null&&P.y>Y0-40&&hyp(P.x-doorAt.x,P.z-doorAt.z)<20&&!P.fly){P.x=doorAt.door[0];P.z=doorAt.door[2]+3.5;P.y=doorAt.door[1]+.6;P.vx=P.vy=P.vz=0;}
+  if(!inside&&I&&!CUT.on&&doorAt&&hyp(P.x-doorAt.x,P.z-doorAt.z)>250)dispose();
+  const now=performance.now();
+  if(UI){if(!UI.line.hidden&&now>UI.lineT)UI.line.hidden=true;if(!UI.card.hidden&&now>UI.cardT)UI.card.hidden=true;if(!inside)UI.chip.hidden=true;}
+  if(now>rowT){rowT=now+700;ui();giftRow();}}
+setInterval(()=>{try{slow();}catch(e){er(e);}},200);
+/* Soft Paws: your own footsteps out in the world are far quieter too */
+{const iv=setInterval(()=>{try{const S=W.__STEPS;if(!S||!S.play||S.__sp)return;S.__sp=1;const p0=S.play;S.play=function(kind,lvl,pitch,pan){if(W.__SOFTPAWS)lvl=(lvl===undefined?1:lvl)*.15;return p0.call(this,kind,lvl,pitch,pan);};WS.stepsWrapped=true;clearInterval(iv);}catch(e){}},1000);}
+WS.goto=i=>{cur=i;toLanding(i);return cur;};WS.seen=v=>{if(SV)SV.seen=v|0;};WS.preview=i=>{startPV(i);return PV.on;};
+WS.state=()=>({who,inside,cur,save:SV&&JSON.parse(JSON.stringify(SV)),atDoor,door:doorAt&&{door:doorAt.door,x:doorAt.x,z:doorAt.z},org:ORG&&[ORG.x,ORG.y,ORG.z],noise:+R.noise.toFixed(2),pv:PV.on,previews:WS.previews|0,bones:R.bones,builds:WS.builds,snaps:WS.snaps,throws:WS.throws,takes:WS.takes,cut:CUT.on?+CUT.t.toFixed(2):null,cutOut:!!(CUT.on&&CUT.S&&CUT.S.out),
+  wolves:I?I.wolves.filter(w=>w.room===cur).map(w=>({x:+w.x.toFixed(1),z:+w.z.toFixed(1),a:+w.a.toFixed(2),dist:+w.dist.toFixed(1),giant:!!w.giant})):null,softpaws:!!W.__SOFTPAWS,err:WS.err});
+WS.spots=()=>I&&{landings:[0,1,2,3,4,5,6].map(landing),layout:[0,1,2,3,4,5].map(i=>{const L=layout(i);return {path:L.path,wolves:L.wolves.map(w=>[w.x,w.z,w.on]),bones:L.bones.map(p=>[p.x,p.z]),ent:L.ent,ext:L.ext};}),paws:PAWS,pedestal:PEDESTAL,giant:[GIANT.x,GIANT.z]};
+WS.layout=layout;
+})();}catch(e){console.warn('wolfsjaw',e);window.__WOLFSJAW_ERR=String(e&&e.stack||e);}
+/* /wolfsjaw */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
