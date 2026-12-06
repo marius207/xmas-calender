@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='06 Dec 2026 13:31';
+const VRAW='06 Dec 2026 16:51';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -7351,7 +7351,8 @@ def('parachute','Parachute (while falling)','KeyP','P',['fly'],{when:'falling',p
 def('answer','Answer a ringing call','KeyP','P',ALL,{when:'ringing',pad:'tap the screen',touch:'tap the phone'});
 def('quests','Quests · journal','KeyQ','Q',ALL,{touch:'QUESTS (menu)',pk:{touch:'QUESTS'}});
 def('casefile','Case file','KeyU','U',ALL,{touch:'CASE FILE (menu)',pk:{touch:'CASE FILE'}});
-def('sense','Hollow sense (hold)','KeyZ','Z',['foot'],{pad:'PS button',touch:'sense button'});def('whistle','(unused)',['Quote','Backslash','IntlBackslash'],"' / Æ",['foot'],{name:'apostrophe (the Æ key on a Norwegian keyboard)',pad:'hold ◯',touch:'WHISTLE (shows outdoors under the northern lights)',panel:18,how:{pad:'hold ◯',touch:'tap and hold WHISTLE'}});/*nordlys*/
+def('sense','Hollow sense (hold)','KeyZ','Z',['foot'],{pad:'PS button',touch:'sense button'});def('speedo','Airplane speed meter','Quote','Æ',['foot','fly'],{pad:'D-pad up',touch:''});/*planefeel*/
+def('whistle','(unused)',['Backslash','IntlBackslash'],"'",['foot'],{name:'apostrophe (the Æ key on a Norwegian keyboard)',pad:'hold ◯',touch:'WHISTLE (shows outdoors under the northern lights)',panel:18,how:{pad:'hold ◯',touch:'tap and hold WHISTLE'}});/*nordlys*/
 /* vehicles and flying */
 def('starpower','Star power (the Flock)','Semicolon','Ø',['foot','fly'],{pad:'D-pad down',touch:'',tap:';'});
 def('rocket','Rocket · glide boost','KeyR','R',FD,{pad:'R2 or touchpad',touch:'ROCKET',primary:true,pk:{ps:'touchpad',touch:'ROCKET'}});
@@ -7539,7 +7540,7 @@ function padFrame(now){const gp=padCur();if(!gp){padLoop.on=false;return;}
       if(dn(PAD_MAP.run)&&!(window.__MOVE&&__MOVE.padL3())){const on=!$('bRun').classList.contains('on');$('bRun').classList.toggle('on',on);$('bRun').setAttribute('aria-pressed',on);P.run=on;}
       if(dn(PAD_MAP.options)){try{document.exitPointerLock();}catch(_){}padTap('Escape','Escape');padMenuRefresh();padMenu.hidden=false;PAD.focus=null;}
       if(!mod){if(dn(PAD_MAP.dLeft))padTap('v','KeyV');if(dn(PAD_MAP.dRight)){if(window.__PLANE&&__PLANE.padWants())padTap('0','Digit0');else padTap('f','KeyF');}/*jetplane*/}
-      if(dn(PAD_MAP.dUp)&&!P.fly)padTap('o','KeyO');if(dn(PAD_MAP.dDown)&&!P.fly){if(!(window.__SISTERS&&window.__SISTERS.pad&&window.__SISTERS.pad()))padTap('m','KeyM');}
+      if(dn(PAD_MAP.dUp)&&!P.fly){if(window.__PLANE&&__PLANE.on&&__PLANE.meter)__PLANE.meter();else padTap('o','KeyO');}/*planefeel*/if(dn(PAD_MAP.dDown)&&!P.fly){if(!(window.__SISTERS&&window.__SISTERS.pad&&window.__SISTERS.pad()))padTap('m','KeyM');}
       /* fly up / down on the d-pad share the touch jump / down buttons */
       const du=B(PAD_MAP.dUp)&&P.fly,dd=B(PAD_MAP.dDown)&&P.fly;if(dd){btnIn.down=true;PAD.hold.dd=1;}else if(PAD.hold.dd){btnIn.down=false;PAD.hold.dd=0;}
       if(du){btnIn.jump=true;PAD.hold.du=true;}else if(PAD.hold.du){PAD.hold.du=false;btnIn.jump=false;}
@@ -7777,7 +7778,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   chris.userData.arms[0].rotation.x=Math.sin(t*1.3)*.06;
   // camera
   const bob=(!P.fly&&!P.glide&&P.onGround)?Math.sin(walkPh*2)*.04*amp*(window.__KVBOB??1):0;if(window.__RIDE){__RIDE.tick(dt);__RIDE.pose(dt);}/*riding*/const eye=new THREE.Vector3(P.x,P.y+1.62-(window.__MOVE?__MOVE.dip():0)+bob+(window.__RIDE?__RIDE.up():0),P.z);/*mcmove riding*/
-  cam.rotation.set(P.pitch+(window.__RKC?__RKC.p:0),P.yaw+(window.__RKC?__RKC.y:0),window.__RKC?__RKC.r:0,'YXZ');if(window.__SNUSCAM){const q_=window.__SNUSCAM();if(q_){cam.rotation.x+=q_[0];cam.rotation.y+=q_[1];cam.rotation.z+=q_[2];}}/*snus_04*/arm.visible=!thirdPerson&&!document.body.classList.contains('film');const walking=!P.fly&&!P.glide&&P.onGround&&!P.driving;arm.rotation.x=-.2+(walking?Math.sin(walkPh)*.025*amp:0)+(armSwing>0?-Math.sin(armSwing*Math.PI)*.9:0);if(armSwing>0)armSwing=Math.max(0,armSwing-dt*4);
+  cam.rotation.set(P.pitch+(window.__RKC?__RKC.p:0),P.yaw+(window.__RKC?__RKC.y:0),(window.__RKC?__RKC.r:0)+((window.__PLANE&&__PLANE.camRoll)||0),'YXZ');if(window.__SNUSCAM){const q_=window.__SNUSCAM();if(q_){cam.rotation.x+=q_[0];cam.rotation.y+=q_[1];cam.rotation.z+=q_[2];}}/*snus_04*/arm.visible=!thirdPerson&&!document.body.classList.contains('film');const walking=!P.fly&&!P.glide&&P.onGround&&!P.driving;arm.rotation.x=-.2+(walking?Math.sin(walkPh)*.025*amp:0)+(armSwing>0?-Math.sin(armSwing*Math.PI)*.9:0);if(armSwing>0)armSwing=Math.max(0,armSwing-dt*4);
   if(window.__PCH)__PCH.tick(dt,fwd,str);if(window.__CAMS&&window.__CAMS.step(dt,eye)){}else if(window.__NRUN&&__NRUN.on&&__NRUN.cam(dt,eye)){}
   else if(P.driving){const c=P.driving;const bx=Math.sin(c.yaw),bz=Math.cos(c.yaw);const want=new THREE.Vector3(c.x+bx*9,c.y+3.6,c.z+bz*9);cam.position.lerp(want,Math.min(1,dt*5));cam.lookAt(c.x-bx*3,c.y+1.4,c.z-bz*3);arm.visible=false;}
   else if(thirdPerson){const back=new THREE.Vector3(0,0,1).applyEuler(cam.rotation);let dd=4.5;for(let s2=.2;s2<=4.5;s2+=.2){const q=eye.clone().addScaledVector(back,s2);if(ncCamHit(q)){dd=Math.max(.1,s2-.35);break;}}/* noclip: back against a wall the lens comes all the way in (into your own head, whose faces cull) rather than poking through the wall */cam.position.copy(eye).addScaledVector(back,dd);}
@@ -7816,7 +7817,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
    if(vg)vg.style.opacity=sn*(.55+.2*Math.sin(t*4));
    if(EYE.lock&&!EYE.wasLock)eyeSpeak('see');if(!EYE.lock&&EYE.wasLock)eyeSpeak('lost');EYE.wasLock=EYE.lock;}}EYE.eyeQ.lookAt(cam.position);EYE.EU.t.value=t;}{const st=starTop.userData;st.star.rotation.y=t*.6;st.rays.rotation.z=t*.15;st.rays.lookAt(cam.position);st.rays.rotation.z=t*.15;st.halo.material.opacity=.45+.2*Math.sin(t*2.2);for(const o of ORN){o.rotation.y=Math.sin(t*.8+o.userData.ph)*.4;}
     if(Math.random()<dt*14)spark(starTop.position.x+(Math.random()-.5)*3,starTop.position.y+(Math.random()-.5)*3,starTop.position.z+(Math.random()-.5)*3,0xfff0c0,(Math.random()-.5)*1.5,(Math.random()-.2)*1.5,(Math.random()-.5)*1.5,1.2);}{const tw=.75+.25*Math.sin(t*3.1);bulbMatA.color.setScalar(tw*(window.__TODB||1));bulbMatB.color.setScalar((1.75-tw)*(window.__TODB||1));for(const m of STARM)m.rotation.y=t*.8;}for(const fl of FLAGS)fl.rotation.y=Math.sin(t*2.2+fl.position.x)*.35;$('bRocket').style.opacity=P.glide?1:.55;
-  {const want=(window.__KVFOVK||1)*/*settingsmenu: field of view*/(window.__MOVE?__MOVE.fovK():1)*/*mcmove*/((window.__NRUN&&__NRUN.on)?__NRUN.fov():window.__CAMS&&window.__CAMS.fov()?(innerWidth<innerHeight?72:60)+window.__CAMS.fov():P.glide&&window.__RK?window.__RK.fov():P.glide?60+Math.min(25,Math.hypot(P.vx,P.vy,P.vz)*.5):(innerWidth<innerHeight?72:60));if(window.__LENS&&window.__LENS.fovWant&&window.__LENS.fovWant()){const wl=window.__LENS.fovWant();if(Math.abs(cam.fov-wl)>.05){cam.fov=wl;cam.updateProjectionMatrix();}}else if(Math.abs(cam.fov-want)>.1){cam.fov+=(want-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();}}
+  {const want=((window.__PLANE&&__PLANE.fovAdd)||0)+(window.__KVFOVK||1)*/*settingsmenu: field of view*/(window.__MOVE?__MOVE.fovK():1)*/*mcmove*/((window.__NRUN&&__NRUN.on)?__NRUN.fov():window.__CAMS&&window.__CAMS.fov()?(innerWidth<innerHeight?72:60)+window.__CAMS.fov():P.glide&&window.__RK?window.__RK.fov():P.glide?60+Math.min(25,Math.hypot(P.vx,P.vy,P.vz)*.5):(innerWidth<innerHeight?72:60));if(window.__LENS&&window.__LENS.fovWant&&window.__LENS.fovWant()){const wl=window.__LENS.fovWant();if(Math.abs(cam.fov-wl)>.05){cam.fov=wl;cam.updateProjectionMatrix();}}else if(Math.abs(cam.fov-want)>.1){cam.fov+=(want-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();}}
   for(let i=parts.length-1;i>=0;i--){const m=parts[i];m.userData.life-=dt;m.userData.v.y-=12*dt;m.position.addScaledVector(m.userData.v,dt);if(m.userData.life<=0){scene.remove(m);parts.splice(i,1);}}
   if(SHOT==='1'){cam.position.set(P.x+14,P.y+9,P.z+16);cam.lookAt(P.x-4,P.y+3,P.z-6);}
   
@@ -27344,6 +27345,7 @@ function pickId(){const cur=INV.slots[slot];if(cur&&RT[cur.id]&&cur.n>0)return c
 function ignite(id){const T=RT[id];if(RK.t>0&&id===RK.id){RK.t=Math.min(T.dur*2,RK.t+T.dur);RK.total=Math.max(RK.total,RK.t);}else{RK.id=id;RK.t=T.dur;RK.total=T.dur;}
   RK.launches++;whoosh(.7);launchSweep();try{__AUDIO3D.lfeHit(.9,1.1);}catch(_){}burst(36,T.pal,9);toast(T.n+' lit · '+Math.round(RK.t)+' s of boost');}
 function fire(){if(!started||P.driving)return false;const id=pickId();
+  if(window.__PLANE&&__PLANE.on&&__PLANE.rocketOK){/*planefeel*/if(!__PLANE.rocketOK(id))return false;if(!INV.unlimitedRockets&&!take(id,1))return false;__PLANE.lit(RT[id].dur,RT[id].pal);try{whoosh(.7);}catch(_){}return true;}
   if(!id){toast('No rockets — buy them at the Rakettboden, or craft: paper + gunpowder');return false;}
   const T=RT[id];
   if(P.glide&&RK.t>0){if(id===RK.id){if(RK.t>=T.dur*2-.5){toast('Already at maximum burn time');return false;}}else if(T.dur<=RT[RK.id].dur){toast('A longer rocket is already burning');return false;}}
@@ -44066,7 +44068,7 @@ PL.start=()=>{if(PL.on)return true;const w=why();if(w){PL.why_=w;say(w);return f
   say(PL.air?'Wings out! Look or steer to turn · '+(padish()?'✕ climbs':'Space climbs, C dives')+' · '+how()+' for the jetpack.':'Wings out! Hold '+(padish()?'the stick forward':'W')+' to roll, then '+(padish()?'✕':'Space')+' to take off.');
   wings(true);hud();net(true);return true;};
 const padish=()=>!!W.__PAD_ACTIVE;
-PL.stop=(msg,keep)=>{if(!PL.on)return;PL.on=false;PL.lx=PL.lz=0;PL.held=false;/*planespeed*/PL.ends.push(msg||'');if(PL.ends.length>12)PL.ends.shift();const J=JET();if(J)J.thrust=false;
+PL.stop=(msg,keep)=>{if(!PL.on)return;PL.on=false;PL.lx=PL.lz=0;PL.held=false;/*planespeed*/PL.off&&PL.off();PL.ends.push(msg||'');if(PL.ends.length>12)PL.ends.shift();const J=JET();if(J)J.thrust=false;
   const k=keep===undefined?8:keep,hs=Math.hypot(P.vx,P.vz);if(hs>k){P.vx*=k/hs;P.vz*=k/hs;}if(P.vy<-6)P.vy=-6;if(P.vy>3)P.vy=3;PL.air=false;PL.v=0;
   try{martin.rotation.set(0,Math.atan2(-Math.sin(PL.h),-Math.cos(PL.h)),0,'XYZ');}catch(e){}wings(false);hud();net(true);if(msg)say(msg);};
 PL.toggle=()=>{if(PL.on){PL.stop(P.onGround?'Wings folded. Jetpack mode.':'Jetpack mode: hold '+(padish()?'✕':'Space')+' to stay up.');return false;}return PL.start();};
@@ -44081,14 +44083,15 @@ PL.step=(dt,fwd,str)=>{try{
   J.thrust=true;J.fuel=J.max;
   if(Math.abs(str)>.15)P.yaw-=str*1.4*dt;
   const dh=wrap(P.yaw-PL.h),mr=PL.air?1.5:2.4,turn=clamp(dh*Math.min(1,dt*4),-mr*dt,mr*dt);PL.h=wrap(PL.h+turn);
-  PL.bank+=(clamp(-turn/dt*.55,-.8,.8)*(PL.air?1:0)-PL.bank)*Math.min(1,dt*5);
+  if(PL.air&&PL.kit()){/*planefeel: aerobatic kit - the tilt comes first and does the turning*/if(Math.abs(str)>.15)P.yaw-=str*.6*dt;const e_=wrap(P.yaw-PL.h);PL.bank+=(clamp(-e_*1.1,-1.05,1.05)-PL.bank)*Math.min(1,dt*5);PL.h=wrap(PL.h-turn-PL.bank*2*dt);}else PL.bank+=(clamp(-turn/dt*.55,-.8,.8)*(PL.air?1:0)-PL.bank)*Math.min(1,dt*5);
+  PL.fly(dt,fast);
   /* the world must be built ahead of you: ease off while the rings round you are still empty (weak computers) */
   const now=performance.now(),raw=now-(PL.tp||now);PL.tp=now;if(raw>0&&raw<400)PL.ft+=(raw-PL.ft)*Math.min(1,dt*1.5);/* smoothed frame time: a computer that draws slowly also flies slower */
-  const want=Math.min(2,RAD),tm=SPDM[tier()],top=CAP*tm,hi=tm===1?CAP:RAD>=3?(builtR>=3?top:CAP):(builtR>=RAD?Math.min(top,124):CAP),lim=Math.min(builtR>=want?hi:builtR>=1?52:34,PL.ft>40?42:PL.ft>24?55:top);/*planespeed*/PL.limit+=(lim-PL.limit)*Math.min(1,dt*(lim<PL.limit?3:.8));PL.ring=builtR;
+  const want=Math.min(2,RAD),tm=SPDM[tier()],top=CAP*tm*(PL.rt>0?1.4:1),hi=top<=CAP?CAP:RAD>=3?(builtR>=3?top:CAP):(builtR>=RAD?Math.min(top,124):CAP),lim=Math.min(builtR>=want?hi:builtR>=1?52:34,PL.ft>40?42:PL.ft>24?55:top);/*planespeed*/PL.limit+=(lim-PL.limit)*Math.min(1,dt*(lim<PL.limit?3:.8));PL.ring=builtR;
   let vy=PL.vy;
   if(!PL.air){let v=PL.v;if(fwd>.1||jump)v+=18*dt;else v-=14*dt;if(fwd<-.1)v-=25*dt;PL.v=clamp(v,0,30);vy-=28*dt;
     if((PL.v>=ROLL_UP&&(jump||P.pitch>.15))||PL.v>=27){PL.air=true;PL.lift=1.1;vy=8;P.y+=.1;}}
-  else{const tgt=Math.max(MIN_V,Math.min(PL.limit,fwd<-.1?MIN_V:fast?PL.boost():PL.cruise()));PL.v+=clamp(tgt-PL.v,-34*tm*dt,16*tm*dt);PL.held=Math.min(fast?PL.boost():PL.cruise(),top)-PL.limit>4&&fwd>=-.1;/*planespeed*/
+  else{const tgt=Math.max(MIN_V,Math.min(PL.limit,fwd<-.1?MIN_V:PL.want(fast?PL.boost():PL.cruise())));PL.v+=clamp(tgt-PL.v,-34*tm*dt,(PL.rt>0?40:16)*tm*dt);PL.held=Math.min((fast?PL.boost():PL.cruise())*(PL.rt>0?1.4:1),top)-PL.limit>4&&fwd>=-.1;/*planespeed*/
     const g=P.pitch>.12?P.pitch-.12:P.pitch<-.2?P.pitch+.2:0;let ty=clamp(Math.sin(clamp(g,-1,1))*PL.v*.7,-55,55)/*planespeed*/+(jump?15:0)-(dive?16:0);
     if(PL.lift>0){PL.lift-=dt;ty=Math.max(ty,8);}
     const h0=Hm(P.x,P.z),ux=-Math.sin(PL.h),uz=-Math.cos(PL.h);let need=0;
@@ -44147,7 +44150,7 @@ PL.pose=u=>{if(!PL.on)return;try{
     martin.position.set(P.x-Math.sin(face)*.9*s,P.y+.9-.9*c,P.z-Math.cos(face)*.9*s);
     u.legs[0].rotation.x=u.legs[1].rotation.x=.04;u.arms[0].rotation.x=u.arms[1].rotation.x=.12;u.head.rotation.x=-.9;PL.headSet=true;}
   else martin.rotation.set(0,face,0);
-  if(first){first.visible=!thirdPerson&&!D.body.classList.contains('film');first.rotation.z=-PL.bank*.55;}
+  if(first){first.visible=!thirdPerson&&!D.body.classList.contains('film');first.rotation.z=-PL.bank*.55*(1-PL.rollK());}
 }catch(e){er(e);}};
 {const o=PL.stop;PL.stop=(m,k)=>{const was=PL.on;o(m,k);if(was&&PL.headSet){PL.headSet=false;try{martin.userData.head.rotation.x=0;}catch(e){}}};}
 /* ---------- HUD ---------- */
@@ -44191,9 +44194,9 @@ PL.buy=()=>{try{if(own()){say('The airplane attachment is already on your pack: 
 {const U=W.__JETUP;if(U){const h0=U.html,a0=U.act,k0=U.key;
   U.html=()=>{const h=h0();if(!U.owns())return h;const has=own(),dis=!has&&!free()&&cash()<PRICE;
     const row='<button class="it'+(has?' own':'')+'" id="juPlane" data-a="jet:plane"'+((has||dis)?' disabled':'')+'><kbd>5</kbd><span>AIRPLANE ATTACHMENT<small>'+(dis?'You are '+fmt(PRICE-cash())+' kr short. ':'')+'Wings and a tail for the pack. Wear it, then '+how()+' to become an airplane: much faster, banking turns, lands safely.</small></span><em>'+(has?'FITTED':fmt(PRICE)+' kr')+'</em></button>';
-    const i=h.indexOf('<button class="it'),rows=row+PL.speedRows()/*planespeed*/;return i<0?h+rows:h.slice(0,i)+rows+h.slice(i);};
-  U.act=a=>a==='jet:plane'?PL.buy():/^jet:spd[123]$/.test(a)?PL.buySpeed(+a.slice(7)):/*planespeed*/a0(a);
-  U.key=k=>k==='5'?(PL.buy(),true):(k==='6'||k==='7'||k==='8')&&own()?(PL.buySpeed(+k-5),true):/*planespeed*/k0(k);}else er('jetshop missing');}
+    const i=h.indexOf('<button class="it'),rows=row+PL.speedRows()/*planespeed*/+PL.addRows();return i<0?h+rows:h.slice(0,i)+rows+h.slice(i);};
+  U.act=a=>a==='jet:plane'?PL.buy():a==='jet:kit'?PL.buyAdd('kit'):a==='jet:rk'?PL.buyAdd('rk'):a==='jet:roll'?PL.cycleRoll():/^jet:spd[123]$/.test(a)?PL.buySpeed(+a.slice(7)):/*planespeed*/a0(a);
+  U.key=k=>k==='5'?(PL.buy(),true):k==='9'&&own()?(PL.buyAdd('kit'),true):(k==='6'||k==='7'||k==='8')&&own()?(PL.buySpeed(+k-5),true):/*planespeed*/k0(k);}else er('jetshop missing');}
 /* ---------- friends see the wings ---------- */
 const R={};let hook=null,sent='',sentAt=0,keyN='';PL.friends=R;
 function onNet(ev){try{if(typeof ev.data!=='string'||ev.data.length>120||ev.data.indexOf('"plane"')<0)return;const m=JSON.parse(ev.data);
@@ -44202,6 +44205,75 @@ function net(force){try{const O=W.__ONLINE;if(!O||O.status!=='open'||!O.send)ret
   const peers=Object.keys(O.R||{}).join(',');if(!peers){keyN=peers;return;}
   if((d!==sent&&(force||now-sentAt>300))||peers!==keyN||(PL.on&&now-sentAt>20000)){sent=d;keyN=peers;sentAt=now;O.send({t:'game',k:'plane',d});}}catch(e){er(e);}}
 PL.parse=onNet;
+/*planefeel: speed meter, aerobatic kit, rocket mount, nothing in your hands while flying (job speedmeter, 5 Dec 2026)*/
+const AK='kv-sq-planekit-v1',KITP=15000,RKP=25000,ROLLS=[['FULL',.85],['GENTLE',.4],['OFF',0]];
+const opt=()=>{try{return JSON.parse(localStorage.getItem(AK)||'null')||{};}catch(e){return {};}};
+let O=opt();
+const keep=()=>{try{localStorage.setItem(AK,JSON.stringify(O));}catch(e){}};
+PL.reload=()=>{O=opt();};
+PL.kit=()=>!!O.kit;PL.mount=()=>!!O.rk;
+PL.rt=0;PL.camRoll=0;PL.fovAdd=0;PL.hidden=0;
+PL.rollK=()=>O.kit?ROLLS[(O.roll|0)%3][1]:0;
+const jingle=l=>{try{if(ac&&master){l.forEach((f,i)=>{const T=ac.currentTime+i*.09,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(.07,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+.15);o.connect(g);g.connect(master);o.start(T);o.stop(T+.17);});}}catch(e){}};
+PL.buyAdd=k=>{try{
+  if(!own()){say('Fit the airplane attachment first.');return false;}
+  const name=k==='kit'?'AEROBATIC KIT':'ROCKET MOUNT',price=k==='kit'?KITP:RKP;
+  if(O[k]){say(name+' is already fitted.');return false;}
+  if(!free()){let ok=false;try{ok=MONEY.pay(price);}catch(e){}if(!ok){say('Not enough money.');return false;}}
+  O[k]=1;keep();say(name+' fitted. '+(k==='kit'?'The view now rolls with the plane. Steer hard to turn tighter.':'Press '+(padish()?'the touchpad':'R')+' in the air to light a rocket.'));
+  try{W.__STATS&&__STATS.send('jetshop',{name:String(W.__PLAYER||''),kind:'plane'+k,price,tags:'jetshop'});}catch(e){}
+  jingle([523,784,1047]);return true;}catch(e){er(e);return false;}};
+PL.cycleRoll=()=>{if(!O.kit)return false;O.roll=((O.roll|0)+1)%3;keep();say('View roll: '+ROLLS[O.roll][0]);return true;};
+PL.addRows=()=>{if(!own())return '';
+  const row=(id,act,key,title,small,right,off,has)=>'<button class="it'+(has?' own':'')+'" id="'+id+'" data-a="'+act+'"'+(off?' disabled':'')+'><kbd>'+key+'</kbd><span>'+title+'<small>'+small+'</small></span><em>'+right+'</em></button>';
+  const buy=(id,act,key,title,k,price,text)=>{const has=!!O[k],short_=!has&&!free()&&cash()<price;
+    return row(id,act,key,title,(short_?'You are '+fmt(price-cash())+' kr short. ':'')+text,has?'FITTED':fmt(price)+' kr',has||short_,has);};
+  let h=buy('juKit','jet:kit','9','AEROBATIC KIT','kit',KITP,'The view rolls with the plane, with proper banked turns: tilt more, turn tighter.');
+  if(O.kit)h+=row('juRoll','jet:roll','·','VIEW ROLL','Turn it down if the rolling view makes you queasy.',ROLLS[(O.roll|0)%3][0],false,false);
+  h+=buy('juMount','jet:rk','·','ROCKET MOUNT','rk',RKP,'Press R in the air: your rockets become airplane boosts.');
+  return h;};
+/* rockets: __RK.fire asks here while the plane is on */
+PL.rocketOK=id=>{
+  if(!O.rk){say('Rockets need the ROCKET MOUNT: the JETPACK page at the workshop sells it.');return false;}
+  if(!id){say('No rockets. The Rakettboden sells them.');return false;}
+  if(!PL.air){say('Take off first, then light a rocket.');return false;}
+  if(PL.rt>3){say('A rocket is already burning.');return false;}
+  return true;};
+PL.lit=(dur,pal)=>{PL.rt=dur;PL.rockets=(PL.rockets||0)+1;PL.pal=pal;say('Rocket lit · '+Math.round(dur)+' s of boost');jingle([196,294,440]);hud();meter_();};
+/* speed: climbing costs a little, diving gives a little; a rocket gives about 40% on top */
+PL.want=base=>{const slope=clamp(1-PL.vy/Math.max(PL.v,22)*.22,.85,1.15);return base*slope*(PL.rt>0?1.4:1);};
+PL.fly=(dt,fast)=>{
+  if(PL.rt>0){PL.rt=Math.max(0,PL.rt-dt);PL.spk=(PL.spk||0)-dt;
+    if(PL.spk<=0&&PL.pal){PL.spk=.06;try{const ux=-Math.sin(PL.h),uz=-Math.cos(PL.h);spark(P.x-ux*2.2,P.y+.7,P.z-uz*2.2,PL.pal[(Math.random()*PL.pal.length)|0],-ux*6+(Math.random()-.5)*3,(Math.random()-.5)*3,-uz*6+(Math.random()-.5)*3,.45);}catch(e){}}}
+  const tgt=PL.rt>0?14:(PL.air&&fast?6:0);PL.fovAdd+=(tgt-PL.fovAdd)*Math.min(1,dt*3);
+  PL.camRoll+=((PL.air?-PL.bank*PL.rollK():0)-PL.camRoll)*Math.min(1,dt*8);};
+PL.off=()=>{PL.rt=0;PL.camRoll=0;PL.fovAdd=0;};
+/* ---------- the speed meter ---------- */
+{const st=D.createElement('style');st.textContent="#planeMeter{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:4;pointer-events:none;width:230px;font:12px 'Silkscreen',monospace;color:#fff;background:rgba(0,0,0,.66);border:3px solid #111;padding:6px 10px 8px;text-align:center;text-shadow:2px 2px 0 #000;box-sizing:border-box}#planeMeter[hidden]{display:none}#planeMeter b{font-size:34px;line-height:1.1}#planeMeter .pmB{height:9px;background:#222;margin:4px 0 3px;border:1px solid #000}#planeMeter .pmB i{display:block;height:100%;width:100%;background:#6fd0ff;transform-origin:left}#planeMeter .pmS{font-size:10px;min-height:12px;white-space:nowrap;color:#9fb8c8}body.film #planeMeter,body.cineOn #planeMeter{display:none}";D.head.appendChild(st);}
+const mt=D.createElement('div');mt.id='planeMeter';mt.hidden=true;mt.innerHTML='<div><b>0</b> km/h</div><div class="pmB"><i></i></div><div class="pmS"></div>';D.body.appendChild(mt);
+const mN=mt.querySelector('b'),mB=mt.querySelector('i'),mS=mt.querySelector('.pmS');let mReg=false,mKey='';
+function meter_(){try{
+  const on=PL.on&&!O.meterOff;if(mt.hidden===on)mt.hidden=!on;if(!on)return;
+  if(!mReg&&W.__HUDLAYOUT&&W.__HUDLAYOUT.register){mReg=true;W.__HUDLAYOUT.register(mt,{priority:56,anchor:'bottom'});}
+  const k=Math.round((PL.air?PL.v:Math.hypot(P.vx,P.vz))*3.6),top=PL.boost()*(O.rk?1.4:1)*3.6,f=clamp(k/Math.max(1,top),0,1);
+  const s=PL.held?['HELD BACK: the world is loading','#ff6a5a']:PL.rt>0?['ROCKET '+Math.ceil(PL.rt)+' s','#ffd23f']:[(padish()?'D-pad up':'Æ')+': hide','#9fb8c8'];
+  const key=k+'|'+s[0];if(key===mKey)return;mKey=key;mN.textContent=k;mB.style.transform='scaleX('+f.toFixed(3)+')';mB.style.background=PL.held?'#ff6a5a':PL.rt>0?'#ffd23f':'#6fd0ff';mS.textContent=s[0];mS.style.color=s[1];}catch(e){er(e);}}
+PL.meter=()=>{O.meterOff=O.meterOff?0:1;keep();mKey='';meter_();say(O.meterOff?'Speed meter hidden.':'Speed meter on.');return !O.meterOff;};
+PL.meterEl=mt;
+setInterval(meter_,100);
+addEventListener('keydown',e=>{try{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!PL.on)return;if(W.__KEYS?!__KEYS.is(e,'speedo'):e.code!=='Quote')return;
+  const tg=e.target;if(tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))return;if(W.__BUSY&&W.__BUSY('ui,phone,builder'))return;PL.meter();}catch(x){er(x);}});
+try{const sec=PAD_CTX.find(s=>/^Flying/.test(s[0]));if(sec){sec[1].push(['Airplane: speed meter on / off','{dUp}','Æ']);sec[1].push(['Airplane: rocket boost (Rocket mount)','{touchpad}','R']);}}catch(e){er(e);}
+/* ---------- nothing in your hands while you are an airplane (put back right after each picture is drawn) ---------- */
+{const hid=[],b0=scene.onBeforeRender,a0=scene.onAfterRender;
+ const off=c=>{c.visible=false;hid.push(c);};
+ scene.onBeforeRender=function(...q){b0.apply(this,q);if(!PL.on)return;try{
+   for(const c of cam.children)if(c.visible&&c.userData.vm&&c.name!=='plane-first')off(c);
+   const arms=martin.userData.arms;if(arms)for(const a of arms)for(const c of a.children)if(c.visible&&c.userData.noTH&&(c.isGroup||(c.geometry&&c.geometry.type!=='BoxGeometry')))off(c);
+   PL.hidden=hid.length;}catch(e){er(e);}};
+ scene.onAfterRender=function(...q){while(hid.length)hid.pop().visible=true;a0.apply(this,q);};}
+/*/planefeel*/
+
 setInterval(()=>{try{const O=W.__ONLINE;if(!O)return;const ws=O.ws&&O.ws();if(ws&&ws!==hook){hook=ws;ws.addEventListener('message',onNet);sent='';keyN='';}
   if(typeof started!=='undefined'&&started)net(false);
   for(const n in R){const r=R[n],av=O.R&&O.R[n];if(!av){drop(r.m);delete R[n];continue;}if(!av.hip||!r.want)continue;const look=r.want.on?r.want.look:'';
