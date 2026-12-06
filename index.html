@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='06 Dec 2026 21:26';
+const VRAW='06 Dec 2026 23:00';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -83874,7 +83874,7 @@ const X0=-20,Z0=-18,GY0=-2,NX=41,NY=7*H+24,NZ=37;
 let G=null,ORG=null;
 const gi=(x,y,z)=>((y-GY0)*NZ+(z-Z0))*NX+(x-X0);
 const inG=(x,y,z)=>x>=X0&&x<X0+NX&&y>=GY0&&y<GY0+NY&&z>=Z0&&z<Z0+NZ;
-const fill=(x0,x1,y0,y1,z0,z1,v)=>{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(inG(x,y,z))G[gi(x,y,z)]=v;};
+const fill=(x0,x1,y0,y1,z0,z1,v)=>{if(x0>x1){const t=x0;x0=x1;x1=t;}if(y0>y1){const t=y0;y0=y1;y1=t;}if(z0>z1){const t=z0;z0=z1;z1=t;}for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(inG(x,y,z))G[gi(x,y,z)]=v;};
 const solid=(ix,iy,iz)=>{const x=ix-ORG.x,y=iy-ORG.y,z=iz-ORG.z;return inG(x,y,z)&&G[gi(x,y,z)]!==0;};
 const STONE=8,STAIR=9,WOOD=22,SNOW=21,GRAVEL=23,LAMP=13,BACK=16,DOWN=17,DOOR=15,SPECK=14;
 /* 1-7 wall per room, 8 stone, 9 stair, 13 lamp, 14 speck, 15 door, 16 start-over stone, 17 way-down stone, 21 snow, 22 wood, 23 gravel, 24 pedestal */
@@ -83962,8 +83962,7 @@ function build(){shared();C_=COL.map(c=>c===null||c===0?null:rgb(c));carve();WS.
   for(let r=0;r<N;r++){const m=mk(g,roomGeo(r),0,0,0);o.rooms.push(m);}
   /* glowing floor arrows along the quiet path of every maze room: they point from the door to the exit */
   o.arrows=[];for(let r=0;r<6;r++){const L=layout(r),pos=[],col=[],b=r*H+.07,cx=c=>mid(c[0])+.5,cz=c=>mid(c[1])+.5;
-    const pts=[[cx(L.ent)+(L.ent[0]===0?-3.2:L.ent[0]===4?3.2:0),cz(L.ent)+(L.ent[1]===4?3.2:0)]];for(const c of L.path)pts.push([cx(c),cz(c)]);
-    pts.push([cx(L.ext)+(L.ext[0]===0?-3.2:L.ext[0]===4?3.2:0),cz(L.ext)-(L.ext[1]===0?3.2:0)]);
+    const pts=[[L.se*13.5+0,12.5]];for(const c of L.path)pts.push([cx(c),cz(c)]);pts.push([L.s*14.2,-12.5],[L.s*16.4,-13.5]);
     for(let k=0;k+1<pts.length;k++){const a=pts[k],e=pts[k+1],dx=e[0]-a[0],dz=e[1]-a[1],len=Math.hypot(dx,dz);if(len<.5)continue;const ux=dx/len,uz=dz/len,px=-uz,pz=ux;
       for(let t=1.4;t<len-.6;t+=2.2){const x=a[0]+ux*t,z=a[1]+uz*t,tp=[x+ux*.95,z+uz*.95],wl=[x-ux*.55+px*.95,z-uz*.55+pz*.95],wr=[x-ux*.55-px*.95,z-uz*.55-pz*.95],nt=[x-ux*.05,z-uz*.05];
         for(const tri of [[tp,wl,nt],[tp,nt,wr]])for(const q of tri){pos.push(q[0],b,q[1]);col.push(.05,.95,.85);}}}
@@ -84051,7 +84050,7 @@ function puzzles(dt,now){if(now>calmAt){calmAt=now+1000;const TN=W.__TENSION;if(
    const thr=w.stir>0?.05:.12;let L=0;
    if(w.dist>0){w.dist-=dt;if(w.look)w.hd+=((Math.atan2(w.look[0]-w.x,w.look[1]-w.z)-w.hd+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*4);}
    else{const d=hyp(lx-wx,lz-wz);if(d<Rh&&Math.abs(ly-b)<4)L=n*(1-d/Rh)*(w.giant?1.15:1);}
-   if(L>thr)w.a+=(L-thr)*2.4*dt;else w.a=Math.max(0,w.a-dt*.5);
+   if(L>thr&&!WS.deaf)w.a+=(L-thr)*2.4*dt;else w.a=Math.max(0,w.a-dt*.5);
    if(w.a>.45&&!w.warned){w.warned=1;growl();}if(w.a<.2)w.warned=0;
    if(w.a>=1){snap(w);return;}}
  /* a thrown bone */
