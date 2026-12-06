@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='06 Dec 2026 23:20';
+const VRAW='06 Dec 2026 23:26';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -32592,7 +32592,7 @@ const SECS=[
  {k:'life',t:'WORLD LIFE: people, traffic, blood, spooky',o:0,items:['mvLively','mvTrips','mvBlood','mvBloodAmtRow','mvLantern','mvSpooky','mvEye','mvWarmth']},/*warmth*/
  {k:'real',t:'REALISM DETAILS (turn each OLD / NEW)',o:0,items:['#Winter','mvRealW_plough','mvRealW_tracks','mvRealW_breath','mvRealW_heater','mvRealW_grit',/^mvRealW_/,'#Town','mvRealT_windows','mvRealT_chimney','mvRealT_hours','mvRealT_post','mvRealT_bus','mvRealT_bins',/^mvRealT_/,'#You','mvReal_doors','mvReal_bump','mvReal_cold','mvReal_surf','mvReal_needs','mvReal_prices',/^mvReal_/]},
  {k:'crt',t:'CREATURE EVENTS: preview any encounter',o:1,items:['mvCreatures','#Troll caves (teleport)','mvCave','mvCaveTp']},
- {k:'thr',t:'THRESHOLD WORLD: dark mode and tests',o:0,items:['mvDark','sel:.thw','sel:.stSnow']},
+ {k:'thr',t:'THRESHOLD WORLD: dark mode and tests',o:0,items:['mvDark','mvCozy','sel:.thw','sel:.stSnow']},
  {k:'drive',t:'DRIVING FEEL AND CAMERA',o:0,items:['mvDrive']},/*df2*/
  {k:'ctrl',t:'CONTROLS AND ON-FOOT MOVEMENT',o:0,items:['mvInput','mvMove']},
  {k:'other',t:'OTHER (not sorted yet)',o:0,items:[]}
@@ -32610,7 +32610,7 @@ const LOOK=[['Brightness',['lb_brDay','lb_brNight','lb_brDusk','lb_nightAmb','lb
 const RN=[['mvFilm',/^Hide UI$/,'Hide the screen UI'],['mvRec',/^● Rec$/,'● Record a shot'],['mvPlay',/^▶ Play shot$/,'▶ Play recorded shot'],['mvChris',/^Chris joins$/,'Chris joins the shot'],
  ['mvView',/^Switch view$/,'Switch view (1st/3rd)'],['mvLook',/^Look:/,'Look preset:'],['mvInput',/^Input:/,'Button prompts:'],
  ['mvSound',/^Sound:/,'Sound output:'],['mvSound',/ \/ Surround test$/,' · tap to test'],['mvEye',/^Eye on$/,'Eye beam: STOPPED'],['mvEye',/^Eye off$/,'Eye beam: searching'],
- ['mvDark',/^Threshold world$/,'Dark Threshold look'],['mvLantern',/^Lantern guide (ON|OFF)/,'Lantern guide: $1'],['mvLively',/^People:/,'People activity:'],
+ ['mvDark',/^Threshold world$/,'Dark Threshold look'],['mvCozy',/^Cozy world/,'Cozy look'],['mvLantern',/^Lantern guide (ON|OFF)/,'Lantern guide: $1'],['mvLively',/^People:/,'People activity:'],
  ['mvTrips',/^🚦 Traffic:/,'🚦 Traffic style:']];
 const TIPS={mvEye:'ON = the Eye is stopped from searching with its beam; click to let it search again',mvLookBtn:'Cycles the film look presets',mvRec:'Record a camera shot (K)',mvPlay:'Play the recorded shot',mvDark:'Quick preview of the dark Threshold look'};
 const css=document.createElement('style');css.id='stCss';css.textContent=
@@ -84379,6 +84379,40 @@ const watch=()=>{try{bookUi();if(KB.parcel&&!S.done){const p=KB.parcel;p.visible
 setInterval(watch,400);
 })();}catch(e){window.__KARIBOOK_ERR=String(e&&e.stack||e);console.warn('karibook',e);}
 /* /karibook */
+/* cozy */
+/* COZY WORLD (job cozy, 6 Dec 2026). A button beside THRESHOLD WORLD in the Settings panel. Pressing it: the NORTH STAR sprinkles stardust over the screen, then the world turns warm and soft
+   (warm grade, soft vignette, no hard dark). The North Star speaks one line when it goes ON and one when it goes OFF: subtitles for now, the real recordings (Fish Audio, Galadriel-like) are dropped
+   in later as voice/northstar/cozy_on.m4a and cozy_off.m4a and play by themselves. Save kv-sq-cozy-v1. window.__COZY {on, set(v), st()} */
+try{(()=>{const W=window,D=document;if(W.__COZY||/[?&]cozy=0/.test(location.search))return;
+const Z=W.__COZY={on:false,err:null,dust:0,voice:{}};const KEY='kv-sq-cozy-v1';
+const er=e=>{Z.err=String(e&&e.stack||e);console.warn('cozy',e);};
+const LINES={on:'THE NORTH STAR: "Rest now. The lights are lit, the snow is soft, and the night is kind."',off:'THE NORTH STAR: "Back to the cold, then. I am still watching over you."'};
+Z.lines=LINES;
+const css=D.createElement('style');css.textContent='#cozyVig{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity 1.6s;background:radial-gradient(ellipse at center,rgba(255,170,80,0) 45%,rgba(120,50,10,.28) 100%),rgba(255,160,70,.07);mix-blend-mode:soft-light}body.cozy #cozyVig{opacity:1}#mvCozy.on{outline:2px solid #ffb060}#cozyDust{position:fixed;inset:0;z-index:99930;pointer-events:none}#cozyCap{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:99931;max-width:min(680px,86vw);padding:10px 16px;background:rgba(40,24,10,.9);border:3px solid #000;box-shadow:inset 0 0 0 2px #ffcf7a;color:#fff3dc;font:15px/1.5 Silkscreen,monospace;text-align:center;display:none}';D.head.appendChild(css);
+const vig=D.createElement('div');vig.id='cozyVig';D.body.appendChild(vig);
+let cap=null;function say(t){try{if(!cap){cap=D.createElement('div');cap.id='cozyCap';D.body.appendChild(cap);}cap.textContent=t;cap.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>{cap.style.display='none';},6500);}catch(e){}}
+function voice(k){try{const u='voice/northstar/cozy_'+k+'.m4a';fetch(u,{method:'HEAD'}).then(r=>{if(!r.ok)return;const a=new Audio(u);a.volume=.9;a.play().catch(()=>{});}).catch(()=>{});}catch(e){}}
+function sprinkle(){try{const cv=D.createElement('canvas');cv.id='cozyDust';cv.width=innerWidth;cv.height=innerHeight;D.body.appendChild(cv);const g=cv.getContext('2d'),N=170,pts=[];
+  for(let i=0;i<N;i++)pts.push({x:cv.width*.5+(Math.random()-.5)*60,y:-20-Math.random()*60,vx:(Math.random()-.5)*5.5,vy:2.2+Math.random()*3.6,r:1.2+Math.random()*2.8,d:Math.random()*2.2,h:35+Math.random()*30});
+  const t0=performance.now();Z.dust++;(function f(now){const t=(now-t0)/1000;g.clearRect(0,0,cv.width,cv.height);
+    /* the star itself, a bright glint at the top, then the dust falling from it */
+    const sa=Math.max(0,Math.min(1,t<.5?t*2:(3.2-t)/1.4));if(sa>0){const gr=g.createRadialGradient(cv.width/2,26,0,cv.width/2,26,70);gr.addColorStop(0,'rgba(255,250,220,'+sa+')');gr.addColorStop(1,'rgba(255,220,140,0)');g.fillStyle=gr;g.fillRect(cv.width/2-90,0,180,120);}
+    for(const p of pts){if(t<p.d)continue;p.x+=p.vx;p.y+=p.vy;p.vx*=.995;const a=Math.max(0,Math.min(1,1-(p.y/cv.height)*.35))*(t<5.2?1:Math.max(0,(6.4-t)/1.2));if(a<=0)continue;g.fillStyle='hsla('+p.h+',100%,78%,'+a+')';g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill();g.fillStyle='hsla('+p.h+',100%,90%,'+a*.3+')';g.beginPath();g.arc(p.x,p.y,p.r*3,0,6.283);g.fill();}
+    if(t<6.5)requestAnimationFrame(f);else cv.remove();})(t0);
+  [880,1175,1568,2093].forEach((f,k)=>setTimeout(()=>{try{if(ac&&master){const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.value=f;gn.gain.value=.025;gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.4);o.connect(gn);gn.connect(master);o.start();o.stop(ac.currentTime+1.4);}}catch(e){}},k*260));}catch(e){er(e);}}
+function apply(on,quiet){Z.on=on;D.body.classList.toggle('cozy',on);try{const cv=(typeof r!=='undefined'&&r&&r.domElement)?r.domElement:null;if(cv){cv.style.transition='filter 1.6s';cv.style.filter=on?'sepia(.16) saturate(1.12) brightness(1.08) contrast(.97)':'';}}catch(e){}const b=D.getElementById('mvCozy');if(b){b.classList.toggle('on',on);b.textContent=on?'Cozy world: ON':'Cozy world';}
+  try{localStorage.setItem(KEY,JSON.stringify({on:on?1:0}));}catch(e){}
+  if(on){try{if(W.__gradeU&&W.__gradeU.dark)W.__gradeU.dark.value=Math.min(W.__gradeU.dark.value,0);}catch(e){}}
+  if(!quiet){sprinkle();setTimeout(()=>{say(LINES[on?'on':'off']);voice(on?'on':'off');},900);}}
+Z.filter=()=>{try{return (typeof r!=='undefined'&&r&&r.domElement)?r.domElement.style.filter:'no-renderer';}catch(e){return 'err';}};
+Z.set=v=>{try{apply(!!v,false);return Z.on;}catch(e){er(e);return Z.on;}};
+Z.st=()=>({on:Z.on,dust:Z.dust,err:Z.err,btn:!!D.getElementById('mvCozy')});
+function mount(){try{const d=D.getElementById('mvDark');if(!d||D.getElementById('mvCozy'))return !!D.getElementById('mvCozy');
+  const b=D.createElement('button');b.id='mvCozy';b.className=d.className;b.type='button';b.textContent='Cozy world';b.title='The North Star makes everything warm and soft';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();Z.set(!Z.on);});d.insertAdjacentElement('afterend',b);return true;}catch(e){er(e);return false;}}
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+const iv=setInterval(()=>{if(mount()){clearInterval(iv);if(saved&&saved.on)apply(true,true);}},500);
+})();}catch(e){window.__COZY_ERR=String(e&&e.stack||e);console.warn('cozy',e);}
+/* /cozy */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
