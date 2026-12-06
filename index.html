@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='06 Dec 2026 20:10';
+const VRAW='06 Dec 2026 20:22';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -84186,6 +84186,90 @@ WS.spots=()=>I&&{landings:[0,1,2,3,4,5,6].map(landing),layout:[0,1,2,3,4,5].map(
 WS.layout=layout;
 })();}catch(e){console.warn('wolfsjaw',e);window.__WOLFSJAW_ERR=String(e&&e.stack||e);}
 /* /wolfsjaw */
+/* trashrocket */
+/* TRASH ROCKET (job trashrocket, 6 Dec 2026). Sold on the JETPACK page of the workshop from day 6, 500 kr, once.
+   Owned: a ROCKET TRAY button in the E menu. Load up to 20 stacks (or LOAD ALL JUNK), LAUNCH: uses one carried rocket, the stuff is gone at once,
+   a rocket whooshes up and comes down on the nearest trash bin. Needs a rocket + a bin. Pays nothing. Story items, gear, tools, star gifts, quest items cannot be loaded. window.__TRASHROCKET */
+try{(()=>{
+const W=window,KEY='kv-sq-trashrocket-v1',PRICE=500,MAXL=20;
+if(/[?&]trashrocket=0/.test(location.search))return;
+const T=W.__TRASHROCKET={err:null,launched:0,own:false,sent:0,open:false,tray:[],last:null};
+try{T.own=!!(JSON.parse(localStorage.getItem(KEY)||'{}').own);}catch(e){}
+const sv=()=>{try{localStorage.setItem(KEY,JSON.stringify({own:T.own?1:0}));}catch(e){}};
+const day=()=>(W.__DAY|0);
+const nm=id=>{try{return itemName(id);}catch(e){return String(id);}};
+const fmt=n=>{try{return MONEY.fmt(n);}catch(e){return String(n);}};
+const say=t=>{try{toast(t);}catch(e){}};
+const tone=(f,d,v)=>{try{if(!ac||!master)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=v||.05;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+d);}catch(e){}};
+/* ---- what may be sent ---- */
+const JUNK=id=>/^al_e_/.test(id)||/_empty$/.test(id);
+function why(id){id=String(id||'');
+  if(id==='hint'||id==='notebook_page'||id.slice(0,5)==='tape:')return 'Somebody still needs this.';
+  if(id==='rocket'||/^rocket_/.test(id))return 'Rockets are the fuel for this thing.';
+  if(/^th_/.test(id)||/^gun_|^sword|^bow|^axe|^pick/.test(id))return 'Tools and weapons stay in your bag.';
+  if(/(_helmet|_chest|_legs|_boots)$/.test(id)||id==='elytra'||/jetpack|plane|key|card|star|map|phone/i.test(id))return 'Too valuable to throw away.';
+  try{for(const g of W.__STARGIFTS||[])if(g&&(g.id===id||g.item===id))return 'A star gift cannot be sent off.';}catch(e){}
+  try{const Q=W.__QUESTS;if(Q&&Q.list)for(const q of Q.list){const s=Q.st[q.id];if((s==='active'||s==='ready')&&q.targets&&q.targets.item===id)return 'Somebody still needs this ('+nm(id)+').';}}catch(e){}
+  return null;}
+const rockets=()=>{try{return countOf('rocket');}catch(e){return 0;}};
+const bin=()=>{try{const I=W.__I2;if(I&&I.nearest){const n=I.nearest();if(n&&isFinite(n.x))return n;}}catch(e){}return null;};
+T.why=why;T.junk=JUNK;T.inv=()=>INV;T.cnt=id=>countOf(id);
+/* ---- shop row ---- */
+let wrapped=false;
+function wrap(){const U=W.__JETUP;if(!U||wrapped)return;wrapped=true;const oh=U.html,oa=U.act;
+  U.html=()=>{let h=oh();if(day()<6&&!T.own)return h;const cash=(()=>{try{return MONEY.cash+(MONEY.acct?MONEY.bank:0);}catch(e){return 0;}})();
+    h+='<button class="it'+(T.own?' own':'')+'" id="juTrash" data-a="jet:trash"'+(T.own||cash<PRICE?' disabled':'')+'><kbd>·</kbd><span>TRASH ROCKET<small>'+(T.own?'Open the ROCKET TRAY in your bag (E).':(cash<PRICE?'You are '+fmt(PRICE-cash)+' kr short. ':'')+'Load up to 20 items, burn a rocket, and they are shot off to the nearest bin.')+'</small></span><em>'+(T.own?'OWNED':fmt(PRICE)+' kr')+'</em></button>';return h;};
+  U.act=a=>a==='jet:trash'?T.buy():oa(a);}
+T.buy=()=>{if(T.own)return false;let ok=true;try{ok=MONEY.pay(PRICE);}catch(e){ok=false;}if(!ok){say('Not enough money.');tone(160,.18);return false;}
+  T.own=true;sv();say('TRASH ROCKET bought. Open your bag (E): the ROCKET TRAY button.');tone(660,.1);setTimeout(()=>tone(880,.12),120);return true;};
+/* ---- tray UI ---- */
+const css=document.createElement('style');css.textContent='#invRocket{display:flex;align-items:center;gap:8px;justify-content:center;background:#7a2a1c;color:#fff;border:3px solid #141010;padding:6px 10px;cursor:pointer;font:inherit}#invRocket:hover{background:#a03a26}#trTray{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99950;background:#1a1210;color:#fff;border:3px solid #ff7a3a;padding:14px 16px;width:min(560px,92vw);max-height:84vh;overflow:auto;font:14px sans-serif;display:none}#trTray h3{margin:0 0 4px}#trTray small{opacity:.75}#trTray .ch{display:inline-block;margin:3px;padding:5px 8px;border:2px solid #555;background:#2a1e1a;cursor:pointer}#trTray .ch.on{border-color:#ff7a3a;background:#5a2a18}#trTray .ch.no{opacity:.35;cursor:not-allowed}#trTray button.b{margin:8px 6px 0 0;padding:8px 12px;font:inherit;background:#3a2a22;color:#fff;border:2px solid #ff7a3a;cursor:pointer}#trTray button.b:disabled{opacity:.4;cursor:default}';document.head.appendChild(css);
+const box=document.createElement('div');box.id='trTray';document.body.appendChild(box);
+const eligible=()=>{const o=[];for(let i=0;i<INV.slots.length;i++){const s=INV.slots[i];if(s)o.push({i,id:s.id,n:s.n,why:why(s.id)});}return o;};
+function draw(){if(!T.open){box.style.display='none';return;}box.style.display='block';const els=eligible(),b=bin(),r=rockets();
+  const picked=new Set(T.tray.map(x=>x.i));
+  let h='<h3>ROCKET TRAY</h3><small>Click things to load them (max '+MAXL+'). Rockets in bag: '+r+'. '+(b?'Nearest bin: '+Math.round(b.d||0)+' m.':'No bin found.')+'</small><div style="margin-top:8px">';
+  for(const e of els)h+='<span class="ch'+(picked.has(e.i)?' on':'')+(e.why?' no':'')+'" data-i="'+e.i+'" title="'+(e.why||'')+'">'+nm(e.id)+' x'+e.n+'</span>';
+  h+='</div><div><button class="b" id="trJunk">LOAD ALL JUNK</button><button class="b" id="trGo"'+(T.tray.length&&r>0&&b?'':' disabled')+'>LAUNCH ('+T.tray.length+'/'+MAXL+')</button><button class="b" id="trClear">EMPTY TRAY</button><button class="b" id="trX">CLOSE</button></div>'+(r<1?'<small>You need a rocket (firework) from the Rakettboden or the kiosk.</small>':'');
+  box.innerHTML=h;}
+T.load=i=>{const s=INV.slots[i];if(!s)return false;if(why(s.id))return false;if(T.tray.some(x=>x.i===i))return false;if(T.tray.length>=MAXL)return false;T.tray.push({i,id:s.id,n:s.n});return true;};
+T.unload=i=>{T.tray=T.tray.filter(x=>x.i!==i);};
+T.loadJunk=()=>{let n=0;for(let i=0;i<INV.slots.length;i++){const s=INV.slots[i];if(s&&JUNK(s.id)&&T.load(i))n++;}if(!n)say('No junk found in your bag.');return n;};
+T.openTray=()=>{if(!T.own)return false;T.open=true;T.tray=[];draw();return true;};
+T.closeTray=()=>{T.open=false;T.tray=[];draw();};
+box.addEventListener('click',e=>{const t=e.target;if(t.classList&&t.classList.contains('ch')){const i=+t.dataset.i;if(t.classList.contains('no')){say(t.title||'Cannot load this');return;}if(T.tray.some(x=>x.i===i))T.unload(i);else if(!T.load(i))say('The tray is full (max '+MAXL+').');draw();}
+  else if(t.id==='trJunk'){T.loadJunk();draw();}else if(t.id==='trClear'){T.tray=[];draw();}else if(t.id==='trX')T.closeTray();else if(t.id==='trGo')T.launch();});
+/* ---- launch ---- */
+T.launch=()=>{try{if(!T.own||!T.tray.length)return false;const b=bin();if(!b){say('No trash bin to aim at.');return false;}
+  if(rockets()<1){say('You need a rocket.');return false;}
+  const ok=T.tray.filter(x=>INV.slots[x.i]&&INV.slots[x.i].id===x.id&&INV.slots[x.i].n===x.n);if(!ok.length){say('Your bag changed. Load the tray again.');T.tray=[];draw();return false;}
+  if(INV.mode!=='creative')take('rocket',1);let n=0;for(const x of ok){INV.slots[x.i]=null;n++;}
+  try{renderHotbar();saveInv();}catch(e){}
+  T.sent+=n;T.launched++;T.last={n,bin:[b.x,b.z]};T.tray=[];T.open=false;draw();try{closeInv();}catch(e){}
+  fly(b.x,b.z);return true;}catch(e){T.err=String(e&&e.stack||e);return false;}};
+function fly(bx,bz){const g=new THREE.Group(),mat=c=>new THREE.MeshBasicMaterial({color:c,fog:false});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(.28,.8,.28),mat(0xd8281c)),nose=new THREE.Mesh(new THREE.BoxGeometry(.2,.3,.2),mat(0xf4f2ea)),fl=new THREE.Mesh(new THREE.BoxGeometry(.18,.5,.18),mat(0xffb020));
+  nose.position.y=.55;fl.position.y=-.65;g.add(body,nose,fl);g.userData.noHide=1;scene.add(g);
+  const x0=P.x,z0=P.z,y0=P.y+1.2,gy=(()=>{try{return Hm(bx,bz)+1.2;}catch(e){return y0;}})(),D=2.8;let t=0,last=performance.now();
+  tone(300,.5,.06);try{if(W.__BEEP)0;}catch(e){}
+  (function f(now){t+=Math.min(.06,(now-last)/1000);last=now;const k=Math.min(1,t/D);
+    const x=x0+(bx-x0)*k,z=z0+(bz-z0)*k,arc=Math.sin(k*Math.PI)*(24+Math.hypot(bx-x0,bz-z0)*.12),y=y0+(gy-y0)*k+arc;
+    const dx=x-g.position.x,dy=y-g.position.y,dz=z-g.position.z;g.position.set(x,y,z);if(k>0){g.lookAt(x+dx*10,y+dy*10,z+dz*10);g.rotateX(Math.PI/2);}fl.scale.y=.7+Math.random()*.8;
+    if(k<1)return requestAnimationFrame(f);
+    tone(180,.25,.12);setTimeout(()=>tone(90,.3,.1),90);
+    const puffs=[];for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.35,.35,.35),new THREE.MeshBasicMaterial({color:0xbbbbbb,transparent:true,opacity:.8,fog:false}));m.position.set(x,y,z);m.userData.v=[(Math.random()-.5)*3,Math.random()*2.5,(Math.random()-.5)*3];scene.add(m);puffs.push(m);}
+    scene.remove(g);let pt=0,pl=performance.now();(function p(n2){const dt=Math.min(.06,(n2-pl)/1000);pl=n2;pt+=dt;for(const m of puffs){m.position.x+=m.userData.v[0]*dt;m.position.y+=m.userData.v[1]*dt;m.position.z+=m.userData.v[2]*dt;m.material.opacity=Math.max(0,.8-pt*.9);}
+      if(pt<1)return requestAnimationFrame(p);for(const m of puffs){scene.remove(m);m.geometry.dispose();m.material.dispose();}})(performance.now());
+    g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});})(performance.now());}
+/* ---- E-menu button + upkeep ---- */
+setInterval(()=>{try{wrap();const inv=document.getElementById('inv'),side=inv&&inv.querySelector('.invside');
+  if(T.open&&(!inv||inv.hidden)){T.open=false;T.tray=[];draw();}
+  if(!side)return;let b=document.getElementById('invRocket');
+  if(!T.own||!inv||inv.hidden){if(b)b.hidden=true;return;}
+  if(!b){b=document.createElement('button');b.id='invRocket';b.type='button';b.textContent='🚀 ROCKET TRAY';b.title='Load junk, fire a rocket, it lands in the nearest bin';b.addEventListener('click',e=>{e.preventDefault();T.openTray();});side.appendChild(b);}
+  b.hidden=false;if(T.open)draw();}catch(e){T.err=String(e&&e.stack||e);}},400);
+})();}catch(e){window.__TRASHROCKET_ERR=String(e);console.warn('trashrocket',e);}
+/* /trashrocket */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
