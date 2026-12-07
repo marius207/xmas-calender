@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='06 Dec 2026 23:52';
+const VRAW='07 Dec 2026 09:18';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -84413,6 +84413,78 @@ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e)
 const iv=setInterval(()=>{if(mount()){clearInterval(iv);if(saved&&saved.on)apply(true,true);}},500);
 })();}catch(e){window.__COZY_ERR=String(e&&e.stack||e);console.warn('cozy',e);}
 /* /cozy */
+/* tyranny */
+/* THE MAYOR'S TOWN (7 Dec 2026, Marius): from day 7 her posters (the Socket + slogans) go up, and every day more red power cables run between houses and into random things,
+   until by day 23 they are everywhere. Placement is seeded, so yesterday's cables stay and new ones are added. Later days add their own things here.
+   ?tyranny=0 off. window.__TYRANNY = {build(day), state()} */
+try{(()=>{
+const W=window;if(/[?&]tyranny=0/.test(location.search))return;
+const T=W.__TYRANNY={err:null,day:0,posters:0,cables:0,things:0,g:null,spots:[],ms:0};
+const CX=7,CZ=28,hyp=Math.hypot;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const ground=(x,z)=>{const h=Hm(x,z);try{const y=W.__gt(x,z,Math.round(h));if(isFinite(y))return y;}catch(_){}return Math.round(h);};
+const NPOST=d=>d<7?0:Math.min(150,26+(d-7)*9);
+const NCAB=d=>d<7?0:Math.min(420,14+Math.round((d-7)*(d-7)*1.35+(d-7)*4));
+function houses(){return world.buildings.filter(b=>b&&!b.gone&&!b.owner&&!b.chris&&b.p&&b.c&&b.bb&&/^(house|yes|commercial|retail|apartments|civic|industrial|warehouse|office|garage|school)$/.test(b.k||'yes')&&hyp(b.c[0]-CX,b.c[1]-CZ)<420)
+  .sort((a,b)=>hyp(a.c[0]-CX,a.c[1]-CZ)-hyp(b.c[0]-CX,b.c[1]-CZ));}
+function atlas(){const c=document.createElement('canvas');c.width=768;c.height=384;const g=c.getContext('2d');
+  const LINES=[['WARM CITIZENS','ARE HAPPY','CITIZENS'],['WARM CITIZENS','ARE HAPPY','CITIZENS'],['SMILE.','YOU ARE BEING','WARMED.']];
+  LINES.forEach((ls,i)=>{const x=i*256;g.fillStyle=i===2?'#14090a':'#a5101a';g.fillRect(x,0,256,384);g.strokeStyle='#f3e9d2';g.lineWidth=10;g.strokeRect(x+12,12,232,360);
+    const fx=x+128,fy=i===1?160:132,r=i===1?100:74;g.fillStyle=i===2?'#c0141f':'#f3e9d2';g.beginPath();g.arc(fx,fy,r,0,7);g.fill();g.fillStyle='#14090a';g.fillRect(fx-r*.52,fy-r*.42,r*.3,r*.3);g.fillRect(fx+r*.22,fy-r*.42,r*.3,r*.3);g.fillRect(fx-r*.45,fy+r*.28,r*.9,r*.18);
+    g.fillStyle='#f3e9d2';g.textAlign='center';g.font='bold 28px Arial';ls.forEach((l,k)=>g.fillText(l,fx,(i===1?298:258)+k*36,212));});
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
+/* a flat spot on a wall: march in from outside until the world is solid, over the whole width of the poster */
+function wallSpot(b,R){const p=b.p,edges=[];for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length],l=hyp(c[0]-a[0],c[1]-a[1]);if(l>3.4)edges.push([a,c,l]);}
+  if(!edges.length)return null;const [a,c,l]=edges[(R()*edges.length)|0],ux=(c[0]-a[0])/l,uz=(c[1]-a[1])/l;let nx=uz,nz=-ux;const t=.25+R()*.5,mx=a[0]+(c[0]-a[0])*t,mz=a[1]+(c[1]-a[1])*t;
+  if(pip(mx+nx*1.2,mz+nz*1.2,p)){nx=-nx;nz=-nz;}
+  if(buildingAt(mx+nx*2,mz+nz*2))return null;
+  const y=ground(mx+nx*1.6,mz+nz*1.6);let out=-9,lo=9,hit=0;if(l<4)return null;
+  for(const du of[-1.15,-.6,0,.6,1.15])for(const hy of[1.1,2,2.9]){for(let d=1.6;d>=-1.4;d-=.1){if(blockSolid(Math.floor(mx+ux*du+nx*d),Math.floor(y+hy),Math.floor(mz+uz*du+nz*d))){if(d>out)out=d;if(d<lo)lo=d;hit++;break;}}}
+  if(hit<14||out>1.2||out-lo>.55)return null;return {x:mx+nx*(out+.34),y:y+1.95,z:mz+nz*(out+.34),nx,nz};}
+function posters(day,bs,grp){const R=rng(7101),want=NPOST(day),pos=[],uv=[],ix=[],boards=[],boardGeo=new THREE.BoxGeometry(1,1,1),boardMat=new THREE.MeshLambertMaterial({color:0x241a16,emissive:0x0c0806});T.spots=[];
+  for(let pass=0;pass<8&&T.spots.length<want;pass++)for(const b of bs){if(T.spots.length>=want)break;if(R()<.35)continue;const s=wallSpot(b,R);if(!s)continue;if(T.spots.some(q=>hyp(q.x-s.x,q.z-s.z)<3.5))continue;
+    const k=(R()*(day>=9?3:2))|0,big=R()<.16?1.55:1,w=.68*big,h=1.02*big,rx=s.nz,rz=-s.nx,n=pos.length/3;
+    for(const [u,v] of[[-1,-1],[1,-1],[1,1],[-1,1]]){pos.push(s.x+rx*w*u,s.y+h*v+(big-1)*.6,s.z+rz*w*u);uv.push((k+(u+1)/2)/3,(v+1)/2);}ix.push(n,n+1,n+2,n,n+2,n+3);T.spots.push(s);
+    const bd=new THREE.Mesh(boardGeo,boardMat);bd.scale.set(w*2+.12,h*2+.12,.22);bd.position.set(s.x-s.nx*.13,s.y+(big-1)*.6,s.z-s.nz*.13);bd.rotation.y=Math.atan2(s.nx,s.nz);bd.matrixAutoUpdate=false;bd.updateMatrix();boards.push(bd.matrix.clone());}
+  T.posters=T.spots.length;if(!ix.length)return;
+  {const im=new THREE.InstancedMesh(boardGeo,boardMat,boards.length);boards.forEach((mx_,i)=>im.setMatrixAt(i,mx_));im.frustumCulled=false;im.userData.keep=true;grp.add(im);}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);G.computeBoundingSphere();
+  const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({map:atlas(),color:0xbdb7b0,side:THREE.DoubleSide}));m.userData.keep=true;grp.add(m);}
+function mergeInto(cell,g){const p=g.attributes.position.array,u=g.attributes.uv.array,c=g.attributes.color.array,i=g.index.array,n=cell.p.length/3;for(const v of p)cell.p.push(v);for(const v of u)cell.u.push(v);for(const v of c)cell.c.push(v);for(const v of i)cell.i.push(v+n);g.dispose();}
+function cables(day,bs,grp){const L=W.__CABLELOOK;if(!L)return;const R=rng(7202),want=NCAB(day),cells=new Map(),boxes=[];
+  const top=b=>({x:b.c[0]+(R()-.5)*3,y:Math.max(b.base||ground(b.c[0],b.c[1]),ground(b.c[0],b.c[1]))+Math.max(3.4,(b.ridgeH||5)*.9),z:b.c[1]+(R()-.5)*3});
+  let n=0,tries=0;T.things=0;
+  while(n<want&&tries++<want*8){/* the early ones stay close to the centre, later ones spread outwards */
+    const reach=Math.min(bs.length,24+Math.round(n*1.1)),a=bs[(R()*reach)|0];if(!a)break;const A=top(a),roll=R();let B=null,thing=false;
+    if(roll<.7){for(let k=0;k<12&&!B;k++){const b=bs[(R()*reach)|0];if(b===a)continue;const d=hyp(b.c[0]-a.c[0],b.c[1]-a.c[1]);if(d>9&&d<(day>=18?90:55))B=top(b);}}
+    else{const an=R()*6.283,d=6+R()*14,x=a.c[0]+Math.cos(an)*d,z=a.c[1]+Math.sin(an)*d;if(!buildingAt(x,z)){const y=ground(x,z);B={x,y:y+.7,z};thing=true;}}
+    if(!B)continue;
+    const d=hyp(B.x-A.x,B.z-A.z),sag=thing?1.2+R():Math.min(4,d*(.05+R()*.07)),pts=[];
+    for(let k=0;k<=10;k++){const t=k/10;let y=A.y+(B.y-A.y)*t-sag*4*t*(1-t);if(k&&k<10)y=Math.max(y,ground(A.x+(B.x-A.x)*t,A.z+(B.z-A.z)*t)+(thing?.12:3.2));pts.push({x:A.x+(B.x-A.x)*t,y,z:A.z+(B.z-A.z)*t});}
+    const L2=Object.create(L);L2.radius=R()<.12?.24:.07+R()*.07;L2.sides=4;
+    const key=Math.floor(A.x/110)+','+Math.floor(A.z/110);let cell=cells.get(key);if(!cell)cells.set(key,cell={p:[],u:[],c:[],i:[],x:(Math.floor(A.x/110)+.5)*110,z:(Math.floor(A.z/110)+.5)*110});
+    mergeInto(cell,L2.tube(pts));n++;
+    if(thing)boxes.push({x:B.x,y:B.y-.7,z:B.z,k:(R()*3)|0,a:R()*6.283});}
+  T.cables=n;const tex=L.texture(),mat=L.material(tex),pulse=L.pulse(tex);
+  for(const cell of cells.values()){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(cell.p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(cell.u,2));G.setAttribute('color',new THREE.Float32BufferAttribute(cell.c,3));G.setIndex(cell.i);G.computeBoundingSphere();
+    const m=new THREE.Mesh(G,mat);m.onBeforeRender=pulse;m.userData.keep=true;m.userData.cell=cell.x+','+cell.z;m.userData.at=[cell.x,cell.z];grp.add(m);}
+  things(boxes,grp);}
+/* what the stray cables are plugged into: a fridge, a washing machine, a plain humming box. Solid. */
+function things(list,grp){if(!list.length)return;const mats=[0xd8d4c8,0x8a8f98,0x2a2c30,0xff3020].map((c,i)=>new THREE.MeshLambertMaterial({color:c,emissive:i===3?0xff3020:new THREE.Color(c).multiplyScalar(.22)}));
+  const geo=new THREE.BoxGeometry(1,1,1),parts=[[],[],[],[]];const d=new THREE.Object3D();
+  const add=(mi,t,w,h,dp,ox,oy,oz)=>{d.position.set(t.x+Math.cos(t.a)*ox+Math.sin(t.a)*oz,t.y+oy,t.z-Math.sin(t.a)*ox+Math.cos(t.a)*oz);d.rotation.set(0,t.a,0);d.scale.set(w,h,dp);d.updateMatrix();parts[mi].push(d.matrix.clone());};
+  for(const t of list){if(t.k===0){add(0,t,.7,1.5,.65,0,.75,0);add(2,t,.06,.5,.06,.24,.95,.35);}else if(t.k===1){add(0,t,.8,.85,.7,0,.43,0);add(2,t,.46,.46,.04,0,.42,.36);}else{add(1,t,.8,.7,.8,0,.35,0);}
+    add(3,t,.12,.12,.12,-.22,t.k===0?1.56:t.k===1?.9:.76,0);
+    const k=Math.floor(t.x)+','+Math.floor(t.z);if(!LOWC.get(k))LOWC.set(k,[Math.floor(t.y),Math.floor(t.y)+1]);}
+  parts.forEach((ms,i)=>{if(!ms.length)return;const m=new THREE.InstancedMesh(geo,mats[i],ms.length);ms.forEach((x,j)=>m.setMatrixAt(j,x));m.frustumCulled=false;m.userData.keep=true;grp.add(m);});T.things=list.length;}
+T.build=day=>{try{const t0=performance.now();if(T.g){scene.remove(T.g);T.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});T.g=null;}T.day=day;T.posters=T.cables=T.things=0;if(day<7)return true;
+    const bs=houses();if(!bs.length)return false;const grp=new THREE.Group();grp.name='tyranny';grp.userData.keep=true;posters(day,bs,grp);cables(day,bs,grp);scene.add(grp);T.g=grp;T.ms=Math.round(performance.now()-t0);return true;}
+  catch(e){T.err=String(e&&e.stack||e);console.warn('tyranny',e);return false;}};
+T.state=()=>({day:T.day,posters:T.posters,cables:T.cables,things:T.things,meshes:T.g?T.g.children.length:0,ms:T.ms,err:T.err});
+setInterval(()=>{try{if(T.err||typeof started==='undefined'||!started||W.__INTRO_ON)return;const day=Math.min(24,W.__DAY|0);
+    if(day!==T.day){/* wait until the town round the centre is there, so posters land on real walls */if(day>=7&&hyp(P.x-CX,P.z-CZ)>260)return;T.build(day);}
+    if(T.g){const far=hyp(P.x-CX,P.z-CZ)>900;T.g.visible=!far;for(const m of T.g.children)if(m.userData.at)m.visible=hyp(P.x-m.userData.at[0],P.z-m.userData.at[1])<420;}}catch(e){T.err=String(e);}},1500);
+})();}catch(e){console.warn('tyranny',e);}
+/* /tyranny */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
