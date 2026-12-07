@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='07 Dec 2026 14:00';
+const VRAW='07 Dec 2026 14:38';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -2864,6 +2864,17 @@ function roadSurf(x,z,yr){if(window.__SKYFLOOR){const sf=window.__SKYFLOOR(x,z);
 const tpi=await loadImg(WD+'trees.png');const tb=new Uint8Array(tpi.w*tpi.h*3);for(let i=0,j=0;i<tpi.w*tpi.h;i++){tb[j++]=tpi.d[i*4];tb[j++]=tpi.d[i*4+1];tb[j++]=tpi.d[i*4+2];}const NT0=MT.trees,NT=NT0+TREES05.length;
 const TXA=new Int16Array(NT),TZA=new Int16Array(NT),THA=new Uint8Array(NT);TXA.set(new Int16Array(tb.buffer.slice(0,NT0*2)));TZA.set(new Int16Array(tb.buffer.slice(NT0*2,NT0*4)));THA.set(tb.slice(NT0*4,NT0*5));TREES05.forEach((q,k)=>{TXA[NT0+k]=q[0];TZA[NT0+k]=q[1];THA[NT0+k]=q[2];});
 const TIDX=new Map();for(let i=0;i<NT;i++){if(LOTS.some(Lt=>Lt.in(TXA[i],TZA[i])))continue;const k=Math.floor(TXA[i]/64)+','+Math.floor(TZA[i]/64);if(!TIDX.has(k))TIDX.set(k,[]);TIDX.get(k).push(i);}
+/*signview*/try{const SX=260,SZ=1000,LK=[-250,955],ang=.45,HW=95,a_=Math.atan2(SZ-LK[1],SX-LK[0])+ang,fx=Math.cos(a_),fz=Math.sin(a_),rx=-fz,rz=fx;
+  const V=[[-208,1021],[LK[0],LK[1]],[-120,900],[0,15]],base=Hm(SX,SZ)+5,T=[];for(let u=-HW;u<=HW;u+=6)T.push([SX+rx*u,SZ+rz*u]);
+  const eyes=V.map(v=>[v[0],v[1],Hm(v[0],v[1])+3]);let gone=0;
+  for(const [key,l] of TIDX){const q=key.split(','),cx=+q[0]*64+32,cz=+q[1]*64+32;if(cx<-330||cx>SX+160||cz<-60||cz>SZ+220)continue;
+    for(let j=l.length-1;j>=0;j--){const i=l[j],tx=TXA[i]+.5,tz=TZA[i]+.5,u=(tx-SX)*rx+(tz-SZ)*rz,d=(tx-SX)*fx+(tz-SZ)*fz;if(d>14)continue;
+      let cut=Math.abs(u)<HW+6&&d>-130;/* the strip right in front */
+      if(!cut){const top=Hm(tx,tz)+THA[i]+1;for(let e=0;e<eyes.length&&!cut;e++){const E=eyes[e];for(let k=0;k<T.length;k++){const vx=T[k][0]-E[0],vz=T[k][1]-E[1],L2=vx*vx+vz*vz,t=((tx-E[0])*vx+(tz-E[1])*vz)/L2;if(t<.04||t>1)continue;
+            const ox=tx-E[0]-vx*t,oz=tz-E[1]-vz*t;if(ox*ox+oz*oz>36)continue;if(top>E[2]+(base-E[2])*t){cut=true;break;}}}}
+      if(cut){l.splice(j,1);gone++;}}}
+  window.__SIGNVIEW=gone;}catch(e){console.warn('signview',e);}/* /signview */
+
 /* ===== GLOBEN (v61): the mossy boulder with a pole and a little globe on the Hamrevarden og Globen loop, top of Hamre. Best guess spot on the knoll by the path junction; move GLOBEN.x/z if Marius says it is wrong ===== */
 const GLOBEN={x:654,z:-2054,a:.45,L:4,W:2.6,H:4.8,sx:646.2,sz:-2050.6};
 {/*skytemple-view: only the trees that really hide the sky from the bowling alley door*/const gone=window.__SKYVIEWTREES=[],q_=new URLSearchParams(location.search).get('cuttrees'),DEL=new Set(q_!==null?q_.split(',').filter(Boolean).map(v=>v.replace(':',',')):["75,-523","80,-523","84,-508"]);for(const l of TIDX.values())for(let j=l.length-1;j>=0;j--){const i=l[j],k_=TXA[i]+','+TZA[i];if(DEL.has(k_)){gone.push([TXA[i],TZA[i]]);l.splice(j,1);}else if(Math.hypot(TXA[i]-73.6,TZA[i]+511)<130)(window.__SKYCAND||(window.__SKYCAND=[])).push([TXA[i],TZA[i],THA[i]]);}}
@@ -23280,7 +23291,7 @@ const near=()=>spot&&Math.hypot(P.x-spot.x,P.z-spot.z)<2.4&&Math.abs(P.y-spot.y)
 const me={kind:'slinggift',label(){return 'Something is stuck in the old stump · <b>G</b> to pull it out';},act(){pull();}};
 setInterval(()=>{try{if(typeof started==='undefined'||!started)return;
   if(owned()&&!reg)register();
-  if(day()<GDAY){if(stump)gone();const x=X();if(x&&x.hint===me)x.showHint(null);return;}
+  if(true/*slingtower: from the Favdna's Bow tower now, not a free stump*/){if(stump)gone();const x=X();if(x&&x.hint===me)x.showHint(null);return;}
   if(!reg)register();
   if(opening)return;if(J.took){if(stump)gone();return;}
   build();const x=X();if(!x||!x.free)return;
@@ -30187,7 +30198,7 @@ function end(how){const s=S;if(!s)return;S=null;
   s.ov.remove();document.body.classList.remove('cineOn','film');GE.run=false;GE.how=how;WD.on=false;}
 /* ---- Kari out and about (Marius: "it can be seen around town from time to time"). From day 3, now and then, her car comes by on the ordinary roads, in the ordinary lane, stopping for you
    and for the car in front. Never during scenes, the reveal, the dark town, races or indoors. Test: __KARICAR.now(), __KARICAR.state(). */
-const KC=W.__KARICAR={wait:200+Math.random()*400,runs:0,err:null};
+const KC=W.__KARICAR={wait:200+Math.random()*400,runs:0,err:null};KC.make=kariCar;/*karibook_02*/
 let K=null,kLast=0,kRaf=0;
 const kNo=()=>{try{const T=W.__SKYTEMPLE;return !!(typeof started==='undefined'||!started||(W.__DAY|0)<3||GE.run||spell()||busy()||(W.__BUSY&&W.__BUSY('scene,dead,builder'))||(W.__CINE&&W.__CINE.f)||W.__RACE||(W.__RACES&&W.__RACES.mode)||(W.__RACETRACK&&/count|run|fin/.test(W.__RACETRACK.st))||(W.__ICERACE&&W.__ICERACE.st!=='idle')||(T&&T.on&&P_.y>T.top-80)||W.__BACKROOMS_IN||(W.__THRESH&&W.__THRESH.on));}catch(_){return true;}};
 function kEnd(){if(!K)return;cancelAnimationFrame(kRaf);scene.remove(K.kc.g);K.kc.dispose();K=null;}
@@ -84731,7 +84742,7 @@ setInterval(()=>{try{wrap();const inv=document.getElementById('inv'),side=inv&&i
 /* KARI'S RECIPE BOOK (job recipebook, 6 Dec 2026). Kari (never shown: a dark silhouette in a car) drives past while opening a parcel, throws it, it hits a bystander,
    the player may call the ambulance (E, 8 s; if not, a passer-by does), Kari drives off, the parcel floats, picking it up = the RECIPE BOOK.
    The old recipe list moves into the book: the E menu has one big RECIPE BOOK button (glows the first times), no list without the book.
-   Her words are subtitles + beeps until Marius's recording is cut (beep gag: only the suggestive words are beeped). Skip: hold Right / tap Space twice.
+   Her voice is Marius's recording, cut in 7 Dec (voice/kari_book, beeps in the files). Skip: hold Right / tap Space twice.
    Safety: if the scene cannot run (no road found) the book is simply handed over. window.__KARIBOOK {st(), start(), has(), force, off, cap()} Save kv-sq-karibook-v1 */
 try{(()=>{const W=window,D=document;if(W.__KARIBOOK||/[?&]karibook=0/.test(location.search))return;
 const KB=W.__KARIBOOK={err:null,off:false,force:false,runs:0,on:false};
@@ -84754,8 +84765,17 @@ function bookUi(){try{const inv=D.getElementById('inv'),side=inv&&inv.querySelec
 function openBook(){try{const I=W.__I8;if(!I||!I.openK){toast('The book will not open.');return false;}S.hint=Math.max(S.hint,4);sv();I.openK();return true;}catch(e){er(e);return false;}}
 KB.open=openBook;
 /* ---------- the pick-up ---------- */
-function give(){if(S.done)return;S.done=1;sv();try{toast('You got the RECIPE BOOK! Press E, then RECIPE BOOK.');}catch(e){}[523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.25,.06,'triangle'),k*120));bookUi();}
-KB.dbg=()=>{let n=0;const hits=[];for(let r=2;r<=34;r+=4)for(let a=0;a<8;a++){const x=P.x+Math.cos(a/8*6.283)*r,z=P.z+Math.sin(a/8*6.283)*r;const q=roadAt(x,z);if(q!==null)n++;}return {p:[Math.round(P.x),Math.round(P.z)],n,road:findRoad()};};KB.parcelPos=()=>KB.parcel?[KB.parcel.position.x,KB.parcel.position.y,KB.parcel.position.z]:null;KB.give=give;KB.reset=()=>{S.done=0;S.hint=0;sv();KB.parcel=null;};
+function bigCard(title,sub,ms){try{if(!D.getElementById('kbBigCss')){const st=D.createElement('style');st.id='kbBigCss';st.textContent='#kbBig{position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:99960;width:min(560px,86vw);text-align:center;padding:20px 24px;border:4px solid #ffd23f;border-radius:14px;background:linear-gradient(110deg,#5a1040,#c2188b,#5a1040,#c2188b);background-size:300% 100%;animation:kbSh 2s linear infinite,kbGl 1s ease-in-out infinite alternate;color:#fff;font:bold 30px/1.25 Silkscreen,monospace;text-shadow:0 3px 0 #000;pointer-events:none}#kbBig small{display:block;font-size:15px;margin-top:10px;color:#fff3c0}@keyframes kbSh{to{background-position:-300% 0}}@keyframes kbGl{from{box-shadow:0 0 10px #ffd23f88}to{box-shadow:0 0 44px #ffd23f}}';D.head.appendChild(st);}
+  let c=D.getElementById('kbBig');if(!c){c=D.createElement('div');c.id='kbBig';D.body.appendChild(c);}c.innerHTML='\u2728 '+title+' \u2728<small>'+sub+'</small>';c.style.display='block';clearTimeout(c._t);c._t=setTimeout(()=>{c.style.display='none';},ms||7000);}catch(e){}}
+function give(){if(S.done)return;S.done=1;sv();bigCard('YOU GOT THE RECIPE BOOK','Press E, then the pink RECIPE BOOK button',9000);[523,659,784,1047,1319].forEach((f,k)=>setTimeout(()=>tone(f,.3,.09,'triangle'),k*130));bookUi();}
+/* while the parcel lies there: a tall gold beam and a floating name, so it can be seen from far off */
+let mark=null;
+function marker(p){try{if(!p){if(mark){scene.remove(mark);mark=null;}return;}
+  if(!mark){mark=new THREE.Group();mark.userData.noHide=1;const beam=new THREE.Mesh(new THREE.CylinderGeometry(.28,.55,30,12,1,true),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.y=15;mark.add(beam);
+    const cv=D.createElement('canvas');cv.width=512;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#c2188b';g.fillRect(0,0,512,128);g.strokeStyle='#ffd23f';g.lineWidth=12;g.strokeRect(6,6,500,116);g.fillStyle='#fff';g.font='bold 54px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('\u2605 RECIPE BOOK \u2605',256,66);
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,fog:false}));sp.scale.set(3.2,.8,1);sp.position.y=2.1;sp.renderOrder=999;mark.add(sp);mark.userData.sp=sp;scene.add(mark);}
+  mark.position.set(p.position.x,p.position.y-1,p.position.z);mark.userData.sp.position.y=2.1+Math.sin(performance.now()/300)*.15;}catch(e){}}
+KB.dbg=()=>{let n=0;const hits=[];for(let r=2;r<=34;r+=4)for(let a=0;a<8;a++){const x=P.x+Math.cos(a/8*6.283)*r,z=P.z+Math.sin(a/8*6.283)*r;const q=roadAt(x,z);if(q!==null)n++;}return {p:[Math.round(P.x),Math.round(P.z)],n,road:findRoad()};};KB.parcelPos=()=>KB.parcel?[KB.parcel.position.x,KB.parcel.position.y,KB.parcel.position.z]:null;KB.give=give;KB.card=bigCard;KB.reset=()=>{S.done=0;S.hint=0;sv();KB.parcel=null;};
 /* ---------- finding a road ---------- */
 function roadAt(x,z){try{const r=roadSurf(x,z);return r!==null&&r!==undefined?r:null;}catch(e){return null;}}
 function runLen(x,z,dx,dz){let l=0,miss=0;for(let d=2;d<=70;d+=2){if(roadAt(x+dx*d,z+dz*d)===null){if(++miss>2)break;}else{miss=0;l=d;}}return l;}
@@ -84773,16 +84793,17 @@ let cap=null;function say(t,ms){try{if(!cap){cap=D.createElement('div');cap.id='
 KB.cap=say;
 let R=null;
 function stopScene(skipped){if(!R)return;const r=R;R=null;KB.on=false;try{for(const o of r.objs){D.defaultView&&0;scene.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();if(q.material)q.material.dispose();});}}catch(e){}
-  say('');try{removeEventListener('keydown',r.kd,true);}catch(e){}
+  say('');try{r.hush&&r.hush();}catch(e){}try{removeEventListener('keydown',r.kd,true);}catch(e){}
   // the parcel stays (floating) until it is picked up
-  if(!S.done){const pk=r.parcel;if(pk){if(!r.hit){const a=P.yaw;pk.position.set(P.x-Math.sin(a)*2.2,P.y+1.1,P.z-Math.cos(a)*2.2);}pk.visible=true;KB.parcel=pk;}else give();}}
+  if(!S.done){const pk=r.parcel;if(pk){if(!r.hit){const a=P.yaw;pk.position.set(P.x-Math.sin(a)*2.2,P.y+1.1,P.z-Math.cos(a)*2.2);}pk.visible=true;KB.parcel=pk;bigCard('KARI THREW SOMETHING','Walk into the gold beam to pick it up',6000);}else give();}}
 function start(force){try{if(R||S.done&&!force||KB.off&&!force)return false;const rd=findRoad();
   if(!rd){give();return false;}
   KB.runs++;KB.on=true;const objs=[],t0=performance.now();
   const dir=[rd.dx,rd.dz],side=[-rd.dz,rd.dx];
   const at=(u,s)=>[rd.x+dir[0]*u+side[0]*s,rd.z+dir[1]*u+side[1]*s];
   const gy=(x,z)=>{const r=roadAt(x,z);return r!==null?r:Hm(x,z);};
-  const kar=car(0xc2188b),kg=new THREE.Group();kar.rotation.y=0;kg.add(kar);box(.6,.9,.5,0x050505,.45,1.6,-.3,kar);/* her: a dark shape behind the glass, no face */scene.add(kg);objs.push(kg);
+  const kg=new THREE.Group();let real=null;try{const mk=W.__KARICAR&&W.__KARICAR.make,h=W.__TOD?W.__TOD.h:12;if(mk){real=mk(h<8.5||h>16);real.g.rotation.y=Math.PI;kg.add(real.g);real.g.traverse(o=>{o.userData.noHide=1;});}}catch(e){er(e);}/* her real car, the Live Laugh Love one */
+  if(!real){const kar=car(0xc2188b);kg.add(kar);box(.6,.9,.5,0x050505,.45,1.6,-.3,kar);}scene.add(kg);objs.push(kg);KB.realCar=!!real;
   const vic=person(0x3a6a9a,0x2a2a3a);const vp=at(10,5.2);vic.position.set(vp[0],gy(vp[0],vp[1]),vp[1]);scene.add(vic);objs.push(vic);
   const pk=new THREE.Group();box(.5,.35,.4,0xb8803a,0,0,0,pk);box(.52,.06,.1,0xe8dcc0,0,.2,0,pk);pk.visible=false;pk.userData.noHide=1;scene.add(pk);
   const face=(g,x,z,tx,tz)=>{g.rotation.y=Math.atan2(tx-x,tz-z);};
@@ -84793,31 +84814,37 @@ function start(force){try{if(R||S.done&&!force||KB.off&&!force)return false;cons
   addEventListener('keydown',R.kd,true);addEventListener('keyup',e=>{if(e.key==='ArrowRight'&&R)R.fast=false;},true);
   try{P.vx=P.vz=0;P.yaw=Math.atan2(-(vp[0]-P.x),-(vp[1]-P.z));P.pitch=-.05;}catch(e){}
   const parcelFrom=[0,0,0];let thrown=0,ambIn=0,lines=0;
-  const L=[[.5,'KARI: "Hello? Is that the right place?"'],[3.2,'KARI: "I ordered a big, thick (beep), and also three of the (beep), for my friends."'],[8.4,'KARI: "This is a book. Who sends a book to a person who orders twelve (beep) of battery-powered (beep), and what do I get? A book!"'],[15.6,'KARI: "You (beep), I was promised a good night in."']];
-  const frame=()=>{if(!R)return;requestAnimationFrame(frame);try{const dt=Math.min(.06,.016*(R.fast?4:1));R.t+=dt;const t=R.t;if(R.skip||t>48){stopScene(true);return;}
+  /* her real voice (voice/kari_book, Marius 7 Dec); the beeps are in the files. [file, seconds, subtitle] */
+  const LINES=[['01',4.9,'Mm-hm. Oh, what do we have here?'],['02',4.55,'What the fuck? This is not what I ordered.'],['03',3.7,'I ordered a big, (beep) bastard,'],['04',4.68,'and also three of the (beep) for my friends.'],
+    ['05',5.37,'Now what will I get Barbara, Andrea and Randy for Christmas?'],['06',7.75,'This is a book. Who sends a book to a person who orders 12 (beep) of battery-powered (beep)?'],['07',4.37,'And what do I get? A fucking book? You (beep).'],['08',2.52,'I was promised a good night in.'],['09',1.8,'Here, you have it.']];
+  let at_=1.2;const L=LINES.map(q=>{const o=[at_,q[0],'KARI: "'+q[2]+'"',q[1]];at_+=q[1]+.25;return o;}),TH=at_-.9;KB.throwAt=TH;
+  let au=null;const voice=(f)=>{try{if(au)au.pause();au=new Audio('voice/kari_book/'+f+'.m4a');let v=1;try{const St=W.__SETTINGS;if(St&&St.get&&(St.get('voicesOn')===false||St.get('masterOn')===false))v=0;}catch(_){}au.volume=v;au.play().catch(()=>{});KB.spoke=(KB.spoke|0)+1;}catch(_){}};
+  R.hush=()=>{try{if(au)au.pause();}catch(_){}};
+  let last_=performance.now();
+  const frame=()=>{if(!R)return;requestAnimationFrame(frame);try{const now_=performance.now(),dt=Math.min(.1,(now_-last_)/1000)*(R.fast?4:1);last_=now_;R.t+=dt;const t=R.t;if(R.skip||t>TH+40){stopScene(true);return;}
     try{P.vx=P.vz=0;}catch(e){}
-    for(const l of L)if(!l[2]&&t>=l[0]){l[2]=1;say(l[1],5200);for(const w of l[1].matchAll(/\(beep\)/g))setTimeout(()=>beep(420),120);}
+    for(const l of L)if(!l[4]&&t>=l[0]){l[4]=1;say(l[2],(l[3]+.4)*1000);if(!R.fast)voice(l[1]);}
     // car drives in: u from -45 to the victim, throws, drives on
     const u=-45+Math.min(t,12)*5.4*(t<15?1:0)+(t>=15?(t-15)*9:0)+(t>=15?65.4-0:0)*0;
-    let cu;if(t<12)cu=-(rd.lb>4?Math.min(rd.lb,45):20)+t*((rd.lb>4?Math.min(rd.lb,45):20)+15)/12;else if(t<17)cu=15+0;else cu=15+(t-17)*10;  /* stops beside the victim 12-17 s */
+    let cu;const lb_=rd.lb>4?Math.min(rd.lb,45):20,stop_=TH+5;if(t<12)cu=-lb_+t*(lb_+15)/12;else if(t<stop_)cu=15;else cu=15+(t-stop_)*10;  /* she stops beside the passer-by while she reads, throws, then drives on */
     cu=Math.min(cu,70);const cp=at(cu,-1.2);kg.position.set(cp[0],gy(cp[0],cp[1])-.05,cp[1]);kg.rotation.y=Math.atan2(dir[0],dir[1]);
-    if(t>10.5&&!thrown){thrown=1;pk.visible=true;parcelFrom[0]=cp[0];parcelFrom[1]=gy(cp[0],cp[1])+1.6;parcelFrom[2]=cp[1];}
-    if(thrown&&!R.hit){const k=Math.min(1,(t-10.5)/.9);pk.position.set(parcelFrom[0]+(vp[0]-parcelFrom[0])*k,parcelFrom[1]+(gy(vp[0],vp[1])+1.2-parcelFrom[1])*k+Math.sin(k*Math.PI)*1.2,parcelFrom[2]+(vp[1]-parcelFrom[2])*k);pk.rotation.x+=.2;
-      if(k>=1){R.hit=true;tone(110,.4,.12,'sawtooth');say('*thump*',1200);R.hitT=t;}}
+    if(t>TH&&!thrown){thrown=1;pk.visible=true;parcelFrom[0]=cp[0];parcelFrom[1]=gy(cp[0],cp[1])+1.6;parcelFrom[2]=cp[1];}
+    if(thrown&&!R.hit){const k=Math.min(1,(t-TH)/.9);pk.position.set(parcelFrom[0]+(vp[0]-parcelFrom[0])*k,parcelFrom[1]+(gy(vp[0],vp[1])+1.2-parcelFrom[1])*k+Math.sin(k*Math.PI)*1.2,parcelFrom[2]+(vp[1]-parcelFrom[2])*k);pk.rotation.x+=.2;
+      if(k>=1){R.hit=true;tone(110,.4,.12,'sawtooth');say('*thump*',900);R.hitT=t;setTimeout(()=>{if(R){say('KARI: "...Oops."',1100);voice('10');}},350);}}
     if(R.hit){const k=Math.min(1,(t-R.hitT)/.6);vic.rotation.x=-1.45*k;vic.position.y=gy(vp[0],vp[1])+.25*(1-k)*0;pk.position.set(vp[0]+.8,gy(vp[0],vp[1])+1.0+Math.sin(t*2)*.1,vp[1]+.3);pk.rotation.y=t;}
     if(R.hit&&t>R.hitT+1.2&&!R.qteOn){R.qteOn=1;R.qte=8;say('The person is not moving. Press E: call the ambulance!',0);}
     if(R.qte>0){R.qte-=dt;if(R.called||R.qte<=0){R.qte=-1;say(R.called?'You call 113. "Ambulance on the way."':'A passer-by calls 113.',3000);R.ambT=t;}}
     if(R.ambT&&!ambIn&&t>R.ambT+.6){ambIn=1;ag.visible=true;}
     if(ambIn){const k=Math.min(1,(t-R.ambT-.6)/5);const ap=at(-45+(vp[0]*0)+k*(10-(-45))-3,-3.4);ag.position.set(ap[0],gy(ap[0],ap[1]),ap[1]);ag.rotation.y=Math.atan2(dir[0],dir[1]);if(k<1&&((t*6)|0)%2)tone(700,.1,.03,'sawtooth');
-      if(k>=1&&!R.up){R.up=t;}if(R.up){const q=Math.min(1,(t-R.up)/1.2);vic.rotation.x=-1.45*(1-q);if(t>R.up+1.4&&!R.said){R.said=1;say('KARI: "Somebody call an ambulance! Not me, I am driving."',4000);}}}
-    if(t>20&&R.up&&t>R.up+5.5){stopScene(false);}
+      if(k>=1&&!R.up){R.up=t;}if(R.up){const q=Math.min(1,(t-R.up)/1.2);vic.rotation.x=-1.45*(1-q);if(t>R.up+1.4&&!R.said){R.said=1;say('KARI: "Somebody call an ambulance! Not me. I am driving."',4200);voice('11');}}}
+    if(t>TH+6&&R.up&&t>R.up+6){stopScene(false);}
   }catch(e){er(e);stopScene(true);}};
   say('A pink car crawls down the road.',3000);requestAnimationFrame(frame);
   try{if(B)W.__BUSY.add('karibook','scene',()=>!!R);}catch(e){}
   return true;}catch(e){er(e);R=null;KB.on=false;give();return false;}}
 KB.start=start;KB.skip=()=>{if(R)R.skip=true;};
 /* ---------- the floating parcel: pick it up ---------- */
-const watch=()=>{try{bookUi();if(KB.parcel&&!S.done){const p=KB.parcel;p.visible=true;if(!p.parent)scene.add(p);p.rotation.y+=.05;const bob=Math.sin(performance.now()/400)*.12;p.position.y+=0;
+const watch=()=>{try{bookUi();marker(KB.parcel&&!S.done?KB.parcel:null);if(KB.parcel&&!S.done){const p=KB.parcel;p.visible=true;if(!p.parent)scene.add(p);p.rotation.y+=.05;const bob=Math.sin(performance.now()/400)*.12;p.position.y+=0;
     if(hyp(P.x-p.position.x,P.z-p.position.z)<2.6&&Math.abs(P.y-p.position.y)<4){scene.remove(p);KB.parcel=null;give();}}
   /* trigger: first time on the street, day 2+, on foot, nothing else going on */
   if(S.done||R||(KB.off&&!KB.force))return;if(navigator.webdriver&&!KB.force)return;if(!KB.force&&day()<2)return;if(!started||P.driving||P.fly)return;
