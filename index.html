@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='07 Dec 2026 18:57';
+const VRAW='07 Dec 2026 21:40';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -37770,7 +37770,7 @@ try{(()=>{
 const OFF=new URLSearchParams(location.search).get('quests')==='0';
 const ls={get(k){try{return localStorage.getItem(k);}catch(_){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(_){}}};
 const el_=id=>document.getElementById(id);
-const Q={on:!OFF,ready:false,giv:{},list:[],byId:{},st:{},prog:{},track:null,view:null,err:null,race:null,esc:null,items:{},cost:{n:0,sum:0,max:0},log:[]};
+const Q={on:!OFF,ready:false,giv:{},list:[],byId:{},st:{},prog:{},track:null,view:null,err:null,race:null,esc:null,items:{},cost:{n:0,sum:0,max:0},log:[],ext:{},mesh:{}};
 window.__QUESTS=Q;
 if(OFF)return;
 const hyp=(a,b,c,d)=>Math.hypot(a-c,b-d);
@@ -37791,7 +37791,7 @@ const fetchOk=q=>INV.mode==='creative'&&T(q).item?true:haveCount(q)>=(T(q).n||1)
 /* quests a person can offer / take in: the first that applies */
 const questFor=(gid)=>{let ready=null,act=null,fresh=null;
   for(const q of Q.list){const s=stOf(q);
-    if(q.type==='deliver'&&T(q).to===gid&&s==='active'){ready=ready||q;continue;}
+    if((q.type==='deliver'||q.type==='cake')&&T(q).to===gid&&s==='active'){ready=ready||q;continue;}
     if(q.giver!==gid)continue;
     if(s==='ready'||(s==='active'&&q.type==='fetch'&&fetchOk(q)))ready=ready||q;
     else if(s==='active')act=act||q;
@@ -37804,7 +37804,7 @@ const mkSprite=ch=>{if(!MK[ch])MK[ch]=new THREE.SpriteMaterial({map:mkTex(ch==='
 const okSpot=(x,z)=>{try{if(buildingAt(x,z))return false;if(window.__PHYS&&__PHYS.typeAt&&__PHYS.typeAt(x,z)===3)return false;const y=spawnY(x,z);return Math.abs(y-Hm(x,z))<1.6;}catch(_){return true;}};
 const freeSpot=(x,z,deck)=>{if(deck)return [x,z];if(okSpot(x,z))return [x,z];for(let r=2;r<=24;r+=2)for(let a=0;a<8;a++){const an=a*.785+r*.3,px=x+Math.cos(an)*r,pz=z+Math.sin(an)*r;if(okSpot(px,pz))return [px,pz];}return [x,z];};
 const buildGiver=g=>{const W=window.__WORK;if(!W||!W.person||g.grp||g.def.trail)return;const m=W.person(g.def.cat||'shop',g.def.seed|0);const grp=new THREE.Group();grp.add(m);g.man=m;
-  const sp=freeSpot(g.def.x,g.def.z);g.x=sp[0];g.z=sp[1];g.y=spawnY(g.x,g.z);grp.position.set(g.x,g.y,g.z);g.yaw=Math.atan2(P.x-g.x,P.z-g.z);m.rotation.y=g.yaw;g.mk=mkSprite('!');grp.add(g.mk);g.grp=grp;};
+  const vk=g.def.stall&&W.all&&W.all.find(q=>q.cat===g.def.stall);const sp=vk?[vk.x,vk.z]:freeSpot(g.def.x,g.def.z);g.x=sp[0];g.z=sp[1];g.y=vk?vk.y:spawnY(g.x,g.z);grp.position.set(g.x,g.y,g.z);g.yaw=Math.atan2(P.x-g.x,P.z-g.z);m.rotation.y=g.yaw;g.mk=mkSprite('!');grp.add(g.mk);g.grp=grp;};
 /* strangers from the trail-life job (data/trail_people.json) can give quests too: we only follow their position and hang a marker on their figure */
 const trailSync=g=>{const TL=window.__TL;if(!TL||!TL.people)return false;if(!g.p){g.p=TL.people.find(q=>q.id===g.def.trail)||null;if(!g.p)return false;g.def.name=g.p.name||g.def.name;g.def.x=g.p.hx;g.def.z=g.p.hz;}
   const p=g.p;g.x=p.x;g.z=p.z;g.y=p.y;const on=!!(p.g&&p.g.visible);if(on&&!g.mk){g.mk=mkSprite('!');p.g.add(g.mk);}g.in=on;g.grp=on?p.g:null;return true;};
@@ -37814,6 +37814,7 @@ let glowTex=null;const mkItem=(q)=>{const t=T(q);if(Q.items[q.id])return Q.items
   let x=t.x,z=t.z;if(t.pen!=null&&window.__pen){const p=window.__pen;x=p.top[0]+(p.bottom[0]-p.top[0])*t.pen;z=p.top[2]+(p.bottom[2]-p.top[2])*t.pen;}if(x==null)return null;
   const sp=freeSpot(x,z,t.deck);const y=spawnY(sp[0],sp[1]);
   if(!glowTex){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,190,.9)');r.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64);glowTex=new THREE.CanvasTexture(c);}
+  if(t.mesh&&Q.mesh[t.mesh]){const g2=Q.mesh[t.mesh]();g2.position.set(sp[0],y+.02,sp[1]);return Q.items[q.id]={q,x:sp[0],z:sp[1],y,grp:g2,on:false};}
   const grp=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.26),new THREE.MeshLambertMaterial({color:t.color||'#d01830',emissive:t.color||'#d01830',emissiveIntensity:.25}));b.position.y=.1;grp.add(b);
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.7,toneMapped:false}));gl.scale.set(1.6,1.6,1);gl.position.y=.25;grp.add(gl);
   grp.position.set(sp[0],y+.02,sp[1]);const it={q,x:sp[0],z:sp[1],y,grp,on:false};Q.items[q.id]=it;return it;};
@@ -37828,7 +37829,7 @@ const setSt=(q,s)=>{Q.st[q.id]=s;save();refreshAll();};
 const finishQuest=q=>{if(Q.st[q.id]==='done')return;if(q.type==='fetch'){const t=T(q);try{const n=t.n||1;if(INV.mode!=='creative'){if(t.item&&countOf(t.item)>=n)take(t.item,n);else if(t.pocket&&MONEY.pockets&&(MONEY.pockets[t.pocket]|0)>=n){MONEY.pockets[t.pocket]-=n;if(MONEY.pockets[t.pocket]<=0)delete MONEY.pockets[t.pocket];MONEY.save();}}}catch(_){}}
   if(q.type==='escort'||q.type==='race'){}
   dropItem(q.id);if(Q.track===q.id)Q.track=null;if(window.__LANTERNGUIDE&&Q.pointing===q.id){try{__LANTERNGUIDE.stop();}catch(_){}Q.pointing=null;}
-  Q.st[q.id]='done';save();giveReward(q);refreshAll();try{window.__MORAL&&window.__MORAL.hook('quest',q.id,q.giver);}catch(_){}/*morality*/};
+  Q.st[q.id]='done';save();giveReward(q);refreshAll();try{!q.noMoral&&window.__MORAL&&window.__MORAL.hook('quest',q.id,q.giver);}catch(_){}/*morality*/};
 /* ---------- speech: one voice at a time, never over another, never cut ---------- */
 const SP={cur:null,want:null,bufs:new Map(),gap:0,timer:0,tim:null};
 const witchTalking=()=>{for(const id of['witchLine','eyeLine']){const e=el_(id);if(e&&+e.style.opacity>.05&&e.textContent)return true;}return false;};
@@ -37939,7 +37940,7 @@ const tick=()=>{if(!Q.ready||!started)return;const t0=performance.now();
     if(g.in){const dd=hyp(g.x,g.z,P.x,P.z);const ms=mkState(g);
       if(!g.def.trail){const sh=dd<28;if(g.sh!==sh&&g.grp){g.sh=sh;g.grp.traverse(o=>{if(o.isMesh)o.castShadow=sh;});}}/* shadows only on people you can almost touch: half the draw calls */const show=!!(ms&&dd<40&&!film());
       if(g.mk){if(show){const want=ms==='?'?'?':'!';if(g.mk.userData.ch!==want){g.mk.material=mkSprite(want).material;g.mk.userData.ch=want;}}if(g.mk.visible!==show)g.mk.visible=show;}
-      if(dd<3.4&&Math.abs(P.y-g.y)<3&&dd<nd){nd=dd;near=g;}}}
+      if(dd<(g.def.stall?4.6:3.4)&&Math.abs(P.y-g.y)<3&&dd<nd){nd=dd;near=g;}}}
   Q.near=near;
   /* hint */
   const show=!!near&&!Q.view&&!P.driving&&shopUI.hidden&&!film()&&document.getElementById('inv').hidden;
@@ -37966,6 +37967,7 @@ const photoFlash=()=>{let f=el_('qsFlash');if(!f){f=document.createElement('div'
 /* ---------- tracked line ---------- */
 const objective=q=>{const t=T(q),s=stOf(q),gv=Q.giv[q.giver],gn=gv?gv.def.name:'';
   if(s==='ready')return 'Go back to '+gn;
+  if(Q.ext[q.type])return Q.ext[q.type].objective(q);
   switch(q.type){
     case 'fetch':return 'Bring '+(t.label||'it')+' to '+gn+' ('+Math.min(haveCount(q),t.n||1)+'/'+(t.n||1)+')';
     case 'deliver':{const r=Q.giv[t.to];return 'Take the '+(t.parcel||'parcel').toLowerCase()+' to '+(r?r.def.name:'?')+(r?' ('+(r.def.place||'')+')':'');}
@@ -37976,7 +37978,7 @@ const objective=q=>{const t=T(q),s=stOf(q),gv=Q.giv[q.giver],gn=gv?gv.def.name:'
     case 'reach':if(q.id==='mayor_cable'&&window.__MAYORCLUES&&window.__MAYORCLUES.objective)return window.__MAYORCLUES.objective();return q.title;/*mayorclues*/
     case 'photo':return 'Take a photo of '+(t.thing||'it')+' (press H near it, facing it)';}
   return q.title;};
-const targetPos=q=>{const t=T(q),s=stOf(q);if(s==='ready'||q.type==='riddle'){const g=Q.giv[q.giver];return g?{x:g.x||g.def.x,z:g.z||g.def.z,name:g.def.name}:null;}
+const targetPos=q=>{const t=T(q),s=stOf(q);if(s!=='ready'&&Q.ext[q.type])return Q.ext[q.type].target(q);if(s==='ready'||q.type==='riddle'){const g=Q.giv[q.giver];return g?{x:g.x||g.def.x,z:g.z||g.def.z,name:g.def.name}:null;}
   if(q.type==='fetch'){const g=Q.giv[q.giver];if(fetchOk(q))return g?{x:g.x||g.def.x,z:g.z||g.def.z,name:g.def.name}:null;return null;}
   if(q.type==='deliver'){const r=Q.giv[t.to];return r?{x:r.x||r.def.x,z:r.z||r.def.z,name:r.def.name}:null;}
   if(q.type==='find'){const it=mkItem(q);return it?{x:it.x,z:it.z,name:t.thing||'the thing'}:null;}
@@ -38029,6 +38031,7 @@ setInterval(()=>{try{tick();}catch(e){if(!Q.err){Q.err=String(e&&e.stack||e);con
 /* heads turn: a cheap 8 Hz loop for the one person you stand next to */
 setInterval(()=>{try{const g=Q.near;if(!g||!g.man||(Q.esc&&Q.esc.g===g))return;const dx=P.x-g.x,dz=P.z-g.z;let a=Math.atan2(dx,dz)-g.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));g.man.userData.head.rotation.y+=(Math.max(-1,Math.min(1,a))-g.man.userData.head.rotation.y)*.35;}catch(_){}},125);
 /* ---------- dev ---------- */
+Q.freeSpot=freeSpot;Q.save=save;Q.refresh=refreshAll;
 Q.accept=id=>{const q=Q.byId[id];if(q)accept(q);return !!q;};
 Q.finish=id=>{const q=Q.byId[id];if(q)finishQuest(q);return !!q;};
 Q.reset=()=>{Q.st={};Q.prog={};Q.track=null;Q.race=null;Q.esc=null;for(const id in Q.items)dropItem(id);save();refreshAll();};
@@ -38043,6 +38046,143 @@ Q.mapMarks=force=>{const now=performance.now();if(!force&&Q._mm&&now-(Q._mmT||0)
 Q.state=()=>({ready:Q.ready,err:Q.err,st:Q.st,track:Q.track,near:Q.near&&Q.near.id,view:Q.view&&Q.view.mode,speaking:SP.cur&&SP.cur.w.key,racing:!!Q.race,escort:!!Q.esc,cost:Q.cost,people:Object.values(Q.giv).filter(g=>g.in).map(g=>g.id)});
 })();}catch(e){console.warn('side quests',e);}
 /* /side quests */
+/* sq5 */
+/* FIVE SIDE QUESTS (Marius approved 7 Dec 2026): Gudrun's cake (no jump / run), the lost antler, night post (stay out of the loudspeakers' light),
+   Ragnhild's mittens (a trail, the last one is warm), poster duty (put them up or bin them: the Nice List notices). Data: data/sidequests.json.
+   No voice files on purpose (no computer voices): the words show on screen until real recordings land in voice/quests/real/. Dev: window.__SQ5 */
+try{(()=>{
+const Q=window.__QUESTS;if(!Q||!Q.on||!Q.ext)return;
+const S=window.__SQ5={err:null,ready:false,pts:{},noticed:0};
+const hy=(a,b,c,d)=>Math.hypot(a-c,b-d);
+const st=id=>Q.st[id];
+const pr=id=>Q.prog[id]||(Q.prog[id]={});
+const say=(t,ms)=>{try{toast(t);clearTimeout(toastT);toastT=setTimeout(()=>{document.getElementById('toast').hidden=true;},ms||3600);}catch(_){}};
+const beep=(f,len,type,vol,at)=>{try{if(!ac)return;const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.1,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(master);o.start(t);o.stop(t+len+.05);}catch(_){}};
+const MATS={},mt=(c,e)=>MATS[c+'|'+(e||0)]||(MATS[c+'|'+(e||0)]=new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:e||.12}));
+const box=(par,w,h,d,x,y,z,c,e,rz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt(c,e));m.position.set(x,y,z);if(rz)m.rotation.z=rz;par.add(m);return m;};
+let glowT=null;const glow=(par,s,y)=>{if(!glowT){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,190,.8)');r.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64);glowT=new THREE.CanvasTexture(c);}
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.7,toneMapped:false}));sp.scale.set(s,s,1);sp.position.y=y;par.add(sp);};
+const solid=(x,y,z)=>{try{const k=Math.floor(x)+','+Math.floor(z);if(!LOWC.get(k))LOWC.set(k,[Math.floor(y),Math.floor(y)+1]);}catch(_){}};
+const put=(o,x,z,yaw)=>{const y=spawnY(x,z);o.position.set(x,y,z);o.rotation.y=yaw||0;return y;};
+/* the direction from a spot with the most trees along the way (deterministic, so the same place every time) */
+const woods=(x0,z0,r1,r2)=>{let best=0,bs=-1;for(let k=0;k<32;k++){const a=k/32*6.283;let sc=0,bad=0;for(let r=r1;r<=r2;r+=30){const x=x0+Math.cos(a)*r,z=z0+Math.sin(a)*r,l=TIDX.get(Math.floor(x/64)+','+Math.floor(z/64));sc+=Math.min(60,l?l.length:0);if(window.__PHYS&&__PHYS.typeAt&&__PHYS.typeAt(x,z)===3)bad+=40;if(buildingAt(x,z))bad+=15;}if(sc-bad>bs){bs=sc-bad;best=a;}}return best;};
+/* ---------- the antler (a "find" quest with its own look) ---------- */
+Q.mesh.antler=()=>{const g=new THREE.Group(),a=new THREE.Group();a.position.y=.18;a.rotation.z=1.25;g.add(a);
+  box(a,.09,.8,.09,0,.4,0,0x8a6238,.5);box(a,.07,.34,.07,.13,.5,0,0x8a6238,.5,-.8);box(a,.07,.3,.07,-.12,.66,0,0x8a6238,.5,.75);box(a,.06,.24,.06,.1,.9,0,0xa97c4a,.6,-.55);box(a,.14,.08,.14,0,0,0,0x5a3f22,.4);glow(g,1.2,.3);return g;};
+/* ---------- the mittens ---------- */
+const mitten=()=>{const g=new THREE.Group(),a=new THREE.Group();a.position.y=.12;a.rotation.set(-1.35,0,.5);g.add(a);
+  box(a,.24,.3,.09,0,.08,0,0xb8202c,.3);box(a,.2,.08,.09,0,.27,0,0xb8202c,.3);box(a,.09,.15,.08,.16,.05,0,0xb8202c,.3,-.7);box(a,.25,.1,.1,0,-.12,0,0xf4efe2,.3);box(a,.08,.08,.1,0,.1,0,0xf4efe2,.3);glow(g,1.5,.25);return g;};
+/* fixed places, checked on open dry ground (7 Dec): from the stall out into the woods north of town */
+const trailPts=()=>S.pts.trail||(S.pts.trail=[[18,-65],[51,-149],[34,-262],[59,-360],[73,-463],[70,-554]]);
+let mit=null,mitI=-1;
+const trailTick=()=>{const id='ragnhild_mittens';if(st(id)!=='active'){if(mit){scene.remove(mit);mit=null;mitI=-1;}return;}
+  const pts=trailPts();if(!pts)return;const n=pr(id).n|0,p=pts[Math.min(n,pts.length-1)],d=hy(p[0],p[1],P.x,P.z);
+  if(mitI!==n&&mit){scene.remove(mit);mit=null;}
+  if(!mit&&d<150){mit=mitten();put(mit,p[0],p[1],n*1.7);scene.add(mit);mitI=n;}else if(mit&&d>190){scene.remove(mit);mit=null;}
+  if(mit&&d<2&&Math.abs(P.y-mit.position.y)<3&&!P.driving){scene.remove(mit);mit=null;mitI=-1;pr(id).n=n+1;beep(660+n*60,.5,'triangle',.08);
+    if(n+1>=pts.length){Q.st[id]='ready';say('The last mitten. It is still warm. Take them back to Fru Ragnhild.',6000);beep(98,2.4,'sine',.16);}
+    else say(n===0?'One red mitten. Further in, there is another.':'Mitten '+(n+1)+'. The trail goes on.',3200);
+    Q.save();Q.refresh();}};
+Q.ext.trail={objective:q=>'Follow the mittens into the woods ('+(pr(q.id).n|0)+' / 6)',target:q=>{if((pr(q.id).n|0)>0)return null;const p=trailPts();return p?{x:p[0][0],z:p[0][1],name:'the first mitten'}:null;}};
+/* ---------- Gudrun's cake ---------- */
+let cake=null,cakeT=0;
+const cakeBuild=()=>{const g=new THREE.Group();box(g,.56,.04,.56,0,0,0,0xf4f4f0);box(g,.4,.2,.4,0,.12,0,0x8a4a24);box(g,.43,.06,.43,0,.25,0,0xfbf6ee);for(const [x,z] of[[-.12,-.1],[.12,.08],[0,.13],[.1,-.13],[-.13,.1]])box(g,.07,.07,.07,x,.31,z,0xc8102e,.3);box(g,.05,.18,.05,0,.37,0,0x2e7a3a);return g;};
+const drop=why=>{const id='gudrun_cake';delete Q.st[id];if(Q.track===id)Q.track=null;Q.save();Q.refresh();if(cake){scene.remove(cake);cake=null;}beep(180,.5,'sawtooth',.12);beep(90,.8,'sine',.18,.1);say('SPLAT. '+why+' Go back to Gudrun for another cake.',5200);};
+const cakeTick=()=>{if(st('gudrun_cake')!=='active'){if(cake){scene.remove(cake);cake=null;}cakeT=0;return;}
+  if(!cakeT)cakeT=performance.now();
+  if(!cake){cake=cakeBuild();scene.add(cake);}
+  const car=!!P.driving,third=!car&&typeof thirdPerson!=='undefined'&&thirdPerson;const f=third?.55:.9;
+  cake.visible=!car&&!document.body.classList.contains('film');cake.position.set(P.x-Math.sin(P.yaw)*f,P.y+1.08,P.z-Math.cos(P.yaw)*f);cake.rotation.y=P.yaw;
+  if(performance.now()-cakeT<1500||window.__INTRO_ON)return;
+  const J=window.__JET;
+  if(car)return drop('A cake does not travel by car.');
+  if(P.fly||P.glide||(J&&J.on&&!P.onGround&&P.vy>2))return drop('A cake does not fly.');
+  if(keys[' ']||btnIn.jump)return drop('You jumped.');
+  if(P.run&&Math.hypot(P.vx,P.vz)>1)return drop('You ran.');};
+Q.ext.cake={objective:()=>'Walk the cake to Roger by Bowlinghallen. Do not jump, run or drive.',target:()=>{const r=Q.giv.roger;return r?{x:r.x||r.def.x,z:r.z||r.def.z,name:'Roger'}:null;}};
+/* ---------- night post ---------- */
+const dark=()=>{const h=window.__TOD&&typeof __TOD.h==='number'?__TOD.h:new Date().getHours();return h>=15.5||h<8.5;};
+const nightPts=()=>S.pts.night||(S.pts.night=[[574,-675],[446,-648],[547,-801]]);
+let NG=null,lit=0,flashT=0;
+const nightBuild=pts=>pts.map((p,i)=>{const g=new THREE.Group();const y=spawnY(p[0],p[1]);
+  const mb=new THREE.Group();box(mb,.12,1,.12,0,.5,0,0x4a3a2a);box(mb,.5,.38,.34,0,1.15,0,0xb8202c,.3);box(mb,.52,.07,.36,0,1.37,0,0x7a1018);box(mb,.3,.04,.02,0,1.2,.18,0x111111);mb.position.set(p[0],y,p[1]);g.add(mb);solid(p[0],y,p[1]);
+  const px=p[0]+4.6,pz=p[1]+1.4,py=spawnY(px,pz),pole=new THREE.Group();box(pole,.22,5.4,.22,0,2.7,0,0x2b2d33);for(const s of[-1,1]){box(pole,.5,.42,.42,s*.34,4.9,0,0x8a8f98);box(pole,.2,.6,.6,s*.66,4.9,0,0x6a6f78);}box(pole,.24,.24,.24,0,5.55,0,0xff2418,1);pole.position.set(px,py,pz);g.add(pole);solid(px,py,pz);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(2.6,28),new THREE.MeshBasicMaterial({color:0xff2018,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));disc.rotation.x=-Math.PI/2;disc.renderOrder=3;g.add(disc);
+  scene.add(g);return {g,p,y,disc,phase:i*2.1,dx:0,dz:0,done:false,warn:false};});
+const nightDrop=()=>{if(!NG)return;for(const n of NG)scene.remove(n.g);NG=null;lit=0;};
+const nightTick=(dt,now)=>{const id='night_post';if(st(id)!=='active'){nightDrop();return;}
+  const pts=nightPts();if(!pts)return;const near=pts.some(p=>hy(p[0],p[1],P.x,P.z)<220);if(!near){nightDrop();return;}
+  if(!NG)NG=nightBuild(pts);const got=pr(id).got||(pr(id).got=[]),dk=dark();let inL=false;
+  NG.forEach((n,i)=>{const done=!!got[i];n.disc.visible=!done&&dk;if(done)return;
+    const a=now/7000*6.283+n.phase;n.dx=n.p[0]+Math.cos(a)*3.2;n.dz=n.p[1]+Math.sin(a)*3.2;n.disc.position.set(n.dx,spawnY(n.dx,n.dz)+.09,n.dz);
+    const d=hy(n.p[0],n.p[1],P.x,P.z);
+    if(!dk){if(d<2.2&&!n.warn){n.warn=true;say('Night post. Come back when it is dark.',3000);}else if(d>6)n.warn=false;return;}
+    if(d<1.35&&Math.abs(P.y-n.y)<3&&!P.driving){got[i]=1;beep(520,.18,'triangle',.07);beep(780,.3,'triangle',.07,.12);const c=got.filter(Boolean).length;
+      if(c>=3){Q.st[id]='ready';say('All three posted, and nobody noticed. Go back to Rolf.',5000);}else say('Posted. '+(3-c)+' to go.',2600);Q.save();Q.refresh();return;}
+    if(hy(n.dx,n.dz,P.x,P.z)<2.6&&Math.abs(P.y-n.y)<3.5)inL=true;});
+  if(inL)lit+=dt;else lit=Math.max(0,lit-dt*2);
+  if(lit>.35){lit=0;S.noticed++;pr(id).got=[];Q.save();Q.refresh();beep(440,.5,'square',.1);beep(330,.6,'square',.1,.45);beep(440,.7,'square',.1,.95);
+    const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#c00;opacity:.55;z-index:30;pointer-events:none;transition:opacity 1.2s';document.body.appendChild(f);requestAnimationFrame(()=>{f.style.opacity=0;});setTimeout(()=>f.remove(),1500);
+    say('NOTICED. All three letters are back in your bag. Start again.',4500);}};
+Q.ext.night={objective:q=>'Post 3 letters after dark. Stay out of the red light ('+(pr(q.id).got||[]).filter(Boolean).length+' / 3)',target:q=>{const p=nightPts();if(!p)return null;const got=pr(q.id).got||[];const i=p.findIndex((_,k)=>!got[k]);return i<0?null:{x:p[i][0],z:p[i][1],name:'a letterbox'};}};
+/* ---------- poster duty ---------- */
+const PID='poster_duty';
+const boardPts=()=>{if(S.pts.boards)return S.pts.boards;const cx=typeof TRX!=='undefined'?TRX:0,cz=typeof TRZ!=='undefined'?TRZ:0,out=[];
+  /* never within 10 m of a person you can talk to: G must mean "put up the poster" here */
+  /* flat, open ground in front of the board and round it (not up on a stall, a bench or a roof) */
+  const flat=p=>{const y=spawnY(p[0],p[1]),f=Math.atan2(cx-p[0],cz-p[1]);if(Math.abs(y-Hm(p[0],p[1]))>1.6)return false;
+    for(const d of[1,1.8,2.6])for(const o of[-.9,0,.9]){const x=p[0]+Math.sin(f)*d+Math.cos(f)*o,z=p[1]+Math.cos(f)*d-Math.sin(f)*o;if(buildingAt(x,z)||Math.abs(spawnY(x,z)-y)>.7)return false;}return true;};
+  const clear=p=>Object.values(Q.giv).every(g=>g.def.x==null||hy(g.def.x,g.def.z,p[0],p[1])>10)&&out.every(q=>hy(q[0],q[1],p[0],p[1])>14)&&flat(p);
+  for(let k=0;k<5;k++){let got=null;for(let j=0;j<24&&!got;j++){const a=k*1.2566+.35+(j%2?-1:1)*Math.ceil(j/2)*.12,r=38+(j%3)*7,p=Q.freeSpot(cx+Math.cos(a)*r,cz+Math.sin(a)*r);if(clear(p))got=p;}
+    const p=got||Q.freeSpot(cx+Math.cos(k*1.2566)*55,cz+Math.sin(k*1.2566)*55);out.push([p[0],p[1],Math.atan2(cx-p[0],cz-p[1])]);}return S.pts.boards=out;};
+const binPt=()=>{if(S.pts.bin)return S.pts.bin;const g=Q.giv.clerk;if(!g)return null;return S.pts.bin=Q.freeSpot(g.def.x+3.5,g.def.z+2.5);};
+let posterT=null;const posterTex=()=>{if(posterT)return posterT;const c=document.createElement('canvas');c.width=256;c.height=384;const g=c.getContext('2d');g.fillStyle='#a5101a';g.fillRect(0,0,256,384);g.strokeStyle='#f3e9d2';g.lineWidth=10;g.strokeRect(12,12,232,360);g.fillStyle='#f3e9d2';g.beginPath();g.arc(128,132,74,0,7);g.fill();g.fillStyle='#14090a';g.fillRect(90,101,22,22);g.fillRect(144,101,22,22);g.fillRect(95,153,66,12);g.fillStyle='#f3e9d2';g.textAlign='center';g.font='bold 28px Arial';['WARM CITIZENS','ARE HAPPY','CITIZENS'].forEach((l,k)=>g.fillText(l,128,258+k*36,212));
+  posterT=new THREE.CanvasTexture(c);posterT.colorSpace=THREE.SRGBColorSpace;return posterT;};
+let PB=null;
+const posterDrop=()=>{if(!PB)return;for(const b of PB.boards)scene.remove(b.g);if(PB.bin)scene.remove(PB.bin);PB=null;};
+const posterBuild=()=>{const boards=boardPts().map(p=>{const g=new THREE.Group();box(g,.14,2.1,.14,-.75,1.05,0,0x4a3018);box(g,.14,2.1,.14,.75,1.05,0,0x4a3018);box(g,1.66,1.5,.12,0,1.5,0,0x8a5f34);box(g,1.8,.14,.3,0,2.32,0,0x5a3a1c);
+    const pm=new THREE.Mesh(new THREE.PlaneGeometry(.84,1.26),new THREE.MeshBasicMaterial({map:posterTex(),color:0xcfc9c0}));pm.position.set(0,1.5,.07);pm.visible=false;g.add(pm);const y=put(g,p[0],p[1],p[2]);solid(p[0],y,p[1]);scene.add(g);return {g,pm,p,y};});
+  let bin=null;const bp=binPt();if(bp){bin=new THREE.Group();box(bin,.8,1,.8,0,.5,0,0x2f5a3a);box(bin,.92,.12,.92,0,1.06,0,0x1f3d27);box(bin,.4,.04,.12,0,1.14,0,0x0a0a0a);const y=put(bin,bp[0],bp[1],0);solid(bp[0],y,bp[1]);scene.add(bin);}
+  PB={boards,bin};};
+const phint=document.createElement('div');phint.id='sq5Hint';phint.style.cssText='position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.72);border:3px solid #111;color:#fff;font:13px var(--label),monospace;padding:7px 12px;white-space:nowrap;cursor:pointer;display:none';document.body.appendChild(phint);
+let act=null;
+const posterTick=()=>{const s=st(PID),m=pr(PID).mode;const want=(s==='active'||s==='ready'||(s==='done'&&m==='up'));act=null;
+  const cx=typeof TRX!=='undefined'?TRX:0,cz=typeof TRZ!=='undefined'?TRZ:0;
+  if(!want||hy(cx,cz,P.x,P.z)>230){posterDrop();}
+  else{if(!PB)posterBuild();const done=pr(PID).done||(pr(PID).done=[]);PB.boards.forEach((b,i)=>{b.pm.visible=!!done[i];});
+    if(s==='active'&&!P.driving&&!Q.view&&!Q.near){PB.boards.forEach((b,i)=>{if(!done[i]&&hy(b.p[0],b.p[1],P.x,P.z)<2.8&&Math.abs(P.y-b.y)<3)act={k:'paste',i,t:'Press G to put up a poster'};});
+      if(!act&&PB.bin&&!done.some(Boolean)){const bp=binPt();if(hy(bp[0],bp[1],P.x,P.z)<2.6)act={k:'bin',t:'Press G to throw all five posters in the bin'};}}}
+  if(act){if(phint.textContent!==act.t)phint.textContent=act.t;phint.style.display='block';}else phint.style.display='none';
+  /* the clerk paid for five posters up: the Nice List notices that too */
+  if(s==='done'&&m==='up'&&!pr(PID).nl){pr(PID).nl=1;Q.save();nice('posterup',-3,'Put up the Mayor’s posters');}};
+const nice=(k,p,r)=>{try{const N=window.__NICELIST;if(!N||!N.award)return;if(N.rules&&!N.rules[k])N.rules[k]={p,cap:Math.abs(p),hookOnly:1,r:o=>o.r||r};N.award(k,{once:1,r});}catch(e){S.err=String(e);}};
+const doAct=()=>{const a=act;if(!a||st(PID)!=='active')return false;const o=pr(PID);o.done=o.done||[];
+  if(a.k==='paste'){o.done[a.i]=1;o.mode='up';beep(240,.12,'square',.06);beep(300,.16,'square',.05,.1);const c=o.done.filter(Boolean).length;
+    if(c>=5){Q.st[PID]='ready';say('All five are up. The clerk is waiting.',4000);}else say('Up it goes. '+(5-c)+' to go.',2400);Q.save();Q.refresh();}
+  else{o.mode='bin';const q=Q.byId[PID];if(q)q.reward={};Q.finish(PID);beep(120,.4,'sawtooth',.1);say('Five posters in the bin. No pay. The Nice List noticed.',5000);nice('posterbin',8,'Binned the Mayor’s posters');}
+  act=null;phint.style.display='none';return true;};
+S.act=doAct;
+phint.addEventListener('click',e=>{e.stopPropagation();doAct();});
+addEventListener('keydown',e=>{if(!act||e.repeat||(e.key||'').toLowerCase()!=='g'||Q.view)return;if(doAct()){e.stopImmediatePropagation();e.preventDefault();}},true);
+Q.ext.posters={objective:q=>{const c=(pr(q.id).done||[]).filter(Boolean).length;return c?'Put up the posters on the boards round the square ('+c+' / 5)':'Put them up on the boards round the square, or bin them by the town hall (0 / 5)';},
+  target:q=>{const b=boardPts(),done=pr(q.id).done||[];let best=null,bd=1e9;b.forEach((p,i)=>{if(done[i])return;const d=hy(p[0],p[1],P.x,P.z);if(d<bd){bd=d;best=p;}});return best?{x:best[0],z:best[1],name:'a poster board'}:null;}};
+/* ---------- the loop: the cake and the light every frame, the rest five times a second ---------- */
+let last=performance.now(),slow=0;
+const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;
+  try{if(!Q.ready||typeof started==='undefined'||!started)return;S.ready=true;
+    cakeTick();nightTick(dt,now);
+    const rg=Q.giv.ragnhild;if(rg&&rg.man){const W=window.__WORK,k=W&&W.all&&W.all.find(q=>q.cat==='mkt_ull');rg.man.visible=!(k&&k.m&&k.m.visible);}/* she is the stall keeper: our figure only stands in when the stall is shut */
+    if((slow+=dt)>.18){slow=0;trailTick();posterTick();}
+  }catch(e){if(!S.err){S.err=String(e&&e.stack||e);console.warn('sq5',e);}}};
+requestAnimationFrame(loop);
+S.groundAt=(x,z)=>spawnY(x,z);
+/* is a spot honest ground: open, flat, dry, no house, no trunk. Used to pick and to check the fixed quest places */
+S.probe=(x,z)=>{let near=99,trees=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=TIDX.get((Math.floor(x/64)+i)+','+(Math.floor(z/64)+j));if(!l)continue;for(const k of l){const d=hy(TXA[k]+.5,TZA[k]+.5,x,z);if(d<30)trees++;if(d<near)near=d;}}
+  const y=spawnY(x,z);let bld=0,rough=0;for(const r of[0,1.5,3,5,8])for(let a=0;a<8;a++){const px=x+Math.cos(a*.785)*r,pz=z+Math.sin(a*.785)*r;if(buildingAt(px,pz))bld++;if(r<=3&&Math.abs(spawnY(px,pz)-y)>1.3)rough++;}
+  return {x,z,y,h:y-Hm(x,z),trees,near,bld,rough,water:!!(window.__PHYS&&__PHYS.typeAt&&__PHYS.typeAt(x,z)===3)};};
+S.dev={night:nightPts,trail:trailPts,boards:boardPts,bin:binPt,discs:()=>NG&&NG.map(n=>[n.dx,n.dz])};
+})();}catch(e){console.warn('sq5',e);}
+/* /sq5 */
 /* ===== Summit books (task vardebook): a green mailbox on a wooden pole beside every varde, with a guest book inside (press G, or tap the label).
    Data (editable): data/vardebooks.json (the vardes, where each mailbox stands, the seeded older entries, preset phrases, reward). Saved per player: kv-vbook.
    Cheap by design: a mailbox mesh is only built within 250 m and only drawn within 200 m (one shared geometry, one shared material); a 0.7 s timer, no per-frame work.
@@ -44140,7 +44280,7 @@ function why(){try{
   const b=buildingAt(P.x,P.z);if(b&&!b.gone&&P.y<b.base+b.eaveH)return 'The wings do not fit indoors.';
   const T=W.__SKYTEMPLE;if(T&&T.keyHeld&&T.keyHeld())return 'Not while you carry the key.';
   if((T&&T.silent&&T.silent())||(W.__SKYSHIELD&&W.__SKYSHIELD.inside))return 'The wings stay folded up here.';
-  if(W.__SPEECH_BLOCK||W.__ITEMGET_ON||(W.__CINE&&W.__CINE.f)||D.body.classList.contains('cineOn')||(W.__BUSY&&W.__BUSY('scene,dead,-cine')))return 'Not right now.';
+  {const wait=(W.__BUSY&&W.__BUSY('scene,dead,-cine'))||(W.__ITEMGET_ON&&'item')||(W.__SPEECH_BLOCK&&'a ride')||(W.__CINE&&W.__CINE.f&&'camera')||(D.body.classList.contains('cineOn')&&'cinema bars');if(wait)return 'Not right now (waiting on: '+wait+').';}
   return '';}catch(e){er(e);return 'not now';}}
 PL.why=why;
 /* ---------- on / off ---------- */
