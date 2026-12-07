@@ -413,7 +413,7 @@ W.__SETTINGS={version:1,get:get,set:set,on:on,open:open,close:close,toggle:toggl
   store:function(){return JSON.parse(JSON.stringify(store));},reload:function(){load();applyCss();for(var k in defs){if(defs[k].type!=='button'&&defs[k].type!=='info')fire(k,get(k));}refreshAll();},
   refresh:refreshAll,busy:busyNow,tab:function(){return curTab;},stepTab:stepTab,setTab:setTab,_keyOpen:function(e){
     if(e.key!=='F2'||e.repeat||openFlag)return false;if(busyNow())return false;e.preventDefault();open();return true;}};/*esckey: F2 opens Settings; Esc only goes back*/
-applyCss();
+try{mkCss();}catch(e){}/*martingfx: the brightness rule exists from the start*/applyCss();
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',applyCss);
 })();
 /* /settingsmenu_early */</script>
@@ -1299,7 +1299,7 @@ const rget=k=>{try{return LS?raw.get.call(LS,k):null;}catch(e){return null;}};
 const rset=(k,v)=>{try{if(LS)raw.set.call(LS,k,v);}catch(e){}};
 const rdel=k=>{try{if(LS)raw.del.call(LS,k);}catch(e){}};
 /* progress keys saved per player (Marius keeps the plain keys, so his dev saves stay put). World edits, dev panel and shared high-score tables stay shared. */
-const PER=/^(kvinesdal-(money|inv|coins|owner|threshold|threshold-fold|th-picks|th-lantern)|kv-(hunt-.+|look|cam-drive|cam-fly|mail|intro-seen|flashlight|flashlight-given|noise-best|witch-gone|new-seen|arcade-name|bowl-name|race-.+|lantern-done|lantern-seen|cal-open|vo-seen|sq-.+|rocket-picks|itemget-seen|chest-open|chest-clue|snow-.+|lamp-save|notebook|lf-.+|trail-.+|trial-.+|case-.+|vbook|cairns|map-layers|map-seen|found-places|tod|mapq-met|ctl-layout-.+|milky-seen|nisse-.+|openmic-seen|openmic-paid|om-radio|qte2-.+|lightr|statues))$/;
+const PER=/^(kvinesdal-(money|inv|coins|owner|threshold|threshold-fold|th-picks|th-lantern)|kv-(hunt-.+|look|cam-drive|cam-fly|mail|intro-seen|flashlight|flashlight-given|noise-best|witch-gone|new-seen|arcade-name|bowl-name|race-.+|lantern-done|lantern-seen|cal-open|vo-seen|sq-.+|rocket-picks|itemget-seen|chest-open|chest-clue|snow-.+|lamp-save|notebook|lf-.+|trail-.+|trial-.+|case-.+|vbook|cairns|map-layers|map-seen|found-places|tod|mapq-met|ctl-layout-.+|milky-seen|nisse-.+|openmic-seen|openmic-paid|om-radio|qte2-.+|lightr|statues|kvsign-(open|choice)|wardens-in|pkmem-heard|kvtease-pa))$/;
 function ns(name){if(!LS)return;const pre=name==='marius'?'':'kv-p-'+name+':';
   const DEF={'kv-arcade-name':String(Math.max(0,['marius','chris','martin'].indexOf(name))),'kv-bowl-name':name.toUpperCase()};
   if(name==='marius'&&GATE)DEF['kvinesdal-owner']='1';
@@ -1347,7 +1347,7 @@ form.onsubmit=async e=>{e.preventDefault();if(!pick||busy)return;busy=true;const
 const APP='downtown',KIND='savegame',MAX=4*1024*1024,PEND='kv-savegame-pending',RES='kv-savegame-result';
 const NAMES=['chris','martin','marius'];
 /* per-player keys of the login shim (the same list as PER there) ... */
-const PER=/^(kvinesdal-(money|inv|coins|owner|threshold|threshold-fold|th-picks|th-lantern)|kv-(hunt-.+|look|cam-drive|cam-fly|mail|intro-seen|flashlight|flashlight-given|noise-best|witch-gone|new-seen|arcade-name|bowl-name|race-.+|lantern-done|lantern-seen|cal-open|vo-seen|sq-.+|rocket-picks|itemget-seen|chest-open|chest-clue|snow-.+|lamp-save|notebook|lf-.+|trail-.+|trial-.+|case-.+|vbook|cairns|map-layers|map-seen|tod|ctl-layout-.+|milky-seen|nisse-.+|openmic-seen|openmic-paid|om-radio|qte2-.+|lightr|statues))$/;
+const PER=/^(kvinesdal-(money|inv|coins|owner|threshold|threshold-fold|th-picks|th-lantern)|kv-(hunt-.+|look|cam-drive|cam-fly|mail|intro-seen|flashlight|flashlight-given|noise-best|witch-gone|new-seen|arcade-name|bowl-name|race-.+|lantern-done|lantern-seen|cal-open|vo-seen|sq-.+|rocket-picks|itemget-seen|chest-open|chest-clue|snow-.+|lamp-save|notebook|lf-.+|trail-.+|trial-.+|case-.+|vbook|cairns|map-layers|map-seen|tod|ctl-layout-.+|milky-seen|nisse-.+|openmic-seen|openmic-paid|om-radio|qte2-.+|lightr|statues|kvsign-(open|choice)|wardens-in|pkmem-heard|kvtease-pa))$/;
 /* ... minus the ones that are device / view preferences or the owner flag */
 const NOTPROG=/^(kvinesdal-(owner|threshold-fold)|kv-(look|cam-drive|cam-fly|ctl-layout-.+|map-layers|arcade-name|bowl-name))$/;
 /* progress the game keeps in plain keys (one set per browser) */
@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='07 Dec 2026 09:18';
+const VRAW='07 Dec 2026 14:00';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -2317,6 +2317,7 @@ window.__REALDAY=window.__DAY;
 window.__DAYFIN=d=>{try{if(!J('kv-lantern-done')[d])return false;
   if(d===3)return !!J('kv-hunt-keys').k1&&(J('kv-sq-plinth-v1').placed|0)>=1;
   if(d===4)return !!J('kv-mayor-thread').churchCable||/mayor_warm_done/.test(localStorage.getItem('kv-story-v1')||'');
+  if(d===8)return localStorage.getItem('kv-kvsign-open')==='1';/*kvcut-fin*/
   return true;}catch(_){return false;}};
 if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&window.__DAY>1){const done=J('kv-lantern-done');let last=0;for(let d=1;d<=24;d++)if(done[d])last=d;
   window.__DAY=Math.min(window.__DAY,!last?1:window.__DAYFIN(last)?last+1:last);}}
@@ -5849,7 +5850,7 @@ function hatFor(h,S){const Ht=S.hat;if(!Ht)return;const c=Ht.c,c2=Ht.c2||0xfffff
 function extrasHead(h,S){
   if(S.phones){const pc=S.phones===true?0x1a1a1e:S.phones;h.box(.4,.04,.06,0,.41,0,0x1a1a1e);h.box(.04,.12,.06,-.19,.36,0,0x1a1a1e);h.box(.04,.12,.06,.19,.36,0,0x1a1a1e);h.box(.08,.15,.13,-.215,.21,0,0x1a1a1e);h.box(.08,.15,.13,.215,.21,0,0x1a1a1e);h.box(.02,.09,.09,-.26,.21,0,pc);h.box(.02,.09,.09,.26,.21,0,pc);}
   if(S.goggles){h.box(.39,.05,.37,0,.33,0,0x1a1a20);h.box(.3,.09,.04,0,.345,.185,S.goggles===true?0xe8742a:S.goggles);h.box(.26,.05,.02,0,.345,.205,0x9ad0e8);}}
-function buildHead(S,A){const hd=new THREE.Group();hd.position.set(0,1.58,0);const h=Mg();faceBase(h,S);hairFor(h,S);beardFor(h,S);hatFor(h,S);extrasHead(h,S);hd.add(mkMesh(h));hd.scale.setScalar(A.head);return hd;}
+function buildHead(S,A){const hd=new THREE.Group();hd.position.set(0,1.58,0);const h=Mg();faceBase(h,S);hairFor(h,S);beardFor(h,S);hatFor(h,S);extrasHead(h,S);if(S.antlers){h.box(.42,.06,.4,0,.43,0,0x7a3b1e);for(const s of[-1,1]){h.box(.06,.4,.06,s*.15,.62,0,0x6b4a2a,0,0,-s*.45);h.box(.06,.2,.06,s*.29,.7,0,0x6b4a2a,0,0,s*.7);}}hd.add(mkMesh(h));hd.scale.setScalar(A.head);return hd;}
 function buildLegs(S,A){const L=S.legs,out=[];for(const s of [-1,1]){const g=new THREE.Group();g.position.set(s*.14*S.bw,.86,0);const m=Mg();
   const lw=.2*Math.min(1.1,S.bw);
   if(L.waders){m.box(lw,.62,lw,0,-.31,0,L.c);m.box(lw+.03,.34,lw+.03,0,-.5,0,shade(L.c,.9));m.box(lw+.03,.03,lw+.03,0,-.33,0,shade(L.c,.7));}
@@ -6129,6 +6130,7 @@ return {NAMED,named,makePerson,variantLib,variantFor,parts,specFromLook,genSpec,
 }
 
 const kit=NP.kit=createPeopleKit(THREE);
+/*pepperfame-spec*/if((window.__DAY|0)>=8&&!/[?&]antlers=0/.test(location.search)){const f_=kit.specFromLook;kit.specFromLook=function(L){const sp=f_.apply(this,arguments);if(!L||L.noIris||L.noAnt||L.role==='ncc')return sp;return Object.assign({},sp,{antlers:1,scarf:{c:0xd8442f,c2:0xf4efe2}});};window.__FAME=1;}
 /* geometry cache (LRU, like the Kenney one): spec -> parts */
 const PC=new Map();
 function partsFor(sp){const key=JSON.stringify(sp)+qual();let P=PC.get(key);if(P){PC.delete(key);PC.set(key,P);return P;}
@@ -6192,7 +6194,7 @@ K.staticFor=function(p,blank){try{const id=String(p.id),key=id+'|'+(blank?1:0);l
 /* ---------------- the bronze statue: K.lib.parts is only used by the statue builder, so it gets the NEW body (own-colour vertex greys feed the bronze ramp; the figure is .9 so the neck is where the old frame expects it) ---------------- */
 const partsOld=K.lib.parts,BZP=new Map();
 K.lib.parts=function(B,L,fl,which,sc,ox,oz,oy){try{const sf=.9,s=(sc||1)*sf,key=JSON.stringify(L);let P=BZP.get(key);
-  if(!P){const sp=Object.assign({},kit.specFromLook(Object.assign({},L,{stick:0}),7,K.lay));sp.hold=null;sp.hat=null;sp.scarf=null;sp.pack=null;sp.bag=null;sp.build='normal';P=kit.parts(sp,{by:0,bake:false,props:false,quality:'low'});BZP.set(key,P);}
+  if(!P){const sp=Object.assign({},kit.specFromLook(Object.assign({},L,{stick:0}),7,K.lay));sp.hold=null;sp.hat=null;sp.scarf=null;sp.antlers=0;sp.pack=null;sp.bag=null;sp.build='normal';P=kit.parts(sp,{by:0,bake:false,props:false,quality:'low'});BZP.set(key,P);}
   const U=K.lay.special.plain,u=(U[0]+8)/K.lay.AW,v=1-(U[1]+8)/K.lay.AH;
   const add=(geo,tx,ty,tz)=>{const pa=geo.attributes.position,na=geo.attributes.normal,ca=geo.attributes.color,ia=geo.index,b0=B.p.length/3;
     for(let i=0;i<pa.count;i++){B.p.push(pa.getX(i)*s+tx*s,pa.getY(i)*s+ty*s,pa.getZ(i)*s+tz*s);B.n.push(na.getX(i),na.getY(i),na.getZ(i));B.u.push(u,v);const g=Math.min(1,(.299*ca.getX(i)+.587*ca.getY(i)+.114*ca.getZ(i))*.9);B.c.push(g,g,g);}
@@ -6295,6 +6297,19 @@ NP.rigHollow=(g,on)=>{const R=g.userData&&g.userData.R;if(!R||!R.head)return;let
 
 })();
 /* /people2 */
+/* pepperfame */
+/* the walking crowd is drawn as instances: one extra instanced pair of antlers that follows every head */
+try{(()=>{const W=window;if(!W.__FAME)return;let tries=0;const iv=setInterval(()=>{try{
+  const K=W.__KF,M=K&&K.meshes&&K.meshes(),head=M&&M.head;if(++tries>180)clearInterval(iv);if(!head||!head.isInstancedMesh||!head.parent||!head.material||head.material.customProgramCacheKey()!=='np2inst')return;clearInterval(iv);
+  const boxes=[[.42,.06,.4,0,.43,0,0,0x7a3b1e]];for(const s of[-1,1])boxes.push([.06,.4,.06,s*.15,.62,0,-s*.45,0x6b4a2a],[.06,.2,.06,s*.29,.7,0,s*.7,0x6b4a2a]);
+  const pos=[],nor=[],col=[],c=new THREE.Color();for(const b of boxes){const g=new THREE.BoxGeometry(b[0],b[1],b[2]).toNonIndexed();g.rotateZ(b[6]);g.translate(b[3],b[4],b[5]);c.set(b[7]);for(let i=0;i<g.attributes.position.count;i++){pos.push(g.attributes.position.getX(i),g.attributes.position.getY(i),g.attributes.position.getZ(i));nor.push(g.attributes.normal.getX(i),g.attributes.normal.getY(i),g.attributes.normal.getZ(i));col.push(c.r,c.g,c.b);}g.dispose();}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  G.rotateY(Math.PI);G.translate(0,-.25,0);{const nv=G.attributes.position.count,hA=head.geometry.attributes;G.setAttribute('aG',new THREE.Float32BufferAttribute(new Float32Array(nv),1));G.setAttribute('aSl',new THREE.Float32BufferAttribute(new Float32Array(nv),1));if(hA.aSel)G.setAttribute('aSel',hA.aSel);if(hA.aX)G.setAttribute('aX',hA.aX);if(hA.aP)G.setAttribute('aP',hA.aP);}
+  const N=head.instanceMatrix.count,ant=new THREE.InstancedMesh(G,head.material,N),T=new THREE.Matrix4(),zero=new THREE.Matrix4().makeScale(0,0,0);
+  for(let i=0;i<N;i++){head.getMatrixAt(i,T);ant.setMatrixAt(i,i<head.count?T:zero);}ant.count=head.count;ant.frustumCulled=false;if(head.customDepthMaterial)ant.customDepthMaterial=head.customDepthMaterial;ant.name='pepperfame-antlers';ant.userData.keep=true;
+  const prev=head.setMatrixAt;head.setMatrixAt=function(i,Mx){prev.call(this,i,Mx);this.getMatrixAt(i,T);ant.setMatrixAt(i,T);ant.instanceMatrix.needsUpdate=true;ant.count=this.count;ant.visible=this.visible;};
+  head.parent.add(ant);W.__FAMEMESH=ant;}catch(e){clearInterval(iv);console.warn('pepperfame',e);}},1000);})();}catch(e){console.warn('pepperfame',e);}
+/* /pepperfame */
 // --- traffic: one instanced car body per colour, headlights as points
 const carParts=[[1.9,.7,4.2,0,.75,0,0xffffff],[1.72,.62,2.1,0,1.41,.25,0x1c2a38],[1.78,.12,2.2,0,1.78,.25,0xffffff],[1.6,.1,2,0,1.86,.25,0xeef4fb],[.34,.72,.72,-.92,.36,-1.35,0x111114],[.34,.72,.72,.92,.36,-1.35,0x111114],[.34,.72,.72,-.92,.36,1.35,0x111114],[.34,.72,.72,.92,.36,1.35,0x111114],[1.5,.22,.06,0,.6,-2.12,0x111114]];
 const TRAFK=['sedan','hatch','estate','suv','van','pickup','small','sport'];const trafficMeshes=TRAFK.map(k=>{const im=new THREE.InstancedMesh(vcGeo(CAR_KINDS[k]),new THREE.MeshLambertMaterial({vertexColors:true}),NC);im.castShadow=true;im.frustumCulled=false;const z=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<NC;i++)im.setMatrixAt(i,z);scene.add(im);return im;});
@@ -20770,10 +20785,10 @@ function showNote(n,remaining,title){css();const el=document.getElementById('wit
   el.className='mn '+(mom?'mom':'witch');
   const ttl=title||(mom?'A letter from home…':'A note, from downstairs…');
   el.innerHTML='<h4>'+esc(ttl)+'</h4><div>'+esc(txt)+'</div><div class="sig">— '+(mom?'Mom':'Downstairs')+'</div>'+(remaining>0?'<div class="mnr">'+remaining+' more in the mailbox</div>':'')+'<div class="hint">'+(T_()?'tap':'G / click')+' to close</div>';
-  el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;},60000);rustle(.09,.3,2200);
+  el.hidden=false;el._at=performance.now();/*notehold*/clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;},60000);rustle(.09,.3,2200);
   try{const H=document.exitPointerLock;}catch(_){}}
 const noteOpen=()=>{const el=document.getElementById('witchNote');return !!(el&&!el.hidden&&el.classList.contains('mn'));};
-function closeNote(){const el=document.getElementById('witchNote');if(el){el.hidden=true;clearTimeout(el._t);}}
+function closeNote(){const el=document.getElementById('witchNote');if(el){if(!el.hidden&&performance.now()-(el._at||0)<1500)return;/*notehold: not by accident*/el.hidden=true;clearTimeout(el._t);}}
 addEventListener('keydown',e=>{if(!noteOpen())return;const k=(e.key||'').toLowerCase();if(k==='g'||k==='e'||k==='escape'||k==='enter'||k===' '){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)closeNote();}},true);
 {const el=document.getElementById('witchNote');if(el)el.addEventListener('click',()=>{closeNote();});}
 /* ---------- where the mailbox and the front door are ---------- */
@@ -22715,7 +22730,11 @@ const DAYS=[
  {day:4,/*churchhum: door 4 (listen at the church) and the humming church heard*/
   done:()=>{const H=W.__CHURCHHUM;return door(4)&&(!H||!H.done||H.done());},
   started:()=>door(4),
-  next:()=>{const h=W.__TOD?W.__TOD.h:17;return 'Go to the church and listen to the carolers'+(door(4)&&!(h>=15||h<8)?' (at dusk)':'');}}
+  next:()=>{const h=W.__TOD?W.__TOD.h:17;return 'Go to the church and listen to the carolers'+(door(4)&&!(h>=15||h<8)?' (at dusk)':'');}},
+ {day:8,/*kvcut: the Mayor's ceremony*/
+  done:()=>door(8)&&localStorage.getItem('kv-kvsign-open')==='1',
+  started:()=>door(8),
+  next:()=>'Attend the Grand Illumination on the green football field'}
 ];
 const C=W.__CARRY={err:null,shown:[],off:/[?&]carry=0/.test(location.search),DAYS};
 const entry=n=>DAYS.find(e=>e.day===n);
@@ -22789,7 +22808,7 @@ setInterval(()=>{try{tick();}catch(x){S.err=String(x&&x.stack||x);}},700);
    (voice/lyktanew/jet.m4a, voice/lyktanew/cable.m4a) - never a computer voice. */
 try{(()=>{const W=window;const KEY='kv-lykta-moments';
 const ld=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(_){return {};}};
-const LINES={jet:'You did not think you would have to walk the entire length and breadth of town all December, did you? That would be barbaric. With this jetpack you will get around much faster.',
+const LINES={plugno:'You said no. I saw you. It is a very small word, and she did not like it at all. I did.',plugyes:'You plugged it in. She asked so nicely. That is usually how it starts.',jet:'You did not think you would have to walk the entire length and breadth of town all December, did you? That would be barbaric. With this jetpack you will get around much faster.',
   hunt:null,
   cable:'That cable runs from the town hall. The Mayor is taking the town’s light, and I think I know what can stop him.'};
 const M=W.__LYMOMENT_STATE={err:null,on:null,shown:[]};
@@ -22812,7 +22831,7 @@ function show(k){const L=W.__LANTERNGUIDE;if(!L||!L.say||M.on)return false;M.on=
   try{sub(LINES[k],secs);}catch(e){M.err=String(e);}return true;}
 W.__LYMOMENT=show;
 let wait=0;
-setInterval(()=>{try{const day=W.__DAY|0;if(M.on||day<3)return;const s=ld();let k=null;if(!s.jet&&got('jet'))k='jet';else if(!s.cable&&(day===3||(day>3&&window.__CARRY&&__CARRY.was(3)))&&got('cable'))k='cable';else if(!s.hunt&&got('hunt'))k='hunt';
+setInterval(()=>{try{const day=W.__DAY|0;if(M.on||day<3)return;const s=ld();let k=null;if(!s.jet&&got('jet'))k='jet';else if(!s.cable&&(day===3||(day>3&&window.__CARRY&&__CARRY.was(3)))&&got('cable'))k='cable';else if(!s.hunt&&got('hunt'))k='hunt';if(!k&&!s.plugno&&!s.plugyes&&!(W.__KVCUT&&W.__KVCUT.on)){const c=localStorage.getItem('kv-kvsign-choice');if(c==='yes'||c==='no')k='plug'+c;}
   if(!k||!calm()){wait=0;return;}if(++wait<3)return;wait=0;show(k);}catch(e){M.err=String(e);}},700);
 })();}catch(e){console.warn('mayorcable',e);}
 /* /mayorcable */
@@ -25779,7 +25798,8 @@ const ST=D.st.map((s,i)=>Object.assign({},s,{i,q:[],it:null,t0:0,el:null,g:0,wan
 /* julius_01 */
 const JJ=window.__JJ={data:null,songs:9,shows:0,bag:[],played:[]};
 fetch('data/julius.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{JJ.data=j;}).catch(()=>{});
-JJ.next=S=>{if(S.id!=='fm'||!JJ.data||!S.it||S.it.kind!=='song')return null;if(++JJ.songs<2)return null;
+JJ.next=S=>{/*pkmem*/try{const d_=new Date();if(S.id==='fm'&&S.it&&S.it.kind==='song'&&d_.getMonth()===11&&d_.getDate()===7&&!/[?&]pkmem=0/.test(location.search)&&((audible&&cur===S.i+1)||JJ.pkForce)&&!localStorage.getItem('kv-pkmem-heard')){localStorage.setItem('kv-pkmem-heard','1');JJ.songs=0;JJ.pk=(JJ.pk|0)+1;return {kind:'dj',src:'radio/pkmem/memorial.m4a',title:'In memoriam: the pepper cake gentleman',artist:'DOWNTOWN FM · Julius Jingle and Kari',dur:238.6};}}catch(e){console.warn('pkmem',e);}
+if(S.id!=='fm'||!JJ.data||!S.it||S.it.kind!=='song')return null;if(++JJ.songs<2)return null;
   const day=Math.max(1,Math.min(24,(window.__DAY|0)||1)),today='d'+String(day).padStart(2,'0');let id=null;
   if(JJ.day!==day){JJ.day=day;JJ.shows=0;JJ.since=0;}
   if(JJ.data[today]&&(!JJ.shows||++JJ.since>=6)){id=today;JJ.shows++;JJ.since=0;}
@@ -39177,7 +39197,9 @@ D.plus={post:pp,postWant,preWant,boxOn};
    No extra pass; works on phones too. Exposure is applied after the eye-adaptation probe, so the two stack instead of fighting. 100 = untouched. Values are in __FILMLOOK.state (SAVE LOOK). */
 try{(function(){
 const FL=window.__FILMLOOK,TD=window.__TOD;if(!FL||!TD)return;
-const DEF={brDay:100,brNight:100,brDusk:100,nightAmb:100,brThr:100,thrAmb:100};
+const LOWT_=/^(low|potato)$/.test(String((window.__QT&&window.__QT.tier)||''))&&!/[?&]nightlift=0/.test(location.search);/*martingfx: weak PCs draw fewer lamp lights, so their nights are lifted*/
+const NL_=(new URLSearchParams(location.search).get('nightlift')||'').split(',').map(Number),NA_=NL_[0]>0?NL_[0]:250,NB_=NL_[1]>0?NL_[1]:128;
+const DEF={brDay:100,brNight:LOWT_?NB_:100,brDusk:100,nightAmb:LOWT_?NA_:100,brThr:100,thrAmb:100};
 for(const k in DEF)if(!(k in FL.state))FL.state[k]=DEF[k];
 try{const s=JSON.parse(localStorage.getItem('dt-filmlook-v1')||'null');if(s)for(const k in DEF)if(k in s&&typeof s[k]===typeof DEF[k])FL.state[k]=s[k];}catch(_){}
 const S=FL.state,B=window.__BRIGHT={fo:1,fa:1};
@@ -44280,6 +44302,433 @@ setInterval(()=>{try{const O=W.__ONLINE;if(!O)return;const ws=O.ws&&O.ws();if(ws
     if(r.hip!==av.hip||r.look!==look){drop(r.m);r.m=null;r.hip=av.hip;r.look=look;if(look){r.m=makeWings(look);r.m.position.set(0,-.72,.06);av.hip.add(r.m);}}}}catch(e){er(e);}},300);
 })();}catch(e){window.__PLANE_ERR=String(e&&e.stack||e);console.warn('jetplane',e);}
 /* /jetplane */
+/* kvsign */
+/* THE KVINESDAL SIGN (job kvsign, 5 Dec 2026): Hollywood-style white letters on the SIDE of the hill below Utsikten, facing the town.
+   Marius: on the side of the hill, one long line, thick, the Hollywood sign's lettering (tall bold smooth shapes, not blocks).
+   Appears from day 8. Opaque and solid. Letters = one merged mesh, posts = another. window.__KVSIGN (show() builds it at once for previews) */
+try{(()=>{
+const W=window;
+if(/[?&]kvsign=0/.test(location.search))return;
+const S=W.__KVSIGN={err:null,built:false,day:8,x:260,z:1000,ang:.45,look:[-250,955],bases:[],cells:0,trees:0,mesh:null,width:0};
+/* nothing exists until the Mayor has opened it (6 Dec): the opening cutscene sets the flag */
+const OPEN='kv-kvsign-open';
+const due=()=>{try{return (W.__DAY|0)>=S.day&&localStorage.getItem(OPEN)==='1';}catch(e){return false;}};
+const H=18,FW=12.5,T=3.9,GAP=3.6,DEPTH=2.2,TEXT='KVINESDAL';
+const WIDE={I:T,E:FW*.88,L:FW*.84};
+const poly=p=>{const s=new THREE.Shape();s.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)s.lineTo(p[i][0],p[i][1]);return s;};
+function glyph(ch,w){const h=H,t=T;
+  if(ch==='K')return poly([[0,0],[t,0],[t,h*.30],[t+1.1,h*.42],[w-t*1.2,0],[w,0],[t+3.1,h*.57],[w-.2,h],[w-.2-t*1.2,h],[t,h*.58],[t,h],[0,h]]);
+  if(ch==='V')return poly([[0,h],[t*1.05,h],[w/2,h*.27],[w-t*1.05,h],[w,h],[w/2+t*.55,0],[w/2-t*.55,0]]);
+  if(ch==='I')return poly([[0,0],[w,0],[w,h],[0,h]]);
+  if(ch==='N')return poly([[0,0],[t,0],[t,h-7],[w-t,0],[w,0],[w,h],[w-t,h],[w-t,7],[t,h],[0,h]]);
+  if(ch==='E'){const a=t*.9;return poly([[0,0],[w,0],[w,a],[t,a],[t,h/2-a/2],[w*.9,h/2-a/2],[w*.9,h/2+a/2],[t,h/2+a/2],[t,h-a],[w,h-a],[w,h],[0,h]]);}
+  if(ch==='L')return poly([[0,0],[w,0],[w,t*.9],[t,t*.9],[t,h],[0,h]]);
+  if(ch==='A'){const y1=h*.2,y2=h*.38,ap=h*.74,x=y=>t+(w/2-t)*y/ap;
+    const s=poly([[0,0],[t,0],[x(y1),y1],[w-x(y1),y1],[w-t,0],[w,0],[w/2+t*.55,h],[w/2-t*.55,h]]);const q=new THREE.Path();q.moveTo(x(y2),y2);q.lineTo(w/2,ap);q.lineTo(w-x(y2),y2);s.holes.push(q);return s;}
+  if(ch==='D'){const a=t*.9,s=new THREE.Shape();s.moveTo(0,0);s.lineTo(w*.46,0);s.bezierCurveTo(w*.84,0,w,h*.12,w,h*.34);s.lineTo(w,h*.66);s.bezierCurveTo(w,h*.88,w*.84,h,w*.46,h);s.lineTo(0,h);
+    const q=new THREE.Path();q.moveTo(t,a);q.lineTo(t,h-a);q.lineTo(w*.44,h-a);q.bezierCurveTo(w-t,h-a,w-t,h*.76,w-t,h*.64);q.lineTo(w-t,h*.36);q.bezierCurveTo(w-t,h*.24,w-t,a,w*.44,a);s.holes.push(q);return s;}
+  /* S */const c=t*.9,s=new THREE.Shape();
+  s.moveTo(0,h*.28);s.lineTo(c,h*.28);s.bezierCurveTo(c,h*.2,w*.3,c,w*.5,c);s.bezierCurveTo(w*.72,c,w-c,h*.19,w-c,h*.28);s.bezierCurveTo(w-c,h*.39,w*.68,h*.40,w*.45,h*.44);
+  s.bezierCurveTo(w*.12,h*.50,0,h*.58,0,h*.72);s.bezierCurveTo(0,h*.91,w*.2,h,w*.5,h);s.bezierCurveTo(w*.82,h,w,h*.91,w,h*.72);s.lineTo(w-c,h*.72);s.bezierCurveTo(w-c,h*.80,w*.7,h-c,w*.5,h-c);
+  s.bezierCurveTo(w*.28,h-c,c,h*.81,c,h*.72);s.bezierCurveTo(c,h*.63,w*.32,h*.60,w*.55,h*.56);s.bezierCurveTo(w*.9,h*.50,w,h*.42,w,h*.28);s.bezierCurveTo(w,h*.09,w*.8,0,w*.5,0);s.bezierCurveTo(w*.2,0,0,h*.09,0,h*.28);return s;}
+/* f = the way the sign is looked at (town -> sign), turned by ang to follow the hillside; r = reading direction for the viewer */
+function frame(){const a=Math.atan2(S.z-S.look[1],S.x-S.look[0])+S.ang,fx=Math.cos(a),fz=Math.sin(a),rx=-fz,rz=fx;return {fx,fz,rx,rz,at:(u,d)=>[S.x+rx*u+fx*d,S.z+rz*u+fz*d]};}
+const WID=[...TEXT].map(c=>WIDE[c]||FW),TOTAL=WID.reduce((a,b)=>a+b,0)+GAP*(TEXT.length-1);
+S.width=TOTAL;
+function clearFront(F){/* no spruces in front of the letters or growing through them */
+  const r=Math.hypot(TOTAL/2+10,70);let n=0;
+  for(let kx=Math.floor((S.x-r)/64);kx<=Math.floor((S.x+r)/64);kx++)for(let kz=Math.floor((S.z-r)/64);kz<=Math.floor((S.z+r)/64);kz++){const l=TIDX.get(kx+','+kz);if(!l)continue;
+    for(let j=l.length-1;j>=0;j--){const i=l[j],dx=TXA[i]+.5-S.x,dz=TZA[i]+.5-S.z,u=dx*F.rx+dz*F.rz,d=dx*F.fx+dz*F.fz;
+      if(Math.abs(u)<TOTAL/2+8&&d>-65&&d<10){try{__ENT.noTree.add(TXA[i]+','+TZA[i]);}catch(e){}l.splice(j,1);n++;}}}
+  S.trees=n;}
+function solid(x,z,y0,y1){const k=Math.floor(x)+','+Math.floor(z),o=LOWC.get(k);if(o)LOWC.set(k,[Math.min(o[0],y0),Math.max(o[1],y1)]);else{LOWC.set(k,[y0,y1]);S.cells++;}}
+const merge=list=>{let n=0;for(const g of list)n+=g.attributes.position.count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;
+  for(const g of list){pos.set(g.attributes.position.array,o);nor.set(g.attributes.normal.array,o);o+=g.attributes.position.array.length;g.dispose();}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));G.computeBoundingSphere();return G;};
+function build(){
+  const F=frame();clearFront(F);
+  const X=new THREE.Vector3(F.rx,0,F.rz),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(-F.fx,0,-F.fz);
+  const place=(g,u,y,d)=>{const p=F.at(u,d),m=new THREE.Matrix4().makeBasis(X,Y,Z);m.setPosition(p[0],y,p[1]);g.applyMatrix4(m);return g;};
+  /* one level line: the letters follow only the overall tilt of the hillside */
+  const mid=[];let u=-TOTAL/2;for(let k=0;k<TEXT.length;k++){const w=WID[k],c=u+w/2;let hi=-1e9,lo=1e9;for(let a=0;a<=4;a++){const p=F.at(u+a*w/4,0),h=Hm(p[0],p[1]);hi=Math.max(hi,h);lo=Math.min(lo,h);}mid.push({u,w,c,lo,hi});u+=w+GAP;}
+  const n=mid.length,mu=mid.reduce((a,m)=>a+m.c,0)/n,mh=mid.reduce((a,m)=>a+m.hi,0)/n;
+  let slope=mid.reduce((a,m)=>a+(m.c-mu)*(m.hi-mh),0)/mid.reduce((a,m)=>a+(m.c-mu)*(m.c-mu),0);slope=Math.max(-.045,Math.min(.045,slope));
+  const lift=Math.max(...mid.map(m=>m.hi-(mh+slope*(m.c-mu))));
+  const front=[],posts=[],lamps=[],ranges=[];let nv=0;S.bases=[];
+  for(let k=0;k<n;k++){const m=mid[k],base=mh+slope*(m.c-mu)+Math.min(lift,3.5)+7.5;/* clear of the coarse far-away ground, which stands higher than the real one */S.bases.push(Math.round(base*10)/10);
+    const g0=new THREE.ExtrudeGeometry(glyph(TEXT[k],m.w),{depth:DEPTH,bevelEnabled:false,curveSegments:10}),g=g0.index?g0.toNonIndexed():g0;
+    front.push(place(g,m.u,base,-1.4));ranges.push({a:nv,b:nv+=g.attributes.position.count,base});
+    {const lens=[];for(const a of[.22,.78]){const pu=m.u+m.w*a,d=-1.4-DEPTH-3.4,q=F.at(pu,d),gy=Math.max(Hm(q[0],q[1]),base-5.5);
+      posts.push(place(new THREE.BoxGeometry(.35,Math.max(1,gy-Hm(q[0],q[1])+1),.35).toNonIndexed(),pu,(gy+Hm(q[0],q[1]))/2-.3,d));
+      posts.push(place(new THREE.BoxGeometry(1.7,.9,1.1).toNonIndexed(),pu,gy+.4,d));
+      lens.push(place(new THREE.BoxGeometry(1.45,.12,.8).toNonIndexed(),pu,gy+.92,d));}lamps.push(lens);}
+    for(const a of[.15,.85]){const pu=m.u+m.w*a,q=F.at(pu,2.2),bot=Math.min(Hm(q[0],q[1]),m.lo)-2,top=base+H*.78;
+      posts.push(place(new THREE.BoxGeometry(.6,top-bot,.6).toNonIndexed(),pu,(top+bot)/2,.2));
+      const q2=F.at(pu,5.5),bot2=Math.min(Hm(q2[0],q2[1]),m.lo)-2,top2=Math.max(base+H*.34,bot2+1);
+      posts.push(place(new THREE.BoxGeometry(.45,top2-bot2,.45).toNonIndexed(),pu,(top2+bot2)/2,5.3));
+      posts.push(place(new THREE.BoxGeometry(.3,.3,3.4).toNonIndexed(),pu,base+H*.34,3.7));}
+    for(const hy of[.18,.7])posts.push(place(new THREE.BoxGeometry(m.w*.86,.4,.4).toNonIndexed(),m.c,base+H*hy,-.1));
+    for(let t=0;t<=m.w+.01;t+=.45)for(let d=-1.4-DEPTH;d<=-1.4+.01;d+=.55){const p=F.at(m.u+t,d);solid(p[0],p[1],Math.floor(Math.min(base,Hm(p[0],p[1]))),Math.ceil(base+H));}
+  }
+  /* faked floodlight: no real lights, the vertex colours are repainted per letter */
+  const white=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,toneMapped:false}),dark=new THREE.MeshLambertMaterial({color:0x4a4038,emissive:0x0c0a08,fog:false});
+  const grp=new THREE.Group();grp.name='kvinesdal-sign';grp.userData.keep=true;
+  for(const [list,mat] of[[front,white],[posts,dark]]){const mesh=new THREE.Mesh(merge(list),mat);mesh.userData.keep=true;mesh.userData.noLOD=true;mesh.matrixAutoUpdate=false;grp.add(mesh);}
+  const fg=grp.children[0].geometry,fp=fg.attributes.position.array,fn=fg.attributes.normal.array,col=new Float32Array(fp.length);
+  fg.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const OFF=new THREE.Color(0x4c5568),LO=new THREE.Color(0xfff6dc),HI=new THREE.Color(0xb9a888),c=new THREE.Color();
+  const lensMat=[];for(let k=0;k<lamps.length;k++){const m=new THREE.MeshBasicMaterial({color:0x2a2c30,fog:false,toneMapped:false});const mesh=new THREE.Mesh(merge(lamps[k]),m);mesh.userData.keep=true;mesh.userData.noLOD=true;grp.add(mesh);lensMat.push(m);}
+  const paint=(k,on)=>{const R=ranges[k];for(let i=R.a;i<R.b;i++){const j=i*3,toTown=-(fn[j]*F.fx+fn[j+2]*F.fz),h=Math.max(0,Math.min(1,(fp[j+1]-R.base)/H));
+      if(on){c.copy(LO).lerp(HI,Math.pow(h,.8));c.multiplyScalar(toTown>.7?1:fn[j+1]<-.5?.95:.52);}else c.copy(OFF).multiplyScalar(toTown>.7?1:.62);
+      col[j]=c.r;col[j+1]=c.g;col[j+2]=c.b;}
+    lensMat[k].color.set(on?0xfffbe8:0x2a2c30);fg.attributes.color.needsUpdate=true;};
+  S.paint=paint;S.lit=0;S.light=n=>{S.lit=Math.max(0,Math.min(TEXT.length,n|0));for(let k=0;k<TEXT.length;k++)paint(k,k<S.lit);};
+  S.light(TEXT.length);
+  scene.add(grp);S.mesh=grp;S.built=true;}
+/* one letter at a time, with the thunk of a big switch (for the Mayor's cutscene) */
+S.opening=(gap)=>{if(!S.show())return false;S.light(0);let n=0;const t=setInterval(()=>{S.light(++n);try{const o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime;o.type='square';o.frequency.setValueAtTime(110,at);o.frequency.exponentialRampToValueAtTime(40,at+.18);g.gain.setValueAtTime(.12,at);g.gain.exponentialRampToValueAtTime(.001,at+.25);o.connect(g);g.connect(master);o.start(at);o.stop(at+.3);}catch(e){}
+  if(n>=TEXT.length){clearInterval(t);try{localStorage.setItem(OPEN,'1');}catch(e){}}},gap||800);return true;};
+S.show=()=>{try{if(!S.built)build();}catch(e){S.err=String(e&&e.stack||e);}return S.built;};
+const go=()=>{if(!S.built&&!S.err&&due())S.show();};
+go();
+if(!S.built){const t=setInterval(()=>{go();if(S.built||S.err)clearInterval(t);},2000);}
+})();}catch(e){console.warn('kvsign',e);}
+/* /kvsign */
+/* kvtease */
+/* THE DAY BEFORE (7 Dec 2026, Marius): on day 7 only, something big hides under tarps on the hillside where the KVINESDAL letters will be, and at dusk the Mayor
+   tells the whole town (every player, wherever they are, not only near a loudspeaker) "Tomorrow night, something wonderful will be switched on. Attendance is voluntary."
+   with a big on-screen notice. Once per player (kv-kvtease-pa). The tarps go when the sign opens. window.__KVTEASE ?kvtease=0 */
+try{(()=>{
+const W=window,D=document;if(W.__KVTEASE||/[?&]kvtease=0/.test(location.search))return;
+const T=W.__KVTEASE={err:null,tarps:0,played:0,g:null};const KEY='kv-kvtease-pa';
+const er=e=>{T.err=String(e&&e.stack||e);try{console.warn('kvtease',e);}catch(_){}};
+const day=()=>W.__DAY|0;const opened=()=>{try{return localStorage.getItem('kv-kvsign-open')==='1';}catch(_){return false;}};
+/* ---- the tarps: lumpy covered shapes along the line where the letters will stand, ropes, a few poles ---- */
+function tarps(){const S=W.__KVSIGN;if(!S||T.g)return;const a=Math.atan2(S.z-S.look[1],S.x-S.look[0])+S.ang,fx=Math.cos(a),fz=Math.sin(a),rx=-fz,rz=fx,at=(u,d)=>[S.x+rx*u+fx*d,S.z+rz*u+fz*d];
+  const g=T.g=new THREE.Group();g.name='kvtease-tarps';g.userData.keep=true;let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const cols=[0x3d4a3a,0x5d6166,0x46503f,0x6b6f75],mats=cols.map(c=>new THREE.MeshLambertMaterial({color:c,emissive:new THREE.Color(c).multiplyScalar(.22)})),rope=new THREE.MeshLambertMaterial({color:0x1a1612});
+  const W_=S.width||140,box=(w,h,d,m,x,y,z,ry,rzz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(0,ry||0,rzz||0);o.userData.keep=true;g.add(o);return o;};
+  const yaw=Math.atan2(-fx,-fz);
+  for(let u=-W_/2+6;u<=W_/2-6;u+=12.4){const p=at(u+(R()-.5)*2,-2.5);const h0=Hm(p[0],p[1]),hi=17+R()*3,base=h0+5.5;
+    box(12.6,hi,4.2,mats[(R()*4)|0],p[0],base+hi/2,p[1],yaw,(R()-.5)*.06);
+    for(const k of[-1,1])box(.12,hi+1,.12,rope,p[0]+rx*k*4,base+hi/2,p[1]+rz*k*4,yaw);
+    box(13,.12,.12,rope,p[0],base+hi*.62,p[1],yaw);
+    const q=at(u,3.5);box(.3,8,.3,rope,q[0],Hm(q[0],q[1])+4,q[1],yaw);
+    T.tarps++;
+    for(let t=-6;t<=6;t+=.6){const c=at(u+t,-2.5);const k=Math.floor(c[0])+','+Math.floor(c[1]),o=LOWC.get(k),y0=Math.floor(h0),y1=Math.ceil(base+hi);LOWC.set(k,o?[Math.min(o[0],y0),Math.max(o[1],y1)]:[y0,y1]);}}
+  scene.add(g);}
+function dropTarps(){if(T.g){scene.remove(T.g);T.g=null;}}
+/* ---- the announcement ---- */
+let card=null;
+function notice(){if(!card){card=D.createElement('div');card.className='kvc';card.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:40;width:min(620px,86vw);text-align:center;background:#a5101a;color:#f3e9d2;border:6px solid #f3e9d2;box-shadow:0 0 0 4px #14090a,0 10px 40px rgba(0,0,0,.6);padding:16px 20px;font:bold 22px/1.35 Arial,sans-serif;pointer-events:none;transition:opacity 1s';
+    card.innerHTML='<div style="font:13px Silkscreen,monospace;letter-spacing:.3em;margin-bottom:8px">THE MAYOR ANNOUNCES</div>TOMORROW NIGHT, SOMETHING WONDERFUL<br>WILL BE SWITCHED ON.<div style="font-size:16px;margin-top:10px;opacity:.85">ATTENDANCE IS VOLUNTARY.</div>';D.body.appendChild(card);try{W.__HUDLAYOUT&&W.__HUDLAYOUT.register(card,{priority:61,anchor:'top'});}catch(_){}}
+  card.style.opacity='1';card.style.display='block';setTimeout(()=>{card.style.opacity='0';setTimeout(()=>{card.style.display='none';},1100);},13000);}
+function play(){try{localStorage.setItem(KEY,'1');}catch(_){}T.played++;notice();
+  try{W.__MAYORPA&&W.__MAYORPA.stop&&W.__MAYORPA.stop();}catch(_){}
+  try{const a=new Audio('voice/kvcere/kt1.m4a');let v=1;try{const S=W.__SETTINGS;if(S&&S.get&&(S.get('voicesOn')===false||S.get('masterOn')===false))v=0;}catch(_){}a.volume=.95*v;a.play().catch(()=>{});
+    /* the whole valley hears it: a soft late echo */setTimeout(()=>{try{const b=new Audio('voice/kvcere/kt1.m4a');b.volume=.22*v;b.play().catch(()=>{});}catch(_){}},260);}catch(_){}}
+T.play=play;
+/* what is in the way ('' = nothing). The soft reasons (story chatter, Lykta) are only waited for 40 s: the announcement must not be lost. */
+function busy(patient){try{if(typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||D.getElementById('gameLock'))return 'start';if(W.__CINE&&W.__CINE.f)return 'cine';
+  const b=W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder');if(b)return 'busy:'+b;if(W.__DAYCARD_ON||W.__ITEMGET_ON||(W.__DAYOPEN&&W.__DAYOPEN.on))return 'card';
+  if(patient){if(W.__LYMOMENT_STATE&&W.__LYMOMENT_STATE.on)return 'lykta';if(W.__STORYQUIET&&!W.__STORYQUIET(1500))return 'story';}return '';}catch(e){return 'err';}}
+let wait=0;
+setInterval(()=>{try{if(typeof started==='undefined'||!started)return;
+  if(day()===7&&!opened()){if(!T.g){const P_=W.__CINE&&W.__CINE.P;const S=W.__KVSIGN;if(P_&&S&&Math.hypot(P_.x-S.x,P_.z-S.z)<2200)tarps();}}else dropTarps();
+  if(day()!==7||opened())return;let done=false;try{done=localStorage.getItem(KEY)==='1';}catch(_){}if(done)return;
+  const h=W.__TOD?W.__TOD.h:12;if(!(h>=15.5||h<6))return;T.waited=(T.waited|0)+1;T.why=busy(T.waited<40);if(T.why){wait=0;return;}if(++wait<4)return;play();}catch(e){er(e);}},1000);
+})();}catch(e){console.warn('kvtease',e);}
+/* /kvtease */
+/* kvcere */
+/* THE GRAND ILLUMINATION set (7 Dec 2026, Marius): stage, tall podium, crowd, red banners, two ridiculously big plugs and fat red cables on pylons up to the KVINESDAL sign, on the
+   green turf field beside the stadium (Kvinesdal kunstgressbane). Nothing is built until __KVCERE.build() is called (the cutscene does that); __KVCERE.remove() takes it all away. */
+try{(()=>{
+const W=window;
+const K_=W.__KVCERE={err:null,g:null,show:null,plugs:[],crowd:[],mayor:null,wardens:[],beams:[],screen:null,full:false,late:null};
+const solid=(x,z,y0,y1)=>{const k=Math.floor(x)+','+Math.floor(z),o=LOWC.get(k);LOWC.set(k,o?[Math.min(o[0],y0),Math.max(o[1],y1)]:[y0,y1]);};
+function ground(x,z){const h=Hm(x,z);try{const y=W.__gt(x,z,Math.round(h));if(isFinite(y))return y;}catch(_){}return Math.round(h);}
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+/* one Warden: a tall black figure, a red lamp where the eyes should be, no feet on the ground, current crackling underneath */
+let WM=null;
+function mkWarden(){const KF=W.__KF;if(!KF)return null;const l=KF.rigLook('folk',7,null);l.stick=0;l.noAnt=1;const r=KF.rig(l,{lift:0});if(!r)return null;
+  if(!WM)WM={arc:new THREE.MeshBasicMaterial({color:0x9fe0ff,fog:false}),eye:new THREE.MeshBasicMaterial({color:0xff1808}),ring:new THREE.TorusGeometry(1,.1,5,16),bar:new THREE.BoxGeometry(.035,.17,.035),visor:new THREE.BoxGeometry(.42,.11,.1)};
+  r.traverse(o=>{if(o.isMesh&&o.material){const m=o.material.clone();if(m.color)m.color.multiply(new THREE.Color(0x15161c));if(m.emissive){m.emissive=new THREE.Color(0x030305);m.emissiveIntensity=1;}o.material=m;}});
+  r.scale.setScalar(1.3);
+  const fx=new THREE.Group(),glowM=new THREE.MeshBasicMaterial({color:0x2a8cff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  for(const rr of[.5,.32]){const ring=new THREE.Mesh(WM.ring,glowM);ring.scale.set(rr,rr,rr*.5);ring.rotation.x=Math.PI/2;ring.position.y=-.1-(.5-rr)*.9;fx.add(ring);}
+  const arcs=[];for(let a=0;a<4;a++){const arc=new THREE.Group();for(let k=0;k<3;k++)arc.add(new THREE.Mesh(WM.bar,WM.arc));fx.add(arc);arcs.push(arc);}
+  r.add(fx);r.userData.fx={g:fx,arcs,glow:glowM,base:0,home:new THREE.Vector3()};
+  const v=new THREE.Mesh(WM.visor,WM.eye);v.position.set(0,1.66,.27);r.add(v);r.userData.keep=true;return r;}
+function hoverOne(r,t,i){const f=r.userData.fx;if(!f)return;r.position.y=f.base+.55+Math.sin(t*2.4+i*1.3)*.09;
+  f.glow.opacity=.35+.3*Math.abs(Math.sin(t*17+i*2));
+  f.arcs.forEach((arc,a)=>{const an=a*Math.PI/2+t*3+i,on=Math.sin(t*31+a*7+i*3)>-.35;arc.visible=on;if(!on)return;
+    arc.children.forEach((m,k)=>{const j=Math.sin(t*47+k*5+a*3+i)*.09;m.position.set(Math.cos(an)*(.22+k*.07)+j,-.14-k*.14,Math.sin(an)*(.22+k*.07)-j);m.rotation.z=j*7;});});
+  const g=r.userData.rig;if(g&&g.legL){g.legL.rotation.x=g.legR.rotation.x=0;}}
+K_.makeWarden=mkWarden;K_.hoverOne=hoverOne;
+function build(full){
+  const AR=W.__ARENA,S=W.__KVSIGN,KF=W.__KF,CL=W.__CABLELOOK;if(!AR||!S||!KF||!CL)throw new Error('missing '+[!AR,!S,!KF,!CL]);
+  const pit=SPORT.find(o=>o.k==='pitch'&&/kunstgress/i.test(o.name||''));if(!pit)throw new Error('no turf field');
+  const cx=pit.A[0]+pit.U[0]*pit.LU/2+pit.V[0]*pit.LV/2,cz=pit.A[1]+pit.U[1]*pit.LU/2+pit.V[1]*pit.LV/2;let dx=cx-S.x,dz=cz-S.z;const D=Math.hypot(dx,dz);dx/=D;dz/=D;/* d = from the sign to the field: the audience stands that way and looks past the stage at the hill */
+  const rx=dz,rz=-dx,yaw=Math.atan2(dx,dz),y0=ground(cx,cz);
+  const at=(u,d)=>[cx+rx*u+dx*d,cz+rz*u+dz*d];
+  const g=K_.g=new THREE.Group();g.name='kvcere';g.userData.keep=true;
+  const mats={},mat=(c,e)=>mats[c+'_'+(e||0)]||(mats[c+'_'+(e||0)]=new THREE.MeshLambertMaterial({color:c,emissive:e!=null?e:new THREE.Color(c).multiplyScalar(.28)}));
+  const box=(par,w,h,d,c,x,y,z,e)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,e));m.position.set(x,y,z);m.userData.keep=true;par.add(m);return m;};
+  const set=new THREE.Group();set.position.set(cx,y0,cz);set.rotation.y=yaw;g.add(set);/* local: +z = towards the audience, x = along the stage */
+  /* stage */
+  box(set,18,1.3,8,0x2c2226,0,.65,0);box(set,18.3,.14,8.3,0x6a5036,0,1.37,0);box(set,18.1,1.1,.12,0x9a0f18,0,.62,4.08,0x4a060a);
+  for(let i=0;i<3;i++)box(set,3,.42,.5,0x4a3a2c,0,.21+i*.42,5.3-i*.5);
+  /* the podium, far too tall */
+  box(set,1.7,3.1,1.1,0x3a2c20,0,1.4+1.55,1.4);box(set,2.1,.22,1.45,0xc99a2e,0,1.4+3.2,1.4,0x4a380c);box(set,1.75,2.4,.06,0x9a0f18,0,2.9,1.98,0x4a060a);
+  box(set,1.5,2.6,1.2,0x241c18,0,1.4+1.3,.35);
+  for(const s of[-.45,.45]){box(set,.05,.75,.05,0x555a60,s,4.9,1.8);box(set,.16,.2,.16,0x16181c,s,5.3,1.8);}
+  const M=W.__MAYOR&&W.__MAYOR.parts;let L=KF.rigLook('folk',1,null);if(M&&M.mayorLook)L=M.mayorLook(L);
+  const my=KF.rig(L,{lift:0});my.position.set(0,4.0,.35);set.add(my);K_.mayor=my;
+  const lit=(r,hex,k)=>r.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){const m=o.material.clone();m.emissive=new THREE.Color(hex);m.emissiveIntensity=k;o.material=m;}});/* the floodlights, faked */
+  lit(my,0x402830,.45);
+  try{if(M.makeChain)my.userData.rig.up.add(M.makeChain());if(M.makeSmile)my.userData.rig.up.add(M.makeSmile());}catch(_){}
+  /* banners and the slogan */
+  const face=canvasTex(128,384,(c,w,h)=>{c.fillStyle='#a5101a';c.fillRect(0,0,w,h);c.fillStyle='#f3e9d2';c.beginPath();c.arc(w/2,130,48,0,7);c.fill();c.fillStyle='#14090a';c.fillRect(40,108,14,14);c.fillRect(74,108,14,14);c.fillRect(36,148,56,14);c.fillStyle='#f3e9d2';for(const x of[36,40,44])c.fillRect(30,300+(x-36)*5,68,8);c.strokeStyle='#e0b13c';c.lineWidth=8;c.strokeRect(6,6,w-12,h-12);});
+  const bm=new THREE.MeshBasicMaterial({map:face,side:THREE.DoubleSide,color:0xc8c8c8});
+  for(const u of[-10.2,-6.4,6.4,10.2]){box(set,.28,15,.28,0x555a60,u,7.5,-3.8);const b=new THREE.Mesh(new THREE.PlaneGeometry(2.8,11.5),bm);b.position.set(u,8.6,-3.6);set.add(b);box(set,3.1,.22,.22,0xc99a2e,u,14.5,-3.65,0x4a380c);}
+  const slog=canvasTex(1024,96,(c,w,h)=>{c.fillStyle='#a5101a';c.fillRect(0,0,w,h);c.fillStyle='#f3e9d2';c.font='bold 52px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('WARM CITIZENS ARE HAPPY CITIZENS',w/2,h/2+3,w-30);});
+  const sl=new THREE.Mesh(new THREE.PlaneGeometry(17.6,1.1),new THREE.MeshBasicMaterial({map:slog}));sl.position.set(0,.66,4.16);set.add(sl);
+  /* floodlight towers */
+  for(const u of[-12.5,12.5])for(const d of[-4,9]){box(set,.35,11,.35,0x555a60,u,5.5,d);box(set,1.8,1,.5,0x22262c,u,11.3,d);box(set,1.5,.75,.12,0xfff4d8,u,11.3,d+(d>0?-.3:.3),0xfff4d8);}
+  /* two ridiculously big plugs and their sockets, one each */
+  K_.plugs=[];const cab=new THREE.MeshLambertMaterial({color:0x15161a,emissive:0x050505});
+  for(const s of[-1,1]){const sx=s*7.6;
+    box(set,1.3,3.4,3.2,0xd8d4c8,s*8.6,3.1,2);box(set,.12,2.5,2.5,0xb8b4a8,s*7.9,3.1,2);for(const o of[-.55,.55])box(set,.16,.5,.5,0x08090b,s*7.84,3.1,2+o,0x000000);
+    box(set,.5,.5,.5,0xff3020,s*8.6,5.1,2,0xff3020);
+    const p=new THREE.Group();p.position.set(s*4.6,3.1,2);box(p,1.5,2.1,2.1,0xece8dc,0,0,0);box(p,.5,1.6,1.6,0xd0ccc0,-s*.95,0,0);box(p,.7,.8,.8,0x22242a,-s*1.5,0,0);for(const o of[-.55,.55])box(p,1.25,.42,.42,0xc8ccd4,s*1.35,0,o,0x50545c);set.add(p);
+    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(s*2.8,3.1,2),new THREE.Vector3(s*1.7,1.8,2.9),new THREE.Vector3(s*2.6,1.62,3.5),new THREE.Vector3(s*5.4,1.62,3.4)]);
+    const cord=new THREE.Mesh(new THREE.TubeGeometry(curve,30,.26,8),cab);set.add(cord);
+    box(set,1.4,1.6,1.6,0x1c1e24,s*4.6,2.2-1.2,2,0x0a0a0c).visible=false;
+    K_.plugs.push({g:p,from:s*4.6,to:s*6.55,cord,lamp:null,s});}
+  const show=K_.show=new THREE.Group();show.visible=true;K_.full=!!full;if(!full){mayorGone(my);}else set.add(show);
+  const tint=(r,hex,em)=>r.traverse(o=>{if(o.isMesh&&o.material){const m=o.material.clone();if(m.color)m.color.multiply(new THREE.Color(hex));if(m.emissive){m.emissive=new THREE.Color(em);m.emissiveIntensity=1;}o.material=m;}});
+  K_.crowd=[];K_.wardens=[];K_.beams=[];K_.late=null;
+  if(full){
+  /* the crowd: a perfect grid, all in the same grey, with an aisle down the middle */
+  for(let row=0;row<5;row++)for(let i=0;i<12;i++){const u=(i-5.5)*1.5+(i<6?-.55:.55),d=10+row*1.8;
+    const l=KF.rigLook('folk',row*17+i*3+5,null);l.stick=0;const r=KF.rig(l,{lift:0});if(!r)continue;r.position.set(u,ground(...at(u,d))-y0,d);r.rotation.y=Math.PI;tint(r,0x777c86,0x1c1e24);show.add(r);K_.crowd.push(r);if(row===0&&i===8)K_.late=r;}
+  /* the Wardens: black coats, a red lamp where the eyes should be, facing the crowd, not the stage */
+  for(const [u,d] of[[-11.5,9],[-11.5,13],[-11.5,17],[11.5,9],[11.5,13],[11.5,17],[-4,6.6],[4,6.6]]){const r=mkWarden();if(!r)continue;
+    r.position.set(u,ground(...at(u,d))-y0,d);r.rotation.y=Math.abs(u)>5?(u<0?Math.PI/2:-Math.PI/2):0;r.userData.fx.base=r.position.y;r.userData.fx.home=r.position.clone();show.add(r);K_.wardens.push(r);}
+  /* searchlights: slow beams over the crowd */
+  const lm=new THREE.MeshBasicMaterial({color:0xcfd8ff,transparent:true,opacity:.075,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
+  for(const u of[-16,-9,9,16]){const geo=new THREE.CylinderGeometry(4.5,.35,70,14,1,true);geo.translate(0,35,0);const m=new THREE.Mesh(geo,lm);m.position.set(u,1,-8);m.frustumCulled=false;show.add(m);K_.beams.push(m);box(show,1.4,1,1.4,0x22262c,u,.5,-8);}
+  }
+  /* her face, three storeys of it, blinking slowly */
+  const faceT=shut=>canvasTex(256,320,(c,w,h)=>{c.fillStyle='#7d0b13';c.fillRect(0,0,w,h);c.fillStyle='#e9ddd0';c.fillRect(48,60,160,200);c.fillStyle='#b9bcc4';c.fillRect(40,30,176,52);c.fillRect(32,70,26,110);c.fillRect(198,70,26,110);
+    c.fillStyle='#1a0a0c';if(shut){c.fillRect(78,134,36,5);c.fillRect(142,134,36,5);}else{c.fillRect(80,118,32,30);c.fillRect(144,118,32,30);c.fillStyle='#ff2a18';c.fillRect(90,127,12,12);c.fillRect(154,127,12,12);}
+    c.fillStyle='#a5101a';c.fillRect(84,206,88,18);c.fillRect(72,196,14,14);c.fillRect(170,196,14,14);c.fillStyle='#f3e9d2';c.fillRect(90,210,76,6);c.font='bold 25px Arial';c.textAlign='center';c.fillText('SHE SEES YOU SMILE',w/2,298,w-16);});
+  const open_=faceT(false),shut_=faceT(true);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(8,10),new THREE.MeshBasicMaterial({map:open_}));scr.position.set(-17.5,10,-2);scr.rotation.y=.35;set.add(scr);
+  const sb=box(set,8.5,10.5,.4,0x16181c,-17.5-Math.sin(.35)*.25,10,-2-Math.cos(.35)*.25);sb.rotation.y=.35;for(const du of[-3,3])box(set,.4,5.5,.4,0x555a60,-17.5+du,2.5,-2.4);
+  K_.screen={m:scr,blink:t=>{const w=(t%4.6)<.28?shut_:open_;if(scr.material.map!==w){scr.material.map=w;scr.material.needsUpdate=true;}}};
+  /* fat red cables: from the sockets, over pylons across the river, up to the sign */
+  const L2=Object.create(CL);L2.radius=.42;L2.sides=7;const tex=L2.texture(),cm=L2.material(tex);
+  const end=[S.x+dx*14,S.z+dz*14],N=Math.max(4,Math.round(D/70));
+  for(const s of[-1,1]){const pts=[],first=at(s*9,2),back=at(s*12,-14);let prev={x:first[0],y:y0+4.6,z:first[1]};
+    const stops=[{x:back[0],z:back[1],y:ground(back[0],back[1])+13}];
+    const offRoad=(x,z)=>{for(let a=-5;a<=5;a+=2.5)for(let b=-5;b<=5;b+=2.5){const t=typeAt(x+a,z+b);if(t===1||t===5||t===6)return false;}return !buildingAt(x,z);};/* not on a road, the bridge or in a house */
+    const tx_=end[0]+rx*s*10,tz_=end[1]+rz*s*10;
+    for(let i=1;i<=N;i++){let t=i/N;if(i<N){search:for(let k=0;k<=10;k++)for(const sg of k?[1,-1]:[1]){const tt=i/N+sg*k*.02,x=back[0]+(tx_-back[0])*tt,z=back[1]+(tz_-back[1])*tt;if(offRoad(x,z)){t=tt;break search;}}}
+      const x=back[0]+(tx_-back[0])*t,z=back[1]+(tz_-back[1])*t;stops.push({x,z,y:ground(x,z)+(i===N?5:17)});}
+    for(const q of stops){for(let k=0;k<=12;k++){const t=k/12,sag=Math.min(5,Math.hypot(q.x-prev.x,q.z-prev.z)*.06)*4*t*(1-t);if(k===0&&pts.length)continue;pts.push({x:prev.x+(q.x-prev.x)*t,y:prev.y+(q.y-prev.y)*t-sag,z:prev.z+(q.z-prev.z)*t});}prev=q;}
+    const m=new THREE.Mesh(L2.tube(pts),cm);m.onBeforeRender=L2.pulse(tex);m.userData.keep=true;m.userData.noLOD=true;m.frustumCulled=false;g.add(m);
+    stops.slice(0,-1).forEach(q=>{for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])solid(q.x+a*1.6,q.z+b*1.6,Math.floor(ground(q.x,q.z))-1,Math.ceil(ground(q.x,q.z))+4);const gy_=ground(q.x,q.z)-2,h=q.y-gy_,py=new THREE.Group();py.position.set(q.x,gy_,q.z);py.rotation.y=yaw;
+      for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const leg=box(py,.3,h+.6,.3,0x7a808a,a*.9,h/2,b*.9);leg.rotation.z=a*Math.atan2(1.4,h)*.9;leg.rotation.x=-b*Math.atan2(1.4,h)*.9;}
+      for(const f of[.3,.6,.85])box(py,2.4-f*1.6,.18,2.4-f*1.6,0x7a808a,0,h*f,0);box(py,4.4,.25,.3,0x7a808a,0,h-.3,0);box(py,.7,.5,.7,0xd0141c,0,h+.15,0,0x70080c);g.add(py);});}
+  /* what stays after the night: the stage is solid, so are the pylon feet */
+  for(let u=-9;u<=9;u+=.5)for(let d=-4;d<=4;d+=.5){const p=at(u,d);solid(p[0],p[1],Math.floor(y0),Math.ceil(y0+1.4));}
+  scene.add(g);
+  K_.at=at;K_.y0=y0;K_.d=[dx,dz];K_.r=[rx,rz];}
+function mayorGone(m){if(m.parent)m.parent.remove(m);K_.mayor=null;}
+K_.build=full=>{K_.err=null;try{if(!K_.g)build(full!==false);}catch(e){K_.err=String(e&&e.stack||e);console.warn('kvcere',e);}return !!K_.g&&!K_.err;};
+K_.remove=()=>{if(!K_.g)return;scene.remove(K_.g);K_.g.traverse(o=>{if(o.geometry&&!o.userData.shared)try{o.geometry.dispose();}catch(_){}});K_.g=null;K_.crowd=[];K_.plugs=[];K_.mayor=null;};
+/* the night is over: the people go home; the stage, banners, screen, plugs and cables stay */
+K_.leave=()=>{if(!K_.g)return;if(K_.mayor)mayorGone(K_.mayor);if(K_.show&&K_.show.parent)K_.show.parent.remove(K_.show);K_.crowd=[];K_.wardens=[];K_.beams=[];K_.late=null;K_.full=false;K_.push(0,1);K_.push(1,1);};
+K_.hover=t=>{K_.wardens.forEach((r,i)=>hoverOne(r,t,i));};
+/* arms: 0 down, 1 the prong salute (both arms straight out, like the two pins of a plug) */
+K_.salute=(k,t,lateBy)=>{for(const r of K_.crowd){const g=r.userData.rig;if(!g)continue;const v=r===K_.late?Math.max(0,Math.min(1,(k-(lateBy||0)))):Math.min(1,k);g.armL.rotation.set(-1.75*v,0,0);g.armR.rotation.set(-1.75*v,0,0);}};
+/* plug i (0 = left, 1 = right), t 0..1 = pushed home */
+K_.push=(i,t)=>{const p=K_.plugs[i];if(p)p.g.position.x=p.from+(p.to-p.from)*Math.max(0,Math.min(1,t));};
+K_.clap=t=>{const a=-1.25-Math.max(0,Math.sin(t*7))*.2,z=Math.max(0,Math.sin(t*7))*.45;for(const r of K_.crowd){const g=r.userData.rig;if(!g)continue;g.armL.rotation.set(a,0,z);g.armR.rotation.set(a,0,-z);}};
+})();}catch(e){console.warn('kvcere',e);}
+/* /kvcere */
+/* kvcut */
+/* THE GRAND ILLUMINATION (7 Dec 2026): the day-8 ceremony. Starts when a player walks up to the turf field. Each player holds the button for their own plug.
+   Hold Right = 4x, tap Right twice = jump 8 s, Esc = skip. Ends with the sign lit (kv-kvsign-open). ?kvcut=0 turns it off. window.__KVCUT */
+try{(()=>{
+const W=window,D=document;
+if(/[?&]kvcut=0/.test(location.search))return;
+const OPEN='kv-kvsign-open',DAY=8;
+const C=W.__KVCUT={err:null,on:false,t:0,shot:0,line:'',need:-1,held:0,ran:0,late:0,asking:false,choice:'',done:()=>{try{return localStorage.getItem(OPEN)==='1';}catch(_){return false;}}};
+const me=()=>W.__PLAYER==='martin'?1:0;
+const SLOG='Warm citizens are happy citizens.';
+const TXT={k01:'Good evening, downtown. Please be delighted.',k02:'Attendance tonight is voluntary. We have counted you anyway.',k03:'Citizens. Salute.',
+ kf1:'Wonderful news. We are famous. One of our gentlemen is number one in Japan. He cannot be here tonight. He was run over.',
+ k04:'A famous town must have its name in very large letters.',k05:'From tonight, you will never again be allowed to forget it.',
+ k06:'Nine letters. Paid for by you. Chosen by me.',k07:'It uses only slightly more electricity than everything else.',
+ k08:'And to switch it on, two citizens who have been selected for their enthusiasm. Chris! Martin!',k09:'Come up. Smile. Do not read the cable.',k10:'Wonderful. Push, citizen.',
+ k11:'And you. Harder. The town is watching, and so am I.',k12:'Look at it. Look at us.',k13:'If your lights have gone out, that is how you know it is working.',k14:SLOG,k15:'One of you was late. Thank you for volunteering.',
+ k16:'And you, citizen. Will you switch it on for me? You are free to say no.',k17:'No? How brave. Never mind. Somebody always will.',
+ w_in:'Remain in your rows. Remain delighted.',w_take:'You are cold. Come with us.'};
+/* shot: length in s, camera from -> to as [u,d,h, lookU,lookD,lookH, fov] on the field (u along the stage, d towards the audience), lines as [at, id] */
+const SHOTS=[
+ {len:7,sky:1,lines:[]},
+ {len:9,a:[-1.5,10.5,3.4,0,.6,5.2,40],b:[-.8,8,4.2,0,.6,5.4,31],lines:[[1,'k01'],[4.8,'k02']]},
+ {len:6,a:[-6,20,2.2,-11,11,2.4,56],b:[-4,17,1.6,-11,12,2.6,50],lines:[[2.2,'w_in']],arrive:1,drums:1},
+ {len:6.5,a:[0,27,10,0,6,3,58],b:[0,23,7.5,0,6,3,55],lines:[[.8,'k03']],salute:[2.8,6.5],drums:1},
+ {len:17,a:[-9,8.6,2.3,-5,12,1.5,44],b:[8,8.6,2.3,5,12,1.5,44],lines:[[.4,'kf1'],[10.3,'k04'],[13.7,'k05']],clap:1},
+ {len:10,a:[3,30,5,-8,-60,26,60],b:[1,22,6,-4,-80,30,56],lines:[[.6,'k06'],[5.4,'k07']],sign:1},
+ {len:12,a:[1.8,-3.4,7.2,-1,12,2,52],b:[-1.8,-3.4,7.2,1,12,2,52],lines:[[.3,'k08'],[7.2,'k09']]},
+ {len:11,plug:0,a:[-1.6,9,4.4,-5.4,2,3.1,46],b:[-2.8,8,4.1,-6,2,3.1,42],lines:[],letters:[0,4]},
+ {len:12,plug:1,a:[1.6,9,4.4,5.4,2,3.1,46],b:[2.8,8,4.1,6,2,3.1,42],lines:[],letters:[4,9]},
+ {len:10,a:[4,34,4,-6,-60,22,62],b:[2,40,9,-6,-80,30,60],lines:[[.8,'k12'],[4.6,'k13']],sign:1,clap:1},
+ {len:8,a:[0,7,5.2,0,.5,5.6,34],b:[0,4.8,5.4,0,.5,5.7,30],lines:[[1,'k14']],echo:4.6,drums:1},
+ {len:10.5,a:[5.2,6.2,2.6,3.8,10,1.6,46],b:[4.9,7,2.2,3.8,10,1.5,38],lines:[[2.6,'k15'],[6.6,'w_take']],late:1}
+];
+let el=null,top=null,black=null,hint=null,spot=null,raf=0,last=0,said={},shotT=0,keysD={},prevKeys=null,saved=null,tapAt=0,skimAt=0,drumAt=0,fired={},wardenFrom=null;
+function ui(){if(el)return;
+  if(!D.getElementById('kvcCss')){const st=D.createElement('style');st.id='kvcCss';st.textContent='body.film .kvc,body.film .kvc *{visibility:visible!important}';D.head.appendChild(st);}
+  const mk=css=>{const e=D.createElement('div');e.className='kvc';e.style.cssText=css;D.body.appendChild(e);return e;};
+  el=mk('position:fixed;left:50%;bottom:11%;transform:translateX(-50%);z-index:99990;max-width:min(760px,86vw);text-align:center;color:#fff;font:600 20px/1.45 system-ui,sans-serif;text-shadow:0 2px 4px #000,0 0 10px #000;pointer-events:none');
+  top=mk('position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:99990;text-align:center;color:#ffd23f;font:16px/1.8 Silkscreen,monospace;text-shadow:0 2px 0 #000;pointer-events:none;white-space:nowrap');
+  black=mk('position:fixed;inset:0;background:#000;opacity:0;z-index:99989;pointer-events:none');
+  hint=mk('position:fixed;right:16px;bottom:12px;z-index:99991;color:#cfd3dd;font:11px Silkscreen,monospace;text-shadow:0 1px 2px #000;pointer-events:none');}
+const sfx=(f0,f1,len,vol,type,delay)=>{try{const o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+(delay||0);o.type=type||'sine';o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),at+len);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g);g.connect(master);o.start(at);o.stop(at+len+.05);}catch(_){}};
+let voice=null;
+function say(id,quiet){C.line=id;el.innerHTML=(id[0]==='w'?'<span style="color:#7fd0ff">WARDEN</span><br>':'<span style="color:#ff8a80">THE MAYOR</span><br>')+TXT[id];
+  if(quiet)return;try{if(voice)voice.pause();voice=new Audio('voice/kvcere/'+id+'.m4a');let v=1;try{const S=W.__SETTINGS;if(S&&S.get){if(S.get('voicesOn')===false||S.get('masterOn')===false)v=0;}}catch(_){}voice.volume=.95*v;voice.play().catch(()=>{});}catch(_){}}
+const down=()=>{if(keysD[' ']||keysD['e']||keysD['enter'])return true;try{for(const p of navigator.getGamepads())if(p&&p.buttons[0]&&p.buttons[0].pressed)return true;}catch(_){}return false;};
+const ffKey=()=>{if(keysD['arrowright'])return true;try{for(const p of navigator.getGamepads())if(p&&p.buttons[15]&&p.buttons[15].pressed)return true;}catch(_){}return false;};
+function onKey(e){if(!C.on)return;const k=String(e.key).toLowerCase();e.stopImmediatePropagation();e.preventDefault();
+  if(e.type==='keyup'){keysD[k]=false;return;}keysD[k]=true;if(e.repeat)return;
+  if(C.asking){if(k==='y'||k==='1'||k==='arrowleft'){choose('yes');return;}if(k==='n'||k==='2'){choose('no');return;}return;}
+  if(k==='escape'){if(!C.choice){toChoice();return;}finish(true);return;}
+  if(k==='arrowright'){const n=performance.now();if(n-tapAt<350)advance(8,true);tapAt=n;}}
+const lerp=(a,b,k)=>a+(b-a)*k;
+function camSet(cam,pos,look,fov){cam.position.set(pos[0],pos[1],pos[2]);cam.up.set(0,1,0);cam.lookAt(look[0],look[1],look[2]);if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix();}}
+function camera(cam){const K=W.__KVCERE,S=W.__KVSIGN,s=SHOTS[C.shot];if(!s||!K.g)return;if(C.fixed){const v=C.fixed,p=K.at(v[0],v[1]),q=K.at(v[3],v[4]);camSet(cam,[p[0],K.y0+v[2],p[1]],[q[0],K.y0+v[5],q[1]],v[6]);return;}const k0=Math.min(1,shotT/s.len),k=k0*k0*(3-2*k0);
+  const base=S.bases.reduce((a,b)=>a+b,0)/Math.max(1,S.bases.length);
+  if(s.sky){/* ride a pulse down the cable, from the hill to the stage */
+    const a=[S.x,base+16,S.z],m=K.at(24,-60),e=K.at(24,22);const t=k,x=lerp(lerp(a[0],m[0],t),lerp(m[0],e[0],t),t),z=lerp(lerp(a[2],m[1],t),lerp(m[1],e[1],t),t),y=lerp(base+34,K.y0+13,t);
+    const f=K.at(0,0),lx=f[0],lz=f[1],ly=K.y0+4;camSet(cam,[x,y,z],[lx,ly,lz],58);return;}
+  const v=s.a.map((q,i)=>lerp(q,s.b[i],k)),p=K.at(v[0],v[1]),q=K.at(v[3],v[4]);
+  camSet(cam,[p[0],K.y0+v[2],p[1]],[q[0],s.sign?lerp(K.y0+v[5],base+6,.75):K.y0+v[5],q[1]],v[6]);}
+function plugged(s){const K=W.__KVCERE;K.push(s.plug,1);C.need=-1;top.textContent='';sfx(220,30,.9,.35,'square');sfx(2400,300,.35,.12,'sawtooth');sfx(55,40,1.8,.3,'sine',.15);shotT=Math.max(shotT,5);}
+/* the question: yes goes on the list against you; no costs nothing, and somebody else does it */
+let askEl=null,askAt=0,padArmed=false;
+function ask(on){if(!askEl){askEl=D.createElement('div');askEl.className='kvc';askEl.style.cssText='position:fixed;left:50%;top:44%;transform:translateX(-50%);z-index:99992;display:flex;gap:26px;font:18px Silkscreen,monospace';
+    for(const [v,t] of[['yes','Y  -  YES, PLUG IT IN'],['no','N  -  NO']]){const b=D.createElement('button');b.type='button';b.textContent=t;b.dataset.v=v;b.style.cssText='cursor:pointer;color:#fff;background:rgba(20,6,10,.94);border:3px solid '+(v==='yes'?'#d8343c':'#e9dec2')+';padding:14px 22px;font:inherit';b.onclick=e=>{e.stopPropagation();choose(v);};askEl.appendChild(b);}D.body.appendChild(askEl);}
+  askEl.style.display=on?'flex':'none';if(on){askAt=performance.now();padArmed=false;try{D.exitPointerLock();}catch(_){}}}
+function choose(v){if(!C.on||!C.asking||C.choice)return;C.choice=v;C.asking=false;C.stepT=0;ask(false);sfx(v==='yes'?330:520,v==='yes'?110:780,.3,.12,'square');
+  try{localStorage.setItem('kv-kvsign-choice',v);}catch(_){}
+  if(v==='yes'){try{const N=W.__NICELIST;if(N&&N.rules){N.rules.kvplug={p:-15,cap:15,r:()=>'Switched on the Mayor\u2019s sign when she asked'};N.award('kvplug');}}catch(e){C.err=String(e);}}}
+/* somebody always will: a grey citizen leaves the front row and does it for them */
+let sub_=null;
+function stranger(i){const K=W.__KVCERE;const r=K.crowd.find(q=>q!==K.late&&Math.abs(q.position.z-10)<.5&&(i?q.position.x>3:q.position.x<-3));if(!r)return;sub_={r,i,from:r.position.clone()};}
+function strangerTick(t){if(!sub_)return;const K=W.__KVCERE,p=K.plugs[sub_.i];if(!p)return;const r=sub_.r,g=r.userData.rig,k=Math.min(1,C.stepT/2.8),tx=p.g.position.x-p.s*1.9;
+  const e=k*k*(3-2*k);r.position.set(sub_.from.x+(tx-sub_.from.x)*e,sub_.from.y+(1.44-sub_.from.y)*Math.min(1,e*1.6),sub_.from.z+(2-sub_.from.z)*e);r.rotation.y=k<1?Math.atan2(tx-sub_.from.x,2-sub_.from.z):p.s*Math.PI/2;
+  if(g&&g.legL){g.legL.rotation.x=k<1?Math.sin(t*8)*.6:0;g.legR.rotation.x=-g.legL.rotation.x;g.armL.rotation.set(k<1?0:-1.5,0,0);g.armR.rotation.set(k<1?0:-1.5,0,0);}}
+/* one step of the show; skim = fast-forwarding (no voices) */
+function advance(dt,skim){const K=W.__KVCERE,S=W.__KVSIGN;let left=dt;
+  while(left>0&&C.on){const s=SHOTS[C.shot];const step=Math.min(left,.25);left-=step;
+    if(s.plug!==undefined){const mine=s.plug===me(),yesLine=s.plug?'k11':'k10';
+      if(mine){
+        if(!C.choice){ if(!said.ask){said.ask=1;say('k16',false);}
+          if(shotT>=3.6){if(!C.asking){C.asking=true;ask(true);}C.t+=step;return;} }
+        else if(C.choice==='yes'){ if(!said.yl){said.yl=1;say(yesLine,false);}
+          if(C.held<1){C.need=s.plug;if(down()&&!skim){C.held=Math.min(1,C.held+step/2.2);if(Math.random()<.3)sfx(70+C.held*80,50,.12,.07,'sawtooth');}else C.held=Math.max(0,C.held-step*.5);K.push(s.plug,C.held*.97);
+            if(C.held<1){top.textContent='HOLD SPACE (X on a controller) TO PUSH YOUR PLUG IN   '+Math.round(C.held*100)+'%';C.t+=step;return;}plugged(s);}}
+        else if(C.held<1){ if(!said.nl){said.nl=1;say('k17',false);stranger(s.plug);}
+          C.stepT+=step;if(C.stepT>3){C.held=Math.min(1,C.held+step/2.2);K.push(s.plug,C.held*.97);if(C.held>=1)plugged(s);} } }
+      else if(C.held<1){ if(!said['o'+C.shot]){said['o'+C.shot]=1;say(yesLine,skim);} if(shotT>=3){C.held=Math.min(1,C.held+step/2.5);K.push(s.plug,C.held*.97);if(C.held>=1)plugged(s);} } }
+    shotT+=step;C.t+=step;
+    for(const [at,id] of s.lines){const key=C.shot+id;if(shotT>=at&&!said[key]){said[key]=1;say(id,skim);}}
+    if(s.plug!==undefined&&C.held>=1&&C.choice==='no')top.textContent='';
+    if(s.letters&&C.held>=1){const n=Math.min(s.letters[1],s.letters[0]+Math.floor((shotT-5)/.75)+1);if(n>S.lit){S.light(n);sfx(110,40,.3,.16,'square');}}
+    if(s.echo&&shotT>=s.echo&&!fired.echo){fired.echo=1;el.innerHTML='<span style="color:#b9bcc4">EVERYONE</span><br>'+SLOG.toUpperCase();[0,.07,.15,.24].forEach((d,i)=>sfx(150+i*17,120+i*13,1.9,.035,'sawtooth',d));}
+    if(s.late){if(shotT>.4&&!fired.late){fired.late=1;el.innerHTML='<span style="color:#b9bcc4">ONE VOICE, TOO LATE</span><br>...happy citizens.';}
+      if(shotT>2.2&&!fired.spot){fired.spot=1;sfx(900,880,.25,.1,'square');C.late=1;}
+      if(shotT>8.9&&!fired.black){fired.black=1;black.style.opacity='1';el.textContent='';sfx(160,35,1.4,.4,'sawtooth');sfx(60,40,2,.3,'square',.2);}}
+    if(shotT>=s.len){shotT=0;C.shot++;C.held=0;if(C.shot>=SHOTS.length){finish(false);return;}el.textContent='';top.textContent='';
+      if(SHOTS[C.shot].plug!==undefined&&C.shot>0)S.light(SHOTS[C.shot].letters[0]);if(C.shot>=9)S.light(9);}}}
+function animate(t){const K=W.__KVCERE,s=SHOTS[C.shot];if(!s||!K.g)return;
+  K.screen&&K.screen.blink(t);
+  if(sub_)setTimeout(()=>strangerTick(performance.now()/1000),0);
+  K.hover(t);
+  /* they come down out of the dark, whining */
+  const gone=C.shot<2?1:s.arrive?Math.max(0,1-shotT/3):0;
+  K.wardens.forEach((r,i)=>{const f=r.userData.fx;if(!f||(s.late&&i>=6))return;const h=f.home,o=gone*gone;r.visible=C.shot>=2;r.position.x=h.x+Math.sign(h.x)*16*o;r.position.z=h.z;r.position.y+=22*o;});
+  if(s.arrive&&!fired.arrive){fired.arrive=1;sfx(1400,240,2.8,.16,'sawtooth');sfx(70,150,3,.22,'square');for(let i=0;i<14;i++)sfx(2000+Math.random()*2500,300,.06,.07,'square',i*.2);}
+  if(performance.now()>(fired.zap||0)&&C.shot>=2){fired.zap=performance.now()+260+Math.random()*500;sfx(1800+Math.random()*2600,500,.04,.025,'square');}
+  K.beams.forEach((b,i)=>{b.rotation.z=Math.sin(t*.42+i*1.9)*.55;b.rotation.x=.55+Math.sin(t*.31+i)*.3;});
+  const sl=s.salute&&shotT>=s.salute[0]?Math.min(1,(shotT-s.salute[0])*5):0;
+  if(s.echo&&shotT>=s.echo)K.salute(Math.min(1,(shotT-s.echo)*5),t,0);else if(s.clap&&shotT>.6)K.clap(t);else if(s.late)K.salute(shotT<1.4?(shotT-.4)*5:1,t,.0);else K.salute(sl,t,0);
+  if(s.late&&K.late&&!spot){const g=new THREE.CylinderGeometry(.18,.85,14,12,1,true);spot=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfff2d8,transparent:true,opacity:.075,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));spot.position.copy(K.late.position);spot.position.y+=7;K.show.add(spot);spot.visible=false;}
+  if(s.late&&K.late){const g=K.late.userData.rig;if(shotT<3){g.armL.rotation.x=g.armR.rotation.x=-1.75*Math.max(0,Math.min(1,(shotT-1.4)*4));}
+    if(spot)spot.visible=!!C.late;
+    /* two Wardens walk to them */
+    const w=[K.wardens[6],K.wardens[7]];if(shotT>3.4&&w[0]&&w[1]){if(!wardenFrom)wardenFrom=w.map(r=>r.position.clone());const k=Math.min(1,(shotT-3.4)/3.2);if(!fired.fly){fired.fly=1;sfx(300,900,2.6,.14,'sawtooth');}
+      w.forEach((r,i)=>{const to=K.late.position,tx=to.x+(i?.8:-.8);r.position.x=wardenFrom[i].x+(tx-wardenFrom[i].x)*k;r.position.z=wardenFrom[i].z+(to.z-.3-wardenFrom[i].z)*k;r.rotation.y=0;});}}
+  if(s.drums&&performance.now()>drumAt){drumAt=performance.now()+700;sfx(95,35,.4,.3,'sine');sfx(60,30,.5,.2,'triangle',.04);}}
+function frame(now){if(!C.on)return;raf=requestAnimationFrame(frame);
+  try{const dt=Math.min(.1,(now-(last||now))/1000);last=now;const fast=ffKey();hint.textContent=(fast?'>> 4x   ':'')+'HOLD RIGHT: FAST   ESC: SKIP';advance(dt*(fast?4:1),fast);}catch(e){C.err=String(e&&e.stack||e);console.warn('kvcut',e);finish(true);}}
+function start(){if(C.on)return false;const K=W.__KVCERE,S=W.__KVSIGN,CI=W.__CINE;if(!K||!S||!CI)return false;
+  K.remove();if(!S.show()||!K.build(true)){C.err=S.err||K.err;return false;}
+  ui();S.light(0);C.on=true;C.ran++;C.t=0;C.shot=0;C.need=-1;C.held=0;C.late=0;C.line='';C.asking=false;C.choice='';C.stepT=0;sub_=null;shotT=0;said={};fired={};keysD={};last=0;wardenFrom=null;spot=null;
+  const P_=CI.P,T=W.__TOD;saved={x:P_.x,y:P_.y,z:P_.z,fly:P_.fly,h:T&&T.h,paused:T&&T.paused,force:T&&T.force};
+  if(T){T.h=16.7;T.paused=true;T.force=1;try{T.set&&T.set(16.7);}catch(_){}}
+  const mid=K.at(0,14);P_.x=mid[0];P_.z=mid[1];P_.y=K.y0+.2;P_.vx=P_.vy=P_.vz=0;
+  try{W.__MAYORPA&&W.__MAYORPA.stop&&W.__MAYORPA.stop();}catch(_){}
+  D.body.classList.add('film');black.style.opacity='0';el.textContent='';top.textContent='';el.style.display=top.style.display=hint.style.display='block';
+  W.addEventListener('keydown',onKey,true);W.addEventListener('keyup',onKey,true);
+  try{for(const k_ in keys)keys[k_]=false;input.x=input.z=0;P.run=false;}catch(_){}
+  try{const G=W.__GPS;if(G&&G.on&&G.r&&G.r.id==='kvcere')G.cancel();}catch(_){}
+  CI.f=c=>{const P2=c.P;P2.x=mid[0];P2.z=mid[1];P2.y=K.y0+.2;P2.vx=P2.vy=P2.vz=0;camera(c.cam);animate(performance.now()/1000);};
+  raf=requestAnimationFrame(frame);return true;}
+function finish(skipped){if(!C.on)return;C.on=false;if(askEl)askEl.style.display='none';sub_=null;cancelAnimationFrame(raf);const K=W.__KVCERE,S=W.__KVSIGN,CI=W.__CINE;
+  try{localStorage.setItem(OPEN,'1');}catch(_){}
+  try{S.light(9);K.leave();}catch(e){C.err=String(e);}
+  try{if(voice)voice.pause();}catch(_){}
+  W.removeEventListener('keydown',onKey,true);W.removeEventListener('keyup',onKey,true);
+  try{for(const k_ in keys)keys[k_]=false;input.x=input.z=0;const b_=D.getElementById('bRun');P.run=!!(b_&&b_.classList.contains('on'));}catch(_){}
+  try{const G=W.__GPS;if(G&&G.on&&G.r&&G.r.id==='kvcere')G.cancel();W.__PLACES&&W.__PLACES.drop&&W.__PLACES.drop('kvcere');}catch(_){}
+  CI.f=null;D.body.classList.remove('film');
+  if(saved){const P_=CI.P;P_.x=saved.x;P_.y=saved.y;P_.z=saved.z;P_.fly=saved.fly;P_.vx=P_.vy=P_.vz=0;const T=W.__TOD;if(T){T.h=saved.h;T.paused=saved.paused;T.force=saved.force;}}
+  if(el){el.style.display=top.style.display=hint.style.display='none';black.style.transition='opacity 1.2s';black.style.opacity='0';}
+  /* Lykta has something to say about what you chose */
+  {const c=C.choice;if(c){let n=0;const iv=setInterval(()=>{if(++n>90){clearInterval(iv);return;}if(n<4||!calm())return;try{const M=W.__LYMOMENT_STATE;if(M&&M.shown.includes('plug'+c)){clearInterval(iv);return;}if(W.__LYMOMENT&&W.__LYMOMENT('plug'+c))clearInterval(iv);}catch(e){C.err=String(e);clearInterval(iv);}},1000);}}
+  /* later that night: the lorries bring the Wardens into downtown (wardens block) */
+  try{if(W.__WARDENS&&W.__WARDENS.arrive&&localStorage.getItem('kv-wardens-in')!=='1')setTimeout(()=>{try{W.__WARDENS.arrive();}catch(_){}},1300);}catch(_){}
+  try{toast(skipped?'The sign is on. The Mayor noticed you left early.':'The sign is on. Warm citizens are happy citizens.');}catch(_){}}
+/* skipping goes to the question, never past it */
+function toChoice(){let n=0;while(C.on&&!C.asking&&!C.choice&&n++<80)advance(2,true);}
+function padAsk(){if(!C.on||!C.asking)return;try{let a=false,b=false;for(const p of navigator.getGamepads()){if(!p)continue;a=a||!!(p.buttons[0]&&p.buttons[0].pressed);b=b||!!(p.buttons[1]&&p.buttons[1].pressed);}
+  if(!a&&!b){if(performance.now()-askAt>700)padArmed=true;return;}if(!padArmed)return;choose(a?'yes':'no');}catch(_){}}
+setInterval(padAsk,90);
+C.choose=choose;C.toChoice=toChoice;
+/* nothing else (Star, Lykta, doors) may start on top of the ceremony */
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('kvcut','scene',()=>C.on);}catch(_){}
+C.start=start;C.skip=()=>{if(!C.choice){toChoice();return;}finish(true);};C.hold=v=>{keysD[' ']=!!v;};C.ff=v=>{keysD['arrowright']=!!v;};C.jump=()=>advance(8,true);C.shots=SHOTS.length;
+/* when: day 8 on, not yet seen by this player: the arrow leads to the field, and it starts when you get there */
+let guided=false,rebuilt=false,gpsAt=0;
+const calm=()=>{try{if(typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||D.getElementById('gameLock'))return false;const P_=W.__CINE.P;if(P_.driving||P_.fly)return false;
+  if(W.__CINE.f||W.__DAYCARD_ON||W.__ITEMGET_ON||(W.__DAYOPEN&&W.__DAYOPEN.on)||(W.__RIDE&&W.__RIDE.on)||P_.glide)return false;if(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))return false;const ST_=W.__SKYTEMPLE;if(ST_&&(ST_.revealing||ST_.scene))return false;return true;}catch(_){return false;}};
+function field(){const o=SPORT.find(q=>q.k==='pitch'&&/kunstgress/i.test(q.name||''));return o?[o.A[0]+o.U[0]*o.LU/2+o.V[0]*o.LV/2,o.A[1]+o.U[1]*o.LU/2+o.V[1]*o.LV/2]:null;}
+setInterval(()=>{try{if(C.on||(W.__DAY|0)<DAY||typeof started==='undefined'||!started)return;const f=field();if(!f)return;const P_=W.__CINE.P,d=Math.hypot(P_.x-f[0],P_.z-f[1]);
+  if(C.done()){if(!rebuilt&&d<600){rebuilt=true;W.__KVSIGN.show();if(!W.__KVCERE.g&&W.__KVCERE.build(false)){W.__KVCERE.push(0,1);W.__KVCERE.push(1,1);}}return;}
+  if(!calm())return;
+  if(d<55){start();return;}
+  if(!guided){guided=true;toast('THE MAYOR INVITES YOU: the Grand Illumination, on the green football field. Attendance is voluntary.');}
+  if(W.__GPS&&W.__GPS.start&&!W.__GPS.on&&Date.now()-gpsAt>30000){gpsAt=Date.now();try{const PLc=W.__PLACES;if(PLc&&PLc.put)PLc.put('kvcere',{name:'The Grand Illumination',short:'The Grand Illumination',kind:'The Mayor\u2019s ceremony',cat:'svc',x:f[0],z:f[1],map:true,ext:true});W.__GPS.start('kvcere');}catch(_){}}
+}catch(e){C.err=String(e&&e.stack||e);}},900);
+})();}catch(e){console.warn('kvcut',e);}
+/* /kvcut */
 /* verksted */
 /* Marius (27 Oct): the public car workshop (VERKSTED) belongs at AMOT BIL AS on Industrigata in Amot (where it is done in real life), in a real garage with a roller door
    that opens, you DRIVE the car in, and only THAT car can be worked on (no list of every car any more).
@@ -84197,8 +84646,8 @@ WS.layout=layout;
 /* /wolfsjaw */
 /* trashrocket */
 /* TRASH ROCKET (job trashrocket, 6 Dec 2026). Sold on the JETPACK page of the workshop from day 6, 500 kr, once.
-   Owned: a ROCKET TRAY button in the E menu. Load up to 20 stacks (or LOAD ALL JUNK), LAUNCH: uses one carried rocket, the stuff is gone at once,
-   a rocket whooshes up and comes down on the nearest trash bin. Needs a rocket + a bin. Pays nothing. Story items, gear, tools, star gifts, quest items cannot be loaded. window.__TRASHROCKET */
+   Owned: a ROCKET TRAY button in the E menu. Load up to 20 stacks (or LOAD ALL JUNK), LAUNCH: the stuff is gone at once (7 Dec, Marius: no rockets needed, the tray has its own),
+   a rocket whooshes up and comes down on the nearest trash bin. Needs only a bin. Pays nothing. Story items, gear, tools, star gifts, quest items cannot be loaded. window.__TRASHROCKET */
 try{(()=>{
 const W=window,KEY='kv-sq-trashrocket-v1',PRICE=500,MAXL=20;
 if(/[?&]trashrocket=0/.test(location.search))return;
@@ -84214,7 +84663,7 @@ const tone=(f,d,v)=>{try{if(!ac||!master)return;const o=ac.createOscillator(),g=
 const JUNK=id=>/^al_e_/.test(id)||/_empty$/.test(id);
 function why(id){id=String(id||'');
   if(id==='hint'||id==='notebook_page'||id.slice(0,5)==='tape:')return 'Somebody still needs this.';
-  if(id==='rocket'||/^rocket_/.test(id))return 'Rockets are the fuel for this thing.';
+  if(/^counterbatch/.test(id))return 'Somebody still needs this.';
   if(/^th_/.test(id)||/^gun_|^sword|^bow|^axe|^pick/.test(id))return 'Tools and weapons stay in your bag.';
   if(/(_helmet|_chest|_legs|_boots)$/.test(id)||id==='elytra'||/jetpack|plane|key|card|star|map|phone/i.test(id))return 'Too valuable to throw away.';
   try{for(const g of W.__STARGIFTS||[])if(g&&(g.id===id||g.item===id))return 'A star gift cannot be sent off.';}catch(e){}
@@ -84227,7 +84676,7 @@ T.why=why;T.junk=JUNK;T.inv=()=>INV;T.cnt=id=>countOf(id);
 let wrapped=false;
 function wrap(){const U=W.__JETUP;if(!U||wrapped)return;wrapped=true;const oh=U.html,oa=U.act;
   U.html=()=>{let h=oh();if(day()<6&&!T.own)return h;const cash=(()=>{try{return MONEY.cash+(MONEY.acct?MONEY.bank:0);}catch(e){return 0;}})();
-    h+='<button class="it'+(T.own?' own':'')+'" id="juTrash" data-a="jet:trash"'+(T.own||cash<PRICE?' disabled':'')+'><kbd>·</kbd><span>TRASH ROCKET<small>'+(T.own?'Open the ROCKET TRAY in your bag (E).':(cash<PRICE?'You are '+fmt(PRICE-cash)+' kr short. ':'')+'Load up to 20 items, burn a rocket, and they are shot off to the nearest bin.')+'</small></span><em>'+(T.own?'OWNED':fmt(PRICE)+' kr')+'</em></button>';return h;};
+    h+='<button class="it'+(T.own?' own':'')+'" id="juTrash" data-a="jet:trash"'+(T.own||cash<PRICE?' disabled':'')+'><kbd>·</kbd><span>TRASH ROCKET<small>'+(T.own?'Open the ROCKET TRAY in your bag (E).':(cash<PRICE?'You are '+fmt(PRICE-cash)+' kr short. ':'')+'Load up to 20 items and a rocket shoots them off to the nearest bin. Rockets included, forever.')+'</small></span><em>'+(T.own?'OWNED':fmt(PRICE)+' kr')+'</em></button>';return h;};
   U.act=a=>a==='jet:trash'?T.buy():oa(a);}
 T.buy=()=>{if(T.own)return false;let ok=true;try{ok=MONEY.pay(PRICE);}catch(e){ok=false;}if(!ok){say('Not enough money.');tone(160,.18);return false;}
   T.own=true;sv();say('TRASH ROCKET bought. Open your bag (E): the ROCKET TRAY button.');tone(660,.1);setTimeout(()=>tone(880,.12),120);return true;};
@@ -84237,9 +84686,9 @@ const box=document.createElement('div');box.id='trTray';document.body.appendChil
 const eligible=()=>{const o=[];for(let i=0;i<INV.slots.length;i++){const s=INV.slots[i];if(s)o.push({i,id:s.id,n:s.n,why:why(s.id)});}return o;};
 function draw(){if(!T.open){box.style.display='none';return;}box.style.display='block';const els=eligible(),b=bin(),r=rockets();
   const picked=new Set(T.tray.map(x=>x.i));
-  let h='<h3>ROCKET TRAY</h3><small>Click things to load them (max '+MAXL+'). Rockets in bag: '+r+'. '+(b?'Nearest bin: '+Math.round(b.d||0)+' m.':'No bin found.')+'</small><div style="margin-top:8px">';
+  let h='<h3>ROCKET TRAY</h3><small>Click things to load them (max '+MAXL+'). '+(b?'Nearest bin: '+Math.round(b.d||0)+' m.':'No bin found.')+'</small><div style="margin-top:8px">';
   for(const e of els)h+='<span class="ch'+(picked.has(e.i)?' on':'')+(e.why?' no':'')+'" data-i="'+e.i+'" title="'+(e.why||'')+'">'+nm(e.id)+' x'+e.n+'</span>';
-  h+='</div><div><button class="b" id="trJunk">LOAD ALL JUNK</button><button class="b" id="trGo"'+(T.tray.length&&r>0&&b?'':' disabled')+'>LAUNCH ('+T.tray.length+'/'+MAXL+')</button><button class="b" id="trClear">EMPTY TRAY</button><button class="b" id="trX">CLOSE</button></div>'+(r<1?'<small>You need a rocket (firework) from the Rakettboden or the kiosk.</small>':'');
+  h+='</div><div><button class="b" id="trJunk">LOAD ALL JUNK</button><button class="b" id="trGo"'+(T.tray.length&&b?'':' disabled')+'>LAUNCH ('+T.tray.length+'/'+MAXL+')</button><button class="b" id="trClear">EMPTY TRAY</button><button class="b" id="trX">CLOSE</button></div>';
   box.innerHTML=h;}
 T.load=i=>{const s=INV.slots[i];if(!s)return false;if(why(s.id))return false;if(T.tray.some(x=>x.i===i))return false;if(T.tray.length>=MAXL)return false;T.tray.push({i,id:s.id,n:s.n});return true;};
 T.unload=i=>{T.tray=T.tray.filter(x=>x.i!==i);};
@@ -84250,9 +84699,8 @@ box.addEventListener('click',e=>{const t=e.target;if(t.classList&&t.classList.co
   else if(t.id==='trJunk'){T.loadJunk();draw();}else if(t.id==='trClear'){T.tray=[];draw();}else if(t.id==='trX')T.closeTray();else if(t.id==='trGo')T.launch();});
 /* ---- launch ---- */
 T.launch=()=>{try{if(!T.own||!T.tray.length)return false;const b=bin();if(!b){say('No trash bin to aim at.');return false;}
-  if(rockets()<1){say('You need a rocket.');return false;}
   const ok=T.tray.filter(x=>INV.slots[x.i]&&INV.slots[x.i].id===x.id&&INV.slots[x.i].n===x.n);if(!ok.length){say('Your bag changed. Load the tray again.');T.tray=[];draw();return false;}
-  if(INV.mode!=='creative')take('rocket',1);let n=0;for(const x of ok){INV.slots[x.i]=null;n++;}
+  let n=0;for(const x of ok){INV.slots[x.i]=null;n++;}
   try{renderHotbar();saveInv();}catch(e){}
   T.sent+=n;T.launched++;T.last={n,bin:[b.x,b.z]};T.tray=[];T.open=false;draw();try{closeInv();}catch(e){}
   fly(b.x,b.z);return true;}catch(e){T.err=String(e&&e.stack||e);return false;}};
@@ -84427,11 +84875,13 @@ const NPOST=d=>d<7?0:Math.min(150,26+(d-7)*9);
 const NCAB=d=>d<7?0:Math.min(420,14+Math.round((d-7)*(d-7)*1.35+(d-7)*4));
 function houses(){return world.buildings.filter(b=>b&&!b.gone&&!b.owner&&!b.chris&&b.p&&b.c&&b.bb&&/^(house|yes|commercial|retail|apartments|civic|industrial|warehouse|office|garage|school)$/.test(b.k||'yes')&&hyp(b.c[0]-CX,b.c[1]-CZ)<420)
   .sort((a,b)=>hyp(a.c[0]-CX,a.c[1]-CZ)-hyp(b.c[0]-CX,b.c[1]-CZ));}
-function atlas(){const c=document.createElement('canvas');c.width=768;c.height=384;const g=c.getContext('2d');
+function atlas(day){const c=document.createElement('canvas');c.width=768;c.height=384;const g=c.getContext('2d');
   const LINES=[['WARM CITIZENS','ARE HAPPY','CITIZENS'],['WARM CITIZENS','ARE HAPPY','CITIZENS'],['SMILE.','YOU ARE BEING','WARMED.']];
+  const TMR=day===7;/* 7 Dec (Marius): the day before the ceremony, every other poster says what is coming */
+  if(TMR)LINES[1]=['TOMORROW NIGHT','SOMETHING WONDERFUL','WILL BE SWITCHED ON.','ATTENDANCE IS','VOLUNTARY.'];
   LINES.forEach((ls,i)=>{const x=i*256;g.fillStyle=i===2?'#14090a':'#a5101a';g.fillRect(x,0,256,384);g.strokeStyle='#f3e9d2';g.lineWidth=10;g.strokeRect(x+12,12,232,360);
-    const fx=x+128,fy=i===1?160:132,r=i===1?100:74;g.fillStyle=i===2?'#c0141f':'#f3e9d2';g.beginPath();g.arc(fx,fy,r,0,7);g.fill();g.fillStyle='#14090a';g.fillRect(fx-r*.52,fy-r*.42,r*.3,r*.3);g.fillRect(fx+r*.22,fy-r*.42,r*.3,r*.3);g.fillRect(fx-r*.45,fy+r*.28,r*.9,r*.18);
-    g.fillStyle='#f3e9d2';g.textAlign='center';g.font='bold 28px Arial';ls.forEach((l,k)=>g.fillText(l,fx,(i===1?298:258)+k*36,212));});
+    const fx=x+128,fy=TMR&&i===1?100:i===1?160:132,r=TMR&&i===1?58:i===1?100:74;g.fillStyle=i===2?'#c0141f':'#f3e9d2';g.beginPath();g.arc(fx,fy,r,0,7);g.fill();g.fillStyle='#14090a';g.fillRect(fx-r*.52,fy-r*.42,r*.3,r*.3);g.fillRect(fx+r*.22,fy-r*.42,r*.3,r*.3);g.fillRect(fx-r*.45,fy+r*.28,r*.9,r*.18);
+    g.fillStyle='#f3e9d2';g.textAlign='center';if(TMR&&i===1){g.font='bold 23px Arial';ls.forEach((l,k)=>g.fillText(l,fx,204+k*34,216));}else{g.font='bold 28px Arial';ls.forEach((l,k)=>g.fillText(l,fx,(i===1?298:258)+k*36,212));}});
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
 /* a flat spot on a wall: march in from outside until the world is solid, over the whole width of the poster */
 function wallSpot(b,R){const p=b.p,edges=[];for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length],l=hyp(c[0]-a[0],c[1]-a[1]);if(l>3.4)edges.push([a,c,l]);}
@@ -84448,7 +84898,7 @@ function posters(day,bs,grp){const R=rng(7101),want=NPOST(day),pos=[],uv=[],ix=[
     const bd=new THREE.Mesh(boardGeo,boardMat);bd.scale.set(w*2+.12,h*2+.12,.22);bd.position.set(s.x-s.nx*.13,s.y+(big-1)*.6,s.z-s.nz*.13);bd.rotation.y=Math.atan2(s.nx,s.nz);bd.matrixAutoUpdate=false;bd.updateMatrix();boards.push(bd.matrix.clone());}
   T.posters=T.spots.length;if(!ix.length)return;
   {const im=new THREE.InstancedMesh(boardGeo,boardMat,boards.length);boards.forEach((mx_,i)=>im.setMatrixAt(i,mx_));im.frustumCulled=false;im.userData.keep=true;grp.add(im);}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);G.computeBoundingSphere();
-  const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({map:atlas(),color:0xbdb7b0,side:THREE.DoubleSide}));m.userData.keep=true;grp.add(m);}
+  const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({map:atlas(day),color:0xbdb7b0,side:THREE.DoubleSide}));m.userData.keep=true;grp.add(m);}
 function mergeInto(cell,g){const p=g.attributes.position.array,u=g.attributes.uv.array,c=g.attributes.color.array,i=g.index.array,n=cell.p.length/3;for(const v of p)cell.p.push(v);for(const v of u)cell.u.push(v);for(const v of c)cell.c.push(v);for(const v of i)cell.i.push(v+n);g.dispose();}
 function cables(day,bs,grp){const L=W.__CABLELOOK;if(!L)return;const R=rng(7202),want=NCAB(day),cells=new Map(),boxes=[];
   const top=b=>({x:b.c[0]+(R()-.5)*3,y:Math.max(b.base||ground(b.c[0],b.c[1]),ground(b.c[0],b.c[1]))+Math.max(3.4,(b.ridgeH||5)*.9),z:b.c[1]+(R()-.5)*3});
@@ -84485,6 +84935,27 @@ setInterval(()=>{try{if(T.err||typeof started==='undefined'||!started||W.__INTRO
     if(T.g){const far=hyp(P.x-CX,P.z-CZ)>900;T.g.visible=!far;for(const m of T.g.children)if(m.userData.at)m.visible=hyp(P.x-m.userData.at[0],P.z-m.userData.at[1])<420;}}catch(e){T.err=String(e);}},1500);
 })();}catch(e){console.warn('tyranny',e);}
 /* /tyranny */
+/* autores */
+/* auto sharpness for LOW / POTATO desktops (job martingfx, 7 Dec 2026) */
+try{(()=>{const W=window;if(W.__AUTORES||/[?&]autores=0/.test(location.search)||(typeof TOUCH!=='undefined'&&TOUCH))return;
+const tier=()=>String((W.__QT&&W.__QT.tier)||'');if(!/^(low|potato)$/.test(tier()))return;
+const KEY='kv-autores',A=W.__AUTORES={on:true,pr:0,base:0,max:0,fps:0,ups:0,downs:0,best:0};
+const R=()=>W.__LCTX&&W.__LCTX.r;let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){}
+let times=[],last=0,changed=0,good=0,started_=0;
+const set=v=>{v=Math.round(v*100)/100;if(Math.abs(v-A.pr)<.005)return;A.pr=v;changed=performance.now();try{W.__setPR(v);}catch(_){}};
+function frame(now){requestAnimationFrame(frame);try{const r=R();if(!r||!W.__setPR)return;
+  if(!A.base){A.base=r.getPixelRatio();A.max=Math.min(1,A.base*1.45);A.pr=A.base;if(sv&&sv.t===tier()&&sv.pr>A.base&&sv.pr<=A.max)set(sv.pr-.04);started_=now;}
+  if(document.hidden||typeof started==='undefined'||!started){last=0;times=[];return;}
+  if(last){const d=now-last;if(d<250)times.push(d);}last=now;if(times.length<90)return;
+  const s=times.slice().sort((a,b)=>a-b),med=1000/s[s.length>>1],p10=1000/s[Math.floor(s.length*.9)];times=[];A.fps=Math.round(med);
+  const busy=document.body.classList.contains('film')||(W.__BUSY&&W.__BUSY('scene'));
+  if((med<34||p10<24)&&A.pr>A.base&&now-changed>2500){set(Math.max(A.base,A.pr-.08));A.downs++;good=0;return;}
+  if(busy)return;
+  if(med>=52&&p10>=40){if(++good>=3&&A.pr<A.max&&now-changed>8000){set(Math.min(A.max,A.pr+.05));A.ups++;good=0;}}else good=0;
+  if(now-started_>60000&&now-changed>30000&&med>=42&&p10>=30&&A.pr>A.best){A.best=A.pr;try{localStorage.setItem(KEY,JSON.stringify({t:tier(),pr:A.pr}));}catch(_){}}
+}catch(e){A.err=String(e);}}
+requestAnimationFrame(frame);})();}catch(e){console.warn('autores',e);}
+/* /autores */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
@@ -84568,6 +85039,7 @@ function render(){box.textContent='';const c=el('div',{className:'gp'});box.appe
   const save=()=>{note(nt.value);nt.value='';if(mode==='note')show(false);};nt.onkeydown=e=>{if(e.key==='Enter')save();};
   c.appendChild(row('Note',[nt,B('Save',save)]));
   if(mode==='note'){c.appendChild(el('div',{id:'godMsg'}));setTimeout(()=>nt.focus(),30);return;}
+  if(W.__COZY)c.appendChild(row('Cozy',[B(W.__COZY.on?'Cozy world: ON':'Cozy world: off',()=>{W.__COZY.set(!W.__COZY.on);show(false);},W.__COZY.on)]));/*godcozy-row*/
   if(W.__TOWERS&&W.__TOWERS.panel)W.__TOWERS.panel(c,{B,show});/*startowers-panel*/
   if(!inGod){/*godsandbox*/c.appendChild(row('God mode',[B('Enter god mode',()=>{enterGod();render();})]));
     c.appendChild(el('div',{className:'r',textContent:'Your progress is put aside first and comes back exactly when you leave. In god mode nothing is saved or sent (except your notes) and friends do not see you.'}));
