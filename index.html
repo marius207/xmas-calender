@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='08 Dec 2026 18:41';
+const VRAW='08 Dec 2026 19:20';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -45180,8 +45180,20 @@ const tell=()=>{if(W.__PLAYER!=='marius')return;const O=net();if(O&&(get('kv-gm-
 let hooked=null;
 setInterval(()=>{try{const ws=W.__ONLINE&&W.__ONLINE.ws&&W.__ONLINE.ws();if(ws&&ws!==hooked){hooked=ws;ws.addEventListener('message',e=>{try{const m=JSON.parse(e.data);
       if(m&&m.t==='game'&&m.k==='scenes'&&m.n==='marius'&&W.__PLAYER!=='marius'&&m.d){if(m.d.c)set('kv-gm-cere');if(m.d.l)set('kv-gm-lorry');}if(m&&m.t==='join')setTimeout(tell,2000);}catch(_){}});setTimeout(tell,3000);}}catch(_){}},1000);
-/*sceneswitch*/const fileScenes=()=>{try{if(owner()||typeof started==='undefined'||!started||(W.__DAY|0)<8)return;fetch('data/scenes.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;if(j.cere===true)set('kv-gm-cere');if(j.lorry===true)set('kv-gm-lorry');}).catch(()=>{});}catch(_){}};
-setInterval(fileScenes,30000);setTimeout(fileScenes,12000);C.fileScenes=fileScenes;
+/*sceneswitch*/const SS={t0:0,tBow:0,tSeen:0,j:null,fetched:0};C.ss=SS;
+const fileScenes=()=>{try{if(owner()||typeof started==='undefined'||!started)return;const now=performance.now();
+  if(now-SS.fetched>30000||!SS.fetched){SS.fetched=now;fetch('data/scenes.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{SS.j=j;}).catch(()=>{});}
+  /* the clock starts when the news is over (or on entering, if there is none) */
+  if(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__DAYOPEN&&W.__DAYOPEN.on)){SS.t0=0;return;}
+  if(!SS.t0)SS.t0=now;const j=SS.j;if(!j||(W.__DAY|0)<8)return;const gap=W.__SS_GAP||120000,TW=W.__TOWERS;
+  if(now-SS.t0<gap)return;
+  let after=SS.t0;
+  if(j.bow===true&&TW&&TW.openIds){const st=TW.state();if(!st.seen.includes(12)){if(!st.open.includes(12)){TW.openIds([12]);SS.tBow=now;}else if(!SS.tBow)SS.tBow=now;
+        if(now-SS.tBow<gap*1.5)return;after=SS.tBow;}
+      else{if(!SS.tSeen)SS.tSeen=SS.tBow?now:SS.t0;after=SS.tSeen;if(TW.state().playing)return;if(now-after<gap)return;}}
+  const P_=W.__CINE.P;if(P_.driving||!calm())return;
+  if(j.cere===true)set('kv-gm-cere');if(j.lorry===true)set('kv-gm-lorry');}catch(e){C.err=String(e&&e.stack||e);}};
+setInterval(fileScenes,1000);C.fileScenes=fileScenes;
 let bar=null;
 function buttons(){if(!owner()||real()<8){if(bar)bar.style.display='none';return;}
   if(!bar){bar=D.createElement('div');bar.id='gmScenes';bar.style.cssText='position:fixed;right:12px;top:46%;z-index:60;display:flex;flex-direction:column;gap:10px';
@@ -45194,7 +45206,7 @@ setInterval(()=>{try{buttons();if(C.on||typeof started==='undefined'||!started)r
   if(!calm())return;
   const late=real()>=9;
   if(!C.done()){
-    if(get('kv-gm-cere')){start();return;}
+    if(get('kv-gm-cere')&&!P_.driving/*ss-drive*/){start();return;}
     if(late&&(W.__DAY|0)>=DAY&&d<55){start();return;}
     if((W.__DAY|0)>=DAY&&!told){told=true;toast(late?'The Grand Illumination is waiting on the green football field.':'The Mayor will call you tonight. Stay delighted.');}
     return;}
@@ -83645,7 +83657,7 @@ const save=()=>{try{if(who&&!TESTGM)localStorage.setItem(key(),JSON.stringify(SV
 const ids=a=>Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>0&&n<100):[];
 function login(){const p=me();if(!NAMES.includes(p))return false;if(p!==who){who=p;let o=null;try{if(!TESTGM)o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}SV={open:ids(o&&o.open),seen:ids(o&&o.seen),lit:ids(o&&o.lit),told:!!(o&&o.told)};if(LITQ.length){SV={open:LITQ.slice(),seen:LITQ.slice(),lit:LITQ.slice(),told:true};need();}add(Array.from(FILE),'file');gift.start();}return true;}
 function add(list,from){let n=0;for(const id of ids(list))if(!SV.open.includes(id)){SV.open.push(id);n++;}if(n){save();T_.last=from;need();}return n;}
-const isOpen=id=>SV.open.includes(id);
+const isOpen=id=>SV.open.includes(id);T_.openIds=a=>add(a,'switch');/*ss-open*/
 /* shown = built and on the map: only once its reveal has been seen */
 const isShown=id=>isOpen(id)&&SV.seen.includes(id);
 fetch('data/towers_open.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{for(const i of ids(j&&j.open))FILE.add(i);for(const i of ids(j&&j.lit))FLIT.add(i);if(who)add(Array.from(FILE),'file');}).catch(()=>{});
