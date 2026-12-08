@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='08 Dec 2026 11:34';
+const VRAW='08 Dec 2026 11:50';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -86961,10 +86961,10 @@ const padOn=()=>!!(W.__PAD&&W.__PAD.active);
 const CNT={shots:0,hits:0,alarms:0,flocks:0,zaps:0,builds:0,previews:0};
 /* ---------------- save ---------------- */
 let who='',SV=null;
-const blank=()=>({done:0,got:0,seen:0,sw:0,c:{}});
+const blank=()=>({done:0,got:0,seen:0,sw:0,told:0,in:0,c:{}});
 const key=()=>'kv-arsenal-'+who;
 function load(){const p=String(W.__PLAYER||'').toLowerCase();if(!p)return false;if(p!==who){who=p;let o=null;try{o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}
-    SV=blank();if(o){SV.done=o.done&15;SV.got=o.got?1:0;SV.seen=o.seen&15;SV.sw=o.sw&3;if(SV.done&2)SV.sw=3;SV.c=o.c&&typeof o.c==='object'?o.c:{};}}return true;}
+    SV=blank();if(o){SV.done=o.done&15;SV.got=o.got?1:0;SV.seen=o.seen&15;SV.sw=o.sw&3;SV.told=o.told?1:0;SV.in=o.in?1:0;if(SV.done&2)SV.sw=3;SV.c=o.c&&typeof o.c==='object'?o.c:{};}}return true;}
 const save=()=>{try{if(who&&SV)localStorage.setItem(key(),JSON.stringify(SV));}catch(_){}};
 let dateOverride=null;
 const today=()=>{if(dateOverride)return dateOverride;const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -87413,7 +87413,7 @@ function enter(){if(inside||!load()||W.__SIS_IN||W.__WJ_IN||W.__FAV_IN||TCSOLID!
   const t=tools();if(!(t.bow&&t.flock&&t.paws))return false;
   ORG={x:Math.round(ST_B.c[0]),y:Y0,z:Math.round(ST_B.c[1])};SLAM=null;CK.fill(0);
   if(I)dispose();cur=startRoom();build();if(!pool()){dispose();er('no Warden model');return false;}
-  hooks();ui();scene.add(I.g);cam.add(I.bow);TCSOLID=solid;inside=true;W.__ARS_IN=true;prompt_('');
+  hooks();ui();scene.add(I.g);cam.add(I.bow);TCSOLID=solid;inside=true;SV.in=1;save();W.__ARS_IN=true;prompt_('');
   BOW.cool=0;staged=-1;setupRoom(cur);toLanding(cur);
   scene.traverse(o=>{if(o.isLight)o.layers.enable(LAYER);});try{martin.traverse(o=>o.layers.enable(LAYER));}catch(_){}cam.layers.set(LAYER);
   prevTP=thirdPerson;thirdPerson=false;W.__AUDIO3D_ZONE='tunnel';prevEye=W.__eyeOff;W.__eyeOff=true;prevSlow=W.__RSLOW;prevJet=W.__JET?W.__JET.on:null;try{if(W.__POP){W.__POP.hold=true;W.__POP.clear();}}catch(_){}
@@ -87483,13 +87483,26 @@ addEventListener('keydown',e=>{try{if(PV.on||typing()||typeof started==='undefin
   if(atDoor){const t=tools();eat();if(e.repeat||now_()<busyUntil)return;if(t.bow&&t.flock&&t.paws)fadeDo(()=>{enter();});else{sClank();say(doorText(t),5);}return;}
   eat();if(!e.repeat)useCrate(atCrate);
 }catch(x){er(x);}},true);
+/* ---------------- spoonfeed (day 9): Lykta says so, your head turns to it, a light stands on the door until you have been inside ---------------- */
+const TELL='Look over there. Kvinesdalhallen. The Mayor has taken it for her storage, and whatever she hides, she hides deep. Follow the light.';
+let turn=null,quiet=0,told=0;
+function stepTurn(){if(!turn)return;try{const k=Math.min(1,(now_()-turn.t0)/1100),e=k*k*(3-2*k);let dy=turn.yaw-turn.y0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw=turn.y0+dy*e;P.pitch=turn.p0+(turn.pitch-turn.p0)*e;if(k<1)requestAnimationFrame(stepTurn);else turn=null;}catch(e){turn=null;er(e);}}
+setInterval(()=>{try{if(typeof started==='undefined'||!started||!load()||SV.told||SV.in||inside)return;
+  const busy=!!((W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))||W.__ITEMGET_ON||W.__INTRO_ON||W.__BOSS_ON||(W.__CINE&&W.__CINE.f)||TCSOLID!==null||P.driving||P.fly||P.glide);
+  if(busy){quiet=0;return;}if(++quiet<16)return;                 /* eight calm seconds first */
+  const G=W.__LANTERNGUIDE;if(!G||!G.say)return;
+  SV.told=1;save();told++;G.say(TELL,{hold:9,kind:'alert'});
+  const dx=S0.door[0]-P.x,dz=S0.door[1]-P.z,d=hyp(dx,dz)||1;
+  turn={t0:now_(),y0:P.yaw,p0:P.pitch,yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(ST_B.base+18-(P.y+1.62),Math.max(30,d))};requestAnimationFrame(stepTurn);
+}catch(e){er(e);}},500);
+(W.__BEAMSRC=W.__BEAMSRC||{}).arsenal=()=>{try{return load()&&!SV.in&&!inside?{x:S0.door[0],z:S0.door[1],col:0xff3b30}:null;}catch(e){er(e);return null;}};
 /* ---------------- debug ---------------- */
 AR.targets=targets;AR.aim=aim;AR.would=would;AR.calm=v=>{calm=!!v;return calm;};
 AR.goto=i=>{if(!inside)return -1;i=cl(i|0,0,N-1);SLAM=null;CK.fill(0);SV.seen|=1;toLanding(i);setupRoom(i);return cur;};
 AR.setDate=s=>{dateOverride=s||null;marks(true);return today();};
 AR.crates=()=>CR.map(c=>({i:c.i,x:c.at?c.at[0]:c.x,y:c.at?c.at[1]:null,z:c.at?c.at[2]:c.z,built:!!c.g,skip:c.skip,ready:!!ready(c)}));
 AR.spots=()=>({door:[S0.door[0],doorY(),S0.door[1]],normal:S0.N,centre:ST_B.c,base:ST_B.base,rooms:[0,1,2,3].map(i=>[zA(i),zB(i),fy(i)]),gap:GAP,alc:ALC.map(q=>[q.x,q.z0]),wallCell:(()=>{const p=S0.at(3,.6);return [Math.floor(p[0]),ST_B.base+20,Math.floor(p[1])];})()});
-AR.state=()=>({who,on:true,inside,cur,staged,save:SV&&JSON.parse(JSON.stringify(SV)),tools:tools(),boom:boomN(),atDoor,atCrate,org:ORG&&[ORG.x,ORG.y,ORG.z],pv:PV.on,previews:CNT.previews,shield,sus:+sus.toFixed(2),engaged,alarmed,guardBlock:GUARD.b[0]||GUARD.b[1],guards:[...GUARD.b],ck:[...CK],ly:+(ORG&&inside?P.y-ORG.y:0).toFixed(1),
+AR.state=()=>({told,who,on:true,inside,cur,staged,save:SV&&JSON.parse(JSON.stringify(SV)),tools:tools(),boom:boomN(),atDoor,atCrate,org:ORG&&[ORG.x,ORG.y,ORG.z],pv:PV.on,previews:CNT.previews,shield,sus:+sus.toFixed(2),engaged,alarmed,guardBlock:GUARD.b[0]||GUARD.b[1],guards:[...GUARD.b],ck:[...CK],ly:+(ORG&&inside?P.y-ORG.y:0).toFixed(1),
   doors:SV?[0,1,2].map(doorOpen):[],w:I&&inside?I.w.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),mode:s.mode,hp:s.hp})):[],cams:inside?camsLeft():0,camera:I&&inside?I.cams.map(c=>({dead:c.dead,blind:Math.max(0,Math.round((c.blind-now_())/1000)),x:+c.sx.toFixed(1),z:+c.sz.toFixed(1)})):[],birds:SW.length,lured:I&&inside?I.w.filter(s=>s.on&&s.mode==='lured').map(s=>Math.round((s.lure-now_())/1000)):[],
   drawing:BOW.on,draw:+BOW.d.toFixed(2),flying:!!BOW.arrow,ready:BOW.cool<=0&&!BOW.arrow,last:BOW.last,shots:CNT.shots,hits:CNT.hits,alarms:CNT.alarms,zaps:CNT.zaps,flocks:CNT.flocks,err:AR.err});
 })();}catch(e){console.warn('arsenal',e);window.__ARSENAL_ERR=String(e&&e.stack||e);}
