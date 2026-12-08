@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='08 Dec 2026 08:44';
+const VRAW='08 Dec 2026 09:06';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -38140,7 +38140,7 @@ const trailTick=()=>{const id='ragnhild_mittens';if(st(id)!=='active'){if(mit){s
     if(n+1>=pts.length){Q.st[id]='ready';say('The last mitten. It is still warm. Take them back to Fru Ragnhild.',6000);beep(98,2.4,'sine',.16);}
     else say(n===0?'One red mitten. Further in, there is another.':'Mitten '+(n+1)+'. The trail goes on.',3200);
     Q.save();Q.refresh();}};
-Q.ext.trail={objective:q=>'Follow the mittens into the woods ('+(pr(q.id).n|0)+' / 6)',target:q=>{if((pr(q.id).n|0)>0)return null;const p=trailPts();return p?{x:p[0][0],z:p[0][1],name:'the first mitten'}:null;}};
+Q.ext.trail={objective:q=>'Follow the mittens into the woods ('+(pr(q.id).n|0)+' / 6)',target:q=>{const n=pr(q.id).n|0,p=trailPts();return p&&p[n]?{x:p[n][0],z:p[n][1],name:n?'the next mitten':'the first mitten'}:null;}};/*mitmark*/
 /* ---------- Gudrun's cake ---------- */
 let cake=null,cakeT=0;
 const cakeBuild=()=>{const g=new THREE.Group();box(g,.56,.04,.56,0,0,0,0xf4f4f0);box(g,.4,.2,.4,0,.12,0,0x8a4a24);box(g,.43,.06,.43,0,.25,0,0xfbf6ee);for(const [x,z] of[[-.12,-.1],[.12,.08],[0,.13],[.1,-.13],[-.13,.1]])box(g,.07,.07,.07,x,.31,z,0xc8102e,.3);box(g,.05,.18,.05,0,.37,0,0x2e7a3a);return g;};
@@ -44368,7 +44368,7 @@ PL.step=(dt,fwd,str)=>{try{
   PL.fly(dt,fast);
   /* the world must be built ahead of you: ease off while the rings round you are still empty (weak computers) */
   const now=performance.now(),raw=now-(PL.tp||now);PL.tp=now;if(raw>0&&raw<400)PL.ft+=(raw-PL.ft)*Math.min(1,dt*1.5);/* smoothed frame time: a computer that draws slowly also flies slower */
-  const want=Math.min(2,RAD),tm=SPDM[tier()],top=CAP*tm*(PL.rt>0?1.4:1),hi=top<=CAP?CAP:RAD>=3?(builtR>=3?top:CAP):(builtR>=RAD?Math.min(top,124):CAP),lim=Math.min(builtR>=want?hi:builtR>=1?52:34,PL.ft>40?42:PL.ft>24?55:top);/*planespeed*/PL.limit+=(lim-PL.limit)*Math.min(1,dt*(lim<PL.limit?3:.8));PL.ring=builtR;
+  const want=Math.min(2,RAD),tm=SPDM[tier()],top=CAP*tm*(PL.rt>0?1.4:1),hi=top<=CAP?CAP:RAD>=3?(builtR>=3?top:CAP):(builtR>=RAD?Math.min(top,124):CAP),lim=Math.min(builtR>=want?hi:builtR>=1?52:34,PL.ft>45?42:PL.ft>31?55:top);/*planespeed2*//*planespeed*/PL.limit+=(lim-PL.limit)*Math.min(1,dt*(lim<PL.limit?3:.8));PL.ring=builtR;
   let vy=PL.vy;
   if(!PL.air){let v=PL.v;if(fwd>.1||jump)v+=18*dt;else v-=14*dt;if(fwd<-.1)v-=25*dt;PL.v=clamp(v,0,30);vy-=28*dt;
     if((PL.v>=ROLL_UP&&(jump||P.pitch>.15))||PL.v>=27){PL.air=true;PL.lift=1.1;vy=8;P.y+=.1;}}
@@ -44537,7 +44537,7 @@ function meter_(){try{
   const on=PL.on&&!O.meterOff;if(mt.hidden===on)mt.hidden=!on;if(!on)return;
   if(!mReg&&W.__HUDLAYOUT&&W.__HUDLAYOUT.register){mReg=true;W.__HUDLAYOUT.register(mt,{priority:56,anchor:'bottom'});}
   const k=Math.round((PL.air?PL.v:Math.hypot(P.vx,P.vz))*3.6),top=PL.boost()*(O.rk?1.4:1)*3.6,f=clamp(k/Math.max(1,top),0,1);
-  const s=PL.held?['HELD BACK: the world is loading','#ff6a5a']:PL.rt>0?['ROCKET '+Math.ceil(PL.rt)+' s','#ffd23f']:[(padish()?'D-pad up':'Æ')+': hide','#9fb8c8'];
+  const s=PL.held?['HELD BACK: '+(PL.ft>31?'your frame rate is low':'the world is loading'),'#ff6a5a']:PL.rt>0?['ROCKET '+Math.ceil(PL.rt)+' s','#ffd23f']:[(padish()?'D-pad up: hide':'Hold SHIFT: faster · Æ: hide'),'#9fb8c8'];/*planespeed2-txt*/
   const key=k+'|'+s[0];if(key===mKey)return;mKey=key;mN.textContent=k;mB.style.transform='scaleX('+f.toFixed(3)+')';mB.style.background=PL.held?'#ff6a5a':PL.rt>0?'#ffd23f':'#6fd0ff';mS.textContent=s[0];mS.style.color=s[1];}catch(e){er(e);}}
 PL.meter=()=>{O.meterOff=O.meterOff?0:1;keep();mKey='';meter_();say(O.meterOff?'Speed meter hidden.':'Speed meter on.');return !O.meterOff;};
 PL.meterEl=mt;
