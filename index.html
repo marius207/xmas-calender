@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='09 Dec 2026 08:05';
+const VRAW='09 Dec 2026 09:09';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -86532,14 +86532,15 @@ FV.spots=()=>({landings:[0,1,2,3,4,5,6].map(landing),pedestal:PEDESTAL,kinds:ROO
    Switch: ?starbow=0. Debug: window.__STARBOW {give(), grant(), state(), ammo(n), select(id), aimAt(x,y,z), cands(range)} */
 try{(()=>{
 const W=window,D=document,QS=new URLSearchParams(location.search);if(W.__STARBOW||QS.get('starbow')==='0')return;
-const ID='starbow',BOOM='arrow_boom',GRAV=6,STEP=1/60,DRAWT=.8,NOCK=.45,VMIN=18,VMAX=44,MIND=.25,LIFE=6,RANGE=170,TAU=Math.PI*2;
+const HAT='arrow_nisse',HCAP=5,ID='starbow',BOOM='arrow_boom',GRAV=6,STEP=1/60,DRAWT=.8,NOCK=.45,VMIN=18,VMAX=44,MIND=.25,LIFE=6,RANGE=170,TAU=Math.PI*2;
 const SB=W.__STARBOW={err:null,shots:0,hits:0,booms:0,last:null};
 let errs=0;const er=e=>{SB.err=String(e&&e.stack||e);if(errs++<5)console.warn('starbow',e);};
 const rnd=Math.random,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,now=()=>performance.now();
 /* ---------------- arrow types: one row per attachment ---------------- */
 const TYPES=[
   {id:'arrow',name:'ARROWS',item:null,geo:'arrow',dmg:d=>2+4*d,burst:null},
-  {id:'boom',name:'EXPLODING ARROWS',item:BOOM,geo:'boom',dmg:null,burst:{r:7,dmg:14}}];
+  {id:'boom',name:'EXPLODING ARROWS',item:BOOM,geo:'boom',dmg:null,burst:{r:7,dmg:14}},
+  /*nisse*/{id:'nisse',name:'NISSE HATS',item:HAT,geo:'nisse',dmg:null,burst:null,hat:true}];
 let sel=0;
 const ownerInf=()=>String(W.__PLAYER||'').toLowerCase()==='marius'&&!W.__TOWERGM;
 const count=t=>{try{return t.item?countOf(t.item):Infinity;}catch(_){return 0;}};
@@ -86550,18 +86551,20 @@ function cycle(){for(let n=1;n<TYPES.length;n++){const i=(sel+n)%TYPES.length;if
 function icon(id){const c=D.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
   if(id===ID){for(const [x,y,w,h] of [[3,1,3,2],[6,2,2,2],[8,3,2,2],[10,5,2,2],[11,7,2,3],[10,10,2,2],[8,12,2,2],[6,13,2,2],[3,14,3,2]])R(x,y,w,h,'#7a4a22');
     R(10,7,3,3,'#ffd23f');R(3,3,1,11,'#e8e2d0');R(1,8,10,1,'#c89a60');R(11,7,1,3,'#7a4a22');R(0,7,2,1,'#d2372c');R(0,9,2,1,'#d2372c');R(1,1,1,1,'#bcd6ff');R(14,3,1,1,'#bcd6ff');}
+  else if(id===HAT){R(5,2,4,2,'#d01c18');R(4,4,6,3,'#d01c18');R(3,7,8,3,'#d01c18');R(9,2,4,2,'#d01c18');R(12,3,3,3,'#f6f4ee');R(2,10,10,3,'#f6f4ee');R(4,5,1,2,'#ff5a48');}
   else{for(let k=0;k<3;k++){const o=k*4;for(let i=0;i<8;i++)R(1+o+i*.5|0,13-i,1,1,'#c89a60');R(o+4,3,4,4,'#1a1410');R(o+5,4,2,2,'#ff8a2a');R(o+6,2,1,1,'#ffe36e');R(o+1,13,2,2,'#d2372c');}}
   return c;}
 function regItems(){try{if(typeof IT==='undefined')return;
   if(!IT[ID])IT[ID]={n:"Favdna's Bow",ic:ID,c:'#9a6a34',stack:1,desc:"The archer's star gift. Hold the left button (R2) to draw, let go to loose. Arrows never run out."};
   if(!IT[BOOM])IT[BOOM]={n:'Exploding arrows',ic:BOOM,c:'#e0503a',stack:10,desc:"For Favdna's Bow: take the bow in hand and press R (L2) to nock them. They burst where they land."};
-  for(const id of[ID,BOOM])if(!ICON.has(id))ICON.set(id,icon(id));}catch(e){er(e);}}
+  if(!IT[HAT])IT[HAT]={n:'Nisse hat tips',ic:HAT,c:'#d01c18',stack:5,desc:"For Favdna's Bow: press R (L2) to nock one. The Warden it hits forgets its job and hums carols. Miss, and you pick the hat up again."};
+  for(const id of[ID,BOOM,HAT])if(!ICON.has(id))ICON.set(id,icon(id));}catch(e){er(e);}}
 regItems();try{renderHotbar();}catch(_){}
 const heldSlot=()=>{try{const s=INV.slots[slot];return s&&s.id===ID?s:null;}catch(_){return null;}};
 const owned=()=>{try{return INV.slots.some(s=>s&&s.id===ID);}catch(_){return false;}};
 const special=()=>TYPES.some(t=>t.item&&count(t)>0);
 const CAP=10;   /* the most bomb tips you can carry */
-setInterval(()=>{try{regItems();if(typeof INV!=='undefined'){if(ownerInf()&&typeof started!=='undefined'&&started){warmBoom();if(countOf(ID)<1&&INV.slots.some(s=>!s))give(ID,1);if(countOf(BOOM)<CAP&&(countOf(BOOM)>0||INV.slots.some(s=>!s)))give(BOOM,CAP-countOf(BOOM));}const n=countOf(BOOM);if(n>CAP)take(BOOM,n-CAP);}}catch(_){}},1500);
+setInterval(()=>{try{regItems();if(typeof INV!=='undefined'){if(ownerInf()&&typeof started!=='undefined'&&started){warmBoom();if(countOf(ID)<1&&INV.slots.some(s=>!s))give(ID,1);if(countOf(BOOM)<CAP&&(countOf(BOOM)>0||INV.slots.some(s=>!s)))give(BOOM,CAP-countOf(BOOM));}const n=countOf(BOOM);if(n>CAP)take(BOOM,n-CAP);/*nisse*/if(ownerInf()&&typeof started!=='undefined'&&started){const h=countOf(HAT);if(h<HCAP&&(h>0||INV.slots.some(s=>!s)))give(HAT,HCAP-h);}const m=countOf(HAT);if(m>HCAP)take(HAT,m-HCAP);}}catch(_){}},1500);
 /* ---------------- models: the look of the tower's loan bow ---------------- */
 const BF=[[1,0,0,.74],[-1,0,0,.74],[0,1,0,1],[0,-1,0,.55],[0,0,1,.86],[0,0,-1,.86]];
 const BC=[[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]];
@@ -86573,6 +86576,7 @@ function geos(){if(GEO)return GEO;return GEO={
   bow:boxes([[.07,.2,.09,0,0,0,LIMB],[.06,.22,.07,0,.2,.04,LIMB2],[.05,.2,.06,0,.39,.11,LIMB],[.04,.14,.05,0,.53,.2,LIMB2],[.06,.22,.07,0,-.2,.04,LIMB2],[.05,.2,.06,0,-.39,.11,LIMB],[.04,.14,.05,0,-.53,.2,LIMB2]]),
   string:boxes([[1,1,1,0,0,0,0xe8e2d0]]),
   arrow:boxes([[.045,.045,.9,0,0,0,SHAFT],[.09,.09,.14,0,0,.5,0xd8e0ea],[.16,.02,.18,0,0,-.4,FL],[.02,.16,.18,0,0,-.4,FL]]),
+  nisse:boxes([[.045,.045,.9,0,0,0,SHAFT],[.24,.24,.07,0,0,.45,0xf6f4ee],[.18,.18,.09,0,0,.53,0xd01c18],[.12,.12,.09,0,.015,.62,0xd01c18],[.07,.07,.07,0,.05,.69,0xd01c18],[.1,.1,.09,0,.09,.74,0xf6f4ee],[.16,.02,.18,0,0,-.4,0x2f8a3c],[.02,.16,.18,0,0,-.4,0x2f8a3c]]),
   boom:boxes([[.045,.045,.9,0,0,0,SHAFT],[.15,.15,.17,0,0,.49,0xd2372c],[.17,.17,.04,0,0,.49,0x1a1410],[.07,.07,.07,0,0,.61,0xffd23f],[.16,.02,.18,0,0,-.4,0xff8a2a],[.02,.16,.18,0,0,-.4,0xff8a2a]])};}
 const VA=new THREE.Vector3(),VB=new THREE.Vector3(),VUP=new THREE.Vector3(0,1,0),VZ=new THREE.Vector3(0,0,1);
 function rope(o,ax,ay,az,bx,by,bz,w){const d=VA.set(bx-ax,by-ay,bz-az),l=d.length()||1;o.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);o.quaternion.setFromUnitVectors(VUP,d.multiplyScalar(1/l));o.scale.set(w,l,w);}
@@ -86697,10 +86701,12 @@ function step(a){const x0=a.x,y0=a.y,z0=a.z;a.vy-=GRAV*STEP;const dx=a.vx*STEP,d
   const wh=worldHit(x0,y0,z0,dx/L,dy/L,dz/L,L),fw=wh?WH.t/L:1;
   if(segHit(x0,y0,z0,dx,dy,dz,wh?fw:1.001)){const c=HIT.c,f=HIT.f,x=x0+dx*f,y=y0+dy*f,z=z0+dz*f;off(a);
     if(a.t.burst){explode(x-dx/L*.2,y,z-dz/L*.2,a.t);return;}
+    /*nisse*/if(a.t.hat){const ok=!!(c.e&&c.e.__kvs&&c.e.kind==='warden'&&W.__NHAT&&W.__NHAT.give(c.e.r));if(ok){hitT=.35;SB.hits++;}else if(W.__NHAT)W.__NHAT.miss();SB.last={type:'nisse',at:[+x.toFixed(1),+y.toFixed(1),+z.toFixed(1)],hits:[],hat:ok,world:null};thud(1);return;}
     const crit=y>c.y+c.h*.8&&c.kind!=='troll'&&c.kind!=='animal',hl=hyp(a.vx,a.vz)||1,rec=harm(c,a.t.dmg(a.d)*(crit?1.6:1),ID,{x,y,z},{x:a.vx/hl,z:a.vz/hl},crit);
     SB.last={type:a.t.id,at:[+x.toFixed(1),+y.toFixed(1),+z.toFixed(1)],hits:[rec],world:null};thud(1);hitT=.35;return;}
   if(wh){const x=x0+dx*fw,y=y0+dy*fw,z=z0+dz*fw,kind=WH.kind,nx=WH.nx,ny=WH.ny,nz=WH.nz;off(a);
     if(a.t.burst){explode(x+nx*.3,y+ny*.3,z+nz*.3,a.t);SB.last.world=kind;return;}
+    /*nisse*/if(a.t.hat&&W.__NHAT)W.__NHAT.miss();
     stick(a,x,y,z);chips(x+nx*.05,y+ny*.05,z+nz*.05,kind==='snow'?['#ffffff','#dce8fa']:kind==='wood'?['#8a5a34','#c89a62']:['#9a9a9a','#c4c4c4'],6,1.4,.05);
     thud(cl(1-hyp(x-P.x,z-P.z)/60,.1,1));SB.last={type:a.t.id,at:[+x.toFixed(1),+y.toFixed(1),+z.toFixed(1)],hits:[],world:kind};return;}
   a.x+=dx;a.y+=dy;a.z+=dz;if(a.age>LIFE||a.y<-200)off(a);}
@@ -86773,6 +86779,7 @@ SB.grant=extra=>{try{regItems();if(!owned()){if(!INV.slots.some(s=>!s))return fa
 /* ---------------- debug ---------------- */
 SB.give=()=>{regItems();if(!owned())give(ID,1);if(!owned())return false;return toHand();};
 SB.CAP=CAP;
+/*nisse*/SB.HCAP=HCAP;SB.addHat=n=>{regItems();const had=countOf(HAT),add=Math.min(n|0,HCAP-had);if(add>0)give(HAT,add);return Math.max(0,countOf(HAT)-had);};SB.hatN=()=>countOf(HAT);
 SB.addBoom=n=>{regItems();const had=countOf(BOOM),add=Math.min(n|0,CAP-had);if(add>0)give(BOOM,add);return Math.max(0,countOf(BOOM)-had);};
 SB.ammo=n=>{SB.addBoom(n||5);return countOf(BOOM);};
 SB.select=id=>{const i=TYPES.findIndex(t=>t.id===id);if(i<0||count(TYPES[i])<=0)return false;sel=i;chipKey='';return true;};
@@ -86785,6 +86792,98 @@ SB.state=()=>{const t=type();return {owned:owned(),held:!!heldSlot(),busy:busy()
   shots:SB.shots,hits:SB.hits,booms:SB.booms,last:SB.last,vm:!!(VM&&VM.g.visible),chip:UI&&!UI.chip.hidden?UI.chip.textContent:null,violence:!!(W.__DMG&&W.__DMG.on),err:SB.err};};
 })();}catch(e){console.warn('starbow',e);window.__STARBOW_ERR=String(e&&e.stack||e);}
 /* /starbow */
+/* nissetip */
+/* THE NISSE HAT TIP (8 Dec 2026, Marius: "the Nisse hat is funny... just make it the way you want it"). A second tip for Favdna's Bow; it comes AFTER the bomb tips (red crates, from the next day).
+   The Warden it hits gets a red nisse hat, forgets its job and hums Christmas songs for 45 s, swaying. Every Warden within earshot stops minding you and minds the singer instead:
+   they turn to it, complain, and now and then zap it (which only makes it spin). No damage, no heat. Drones and everything else: the hat falls off and you get it back.
+   While hatted (and for the annoyed ones) the flock's userData.birds clock is what stops zaps, talk and hunting. window.__NHAT {give(r), miss(), st()} */
+try{(()=>{
+const W=window,D=document;if(W.__NHAT)return;
+const HOLD=45000,EAR=28,hyp=Math.hypot,now_=()=>performance.now();
+const N=W.__NHAT={err:null,list:[],hats:0,zaps:0,lines:0,notesPlayed:0,said:null};
+let errs=0;const er=e=>{N.err=String(e&&e.stack||e);if(errs++<5)console.warn('nisse',e);};
+const P=()=>W.__CINE&&W.__CINE.P;
+const setting=k=>{try{const S=W.__SETTINGS;return !(S&&S.get&&S.get(k)===false);}catch(_){return true;}};
+/* ---------------- the hat: shared parts, one group per head ---------------- */
+let HG=null;
+function parts(){if(HG)return HG;return HG={red:new THREE.MeshPhongMaterial({color:0xd01c18,emissive:0x580806,shininess:12}),white:new THREE.MeshPhongMaterial({color:0xf6f4ee,emissive:0x6a6864,shininess:6}),
+  cone:new THREE.ConeGeometry(.29,.5,18),tip:new THREE.ConeGeometry(.12,.3,10),brim:new THREE.TorusGeometry(.265,.07,8,22),pom:new THREE.SphereGeometry(.095,12,9)};}
+function mkHat(){const G=parts(),h=new THREE.Group(),add=(g,m,x,y,z,rz,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(rz)o.rotation.z=rz;o.userData.keep=true;o.userData.shared=true;(par||h).add(o);return o;};
+  const br=add(G.brim,G.white,0,1.915,0);br.rotation.x=Math.PI/2;add(G.cone,G.red,0,2.18,0);
+  const flop=new THREE.Group();flop.position.set(0,2.34,0);flop.userData.keep=true;h.add(flop);add(G.tip,G.red,.1,.07,0,-1.05,flop);add(G.pom,G.white,.25,.0,0,0,flop);
+  h.userData.keep=true;h.userData.flop=flop;h.rotation.z=-.07;return h;}
+/* ---------------- music notes drifting up ---------------- */
+let NT=null;const notes=[];
+function noteMats(){if(NT)return NT;return NT=['♪','♫'].map(ch=>{const c=D.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='bold 52px serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='#3a1608';g.strokeText(ch,32,34);g.fillStyle='#ffd24a';g.fillText(ch,32,34);
+  return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false});});}
+function puff(r){if(notes.length>=12)return;const m=noteMats()[(Math.random()*2)|0],s=new THREE.Sprite(m);s.scale.setScalar(.42);const a=Math.random()*6.28;s.position.set(r.position.x+Math.cos(a)*.55,r.position.y+2.3,r.position.z+Math.sin(a)*.55);s.userData.keep=true;scene.add(s);notes.push({s,t:1.8,w:a});}
+function noteTick(dt){for(let i=notes.length-1;i>=0;i--){const n=notes[i];n.t-=dt;n.s.position.y+=dt*.75;n.s.position.x+=Math.sin(n.t*5+n.w)*dt*.35;n.s.scale.setScalar(.42*Math.min(1,n.t/.5));if(n.t<=0){scene.remove(n.s);notes.splice(i,1);}}}
+/* ---------------- the humming: two old carols, note by note, so it can stop at once ---------------- */
+const C3=48,D3=50,E3=52,F3=53,G3=55,A3=57,B3=59,C4=60,D4=62,E4=64,F4=65;
+const TUNES=[
+  [[E3,1],[E3,1],[E3,2],[E3,1],[E3,1],[E3,2],[E3,1],[G3,1],[C3,1.5],[D3,.5],[E3,4],[F3,1],[F3,1],[F3,1.5],[F3,.5],[F3,1],[E3,1],[E3,1],[E3,.5],[E3,.5],[E3,1],[D3,1],[D3,1],[E3,1],[D3,2],[G3,2]],
+  [[G3,1],[C4,1],[C4,.5],[D4,.5],[C4,.5],[B3,.5],[A3,1],[A3,1],[A3,1],[D4,1],[D4,.5],[E4,.5],[D4,.5],[C4,.5],[B3,1],[G3,1],[G3,1],[E4,1],[E4,.5],[F4,.5],[E4,.5],[D4,.5],[C4,1],[A3,1],[G3,.5],[G3,.5],[A3,1],[D4,1],[B3,1],[C4,2]]];
+const BEAT=.3;
+function hum(midi,len,vol,sour){try{if(typeof ac==='undefined'||!ac||!master||vol<.01||!setting('masterOn'))return;
+  const t=ac.currentTime+.01,f=440*Math.pow(2,(midi-69)/12)*(sour?.93+Math.random()*.1:1),g=ac.createGain(),lp=ac.createBiquadFilter(),lfo=ac.createOscillator(),lg=ac.createGain();
+  lp.type='lowpass';lp.frequency.value=850;lp.Q.value=3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.05);g.gain.setValueAtTime(vol,t+Math.max(.06,len-.09));g.gain.linearRampToValueAtTime(0,t+len);
+  lfo.frequency.value=5.6;lg.gain.value=f*.016;lfo.connect(lg);
+  const os=[['triangle',1,1],['sawtooth',1,.28],['sine',2,.22]].map(([ty,mul,a])=>{const o=ac.createOscillator(),q=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f*mul*.97,t);o.frequency.linearRampToValueAtTime(f*mul,t+.07);q.gain.value=a;lg.connect(o.frequency);o.connect(q);q.connect(lp);o.start(t);o.stop(t+len+.02);return o;});
+  lp.connect(g);g.connect(master);lfo.start(t);lfo.stop(t+len+.02);N.notesPlayed++;}catch(e){er(e);}}
+/* ---------------- what they say (the Warden voice) ---------------- */
+const MINE=[['nz01','I have forgotten what I was doing. It is lovely.'],['nz02','I am a nisse now. Do not tell the Mayor.'],['nz03','Does anyone else smell gingerbread?'],['nz04','Merry something. Merry everything.']];
+const THEIRS=[['nz05','Unit. Stop that.'],['nz06','That is not a regulation hat.'],['nz07','You are off key.'],['nz08','I have reported the humming.'],['nz09','The Mayor did not approve this song.'],['nz10','Please. It has been nine seconds.']];
+let mi=0,ti=0,banner=null,banT=0;
+function show(txt){if(!banner){banner=D.createElement('div');banner.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:30;max-width:min(560px,86vw);text-align:center;color:#fff;font:600 16px/1.4 system-ui,sans-serif;background:rgba(20,6,8,.78);border:2px solid #a5101a;border-radius:6px;padding:6px 14px;pointer-events:none';D.body.appendChild(banner);try{W.__HUDLAYOUT&&W.__HUDLAYOUT.register(banner,{priority:57,anchor:'top'});}catch(_){}}
+  banner.innerHTML='<span style="color:#ff6a5e;letter-spacing:.14em;font-size:11px">WARDEN</span><br>'+txt;banner.style.display='block';clearTimeout(banT);banT=setTimeout(()=>{banner.style.display='none';},3200);}
+function say(r,l){const p=P();if(!p)return;const d=hyp(r.position.x-p.x,r.position.z-p.z);if(d>30||quiet())return;const v=W.__WVOICE;if(v&&!v.paused&&!v.ended)return;
+  N.lines++;N.said=l[0];show(l[1]);try{const a=new Audio('voice/kvcere/'+l[0]+'.m4a');a.volume=setting('voicesOn')&&setting('masterOn')?Math.max(.15,Math.min(1,1.2-d/30)):0;W.__WVOICE=a;a.play().catch(()=>{});}catch(_){}}
+const quiet=()=>{try{return !!(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'));}catch(_){return false;}};
+/* ---------------- on and off ---------------- */
+function callOff(r){const u=r.userData,S=W.__SENT;if(S&&S.hunters)for(let i=S.hunters.length-1;i>=0;i--)if(S.hunters[i].r===r)S.hunters.splice(i,1);if(u.hunt){u.hunt=false;u.back=true;}}
+const warden=r=>{const w=W.__WARDENS;return !!(w&&w.bots&&w.bots.indexOf(r)>=0);};
+N.give=r=>{try{if(!r||!warden(r)||r.userData.down)return false;const now=now_();let e=N.list.find(q=>q.r===r);
+  if(!e){const hat=mkHat();r.add(hat);const p=P(),yaw=p?Math.atan2(p.x-r.position.x,p.z-r.position.z):r.rotation.y,u=r.userData;
+    e={r,hat,yaw,tune:N.hats%TUNES.length,ni:0,nt:0,mouth:[0],spin:.9,zt:now+4500,own:now+700,puff:0,sour:0,talk0:u.red?u.red.talk:null};
+    if(u.red)u.red.talk={a:{currentTime:0,ended:false,paused:false},env:e.mouth};N.list.push(e);N.hats++;}
+  e.until=now+HOLD;callOff(r);r.userData.nisse=r.userData.birds=r.userData.nh=e.until;
+  try{W.__SKYAUDIO&&W.__SKYAUDIO.chime([1319,1568,2093,2637],70,.06);}catch(_){}
+  start();return true;}catch(x){er(x);return false;}};
+N.miss=()=>{try{if(W.__STARBOW&&W.__STARBOW.addHat)W.__STARBOW.addHat(1);if(N.missT&&now_()-N.missT<2500)return;N.missT=now_();show('It only fits a Warden. You pick the hat up again.');}catch(e){er(e);}};
+function end(e){const r=e.r,u=r.userData;r.remove(e.hat);if(u.red)u.red.talk=null;u.nisse=0;u.birds=0;u.nh=0;
+  if(!u.down){r.rotation.x=0;r.rotation.z=0;if(u.post&&!u.hunt&&hyp(r.position.x-u.post.x,r.position.z-u.post.z)>.5)u.back=true;else if(u.post&&!u.back)r.rotation.y=u.post.yaw;}}
+/* ---------------- every frame while anybody wears one ---------------- */
+let raf=0,last=0,bolt=null,boltT=0;
+function boltShow(a,b){if(!bolt){bolt=new THREE.Group();const g=new THREE.BoxGeometry(.07,.07,1),m=new THREE.MeshBasicMaterial({color:0xff5040,toneMapped:false});for(let i=0;i<9;i++)bolt.add(new THREE.Mesh(g,m));}
+  if(!bolt.parent)scene.add(bolt);let p=a.clone();bolt.children.forEach((s,i)=>{const q=a.clone().lerp(b,(i+1)/9);if(i<8)q.add(new THREE.Vector3((Math.random()-.5)*.35,(Math.random()-.5)*.35,(Math.random()-.5)*.35));s.position.copy(p).add(q).multiplyScalar(.5);s.scale.z=p.distanceTo(q);s.lookAt(q);p=q;});boltT=.22;}
+function frame(now){raf=0;try{const dt=Math.min(.1,(now-(last||now))/1000);last=now;const p=P(),w=W.__WARDENS;
+  for(let i=N.list.length-1;i>=0;i--){const e=N.list[i];if(now>=e.until||e.r.userData.down||!warden(e.r)){end(e);N.list.splice(i,1);}}
+  let near=null,nd=45;for(const e of N.list){const d=p?hyp(e.r.position.x-p.x,e.r.position.z-p.z):99;if(d<nd){nd=d;near=e;}}
+  for(const e of N.list){const r=e.r,u=r.userData,s=now/1000;if(!(u.birds>=e.until))u.birds=u.nh=e.until;
+    /* the little dance */
+    if(e.spin>0)e.spin=Math.max(0,e.spin-dt);const sp=e.spin>0?(1-e.spin/.9)*Math.PI*2:0;
+    if(!u.back){r.rotation.y=e.yaw+Math.sin(s*2.1)*.55+sp;}r.rotation.z=Math.sin(s*4.2)*.12;e.hat.userData.flop.rotation.z=Math.sin(s*4.2+1.4)*.35;
+    e.puff-=dt;if(e.puff<=0&&p&&hyp(r.position.x-p.x,r.position.z-p.z)<60){e.puff=.55;puff(r);}
+    /* the tune: only the nearest one is heard, every mouth moves */
+    if(now>=e.nt){const T=TUNES[e.tune],q=T[e.ni%T.length],len=q[1]*BEAT;e.ni++;if(e.ni%T.length===0)e.tune=(e.tune+1)%TUNES.length;e.nt=now+len*1000;e.off=now+len*820;
+      if(e===near&&!quiet())hum(q[0],len*.95,.16*Math.max(0,1-nd/45),now<e.sour);}
+    e.mouth[0]=now<(e.off||0)?5:1;
+    if(e.own&&now>e.own){e.own=0;say(r,MINE[mi++%MINE.length]);}
+    /* the neighbours */
+    let others=[];if(w&&w.bots&&!w.on)for(const o of w.bots){const v=o.userData;if(o===r||v.down||v.nisse>now||!o.visible)continue;const d=hyp(o.position.x-r.position.x,o.position.z-r.position.z);if(d>EAR)continue;
+      callOff(o);if(!(v.birds>=now+700))v.birds=v.nh=now+700;if(!v.back){let da=Math.atan2(r.position.x-o.position.x,r.position.z-o.position.z)-o.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));o.rotation.y+=da*Math.min(1,dt*5);o.rotation.z=Math.sin(s*13+d)*.03;}others.push([d,o]);}
+    e.others=others.length;
+    if(now>e.zt&&!quiet()){e.zt=now+5200+Math.random()*2200;if(others.length){others.sort((a,b)=>a[0]-b[0]);const o=others[(Math.random()*Math.min(3,others.length))|0][1];
+        boltShow(new THREE.Vector3(o.position.x,o.position.y+2.2,o.position.z),new THREE.Vector3(r.position.x,r.position.y+2.1,r.position.z));N.zaps++;e.spin=.9;e.sour=now+1100;
+        const d=p?hyp(r.position.x-p.x,r.position.z-p.z):99;if(d<45)try{const a=new Audio('sfx/warden_sap.m4a');a.volume=setting('masterOn')?.5*(1-d/45):0;a.play().catch(()=>{});}catch(_){}
+        say(o,THEIRS[ti++%THEIRS.length]);}
+      else say(r,MINE[mi++%MINE.length]);}}
+  noteTick(dt);if(boltT>0){boltT-=dt;if(boltT<=0&&bolt&&bolt.parent)bolt.parent.remove(bolt);}
+}catch(x){er(x);}if(N.list.length||notes.length||boltT>0)start();else last=0;}
+function start(){if(!raf)raf=requestAnimationFrame(frame);}
+N.st=()=>({hats:N.hats,on:N.list.map(e=>({x:+e.r.position.x.toFixed(1),y:+e.r.position.y.toFixed(1),z:+e.r.position.z.toFixed(1),left:Math.round((e.until-now_())/1000),others:e.others|0})),zaps:N.zaps,lines:N.lines,said:N.said,notes:N.notesPlayed,err:N.err});
+})();}catch(e){console.warn('nisse',e);}
+/* /nissetip */
 /* flockwatch */
 /* THE FLOCK AGAINST THE MAYOR'S EYES (8 Dec 2026, Marius): in town, look at a Mayor camera, a Warden or a drone and use the flock power (the same key / D-pad down): the birds go to it.
    Camera: blind, stops following you, the birds perch on it, 30 s. Drone: 20 s. Warden: 15 s, no zaps, no talk, it only watches the birds. No cooldown and no limit: each target has its own clock.
@@ -86805,7 +86904,7 @@ function targets(range){const out=[],put=(kind,o,x,y,z,r)=>{if(hyp(x-P.x,z-P.z)<
   const S=W.__SENT;if(S&&S.drones)for(const d of S.drones)if(d.st!=='dead'&&d.g.visible&&d.g.parent&&d.g.parent.parent)put('drone',d,d.g.position.x,d.g.position.y,d.g.position.z,1);
   return out;}
 /* the clocks live on the things themselves, where their own code looks */
-const until=t=>{const o=t.o;return (t.kind==='cam'?(o.isObject3D?o.userData.birds:o.blind):t.kind==='warden'?o.userData.birds:o.birds)||0;};
+const until=t=>{const o=t.o;return (t.kind==='cam'?(o.isObject3D?o.userData.birds:o.blind):t.kind==='warden'?/*nisse-fw*/(o.userData.nh===o.userData.birds?0:o.userData.birds):o.birds)||0;};
 const setUntil=(t,v)=>{const o=t.o;if(t.kind==='cam'){if(o.isObject3D)o.userData.birds=v;else o.blind=v;}else if(t.kind==='warden')o.userData.birds=v;else o.birds=v;};
 const left=t=>Math.max(0,(until(t)-now_())/1000);
 /* ---------- what is under the crosshair ---------- */
@@ -86979,7 +87078,7 @@ let who='',SV=null;
 const blank=()=>({done:0,got:0,seen:0,sw:0,told:0,in:0,c:{}});
 const key=()=>'kv-arsenal-'+who;
 function load(){const p=String(W.__PLAYER||'').toLowerCase();if(!p)return false;if(p!==who){who=p;let o=null;try{o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}
-    SV=blank();if(o){SV.done=o.done&15;SV.got=o.got?1:0;SV.seen=o.seen&15;SV.sw=o.sw&3;SV.told=o.told?1:0;SV.in=o.in?1:0;if(SV.done&2)SV.sw=3;SV.c=o.c&&typeof o.c==='object'?o.c:{};}}return true;}
+    SV=blank();if(o){SV.done=o.done&15;SV.got=o.got?1:0;SV.seen=o.seen&15;SV.sw=o.sw&3;SV.told=o.told?1:0;SV.in=o.in?1:0;if(SV.done&2)SV.sw=3;SV.c=o.c&&typeof o.c==='object'?o.c:{};/*nisse*/SV.gotDay=o.gotDay||'';SV.hat=o.hat?1:0;SV.ht=o.ht?1:0;}}return true;}
 const save=()=>{try{if(who&&SV)localStorage.setItem(key(),JSON.stringify(SV));}catch(_){}};
 let dateOverride=null;
 const today=()=>{if(dateOverride)return dateOverride;const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -87362,7 +87461,7 @@ function pvStep(dt){const p=padState();if(p.skip&&!pvSkip0){pvEnd();return;}pvSk
 const CAPTXT=()=>'You carry all '+bombCap()+'. Come back when you have used some.';
 function takePrize(){if(SV.got)return;const have=boomN(),n=have>=bombCap()?0:addBoom(10);
   if(!n&&have<bombCap()){say('Your bag is full. Make room for one thing and take them then.',5);return;}
-  SV.got=1;save();sClear();toast_('+ '+n+' exploding arrows');
+  SV.got=1;/*nisse*/SV.gotDay=today();save();sClear();toast_('+ '+n+' exploding arrows');
   card('BOMB TIPS\n'+boomN()+' exploding arrows for Favdna\'s Bow.\nBow in hand, press '+(padOn()?'L2':'R')+' to nock them. You can carry '+bombCap()+'.\nRed crates at the Mayor\'s posts around town now hold more.');
   marks(true);}
 function takeStock(){const room=bombCap()-boomN();if(room<=0){say(CAPTXT(),3);return false;}const n=addBoom(Math.min(5,room));if(!n){say('Your bag is full.',3);return false;}sSwitch();say('+'+n+' exploding arrows.',2.5);return true;}
@@ -87460,13 +87559,19 @@ function crates(){if(!SV.got)return -1;let near_=-1,built=0;
     const r=ready(c);c.body.geometry=r?GEO.crate:GEO.crateEmpty;c.lid.visible=r;
     if(vis&&hyp(P.x-c.at[0],P.z-c.at[2])<2.6&&Math.abs(P.y-c.at[1])<2.5)near_=c.i;}
   return near_;}
+/*nisse*/const hatsOn=()=>!!(SV&&SV.got&&SV.gotDay!==today()&&W.__NHAT&&W.__STARBOW&&W.__STARBOW.addHat);
 function useCrate(i){const c=CR[i];if(!c||!SV.got)return;if(!ready(c)){say('Empty. It fills again tomorrow.',3);return;}
-  if(takeStock()){SV.c[c.i]=today();save();marks(true);}}
+  let h=0;if(hatsOn())try{h=W.__STARBOW.addHat(2)|0;}catch(e){er(e);}
+  const had=boomN(),b=(!h||bombCap()>had)?takeStock():false;
+  if(b||h){SV.c[c.i]=today();
+    if(h){const got=boomN()-had;if(!b)sSwitch();if(!SV.hat){SV.hat=1;card('NISSE HAT TIPS\nShoot a Warden with one. It forgets its job and sings. The others cannot stand it.\nBow in hand, '+(padOn()?'L2':'R')+' switches tips. Miss, and you pick the hat up again.');}
+      say((got>0?'+'+got+' exploding arrows, ':'')+'+'+h+' Nisse hat'+(h>1?'s':'')+'.',3);}
+    save();marks(true);}}
 /* ---------------- on the map ---------------- */
 let markKey='';
-function marks(force){const PL=W.__PLACES;if(!PL||!PL.put||!SV)return;const k=who+'|'+SV.got+'|'+CR.map(c=>ready(c)?1:0).join('');if(!force&&k===markKey)return;markKey=k;
+function marks(force){const PL=W.__PLACES;if(!PL||!PL.put||!SV)return;const k=who+'|'+SV.got+(hatsOn()?'h':'')+'|'+CR.map(c=>ready(c)?1:0).join('');if(!force&&k===markKey)return;markKey=k;
   PL.put('arsenal',{name:'Kvinesdalhallen · the Mayor\'s arsenal',aliases:['Arsenal','Kvinesdalhallen','Municipal storage','Bomb tips'],kind:'The Mayor\'s storage · '+(SV.got?'crate inside':'bomb tips for the bow'),cat:'fun',gl:'A',x:S0.door[0],z:S0.door[1],short:'Arsenal',map:true,major:true});
-  if(SV.got)for(const c of CR)PL.put('arsenal:c'+c.i,{name:'Red crate · '+c.where,kind:ready(c)?'Bomb tips · gives up to 5':'Bomb tips · empty until tomorrow',cat:'fun',gl:'x',x:c.at?c.at[0]:c.x,z:c.at?c.at[2]:c.z,short:'Red crate',map:true,major:false});}
+  if(SV.got)for(const c of CR)PL.put('arsenal:c'+c.i,{name:'Red crate · '+c.where,kind:ready(c)?(hatsOn()?'Bomb tips and Nisse hats':'Bomb tips · gives up to 5'):'Empty until tomorrow',cat:'fun',gl:'x',x:c.at?c.at[0]:c.x,z:c.at?c.at[2]:c.z,short:'Red crate',map:true,major:false});}
 /* ================= outside: the door, the crates, the keys ================= */
 let atDoor=false,atCrate=-1,doorSaid=false;
 function doorText(t){const miss=[];if(!t.bow)miss.push('Favdna\'s Bow');if(!t.flock)miss.push('the little flock (Seven Sisters)');if(!t.paws)miss.push('Soft Paws (Wolf\'s Jaw)');
@@ -87480,7 +87585,7 @@ function slow(){if(typeof started==='undefined'||!started||!load())return;
   atCrate=-1;if(!inside){const n=crates();if(free_)atCrate=n;}
   const busy=!!(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'));
   if(!inside){if(atDoor&&!busy){prompt_(doorText(tools()));doorSaid=true;}
-    else if(atCrate>=0&&!busy){prompt_(ready(CR[atCrate])?'Press '+cap('interact','G')+' to take exploding arrows (up to 5)':'Empty. It fills again tomorrow.');doorSaid=true;}
+    else if(atCrate>=0&&!busy){prompt_(ready(CR[atCrate])?'Press '+cap('interact','G')+(hatsOn()?' to take bomb tips and Nisse hats':' to take exploding arrows (up to 5)'):'Empty. It fills again tomorrow.');doorSaid=true;}
     else if(doorSaid){prompt_('');doorSaid=false;}}
   /* a reload that remembers a place up inside: back to the door */
   if(!inside&&TCSOLID===null&&!P.fly){const lx=P.x-Math.round(ST_B.c[0]),lz=P.z-Math.round(ST_B.c[1]),ly=P.y-Y0;if(Math.abs(lx)<20&&lz>Z0&&lz<Z0+GZ&&ly>GY0&&ly<HT+4)toDoorOutside();}
@@ -87510,6 +87615,13 @@ setInterval(()=>{try{if(typeof started==='undefined'||!started||!load()||SV.told
   const dx=S0.door[0]-P.x,dz=S0.door[1]-P.z,d=hyp(dx,dz)||1;
   turn={t0:now_(),y0:P.yaw,p0:P.pitch,yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(ST_B.base+18-(P.y+1.62),Math.max(30,d))};requestAnimationFrame(stepTurn);
 }catch(e){er(e);}},500);
+/*nisse*/const HTELL='Psst. Somebody has hidden something soft and red in her red crates. With a bobble on it. Follow the light.';
+let hq=0;
+const hatCrate=()=>{let b=null,d=1e9;for(const c of CR){if(c.skip||!ready(c))continue;const q=hyp(P.x-c.x,P.z-c.z);if(q<d){d=q;b=c;}}return b;};
+setInterval(()=>{try{if(typeof started==='undefined'||!started||!load()||!hatsOn()||SV.hat||SV.ht||inside)return;
+  if((W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))||W.__ITEMGET_ON||W.__INTRO_ON||W.__BOSS_ON||(W.__CINE&&W.__CINE.f)||TCSOLID!==null||P.driving||P.fly||P.glide){hq=0;return;}
+  if(++hq<24)return;const G=W.__LANTERNGUIDE,c=hatCrate();if(!G||!G.say||!c)return;SV.ht=1;save();G.say(HTELL,{hold:9,kind:'alert'});}catch(e){er(e);}},500);
+(W.__BEAMSRC=W.__BEAMSRC||{}).nissehat=()=>{try{if(!load()||inside||!hatsOn()||SV.hat)return null;const c=hatCrate();return c?{x:c.at?c.at[0]:c.x,z:c.at?c.at[2]:c.z,col:0xff3b30}:null;}catch(e){er(e);return null;}};
 (W.__BEAMSRC=W.__BEAMSRC||{}).arsenal=()=>{try{return load()&&!SV.in&&!inside?{x:S0.door[0],z:S0.door[1],col:0xff3b30}:null;}catch(e){er(e);return null;}};
 /* ---------------- debug ---------------- */
 AR.targets=targets;AR.aim=aim;AR.would=would;AR.calm=v=>{calm=!!v;return calm;};
