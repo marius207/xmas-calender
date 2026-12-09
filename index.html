@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='09 Dec 2026 17:47';
+const VRAW='09 Dec 2026 19:21';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -55564,20 +55564,29 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     const legs=[];for(const [sx,sz] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const l=new Mg();l.box(.06,.22,.06,0,-.11,0,K);const lm=l.mesh();lm.position.set(sx*.07,.22,sz*.14);g.add(lm);legs.push(lm);}
     const ic=iconSprite('🐟','#fff',.55);ic.visible=false;g.add(ic);
     return {g,bm,hm,tm,legs,ic,em};}
-  function meowN(){meow();}
-  function purr(){beep(60,.22,'sawtooth',.03);setTimeout(()=>beep(66,.2,'sawtooth',.025),180);}
+  /* real cat recordings (sfx/cat/*.m4a: "Cat Purr & Meow" by Kerzoven, CC0, one cat). Random pick, never the same twice in a row, pitch/speed nudged, quieter with distance, silent outside the flat. */
+  const CS={buf:{},load:{},last:'',purr:null};const CSF=['mewfood','softmew','mewpurr','mewpurr2','purr_sleepy','purr_active'];
+  function csLoad(){if(typeof ac==='undefined'||!ac)return;for(const n of CSF){if(CS.buf[n]||CS.load[n])continue;CS.load[n]=1;fetch('sfx/cat/'+n+'.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>{const q=ac.decodeAudioData(b,ok,no);if(q&&q.catch)q.catch(no);})).then(d=>{CS.buf[n]=d;}).catch(()=>{CS.load[n]=0;});}}
+  const csVol=()=>inFlat()?Math.max(0,1-Math.hypot(P.x-ST.x,P.z-ST.z)/13):0;
+  function csPlay(list,gain){try{csLoad();if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return false;const v=csVol();if(v<=.03)return false;const ok=list.filter(n=>CS.buf[n]&&n!==CS.last);if(!ok.length)return false;const n=ok[Math.floor(Math.random()*ok.length)];CS.last=n;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=CS.buf[n];s.playbackRate.value=.9+Math.random()*.2;g.gain.value=gain*v*(.85+Math.random()*.3);s.connect(g);g.connect(master);s.start();return true;}catch(e){return false;}}
+  function csPurr(n,gain){try{const want=n&&typeof ac!=='undefined'&&ac&&typeof master!=='undefined'&&master&&CS.buf[n]?n:null;const cur=CS.purr;
+    if(cur&&cur.n!==want){const t=ac.currentTime;cur.g.gain.setTargetAtTime(0,t,.25);const src=cur.s;setTimeout(()=>{try{src.stop();}catch(_){}},1600);CS.purr=null;}
+    if(want&&!CS.purr){const b=CS.buf[want],s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=Math.max(.2,b.duration-.06);g.gain.value=0;s.connect(g);g.connect(master);s.start();CS.purr={n:want,s,g};}
+    if(CS.purr&&want)CS.purr.g.gain.setTargetAtTime(gain*csVol(),ac.currentTime,.3);}catch(e){}}
+  function meowN(){csPlay(['mewfood','softmew','mewpurr'],.95);}
+  function purr(){csPlay(['mewpurr','mewpurr2'],.7);}
   const zone=zoneAdd({id:'chriscat',x:531,z:-719.5,rB:42,rD:62,when:()=>!off&&FLOOR()!==null,
-    build(z){const f=FLOOR();const c=mk();z.c=c;z.root.add(c.g);const s=near(ST.x,ST.z)||[ST.x,ST.z];ST.x=s[0];ST.z=s[1];c.g.position.set(ST.x,f+.0,ST.z);c.g.rotation.y=ST.yaw;
+    build(z){csLoad();const f=FLOOR();const c=mk();z.c=c;z.root.add(c.g);const s=near(ST.x,ST.z)||[ST.x,ST.z];ST.x=s[0];ST.z=s[1];c.g.position.set(ST.x,f+.0,ST.z);c.g.rotation.y=ST.yaw;
       const a={x:ST.x,z:ST.z,r:2.3,txt:()=>{const h=haveFood();if(ST.hunger<.3)return "Chris's cat is full <small>it will want fish again later</small>";return h?"Feed Chris's cat <small>"+itemName(h)+"</small>":"Chris's cat is hungry <small>it wants fish</small>";},
         ok:()=>inFlat(),act:()=>{if(ST.hunger<.3){purr();ST.purr=2;return;}const h=haveFood();if(!h){meowN();ST.greet=1.2;return;}if(!take(h,1))return;
-          ST.hunger=0;ST.eat=4.5;ST.mode='eat';ST.t=4.5;ST.fedAt=performance.now();purr();popFx(ST.x,(FLOOR()||20)+.7,ST.z,'♥','#ff6a9a',4);chime();
+          ST.hunger=0;ST.eat=4.5;ST.mode='eat';ST.t=4.5;ST.fedAt=performance.now();csPlay(['mewpurr2','mewpurr'],.85);popFx(ST.x,(FLOOR()||20)+.7,ST.z,'♥','#ff6a9a',4);chime();
           if(!isDone('chriscat')){setDone('chriscat');try{W.__MORAL&&W.__MORAL.hook&&W.__MORAL.hook('fed','cat',ST.x,ST.z);}catch(e){e8(e);}try{W.__SPIRIT&&W.__SPIRIT.add&&W.__SPIRIT.add(3,"You fed Chris's cat",'animals');}catch(_){}}
           lg('chris cat fed');}};
       z.ia.push(a);z.a=a;},
     tick(z,dt,t){const c=z.c,f=FLOOR();if(!c||f===null)return;
       const now=performance.now();ST.hunger=Math.min(1,ST.hunger+Math.min(5,(now-ST.last)/1000)/420);ST.last=now;/* ~7 min from full to starving */
       const hungry=ST.hunger>=.5,ins=inFlat();const dP=Math.hypot(P.x-ST.x,P.z-ST.z);
-      if(ins&&!ST.wasIn){ST.greet=2.5;ST.meowT=1.2;}ST.wasIn=ins;
+      if(ins&&!ST.wasIn){ST.greet=2.5;ST.meowT=1.2;ST.hello=true;}ST.wasIn=ins;
       ST.t-=dt;ST.meowT-=dt;ST.greet=Math.max(0,ST.greet-dt);ST.purr=Math.max(0,ST.purr-dt);
       let moving=false;
       if(ST.mode==='eat'){ST.eat-=dt;if(ST.eat<=0){ST.mode='sit';ST.t=5+Math.random()*4;}}
@@ -55599,7 +55608,9 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
             else if(r<.35){const p=near(BASKET[0]+.9,BASKET[1]+.3);if(p){ST.mode='walk';ST.tx=p[0];ST.tz=p[1];}}
             else{const p=near(526+Math.random()*11,-723+Math.random()*7);if(p&&Math.hypot(p[0]-ST.x,p[1]-ST.z)<6){ST.mode='walk';ST.tx=p[0];ST.tz=p[1];}else ST.t=1.5;}}}}
       if(ins&&hungry&&ST.meowT<=0&&ST.mode!=='eat'){meowN();ST.meowT=9+Math.random()*10;ST.greet=Math.max(ST.greet,1);}
-      else if(ins&&!hungry&&ST.greet>2.2&&dP<7){/* a happy little greeting */beep(700,.12,'triangle',.035,950);}
+      if(ST.hello&&ins&&CS.buf.softmew){ST.hello=false;if(!hungry)csPlay(['softmew','mewpurr2'],.7);}
+      /* purr loops: eating loudest, napping quiet, a short one after a petting */
+      csPurr(ST.mode==='eat'?'purr_active':ST.mode==='nap'?'purr_sleepy':ST.purr>0?'purr_sleepy':null,ST.mode==='eat'?.55:ST.mode==='nap'?.22:.4);
       /* pose */
       const y=(()=>{try{const g=W.__gt&&W.__gt(ST.x,ST.z,f+1.5);return isFinite(g)&&Math.abs(g-f)<.6?g:f+.0;}catch(_){return f;}})();
       const g=c.g;g.position.set(ST.x,y+(ST.mode==='nap'?.17:0)+(ST.mode==='hop'?Math.sin(Math.min(1,Math.max(0,1-ST.hopT/.5))*Math.PI)*.35:0),ST.z);g.rotation.y=ST.mode==='nap'?Math.atan2(1,-.3):ST.yaw;
@@ -55611,9 +55622,11 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
       c.em.visible=!(nap||(Math.sin(t*.9)>.985));
       const showIc=hungry&&ST.mode!=='eat'&&ins;c.ic.visible=showIc;if(showIc){c.ic.position.set(0,.95+Math.sin(t*3)*.05,0);}
       if(nap&&ins&&Math.random()<dt*.15&&dP<7)popFx(ST.x,y+.5,ST.z,'z','#cfe6ff',1);
-      const a=z.a;if(a){a.x=ST.x;a.z=ST.z;}}});
+      const a=z.a;if(a){a.x=ST.x;a.z=ST.z;}},
+    drop(z){csPurr(null,0);}});
   A.state=()=>({built:zone.on,mode:ST.mode,hunger:+ST.hunger.toFixed(2),x:+ST.x.toFixed(2),z:+ST.z.toFixed(2),inFlat:inFlat(),floor:FLOOR(),fed:isDone('chriscat')});
   A.give=(id,n)=>give(id,n);A.fish=()=>countOf('food_fish');A.feed=()=>{const a=zone.a;if(a&&a.act)a.act();};A.hint=()=>{const a=zone.a;return a?a.txt():'';};
+  A.snd=()=>({loaded:Object.keys(CS.buf),purr:CS.purr&&CS.purr.n,last:CS.last});A.say=()=>{meowN();return CS.last;};
   A.hungry=n=>{ST.hunger=n===undefined?.9:n;};A.zone=zone;W.__CHRISCAT=A;
 }
 /* /chriscat */
