@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 15:18';
+const VRAW='10 Dec 2026 15:24';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -27315,7 +27315,7 @@ let padHold=0;const padPoll=dt=>{try{if(!PAD||!PAD.connected)return;const gps=na
 const hideAll=()=>{if(!G.enabled)return true;if(typeof started==='undefined'||!started)return true;if(window.__INTRO_ON||document.body.classList.contains('film'))return true;if(window.__CINE&&window.__CINE.f)return true;if(window.__RACE||(window.__RACES&&window.__RACES.mode))return true;if(window.__BOSS_ON)return true;if(window.__CAMS&&window.__CAMS.hideGuide)return true;return false;};
 const alertNow=(msg,why)=>{const n=performance.now();if(n-G.lastAlert<45000)return;G.lastAlert=n;G.alert=3.5;if(!S.on||S.done)say(msg,{hold:1.2,kind:'alert'});};
 const react=dt=>{const n=performance.now();
-  try{const W=window.__WITCH;if(W&&W.g&&W.g.visible&&!window.__WITCH_GONE&&(window.__DAY|0)<=12&&W.g.position&&Math.hypot(W.g.position.x-P.x,W.g.position.z-P.z)<13)alertNow('Be careful… the witch is close!');/*coldfix3: only until day 12*/}catch(_){}
+  try{const W=window.__WITCH;if(W&&W.g&&W.g.visible&&!window.__WITCH_GONE&&(window.__DAY|0)<=12&&W.g.position&&Math.hypot(W.g.position.x-P.x,W.g.position.z-P.z)<13)0/*nowitchclose: Marius 10 Dec - line removed*/;/*coldfix3: only until day 12*/}catch(_){}
   try{const T=window.__THRESH;if(T&&T.on){if(!G.thOn){G.thOn=true;if(n-G.talkAt>3000)say('It is so dark… stay close, I will be your light.',{hold:2,kind:'alert'});}
     const hl=T.hollows||[];for(const h of hl){if(h.alive&&Math.hypot(h.x-P.x,h.z-P.z)<14){alertNow('Be careful… a Hollow is near!');break;}}}else G.thOn=false;}catch(_){}
   /* a random tip at calm moments, at most every 4 minutes */
@@ -55848,7 +55848,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
      Both floors of Chris's flat: the main floor (FLOOR(), env.free('m')) and the top floor (FLOOR()+3, env.free('t')), joined by the real inside stairs (window.__REALSTAIRS).
      Walkable = env.free on the floor (5 points: centre + 4 corners at the pad) and not in a furniture box (__TOPF.boxes1 main floor, __TOPF.boxes top floor; the cat basket and
      Kari's open box-bed are walk-in) and not in the stairwell. A 0.5 m grid of both floors is sampled once (again when the furniture boxes change), BFS gives a path per target
-     (string-pulled on the grid), the stairs are one link: foot (528,-721.8) main floor <-> landing (528,-716.55) top floor, climbed along x 528 with y on the treads.
+     (string-pulled on the grid), the stairs are one link: foot (529.25,-721.45, in the hall) main floor <-> landing (528,-716.55) top floor, climbed along __REALSTAIRS.at(s) (round the winders, up the middle).
      Wandering picks 2 m areas of the grid (each pet remembers when it was where, so every room gets its turn). Sofas, the armchair and the beds are perches (found from the
      furniture as Marius placed it: __BLAY.now / res.placed; a perch must sit inside that item's collision box): walk to the nearest free spot, hop up, knead/loaf/nap on the cushion,
      hop down after. One pet per perch; a cat and a dog never share a sofa/chair (a bed is fine); the seat you sit on (__SITP) is left free. Furniture is never moved.
@@ -56086,7 +56086,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
           if(M==='greet'||(M==='follow'&&ins)){ST.rp-=dt;if(ST.rp<=0){ST.rp=.7;const pf=plFl(),p=nearF(pf,P.x,P.z,pad);/* the player moves: a new path now and then */
             if(p&&(pf!==ST.tfl||!ST.path||Math.hypot(p[0]-ST.tx,p[1]-ST.tz)>.6)){const pa=plan(ST.fl,ST.x,ST.z,pf,p[0],p[1]);if(pa||(!NV.g&&pf===ST.fl)){ST.tx=p[0];ST.tz=p[1];ST.tfl=pf;ST.path=pa;}}}}
           const w=ST.path&&ST.path.length?ST.path[0]:null;
-          if(w&&w.st){ST.path.shift();ST.climb=w.st;}/* at the stair foot / landing: climb (next frame) */
+          if(w&&w.st){ST.path.shift();ST.climb=w.st;ST.cs=null;ST.cy=null;/*stairs v2: a fresh climb starts at its own end of the walking line*/}/* at the stair foot / landing: climb (next frame) */
           else{const last=!ST.path||ST.path.length<=1,wx=w?w.x:ST.tx,wz=w?w.z:ST.tz,dx=wx-ST.x,dz=wz-ST.z,d=Math.hypot(dx,dz);
             if(!last&&d<.3)ST.path.shift();
             else{const dF=last&&(ST.tfl||'m')===ST.fl?d:99,stopR=M==='greet'||M==='follow'?1.0:.3;
