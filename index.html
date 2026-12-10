@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 16:44';
+const VRAW='10 Dec 2026 16:55';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -48269,6 +48269,7 @@ function handClick(right){const st=held_();if(!st||!started||!$('inv').hidden||!
   if(st.id==='gavepapir'||st.id==='glitter'||st.id==='julekule'||st.id==='halmstjerne'||st.id==='julelys'){busy=now+900;toast(it.n+': use it at a Christmas tree (G at the tree).');return true;}
   return false;}
 {const _bb=breakBlock,_pb=placeBlock;breakBlock=function(){try{if(handClick(false))return;}catch(e){e10(e);}return _bb.apply(this,arguments);};placeBlock=function(){try{if(handClick(true))return;}catch(e){e10(e);}return _pb.apply(this,arguments);};}
+/* stovefire_key */addEventListener('keydown',e=>{try{const S=window.__STOVEFIRE;if(S&&S.key)S.key(e);}catch(_){}},true);/* /stovefire_key */
 /* ---------- 9. the G prompt (tree, set-down things) ---------- */
 const tip=document.createElement('div');tip.id='decoTip';document.body.appendChild(tip);let tgt=null;
 const uiFree=()=>{try{if(window.__BUSY&&window.__BUSY())return false;/*janitor_48*/if(!$('inv').hidden||!$('search').hidden||!shopUI.hidden||!D.hidden||!W.hidden||!R_.hidden)return false;if(window.__I8&&I8.open)return false;if(window.__BIGMAP&&window.__BIGMAP.open)return false;if(window.__INTRO_ON||document.body.classList.contains('film'))return false;return true;}catch(_){return false;}};
@@ -57063,6 +57064,156 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     pet:()=>petAction(),tip:()=>{tipStep();return TIPM;}});
 }
 /* /knit */
+/* stovefire */
+/* ================================================================ THE WOOD STOVE BURNS (10 Dec 2026, Marius: "make it possible to put logs in the log burner and when you do you can see flames through the glass") ================================================================
+   The black wood stove in Chris's flat (prop m_stove of the chrishome layer; its spot from __CHOME.res.placed, so Marius's build-mode layout wins) gets a real glass window:
+   one small plane just in front of the door, painted on a tiny canvas (firebox bricks, ash, the logs inside, the flames, the glass sheen). Cold: dark glass + ash.
+   G (pad ▢) within 1.5 m on the main floor: put a log in. Your own logs (the 'Log' block you get from felling trees) are used first; none: Chris's log basket beside the stove
+   always has one, so it always works (nothing goes into the bag from the basket: nothing to farm). Up to 3 logs; each burns ~4 min, then ~75 s of embers, then out.
+   Light: no new light. While it burns, the stove asks the game's existing light pool for one slot (window.__BLNEAR wrapper, like ninjalights) and that light flickers.
+   Sound: the real recording sfx/fire_crackle.m4a as a soft bed via window.__NSFX (volume by distance), a wooden thunk (sfx step_wood_3) when a log goes in. No voices.
+   Cost: 1 plane (1 draw call), a 120x96 canvas redrawn at ~20 fps only while it burns and you are within 14 m of it; nothing per frame when cold or far.
+   Burning state is not saved. Off: ?stovefire=0. Debug: window.__STOVEFIRE {state(), add(), out(), pos()} */
+{const SF=W.__STOVEFIRE={on:false,err:null,v:1};
+  let soff=false;try{soff=new URLSearchParams(location.search).get('stovefire')==='0';}catch(_){}
+  const serr=e=>{SF.err=String(e&&e.stack||e);try{console.warn('stovefire',e);}catch(_){}};
+  const sToast=s=>{try{toast((W.__MFM||(q=>q))(s));}catch(_){}};
+  const SD=document,LOG_S=240,EMB_S=75,MAXL=3,CW=120,CH_=96;
+  const LOGID=(()=>{try{return BLK(TILE.log);}catch(_){return 'b18';}})();
+  /* fire state: fuel (s left), ember (s left), ign (0..1 catch-up after a cold start), real time */
+  const F={fuel:0,ember:0,ign:0,last:performance.now(),added:0,fromBag:0,fromBasket:0};
+  const heat=()=>F.fuel>0?Math.min(1,.38+.62*Math.min(1,F.fuel/200))*F.ign:0;
+  const logsIn=()=>Math.min(MAXL,Math.ceil(F.fuel/LOG_S-1e-6));
+  const phase=()=>F.fuel>0?'burning':F.ember>0?'embers':'out';
+  function step(){const now=performance.now();let dt=(now-F.last)/1000;F.last=now;if(!(dt>0))return;dt=Math.min(dt,3600);
+    if(F.fuel>0){F.ign=Math.min(1,F.ign+dt/3);const b=Math.min(F.fuel,dt);F.fuel-=b;dt-=b;if(F.fuel<=0){F.fuel=0;F.ember=EMB_S;}}
+    if(F.fuel<=0&&F.ember>0&&dt>0){F.ember=Math.max(0,F.ember-dt);}}
+  /* ---------------- where the stove is ---------------- */
+  let ST=null;/* {x,z,yaw,fy,c,s} */
+  function find(){try{const c=W.__CHOME;if(!c||!c.res||!c.env)return null;const BL=W.__BLAY;if(BL&&BL.bm)return null;
+      const pl=(c.res.placed||[]).find(q=>q&&q[0]==='m_stove');if(!pl||!isFinite(pl[1])||!isFinite(pl[2]))return null;
+      const yaw=+pl[3]||0;return {x:+pl[1],z:+pl[2],yaw,fy:c.env.B+3,c:Math.cos(yaw),s:Math.sin(yaw)};}catch(e){serr(e);return null;}}
+  /* stove-local (x right, y up from the floor, z out of the front) -> world */
+  const L2W=(lx,ly,lz)=>({x:ST.x+lx*ST.c+lz*ST.s,y:ST.fy+ly,z:ST.z-lx*ST.s+lz*ST.c});
+  /* ---------------- the window: a canvas plane on the door (door: .42 x .36 at y .47, front face z .232) ---------------- */
+  let cv=null,cx=null,tex=null,win=null,dirty=true,lastDraw=0;
+  function build(){if(win)return true;ST=find();if(!ST)return false;const CF=W.__CHRISF;if(!CF||!CF.root)return false;
+    cv=SD.createElement('canvas');cv.width=CW;cv.height=CH_;cx=cv.getContext('2d');
+    tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.minFilter=THREE.LinearFilter;tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=false;
+    const m=new THREE.MeshBasicMaterial({map:tex,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    win=new THREE.Mesh(new THREE.PlaneGeometry(.36,.288),m);win.name='stoveWindow';win.userData.chome=1;win.userData.stovefire=1;
+    const p=L2W(0,.476,.2336);win.position.set(p.x,p.y,p.z);win.rotation.y=ST.yaw;win.matrixAutoUpdate=false;win.updateMatrix();
+    CF.root.add(win);draw(0);SF.on=true;return true;}
+  /* ---------------- painting ---------------- */
+  const nz=(x)=>Math.sin(x)*.5+Math.sin(x*2.31+1.3)*.3+Math.sin(x*5.13+.7)*.2;
+  const mix=(a,b,t)=>{const A=[a>>16&255,a>>8&255,a&255],B=[b>>16&255,b>>8&255,b&255];return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';};
+  const LOGS=[[10,70,CH_-22,8.5],[48,110,CH_-20,8.5],[26,94,CH_-36,8.5]];/* x0,x1,y(centre),r: two on the ash, one across the top */
+  function drawLog(g,L,char,glow,t,i){const [x0,x1,y,r]=L;g.globalCompositeOperation='source-over';
+    g.fillStyle=mix(0x5a3c22,0x16100c,char);g.beginPath();g.moveTo(x0+r,y-r);g.lineTo(x1-r,y-r);g.arc(x1-r,y,r,-Math.PI/2,Math.PI/2);g.lineTo(x0+r,y+r);g.arc(x0+r,y,r,Math.PI/2,Math.PI*1.5);g.fill();
+    g.fillStyle=mix(0x3a2614,0x0c0806,char);for(let k=0;k<4;k++)g.fillRect(x0+r+k*(x1-x0-2*r)/4+3,y-r+2+((k*3+i)%4),(x1-x0)/6,1);
+    g.fillStyle=mix(0xb89060,0x2a1a10,Math.min(1,char*1.3));g.beginPath();g.ellipse(x1-r*.55,y,r*.5,r*.85,0,0,Math.PI*2);g.fill();
+    if(glow>0){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const a=glow*(.35+.35*nz(t*1.7+k*2.1+i*3.3));if(a<=0)continue;g.fillStyle='rgba(255,'+(90+k*12)+',20,'+a.toFixed(3)+')';
+        g.fillRect(x0+r+((k*37+i*13)%Math.max(4,(x1-x0-2*r))),y-r*.2+((k*5)%5)-2,7,1.6);}g.globalCompositeOperation='source-over';}}
+  function draw(t){if(!cx)return;const g=cx,h=heat(),ph=phase(),nl=logsIn(),em=ph==='embers'?F.ember/EMB_S:0,glow=Math.max(h,em*.55);
+    g.globalCompositeOperation='source-over';g.fillStyle='#0b0806';g.fillRect(0,0,CW,CH_);
+    /* fire bricks at the back */
+    const bc=mix(0x1a120e,0x3e1c0c,glow*.8),jc=mix(0x0a0605,0x160904,glow*.6);g.fillStyle=bc;g.fillRect(0,0,CW,CH_-12);g.fillStyle=jc;
+    for(let r=0;r*12<CH_-12;r++){g.fillRect(0,r*12,CW,1.4);for(let c=0;c<6;c++)g.fillRect(((c*24+(r%2)*12)%CW),r*12,1.4,12);}
+    if(glow>0){const rg=g.createRadialGradient(CW/2,CH_-14,4,CW/2,CH_-14,CW*.75);rg.addColorStop(0,'rgba(255,120,30,'+(.38*glow).toFixed(3)+')');rg.addColorStop(1,'rgba(120,30,0,0)');
+      g.globalCompositeOperation='lighter';g.fillStyle=rg;g.fillRect(0,0,CW,CH_);g.globalCompositeOperation='source-over';}
+    /* ash bed */
+    g.fillStyle='#2c2724';g.fillRect(0,CH_-12,CW,12);g.fillStyle='#3a3431';for(let k=0;k<14;k++)g.fillRect((k*29)%CW,CH_-11+(k*7)%10,3,1.5);
+    /* embers / charcoal */
+    if(ph!=='out'||F.added){const ek=ph==='burning'?.8:em;g.fillStyle='#141010';for(let k=0;k<9;k++)g.fillRect(10+((k*41)%(CW-26)),CH_-13+(k%3)*2,9,4);
+      if(ek>0){g.globalCompositeOperation='lighter';for(let k=0;k<9;k++){const a=ek*(.45+.4*nz(t*1.3+k*1.9));if(a>0){g.fillStyle='rgba(255,'+(70+(k%3)*25)+',10,'+a.toFixed(3)+')';g.fillRect(12+((k*41)%(CW-26)),CH_-12+(k%3)*2,5,2);}}g.globalCompositeOperation='source-over';}}
+    /* flames behind, then the logs, then small bright licks in front along the log tops (so you see the wood in the fire) */
+    const tongue=(x,by,w,hh,sw,a,core)=>{const gr=g.createLinearGradient(0,by,0,by-hh);
+      if(core){gr.addColorStop(0,'rgba(255,250,215,'+a+')');gr.addColorStop(.6,'rgba(255,210,90,'+(a*.6)+')');gr.addColorStop(1,'rgba(255,160,40,0)');}
+      else{gr.addColorStop(0,'rgba(255,225,140,'+a+')');gr.addColorStop(.3,'rgba(255,160,40,'+(a*.9)+')');gr.addColorStop(.7,'rgba(225,70,10,'+(a*.55)+')');gr.addColorStop(1,'rgba(150,20,0,0)');}
+      g.fillStyle=gr;g.beginPath();g.moveTo(x-w/2,by+2);g.quadraticCurveTo(x-w/2,by-hh*.45,x+sw,by-hh);g.quadraticCurveTo(x+w/2,by-hh*.45,x+w/2,by+2);g.closePath();g.fill();};
+    const flames=core=>{g.globalCompositeOperation='lighter';for(let j=0;j<nl;j++){const [x0,x1,y,r]=LOGS[j],n=core?3:4,by=y-r+(core?1:3);
+        for(let i=0;i<n;i++){const ph_=j*5.3+i*1.7+(core?.9:0),sw=nz(t*2.2+ph_)*4,x=x0+5+(x1-x0-10)*(i+.5)/n+sw*.5;
+          const w=(core?5:14)*(.7+.3*h)*(1+.25*nz(t*3.3+ph_*2)),hh=(core?.36:1)*(34+30*h)*h*(.6+.4*(.5+.5*nz(t*3.1+ph_)));if(hh>2)tongue(x,by,w,hh,sw,core?.6:.85,core);}}
+      g.globalCompositeOperation='source-over';};
+    if(h>.01)flames(false);
+    /* the logs: the oldest burns first (and chars most) */
+    for(let i=0;i<nl;i++){const old=i===0;const left=old?(F.fuel-(nl-1)*LOG_S)/LOG_S:1;const char=Math.min(1,(old?1-left:.25)*F.ign+(old?.1:0));drawLog(g,LOGS[i],char,h*(old?.9:.5),t,i);}
+    if(h>.01)flames(true);
+    else if(em>0){/* little blue licks on the embers */g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const a=em*.5*(.5+.5*nz(t*2.7+i*2.3));if(a<=.02)continue;g.fillStyle='rgba(90,140,255,'+a.toFixed(3)+')';
+        g.beginPath();const x=24+i*22+nz(t+i)*3;g.moveTo(x-3,CH_-12);g.quadraticCurveTo(x,CH_-22-6*a,x+3,CH_-12);g.fill();}g.globalCompositeOperation='source-over';}
+    /* the glass: a cool tint, two soft streaks, soot along the top */
+    g.fillStyle='rgba(150,170,190,.07)';g.fillRect(0,0,CW,CH_);
+    g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.moveTo(18,0);g.lineTo(34,0);g.lineTo(6,CH_);g.lineTo(-10,CH_);g.fill();g.beginPath();g.moveTo(44,0);g.lineTo(50,0);g.lineTo(22,CH_);g.lineTo(16,CH_);g.fill();
+    const sg=g.createLinearGradient(0,0,0,16);sg.addColorStop(0,'rgba(0,0,0,.55)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(0,0,CW,16);
+    if(tex)tex.needsUpdate=true;dirty=false;}
+  /* ---------------- light: one slot of the game's light pool while it burns (no new lights) ---------------- */
+  let pool=null,LP=null,wrapped=false;const LI=3.2;const LCOL=new THREE.Color(0xff8a3a);
+  function wrapLight(){if(wrapped||soff)return;const ob=W.__BLNEAR;if(typeof ob!=='function')return;wrapped=true;
+    W.__BLNEAR=function(near,pl){const r=ob.apply(this,arguments);try{pool=pl;LP=null;if(ST&&typeof P!=='undefined'){const g=Math.max(heat(),phase()==='embers'?F.ember/EMB_S*.3:0);
+          if(g>.01&&Math.hypot(P.x-ST.x,P.z-ST.z)<10&&Math.abs(P.y-ST.fy)<2.6){const p=L2W(0,.8,1.05);LP={x:p.x,y:p.y,z:p.z,i:LI*g,d:6.5,k:1.6,c:LCOL,s:-1};near.push(LP);}}}catch(e){serr(e);}return r;};}
+  function flicker(t){if(!LP||!pool)return;for(let i=0;i<pool.length;i++){const l=pool[i];if(Math.abs(l.position.x-LP.x)<.01&&Math.abs(l.position.z-LP.z)<.01&&Math.abs(l.position.y-LP.y)<.01){
+        const g=Math.max(heat(),phase()==='embers'?F.ember/EMB_S*.3:0);l.intensity=LI*g*(.75+.25*(.5+.5*nz(t*7.3)));break;}}}
+  /* ---------------- sound ---------------- */
+  const amb=()=>{try{return (W.__AUDIO3D&&W.__AUDIO3D.ready)?W.__AUDIO3D.ambient():master;}catch(_){return null;}};
+  function sound(){try{const NS=W.__NSFX;if(!NS||!NS.bedSet||!ST||typeof P==='undefined')return;const d=Math.hypot(P.x-ST.x,(P.y+1.5)-(ST.fy+.5),P.z-ST.z);
+      const lv=d<8?Math.pow(1-d/8,2):0;const g=Math.max(heat(),phase()==='embers'?F.ember/EMB_S*.35:0);let want=.55*g*lv;try{if(NS.cut&&NS.cut())want=0;}catch(_){}
+      if(want>.004||(NS.BEDS&&NS.BEDS.has('stovefire')))NS.bedSet('stovefire','fire_crackle',want,amb,.6);}catch(e){serr(e);}}
+  const thunk=()=>{try{const NS=W.__NSFX;if(NS&&NS.shot&&ST){const p=L2W(0,.4,.1);NS.shot('step_wood_3',p.x,p.y,p.z,{vol:.55,rate:.8});}}catch(_){}};
+  /* ---------------- putting a log in ---------------- */
+  function add(how){step();if(!build())return {ok:false,why:'no stove'};
+    if(logsIn()>=MAXL){sToast('The stove is full. Let it burn down a little first.');return {ok:false,why:'full'};}
+    let bag=false;try{if(typeof countOf==='function'&&countOf(LOGID)>0&&typeof take==='function'&&take(LOGID,1))bag=true;}catch(_){}
+    const cold=F.fuel<=0;F.fuel=Math.min(MAXL*LOG_S,F.fuel+LOG_S);
+    if(cold){F.ign=F.ember>0?.6:0;F.ember=0;}F.added++;if(bag)F.fromBag++;else F.fromBasket++;dirty=true;thunk();
+    const n=logsIn();
+    sToast(cold?(bag?'You put a log in the stove and light it. Cosy.':'You take a log from the basket, put it in the stove and light it. Cosy.')
+      :(bag?'Another log on the fire ('+n+' of '+MAXL+').':'Another log from the basket on the fire ('+n+' of '+MAXL+').'));
+    tipStep(true);return {ok:true,bag,state:SF.state()};}
+  /* ---------------- the prompt ---------------- */
+  const padOn=()=>!!W.__PAD_ACTIVE;
+  let TIP=null,TIPT='',TIPM=null,seen=false;try{seen=localStorage.getItem('kv-stovefire-seen')==='1';}catch(_){}
+  function css(){if(SD.getElementById('stoveCss'))return;const st=SD.createElement('style');st.id='stoveCss';st.textContent=
+    '#stoveTip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 222px);transform:translateX(-50%);z-index:4;display:none;font:13px var(--label,monospace);color:#fff;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.62);border:3px solid #111;padding:6px 12px;white-space:nowrap}'+
+    '#stoveTip b{color:#ffd98a;font-weight:normal}#stoveTip span{cursor:pointer}body.sfNear #decoTip{display:none!important}';SD.head.appendChild(st);}
+  function tipEl(){if(TIP)return TIP;css();TIP=SD.createElement('div');TIP.id='stoveTip';SD.body.appendChild(TIP);
+    TIP.addEventListener('click',e=>{if(e.target.closest('[data-a]')&&TIPM==='add')add('click');});
+    try{W.__HUDLAYOUT&&W.__HUDLAYOUT.register&&W.__HUDLAYOUT.register(TIP,{priority:50,anchor:'bottom'});}catch(_){}return TIP;}
+  function tipMode(){if(soff||!ST)return null;if(typeof started==='undefined'||!started||modal||P.driving)return null;try{if(typeof usable==='function'&&!usable())return null;}catch(_){}
+    const SP_=W.__SITP;if(SP_&&SP_.on)return null;if(P.fly||P.glide)return null;if(Math.abs(P.y-ST.fy)>.8)return null;
+    if(Math.hypot(P.x-ST.x,P.z-ST.z)>1.5)return null;return logsIn()>=MAXL?'full':'add';}
+  function tipStep(force){let m=null;try{m=tipMode();}catch(_){m=null;}const k=padOn()?'▢':'G';let txt='';
+    if(m==='add'){const own=(()=>{try{return countOf(LOGID);}catch(_){return 0;}})();const what=F.fuel>0?'Put another log on the fire':'Put a log in the stove';
+      txt='<span data-a="add"><b>'+k+'</b> · '+what+'</span> <span style="opacity:.7">('+(own>0?'your logs: '+own:'from the log basket')+')</span>';}
+    else if(m==='full')txt='The stove is full · it burns for about '+Math.max(1,Math.round(F.fuel/60))+' min';
+    if(m==='add'&&!seen){seen=true;try{localStorage.setItem('kv-stovefire-seen','1');}catch(_){}setTimeout(()=>sToast('New: the wood stove works! Press '+k+' to put a log in and light it.'),400);}
+    TIPM=m;try{SD.body.classList.toggle('sfNear',!!m);}catch(_){}if(txt!==TIPT||force){TIPT=txt;const el=tipEl();el.innerHTML=txt;el.style.display=txt?'block':'none';}}
+  /* G: the early hook (/* stovefire_key *\/, put in front of the Christmas-tree G listener: the big tree is ~3 m away, so its G reached the stove) calls SF.key first;
+     this late listener is only the fallback when that hook is missing. Within 1.5 m of the stove the stove wins (the tree's prompt is hidden then, body.sfNear). */
+  const key=e=>{try{if(soff)return false;const k=(e.key||'').toLowerCase();if(k!=='g'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return false;
+    const ae=SD.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return false;const m=tipMode();SF.lastKey=TIPM+'/'+m;if(!m||TIPM===null)return false;
+    e.preventDefault();e.stopImmediatePropagation();if(m==='add')add('key');else sToast('The stove is full. Let it burn down a little first.');return true;}catch(er){serr(er);return false;}};
+  SF.key=key;addEventListener('keydown',key,true);
+  /* ---------------- per frame (cheap) ---------------- */
+  if(!soff){let acc=0,tries=0,bAcc=0;TD.ticks.push(dt=>{try{
+      if(!win){bAcc+=dt;if(bAcc<(tries>60?5:1))return;bAcc=0;tries++;if(!build())return;}/* never give up (build mode at start can hide the stove for a long time): every 1 s, after a minute every 5 s */
+      wrapLight();step();const t=performance.now()/1000,ph=phase();
+      acc+=dt;if(acc>=.1){acc=0;tipStep();}
+      if(typeof P==='undefined')return;const near=Math.hypot(P.x-ST.x,P.z-ST.z)<14&&Math.abs(P.y-ST.fy)<3.5;
+      if(ph!=='out'){if(near&&t-lastDraw>.05){lastDraw=t;draw(t);}flicker(t);}else if(dirty||SF._wasLit){SF._wasLit=false;draw(t);}
+      if(ph!=='out')SF._wasLit=true;
+      if((SF._sT=(SF._sT||0)+dt)>.5){SF._sT=0;sound();}}catch(e){serr(e);}});}
+  try{if(typeof actAdd==='function')actAdd({id:'stovefire',phase:1,title:'The wood stove',how:'G at the black wood stove in the flat puts a log in (your own logs from felling trees first, else one from the log basket beside it). Flames behind the glass, up to 3 logs, ~4 min each, then embers. Off with ?stovefire=0.',status:'works'});}catch(_){}
+  /* ---------------- debug ---------------- */
+  Object.assign(SF,{
+    state:()=>{step();return {on:SF.on,phase:phase(),fuel:+F.fuel.toFixed(1),logs:logsIn(),heat:+heat().toFixed(3),ember:+F.ember.toFixed(1),added:F.added,fromBag:F.fromBag,fromBasket:F.fromBasket,
+      tip:TIPM,stove:ST?{x:ST.x,z:ST.z,yaw:ST.yaw,floorY:ST.fy}:null,window:win?{x:+win.position.x.toFixed(3),y:+win.position.y.toFixed(3),z:+win.position.z.toFixed(3)}:null,
+      light:LP?{i:+LP.i.toFixed(2),inPool:!!(pool&&pool.some(l=>Math.abs(l.position.x-LP.x)<.01&&Math.abs(l.position.z-LP.z)<.01)),poolSize:pool?pool.length:0}:null,wrapped,err:SF.err};},
+    add:()=>add('debug'),
+    out:()=>{F.fuel=0;F.ember=0;F.ign=0;dirty=true;draw(performance.now()/1000);return SF.state();},
+    pos:()=>{if(!ST)ST=find();return ST?{x:ST.x,z:ST.z,yaw:ST.yaw,floorY:ST.fy}:null;},
+    _F:F});
+}
+/* /stovefire */
 /* orrecut */
 /* ORRESTEINEN (10 Dec 2026, Marius): on top of the giant rock, Lykta points out the Feda converter far below by the fjord. A short cinematic: the view, a long zoom,
    a fly-past of the busy converter (drones circling, Wardens on the gate, floodlights), back to you. From day 10 the activity stays at the converter.
