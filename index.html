@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 20:36';
+const VRAW='10 Dec 2026 21:40';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -47024,7 +47024,7 @@ function openBin(b){I2.mode={x:b.x,z:b.z,k:b.k};I2.opened++;let msg='';
   openInv();I2.note=msg||'Just rubbish.';paintBin();if(msg)setTimeout(()=>{try{toast(msg);}catch(_){}},120);}
 function iconTrash(){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
   R(3,4,10,11,'#141010');R(4,5,8,9,'#2f6a45');R(5,5,1,9,'#3f8a5a');R(7,6,1,7,'#24543a');R(9,6,1,7,'#24543a');R(2,3,12,2,'#141010');R(3,3,10,1,'#4f9a6a');R(6,1,4,2,'#141010');R(7,1,2,1,'#6a6e74');return c;}
-function protectedWhy(id){try{if(id==='starbow'||id==='hint'||id==='notebook_page'||String(id).slice(0,5)==='tape:')return 'Somebody still needs this. Keep it for now.';
+function protectedWhy(id){try{if(id==='oppskriftskort'/*day11fix*/||id==='starbow'||id==='hint'||id==='notebook_page'||String(id).slice(0,5)==='tape:')return 'Somebody still needs this. Keep it for now.';
   const Q=window.__QUESTS;if(Q&&Q.list)for(const q of Q.list){const s=Q.st[q.id];if((s==='active'||s==='ready')&&q.targets&&q.targets.item===id)return 'Somebody still needs this ('+itemName(id)+'). Keep it for now.';}}catch(e){e2(e);}return null;}
 let ask=null;
 function paintBin(){try{const box=$('inv');let tb=document.getElementById('invTrash'),nt=document.getElementById('binNote'),ak=document.getElementById('binAsk');const side=box&&box.querySelector('.invside');if(!side)return;
@@ -47824,7 +47824,7 @@ const SELL={
  sukker:[['grocery',29,'Nico Mat'],['kiosk',39,'Kiosken']],
  egg:[['grocery',49,'Nico Mat'],['bakery',59,'Bakeriet']],
  smor:[['bakery',59,'Bakeriet'],['grocery',69,'Nico Mat']],
- pepperkakekrydder:[['mkt_glogg',39,'Gløggboden'],['cafe',49,'Kafeen']],
+ pepperkakekrydder:[['mkt_glogg',39,'Gløggboden'],['cafe',49,'Kafeen'],['bakery',49,'Bakeriet']]/*day11fix*/,
  sirup:[['mkt_godt',45,'Godteboden'],['bakery',59,'Bakeriet']],
  sjokolade:[['mkt_godt',49,'Godteboden'],['kiosk',59,'Kiosken']],
  kakaopulver:[['cafe',39,'Kafeen'],['grocery',49,'Nico Mat']],
@@ -47890,7 +47890,7 @@ function shops8(){try{for(const id in SELL){SELL[id].forEach(([cat,p,shopName],k
     const nm=ING[id].n+(out?' · SOLD OUT today':'');
     let e=l.find(x=>x&&x.__i8===id);
     if(!e){e={give:id,gn:1,__i8:id};l.push(e);}
-    e.n=nm;e.p=p;e.__out=out;e.__alt=SELL[id][1-k][2];
+    e.n=nm;e.p=p;e.__out=out;e.__alt=(SELL[id][k?0:1]||SELL[id][0])[2];/*day11fix2*/
     const I1=window.__I1;if(I1&&I1.byName){I1.byName[nk(ING[id].n)]=id;I1.byName[nk(nm)]=id;}});}}catch(e){e8(e);}}
 {const _rs=renderShop;renderShop=function(){shops8();return _rs.apply(this,arguments);};}
 {const _sb=shopBuy;shopBuy=function(it){try{if(it&&it.__i8){if(it.__out){I8.soldOutHits++;toast('Sold out today. Try '+it.__alt+'.');return;}I8.bought++;}}catch(e){e8(e);}return _sb.apply(this,arguments);};}
@@ -59256,7 +59256,7 @@ const RULES={grocery:W5(7,22,[8,20]),bakery:W5(6.5,16.5,[7,14]),kiosk:W5(6,22.5,
 const DAYN=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
 const inR=(h,a,b)=>b>24?(h>=a||h<b-24):(h>=a&&h<b);
 function ruleKey(cat,name,kind){if(!cat)return null;const s=(name||'')+' '+(kind||'');if(cat==='food'&&/\b(bar|pub)\b/i.test(s))return 'bar';if(cat==='shop'&&/repair/i.test(s))return 'repair';return RULES[cat]?cat:null;}
-function isOpen(key,h,wd){if(key==='bakery'&&window.__DAY===11&&h>=6.5&&h<23)return true;/*day11bake*/const r=RULES[key];if(!r)return undefined;const t=r[wd];if(!t)return false;return inR(h,t[0],t[1]);}
+function isOpen(key,h,wd){if(key==='bakery'&&window.__DAY===11)return true;/*day11fix*//*day11bake*/const r=RULES[key];if(!r)return undefined;const t=r[wd];if(!t)return false;return inR(h,t[0],t[1]);}
 function nextOpen(key,h,wd){const r=RULES[key];if(!r)return '';for(let d=0;d<=7;d++){const t=r[(wd+d)%7];if(t&&(d>0||h<t[0])){const hh=Math.floor(t[0]),mm=Math.round((t[0]-hh)*60);return (d===0?'i dag':d===1?'i morgen':DAYN[(wd+d)%7])+' kl. '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');}}return '';}
 function keyOfB(b){if(!b)return null;if(b._rk!==undefined)return b._rk;let k=null;const q=b.bizL&&b.bizL[0];if(q)k=ruleKey(q.cat,q.name,q.kind);else if(b.icat)k=ruleKey(b.icat,b.n||'','');b._rk=k;return k;}
 function keyOfW(o){if(o._rk!==undefined)return o._rk;const bz=o.biz||{};let k=null;if(o.cat==='dyr')k='dyr';else if(o.b)k=keyOfB(o.b);if(!k)k=ruleKey(o.cat||bz.cat,bz.name,bz.kind);return o._rk=k;}
@@ -70764,6 +70764,13 @@ let tries=0;const iv=setInterval(()=>{try{tries++;const ok=defs();if(ok&&hookDel
   if(tries>90)clearInterval(iv);}catch(e){E(e);clearInterval(iv);}},1000);
 })();}catch(e){window.__BAKEDAY_ERR=String(e&&e.stack||e);console.warn('bakingday',e);}
 /* /bakingday */
+/* day11fix: a lost recipe card comes back (Mamma posts a copy). window.__CARDBACK {n, err} */
+try{(()=>{const W=window,CB=W.__CARDBACK={n:0,err:null};const ID='oppskriftskort';
+ const inAny=()=>{try{if(countOf(ID)>0)return true;const o=INV.overflow||[];if(o.some(e=>e&&e.id===ID))return true;for(const b of (INV.bags||[]))if(b&&b.items&&b.items.some(e=>e&&e.id===ID))return true;}catch(_){return true;}return false;};
+ setInterval(()=>{try{if(typeof started==='undefined'||!started||(W.__DAY|0)<11)return;const B=W.__BAKEDAY,M=W.__MUM;if(!B||!B.counterBatch||B.counterBatch()||!M||!M.state||!M.letters)return;
+   const L=(M.letters()||[]).find(q=>q&&(q.items||[]).some(i=>i&&i.id===ID));if(!L||!M.state().got[L.id])return;
+   if(inAny())return;if(give(ID,1)!==false){CB.n++;try{toast("Mamma posted a new copy of Bestemor's recipe card. Do not lose this one!");}catch(_){}}}catch(e){CB.err=String(e);}},5000);})();}catch(e){console.warn('cardback',e);}
+/* /day11fix */
 /* sirens */
 /* ===== SIRENS: an air-raid / civil-defense siren far away across town, a short burst every now and then (job sirens).
    Real recording only (public domain, Wikimedia Commons "Civil-defense-siren-waver"), cut to 4 clips in sfx/sirens/s1..s4.m4a (10-11.5 s, ~55 KB each). Nothing is synthesised.
@@ -88206,7 +88213,7 @@ const tone=(f,d,v)=>{try{if(!ac||!master)return;const o=ac.createOscillator(),g=
 const JUNK=id=>/^al_e_/.test(id)||/_empty$/.test(id);
 function why(id){id=String(id||'');
   if(id==='starbow'||id==='hint'||id==='notebook_page'||id.slice(0,5)==='tape:')return 'Somebody still needs this.';
-  if(/^counterbatch/.test(id))return 'Somebody still needs this.';
+  if(/^counterbatch/.test(id))return 'Somebody still needs this.';if(id==='oppskriftskort')return 'Somebody still needs this.';/*day11fix*/
   if(/^th_/.test(id)||/^gun_|^sword|^bow|^axe|^pick/.test(id))return 'Tools and weapons stay in your bag.';
   if(/(_helmet|_chest|_legs|_boots)$/.test(id)||id==='elytra'||/jetpack|plane|key|card|star|map|phone/i.test(id))return 'Too valuable to throw away.';
   try{for(const g of W.__STARGIFTS||[])if(g&&(g.id===id||g.item===id))return 'A star gift cannot be sent off.';}catch(e){}
