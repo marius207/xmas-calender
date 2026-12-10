@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 15:10';
+const VRAW='10 Dec 2026 15:18';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -2405,7 +2405,7 @@ window.__DAYFIN=d=>{try{if(!J('kv-lantern-done')[d])return false;
 if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&window.__DAY>1){const done=J('kv-lantern-done');let last=0;for(let d=1;d<=24;d++)if(done[d])last=d;
   window.__DAY=Math.min(window.__DAY,!last?1:window.__DAYFIN(last)?last+1:last);}}
 /* /heldday */
-if(LOT&&!/[?&]realstairs=0\b/.test(location.search)){/*chrisflat: real stairs where Marius's builder has them (x 527.5..528.5, z -721.5..-717, climbing +z)*/for(const x of [527,528]){for(const z of [-722,-721,-720,-719])for(const dy of [3,4])if(LOT.vox[x+','+dy+','+z]===277)LOT.vox[x+','+dy+','+z]=0;for(const z of [-722,-721,-720,-719,-718])LOT.vox[x+',5,'+z]=0;}for(const dy of [3,4,5])if(LOT.vox['527,'+dy+',-718']===14)LOT.vox['527,'+dy+',-718']=0;window.__REALSTAIRS=1;}
+if(LOT&&!/[?&]realstairs=0\b/.test(location.search)){/*chrisflat: real stairs where Marius's builder has them (v2: x 527.4..528.6, 4 winders z -722..-720.8 then climbing +z to -717; the slab hole x 527..529, z -722..-717 covers it all)*/for(const x of [527,528]){for(const z of [-722,-721,-720,-719])for(const dy of [3,4])if(LOT.vox[x+','+dy+','+z]===277)LOT.vox[x+','+dy+','+z]=0;for(const z of [-722,-721,-720,-719,-718])LOT.vox[x+',5,'+z]=0;}for(const dy of [3,4,5])if(LOT.vox['527,'+dy+',-718']===14)LOT.vox['527,'+dy+',-718']=0;window.__REALSTAIRS=1;}
 /*ostairs-lot*/try{const v=(()=>{const q=new URLSearchParams(location.search).get('ost');return q===null?2:(+q|0);})();if(LOT&&v>=1&&v<=3){for(const k of Object.keys(LOT.vox)){const q=k.split(',');if(q[0]==='525'&&LOT.vox[k]===265)LOT.vox[k]=0;}}}catch(_){}
 /*chrisflat02-lot*/if(LOT&&!/[?&]holes=0\b/.test(location.search)){for(const k of ['535,0,-717','535,0,-716'])LOT.vox[k]=13;LOT.vox['523,0,-725']=14;}
 if(LOT){LOT.V=new Map(Object.entries(LOT.vox));
@@ -55859,12 +55859,12 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
   const plFl=()=>{const f=FLOOR();return f!==null&&P.y>f+2.1?'t':'m';};
   const RSt=()=>{const r=W.__REALSTAIRS;return r&&r.on&&typeof r.top==='function'?r:null;};
   const topOK=()=>{const T=W.__TOPF,c=CH();return !!(RSt()&&T&&Array.isArray(T.boxes)&&c&&c.env&&typeof LOT!=='undefined'&&LOT&&LOT.topfloor);};
-  const SFX=528,SFZ=-721.8,STZ=-716.55;/* stair foot (main floor) and landing (top floor) */
-  const stairY=z=>{const r=RSt();if(!r)return flY('m');if(z<-721.5)return r.SB;const t=r.top(z-.03,z+.03);return t>0?t:r.SB+3;};
+  const SFX=529.25,SFZ=-721.45,STX=528,STZ=-716.55;/* stair foot (main floor, in the hall: the stairs v2 are entered from the east round 4 winders) and landing (top floor); same as __REALSTAIRS.foot/.landing */
+  const stairY=z=>{const r=RSt();if(!r)return flY('m');if(z<-722)return r.SB;const t=r.top(z-.03,z+.03);return t>0?t:r.SB+3;};
   const NOPET={m_cat:1},WOF=[0,0,1,1,-1,1,1,-1,-1,-1];/* walkF sample points (centre + 4 corners), scaled by pad *//* walk-in: the cat basket */
   function walkF(fl,x,z,pad){const c=CH();if(!c||!c.env||FLOOR()===null)return false;if(fl==='t'&&!topOK())return false;pad=pad||.14;
     if(x<522.2||x>539.8||z<-729.5||z>-714.2)return false;
-    if(x>526.95-pad&&x<529.05+pad&&z>(fl==='m'?-721.55:-722.1)-pad&&z<-716.95+pad)return false;/* the stairwell: the stairs and their walls below, the hole above */
+    if(x>526.95-pad&&x<529.05+pad&&z>-722.1-pad&&z<-716.95+pad)return false;/* the stairwell: the stairs (v2: the winders reach the south wall) and their walls below, the hole above */
     try{for(let i=0;i<10;i+=2)if(!c.env.free(fl,x+WOF[i]*pad,z+WOF[i+1]*pad))return false;}catch(_){return false;}
     const T=W.__TOPF,bs=T&&(fl==='m'?T.boxes1:T.boxes);
     if(bs)for(const b of bs){if(!b||!(b.h>.12))continue;if(b.n&&(NOPET[b.n]||b.n==='petbed'))continue;if(x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad)return false;}
@@ -55896,7 +55896,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
   const wallLos=(fl,x0,z0,x1,z1)=>{const c=CH(),n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.1);for(let i=1;i<n;i++){const t=i/n;try{if(!c.env.free(fl,x0+(x1-x0)*t,z0+(z1-z0)*t))return false;}catch(_){return false;}}return true;};
   function navBuild(){NV.g=null;NV.link=null;NV.bins=[];NV.per=[];NV.drop=[];if(FLOOR()===null)return false;const g={m:new Uint8Array(GN),t:new Uint8Array(GN)},top=topOK();NV.n={m:0,t:0};
     for(const fl of ['m','t']){if(fl==='t'&&!top)continue;const A=g[fl];for(let k=0;k<GN;k++)if(walkF(fl,gx(k),gz(k),.2)){A[k]=1;NV.n[fl]++;}}
-    let link=null;if(top){const a=cellNear(g.m,SFX,SFZ,4),b=cellNear(g.t,SFX,STZ,4);/*calm3: the real flat has furniture by the stair foot; accept the nearest free cell within 1.8 m*/if(a>=0&&b>=0&&Math.hypot(gx(a)-SFX,gz(a)-SFZ)<1.8&&Math.hypot(gx(b)-SFX,gz(b)-STZ)<1.8)link=[a,b];else NV.drop.push('stairs: no free foot/landing cell');}
+    let link=null;if(top){const a=cellNear(g.m,SFX,SFZ,4),b=cellNear(g.t,STX,STZ,4);/*calm3: the real flat has furniture by the stair foot; accept the nearest free cell within 1.8 m*/if(a>=0&&b>=0&&Math.hypot(gx(a)-SFX,gz(a)-SFZ)<1.8&&Math.hypot(gx(b)-STX,gz(b)-STZ)<1.8)link=[a,b];else NV.drop.push('stairs: no free foot/landing cell');}
     const seed=link?link[0]:cellNear(g.m,531,-719.5,4);if(seed<0){NV.drop.push('no free main-floor cell');return false;}
     {const AA=[g.m,g.t],q=[seed];g.m[seed]=2;while(q.length){const n=q.pop(),fl=n>=GN?1:0,k=n-fl*GN,A=AA[fl];eachN(A,k,m=>{if(A[m]===1){A[m]=2;q.push(fl*GN+m);}});
         if(link){const o=fl===0&&k===link[0]?GN+link[1]:fl===1&&k===link[1]?link[0]:-1;if(o>=0){const f2=o>=GN?1:0,k2=o-f2*GN;if(AA[f2][k2]===1){AA[f2][k2]=2;q.push(o);}}}}}
@@ -55925,8 +55925,8 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     if(prev[E]<0)return null;const nodes=[];for(let n=E;;n=prev[n]){nodes.push(n);if(n===S)break;}nodes.reverse();
     const runs=[];for(const n of nodes){const fl=n>=GN?1:0;if(!runs.length||runs[runs.length-1].fl!==fl)runs.push({fl,ks:[]});runs[runs.length-1].ks.push(n-fl*GN);}
     const out=[];runs.forEach((r,ri)=>{const F=r.fl?'t':'m',pts=r.ks.map(k=>[gx(k),gz(k)]);
-      if(ri===0)pts.unshift([x0,z0]);else pts.unshift([SFX,r.fl?STZ:SFZ]);
-      if(ri===runs.length-1)pts.push([x1,z1]);else pts.push([SFX,r.fl?STZ:SFZ]);
+      if(ri===0)pts.unshift([x0,z0]);else pts.unshift(r.fl?[STX,STZ]:[SFX,SFZ]);
+      if(ri===runs.length-1)pts.push([x1,z1]);else pts.push(r.fl?[STX,STZ]:[SFX,SFZ]);
       let i=0;while(i<pts.length-1){let j=i+1;while(j+1<pts.length&&losG(F,pts[i],pts[j+1]))j++;out.push({fl:F,x:pts[j][0],z:pts[j][1]});i=j;}
       if(ri<runs.length-1)out.push({st:r.fl?-1:1});});
     return out;}
@@ -56041,7 +56041,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     const zone=zoneAdd({id:'pet_'+D.id,x:531,z:-719.5,rB:42,rD:62,when:()=>!off&&adopted(D.id)&&FLOOR()!==null,
       build(z){if(!dog)csLoad();else dsLoad(D.id);const f=FLOOR();const c=mkPet(D);z.c=c;z.root.add(c.g);
         /* finish a stair climb / hop that was cut off when the zone was dropped; back to the main floor if the top floor is gone */
-        if(ST.climb){ST.fl=ST.climb>0?'t':'m';ST.x=SFX;ST.z=ST.climb>0?STZ:SFZ;ST.climb=0;}
+        if(ST.climb){ST.fl=ST.climb>0?'t':'m';ST.x=ST.climb>0?STX:SFX;ST.z=ST.climb>0?STZ:SFZ;ST.climb=0;ST.cs=null;ST.cy=null;}
         if(ST.hop){const H=ST.hop;ST.hop=null;ST.x=H.b[0];ST.z=H.b[2];if(H.up)ST.perch=H.p;else{ST.perch=null;relOcc(D.id,H.from);}ST.mode=H.then;ST.t=H.tt;}
         if(ST.fl==='t'&&!topOK()){ST.fl='m';ST.perch=null;ST.x=D.start[0];ST.z=D.start[1];}
         if(!ST.perch){const s=nearF(ST.fl,ST.x,ST.z,pad)||near(ST.x,ST.z,pad)||[ST.x,ST.z];ST.x=s[0];ST.z=s[1];}ST.fy=flY(ST.fl);
@@ -56068,8 +56068,11 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
         if(ST.perch&&!ST.hop&&PM[ST.mode]&&ST.mode!=='hop'&&(seatBlocks(ST.perch)||(hungry&&ST.mode!=='nap'))){ST.mode='sit';ST.t=1+Math.random();}/* you sit down there / it is hungry: get down */
         if(ST.perch&&!ST.hop&&!PM[ST.mode])hopDown();
         const climbing=!!ST.climb;
-        if(climbing){/* the inside stairs: straight up/down the treads along x 528 */const dir=ST.climb,sp=dog?1.25:1.45;ST.x+=(SFX-ST.x)*Math.min(1,dt*8);ST.z+=dir*sp*dt;ST.yaw+=ang((dir>0?0:Math.PI)-ST.yaw)*Math.min(1,dt*10);ST.vel=sp*.8;
-          if(dir>0&&ST.z>=STZ){ST.z=STZ;ST.fl='t';ST.climb=0;}else if(dir<0&&ST.z<=SFZ){ST.z=SFZ;ST.fl='m';ST.climb=0;}}
+        if(climbing){/* the inside stairs v2: along the stairs' own walking line (hall -> round the winders -> up the middle), __REALSTAIRS.at(s) */const dir=ST.climb,sp=dog?1.25:1.45,R=RSt();
+          if(R&&R.at&&R.len){if(ST.cs==null)ST.cs=dir>0?0:R.len;ST.cs+=dir*sp*dt;const q=R.at(ST.cs);ST.x=q.x;ST.z=q.z;ST.cy=q.y;ST.yaw+=ang((dir>0?q.yaw:q.yaw+Math.PI)-ST.yaw)*Math.min(1,dt*10);ST.vel=sp*.8;
+            if(dir>0&&ST.cs>=R.len){ST.x=STX;ST.z=STZ;ST.fl='t';ST.climb=0;ST.cs=null;ST.cy=null;}else if(dir<0&&ST.cs<=0){ST.x=SFX;ST.z=SFZ;ST.fl='m';ST.climb=0;ST.cs=null;ST.cy=null;}}
+          else{ST.x+=(STX-ST.x)*Math.min(1,dt*8);ST.z+=dir*sp*dt;ST.yaw+=ang((dir>0?0:Math.PI)-ST.yaw)*Math.min(1,dt*10);ST.vel=sp*.8;ST.cy=null;
+            if(dir>0&&ST.z>=STZ){ST.z=STZ;ST.fl='t';ST.climb=0;}else if(dir<0&&ST.z<=SFZ){ST.x=SFX;ST.z=SFZ;ST.fl='m';ST.climb=0;}}}
         const M=ST.mode;
         if(climbing){}
         else if(M==='eat'){ST.eat-=dt;if(ST.eat<=0){ST.mode=dog?'shake':'groom';ST.t=dog?1.0:3.5;ST.joy=2.5;}}
@@ -56137,7 +56140,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
         if(!dog)csPurr(ST,ST.mode==='eat'?'purr_active':(ST.mode==='nap'||ST.mode==='knead'||ST.mode==='loaf'||ST.mode==='lap')?'purr_sleepy':(ST.purr>0||ST.mode==='rub')?'purr_active':null,ST.mode==='eat'?.55:ST.mode==='nap'?.22:.4);
         /* ---------------- pose ---------------- */
         /* ground: its own floor (main / top), the treads while on the stairs, the cushion on a perch, the arc of a hop */
-        {let g0=ST.climb?stairY(ST.z):flY(ST.fl);if(!ST.climb&&!ST.perch&&!ST.hop){try{const gg=W.__gt&&W.__gt(ST.x,ST.z,g0+1.5);if(isFinite(gg)&&Math.abs(gg-g0)<.6)g0=gg;}catch(_){}}
+        {let g0=ST.climb?(ST.cy!=null?ST.cy:stairY(ST.z)):flY(ST.fl);if(!ST.climb&&!ST.perch&&!ST.hop){try{const gg=W.__gt&&W.__gt(ST.x,ST.z,g0+1.5);if(isFinite(gg)&&Math.abs(gg-g0)<.6)g0=gg;}catch(_){}}
           if(ST.fy==null||!isFinite(ST.fy)||Math.abs(ST.fy-g0)>4)ST.fy=g0;else ST.fy+=(g0-ST.fy)*Math.min(1,dt*(ST.climb?16:10));}
         const y=ST.hop?ST.hy:ST.perch?flY(ST.perch.fl)+ST.perch.h:ST.fy+(ST.fl==='m'&&!ST.climb?bedLift(ST.x,ST.z):0);
         const md=ST.mode==='play'?(dog?'bow':'groom'):ST.mode,sit=md==='sit'||md==='eat'||md==='groom'||md==='scratch',nap=md==='nap'||(md==='lap'&&dog),loaf=md==='loaf'||md==='knead'||(md==='lap'&&!dog);
@@ -56223,7 +56226,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     PS.list[D.id]=A;return A;}
   for(const D of DEFS)makePet(D);
   /* roam debug */
-  PS.roam={spots:()=>{navEnsure();return {grid:{built:NV.built,free:Object.assign({},NV.n),reach:{m:NV.g?NV.g.m.reduce((a,v)=>a+(v===2),0):0,t:NV.g?NV.g.t.reduce((a,v)=>a+(v===2),0):0}},stairs:NV.link?{foot:[SFX,SFZ],landing:[SFX,STZ]}:null,top:topOK(),
+  PS.roam={spots:()=>{navEnsure();return {grid:{built:NV.built,free:Object.assign({},NV.n),reach:{m:NV.g?NV.g.m.reduce((a,v)=>a+(v===2),0):0,t:NV.g?NV.g.t.reduce((a,v)=>a+(v===2),0):0}},stairs:NV.link?{foot:[SFX,SFZ],landing:[STX,STZ]}:null,top:topOK(),
       areas:NV.bins.map(b=>b.key),perches:NV.per.map((p,i)=>({i,id:p.id,k:p.k,fl:p.fl,x:p.x,z:p.z,y:+((flY(p.fl)||0)+p.h).toFixed(2),from:[+p.ax.toFixed(2),+p.az.toFixed(2)],catOnly:p.cat,taken:OCC.has(p.id)?OCC.get(p.id).pet:null})),
       left_out:NV.drop.slice(),err:NV.err};},
     goto:(id,x,z,fl)=>PS.list[id]?PS.list[id].goto(x,z,fl):'no such animal',hop:(id,i)=>PS.list[id]?PS.list[id].hop(i):'no such animal',
@@ -56545,7 +56548,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
   const inHouse=()=>{const b=B();return b!==null&&!P.driving&&P.x>522.15&&P.x<538.85&&P.z>-724.85&&P.z<-715.05&&P.y>b-1.5&&P.y<b+10;};
   let last=performance.now();
   (function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;if(off||typeof started==='undefined'||!started)return;
-    try{SH.inside=inHouse();const onSt=SH.inside&&P.x>526.4&&P.x<529.6&&P.z>-724.2&&P.z<-716.0;/*stairfit: Marius 10 Dec 'can't get up the stairs' at full size - squeeze a little only on the inside stairs*/SH.target=onSt?.72:(SH.inside?SH.SMALL:1);if(Math.abs(SH.s-SH.target)<.002&&SH.s===SH.target)return;
+    try{SH.inside=inHouse();/*stairfit gone (10 Dec, stairs v2: 1.2 m wide winder stairs, full size fits)*/SH.target=SH.inside?SH.SMALL:1;if(Math.abs(SH.s-SH.target)<.002&&SH.s===SH.target)return;
       let ns=SH.s+(SH.target-SH.s)*Math.min(1,dt*6);if(Math.abs(ns-SH.target)<.004)ns=SH.target;
       if(ns>SH.s){/* growing: only if the bigger body fits here */W.__PSIZE(ns);if(typeof overlaps==='function'&&overlaps(P.x,P.y,P.z)){W.__PSIZE(SH.s);return;}}
       SH.s=ns;W.__PSIZE(ns);W.__PSC=ns;}catch(e){SH.err=String(e);}})();
@@ -56597,28 +56600,72 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
 
 /* /ostairs */
 /* chrisflat */
-/* CHRIS'S FLAT (10 Dec 2026, Marius): real wooden stairs to the top floor (12 steps of 25 cm with rails; the old 1 m blocks are air, see LOT load), and sitting:
+/* CHRIS'S FLAT (10 Dec 2026, Marius): real wooden stairs to the top floor (12 risers of 25 cm, 4 corner winders + 8 straight, 1.2 m wide, with rails; the old 1 m blocks are air, see LOT load), and sitting:
    E at the armchair or the sofa sits you down (E / Space / walking gets you up). While you sit, an adopted pet may come and settle on your lap (pets block reads
    window.__SITP). Debug: window.__SITP.state(). Off: ?realstairs=0 (stairs), ?sit=0. */
 {let offSit=false;try{offSit=new URLSearchParams(location.search).get('sit')==='0';}catch(_){}
   /* ---------------- the stairs ---------------- */
-  if(W.__REALSTAIRS&&typeof LOT!=='undefined'&&LOT&&LOT.base!==undefined){try{const SB=LOT.base+3,N=12,ZA=-721.5,STP=1/3,X0=527.5,X1=528.5;
-    /* Marius's builder stair: x 527.5..528.5, front at z -721.5, climbing +z to the top floor at z -717 (last tread runs on to the landing) */
-    const zs=i=>ZA+STP*i,ze=i=>i===N-1?-717:ZA+STP*(i+1);
+  /* v2 (10 Dec, Marius picked C + his corner sketch): 1.2 m wide (20 cm wider, taken from the stair walls so nothing of his moves), 4 winders at the bottom that fill the
+     corner (outer edges run along the south wall and the west wall into the corner, the 2nd one is the kite round the corner), then 8 straight steps climbing +z.
+     You come in from the hall side (east, walking -x along the south wall at z ~ -721.6); the west side is his slim wall (TV) so it stays closed. 12 risers of 25 cm. */
+  if(W.__REALSTAIRS&&typeof LOT!=='undefined'&&LOT&&LOT.base!==undefined){try{const SB=LOT.base+3;
+    /*stairgeo*/const SG=(SB=>{const X0=527.4,X1=528.6,ZS=-722,WD=X1-X0,ZW=ZS+WD,ZT=-717,RI=.25,NW=4,N=12,PV=[X1,ZW],ANG=[0,24,50,70,90];
+      const ST=[];const ray=a=>{const d=a*Math.PI/180;return a<=45?[X1-WD*Math.tan(d),ZS]:[X0,ZW-WD/Math.tan(d)];};
+      const mk=(pg,top,kind)=>{const xs=pg.map(q=>q[0]),zs=pg.map(q=>q[1]),ax=[];
+        for(let i=0;i<pg.length;i++){const a=pg[i],b=pg[(i+1)%pg.length],nx=b[1]-a[1],nz=a[0]-b[0];let lo=1e9,hi=-1e9;for(const q of pg){const d=q[0]*nx+q[1]*nz;if(d<lo)lo=d;if(d>hi)hi=d;}ax.push([nx,nz,lo,hi]);}
+        ST.push({pg,top,kind,bb:[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)],ax});};
+      /* winders: rays from the inner corner (x 528.6, z -720.8); a ray that passes 45 degrees takes the room corner into its step (the kite) */
+      for(let k=0;k<NW;k++){const a=ray(ANG[k]),b=ray(ANG[k+1]),pg=[PV,a];if(ANG[k]<45&&ANG[k+1]>45)pg.push([X0,ZS]);pg.push(b);mk(pg,SB+RI*(k+1),'winder');}
+      const NS=N-NW,G=(ZT-ZW)/NS;for(let i=0;i<NS;i++){const z0=ZW+G*i,z1=i===NS-1?ZT:ZW+G*(i+1);mk([[X0,z0],[X1,z0],[X1,z1],[X0,z1]],SB+RI*(NW+i+1),'step');}
+      const hitS=(s,x0,x1,z0,z1)=>{const B=s.bb;if(x1<=B[0]||x0>=B[1]||z1<=B[2]||z0>=B[3])return false;
+        for(const [nx,nz,lo,hi] of s.ax){const p0=nx*(nx>0?x0:x1)+nz*(nz>0?z0:z1),p1=nx*(nx>0?x1:x0)+nz*(nz>0?z1:z0);if(p1<=lo+1e-9||p0>=hi-1e-9)return false;}return true;};
+      /* the highest step under a footprint (x0..x1, z0..z1), -1 if none */
+      const topBox=(x0,x1,z0,z1)=>{let t=-1;for(const s of ST)if(s.top>t&&hitS(s,x0,x1,z0,z1))t=s.top;return t;};
+      /* old 2-arg call (pets): the line x 527.9..528.1 */
+      const top=(z0,z1,x0,x1)=>topBox(x0===undefined?527.9:x0,x1===undefined?528.1:x1,z0,z1);
+      /* stair walls (floor to the top floor; Marius's slim wall at x 527 stays in front of the west one), a rail on the slab edge over the way in, and a stop in
+         Chris's room wall upstairs (that wall is a slim wall with no body) */
+      const GU=[[527,X0,ZS,ZT,SB,SB+3],[X1,529,ZW,ZT,SB,SB+3]],GX=[[529,529.08,ZS,ZW,SB+3,SB+3.95],[527,529,ZS-.1,ZS+.02,SB+3,SB+5]];
+      /* the way in: the top-floor slab starts at x 529, only 40 cm from the first winder, so near the way in the head does not count against the slab (eye stays under it) */
+      const inEnt=(x,y,z)=>x>X1-.65&&x<529.45&&z>ZS-.05&&z<ZW+.15&&y>SB-.1&&y<SB+1.4;
+      /* a walking line for the animals: foot in the hall, round the winders, up the middle */
+      const path=[[529.25,-721.45]];for(let k=0;k<NW;k++){const d=(ANG[k]+ANG[k+1])/2*Math.PI/180,r=.72;path.push([X1-Math.sin(d)*r,ZW-Math.cos(d)*r]);}
+      for(let i=0;i<NS;i++)path.push([528,ZW+G*(i+.5)]);path.push([528,-716.55]);
+      const seg=[];let len=0;for(let i=1;i<path.length;i++){const l=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);seg.push(l);len+=l;}
+      const at=s=>{s=Math.max(0,Math.min(len,s));let i=0;while(i<seg.length-1&&s>seg[i]){s-=seg[i];i++;}const a=path[i],b=path[i+1],t=seg[i]?Math.min(1,s/seg[i]):0,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
+        const h=topBox(x-.06,x+.06,z-.06,z+.06);return {x,z,y:z>=ZT?SB+3:(h>0?h:SB),yaw:Math.atan2(b[0]-a[0],b[1]-a[1])};};
+      return {X0,X1,ZS,ZW,ZT,RI,N,NW,ST,topBox,top,GU,GX,inEnt,path,len,at};})(SB);/*/stairgeo*/
+    const {X0,X1,ZS,ZW,ZT,ST,topBox,top,GU,GX,inEnt}=SG;
     const L=new Mg();const TRD=0xc8955a,RIS=0xf3f1ea,STR=0x8a5a32,RAIL=0x5a3a22,WALL=0xf3f1ea;
-    for(let i=0;i<N;i++){const z0=zs(i),z1=ze(i),top=SB+.25*(i+1),h=top-SB;L.box(.98,h-.04,z1-z0,528,SB+(h-.04)/2,(z0+z1)/2,RIS);L.box(1.0,.05,z1-z0+.03,528,top-.025,(z0+z1)/2-.015,TRD);}
-    /* stair walls either side (floor to the top floor), a rail on top of them, and a guard over the stair foot upstairs */
-    const GU=[[527,527.5,-721.5,-717,SB,SB+3],[528.5,529,-720.5,-717,SB,SB+3],[528.5,529,-721.5,-720.5,SB+2,SB+3],[527,529,-722,-721.5,SB+2,SB+3]];
-    for(const [x0,x1,z0,z1,y0,y1] of GU){L.box(x1-x0,y1-y0+.02,z1-z0,(x0+x1)/2,(y0+y1+.02)/2,(z0+z1)/2,WALL);
-      const n=Math.max(2,Math.round(Math.max(x1-x0,z1-z0)/.5));for(let k=0;k<=n;k++){const t=k/n;const px=x1-x0>z1-z0?x0+.05+(x1-x0-.1)*t:(x0+x1)/2,pz=x1-x0>z1-z0?(z0+z1)/2:z0+.05+(z1-z0-.1)*t;L.box(.05,.9,.05,px,y1+.45,pz,STR);}
-      L.box(x1-x0+.04,.07,z1-z0+.04,(x0+x1)/2,y1+.93,(z0+z1)/2,RAIL);}
-    for(const x of [527.55,528.45])L.box(.05,.05,4.7,x,SB+1.5+.85,-719.3,RAIL,-Math.atan2(3,4.5),0,0);/* hand rails along the stair walls */
-    const m=L.mesh();m.userData.noHide=1;scene.add(m);
-    const top=(z0,z1)=>{let t=-1;for(let i=0;i<N;i++){if(z1>zs(i)&&z0<ze(i))t=SB+.25*(i+1);}return t;};
+    /* straight steps: boxes like before; winders: real wedge/kite shapes (extruded), merged into the same mesh */
+    const XG=[];const prism=(pg,y0,y1,c)=>{const sh=new THREE.Shape();pg.forEach((q,i)=>i?sh.lineTo(q[0],-q[1]):sh.moveTo(q[0],-q[1]));
+      const g=new THREE.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y0,0);const cc=new THREE.Color(c),n=g.attributes.position.count,ca=new Float32Array(n*3);
+      for(let i=0;i<n;i++){ca[i*3]=cc.r;ca[i*3+1]=cc.g;ca[i*3+2]=cc.b;}g.setAttribute('color',new THREE.Float32BufferAttribute(ca,3));XG.push(g);};
+    for(const s of ST){const h=s.top-SB;if(s.kind==='winder'){prism(s.pg,SB,s.top-.04,RIS);prism(s.pg,s.top-.05,s.top,TRD);}
+      else{const [x0,x1,z0,z1]=s.bb;L.box(x1-x0-.02,h-.04,z1-z0,(x0+x1)/2,SB+(h-.04)/2,(z0+z1)/2,RIS);L.box(x1-x0+.02,.05,z1-z0+.03,(x0+x1)/2,s.top-.025,(z0+z1)/2-.015,TRD);}}
+    /* stair walls with balusters and a rail on top (top floor), the rail on the slab edge over the way in */
+    for(const [x0,x1,z0,z1,y0,y1] of GU.concat([GX[0]])){const rail=y1-y0<1.5;if(!rail)L.box(x1-x0,y1-y0+.02,z1-z0,(x0+x1)/2,(y0+y1+.02)/2,(z0+z1)/2,WALL);const yt=rail?y0:y1;
+      const n=Math.max(2,Math.round(Math.max(x1-x0,z1-z0)/.5));for(let k=0;k<=n;k++){const t=k/n;const px=x1-x0>z1-z0?x0+.05+(x1-x0-.1)*t:(x0+x1)/2,pz=x1-x0>z1-z0?(z0+z1)/2:z0+.05+(z1-z0-.1)*t;L.box(.05,.9,.05,px,yt+.45,pz,STR);}
+      L.box(x1-x0+.04,.07,z1-z0+.04,(x0+x1)/2,yt+.93,(z0+z1)/2,RAIL);}
+    /* hand rails: both walls along the straight flight, and round the winders on the outer walls (south wall, then the west wall) */
+    const hr=(xa,za,ya,xb,zb,yb)=>{const dx=xb-xa,dz=zb-za,dy=yb-ya,l=Math.hypot(dx,dz);L.box(.05,.05,Math.hypot(l,dy),(xa+xb)/2,(ya+yb)/2,(za+zb)/2,RAIL,-Math.atan2(dy,l),Math.atan2(dx,dz),0);};
+    const HR=.88;hr(X0+.05,ZW,SB+1+HR,X0+.05,ZT,SB+3+HR);hr(X1-.05,ZW,SB+1+HR,X1-.05,ZT,SB+3+HR);
+    hr(X1,ZS+.05,SB+.25+HR,X0+.05,ZS+.05,SB+.55+HR);hr(X0+.05,ZS+.05,SB+.55+HR,X0+.05,ZW,SB+1+HR);
+    const m=L.mesh();
+    if(XG.length){/* merge the winder prisms into the box mesh: one draw call like before */const gs=[m.geometry].concat(XG),P_=[],N_=[],C_=[],I_=[];let n0=0;
+      for(const g of gs){const p=g.attributes.position,nn=g.attributes.normal,c=g.attributes.color;for(let i=0;i<p.count;i++){P_.push(p.getX(i),p.getY(i),p.getZ(i));N_.push(nn.getX(i),nn.getY(i),nn.getZ(i));C_.push(c.getX(i),c.getY(i),c.getZ(i));}
+        if(g.index)for(let i=0;i<g.index.count;i++)I_.push(g.index.getX(i)+n0);else for(let i=0;i<p.count;i++)I_.push(i+n0);n0+=p.count;g.dispose();}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.setIndex(I_);g.computeBoundingSphere();m.geometry=g;}
+    m.userData.noHide=1;scene.add(m);
     const inB=(x,y,z,b)=>x+HWP>b[0]&&x-HWP<b[1]&&z+HWP>b[2]&&z-HWP<b[3]&&y<b[5]+1&&y+HP>b[4];
-    const ov0=overlaps;overlaps=function(x,y,z){if(x+HWP>X0&&x-HWP<X1&&y<SB+3.001&&y+HP>SB){const t=top(z-HWP,z+HWP);if(t>0&&y<t-.002)return true;}
-      for(const b of GU)if(inB(x,y,z,b))return true;return ov0(x,y,z);};
-    W.__REALSTAIRS={on:true,SB,top,ov:(x,y,z)=>overlaps(x,y,z)};}catch(e){console.warn('realstairs',e);}}
+    const ov0=overlaps;overlaps=function(x,y,z){if(x+HWP>X0&&x-HWP<X1&&z+HWP>ZS&&z-HWP<ZT&&y<SB+3.001&&y+HP>SB){const t=topBox(x-HWP,x+HWP,z-HWP,z+HWP);if(t>0&&y<t-.002)return true;}
+      for(const b of GU)if(inB(x,y,z,b))return true;for(const b of GX)if(inB(x,y,z,b))return true;
+      if(inEnt(x,y,z)){const h0=HP,hc=Math.max(.3,SB+2-y-.001);if(hc<h0){HP=hc;try{return ov0(x,y,z);}finally{HP=h0;}}}
+      return ov0(x,y,z);};
+    W.__REALSTAIRS={on:true,v:2,SB,top,topBox,ov:(x,y,z)=>overlaps(x,y,z),path:SG.path,len:SG.len,at:SG.at,foot:SG.path[0].slice(),landing:SG.path[SG.path.length-1].slice(),
+      info:()=>({footprint:{x:[X0,X1],z:[ZS,ZT],width:+(X1-X0).toFixed(2),winders:SG.NW,risers:SG.N,riser:SG.RI},enter:'from the hall (east), walking -x along the south wall at z ~ -721.6, x 529.3 -> 528.2, then turn +z',
+        steps:ST.map((s,i)=>({i,kind:s.kind,top:+(s.top-SB).toFixed(2),y:+s.top.toFixed(3),x:+((s.bb[0]+s.bb[1])/2).toFixed(3),z:+((s.bb[2]+s.bb[3])/2).toFixed(3),
+          pg:s.pg.map(q=>[+q[0].toFixed(3),+q[1].toFixed(3)])}))})};}catch(e){console.warn('realstairs',e);}}
   /* ---------------- sitting ---------------- */
   const SP=W.__SITP={on:false,dip:0,seat:null,lap:null,wantT:0,t:0,err:null};
   const CH=()=>W.__CHOME,FL=()=>{const c=CH();return c&&c.env&&c.res?c.env.B+3:null;};
