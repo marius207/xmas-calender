@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 15:56';
+const VRAW='10 Dec 2026 16:11';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -56738,6 +56738,331 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     tick(){} });
 }
 /* /chrisflat */
+/* knit */
+/* ================================================================ KNITTING (10 Dec 2026, Marius approved the prototype build/knit_mock/play.html; this is that game, in the flat) ================================================================
+   Start: (a) sit in the armchair (window.__SITP): the chair offers two choices: 1 / pad X = pet the animal (the lap cuddle: strokes the one on your lap, or calls the nearest one over),
+   2 / G / pad Y = knit; (b) G (pad Y) at the knitting basket beside the chair (prop m_knit of the chrishome layer, position from __CHOME.res.placed).
+   The game (same look + rules as the prototype): pick the animal, hat (8x2 = 16 stitches) or jumper (9x8 = 72), one of 3 patterns. A light runs along the bar; the target box is
+   COLOURED in the yarn the next stitch needs and shows "number + arrow" (e.g. "3 ◀"). Number (1 2 3) switches yarn, then the arrow (◀ ▶ in turn) while the light is in the box.
+   Missed = a little hole, a wrong colour stays. Knitting goes row by row from the bottom. The finished card draws the real knitted thing from the stitches, 1-3 stars.
+   "Put it on <pet>": the animal wears it. The 3D jumper/hat is painted from the stitch grid (tiny CanvasTexture, NearestFilter, holes = the animal's fur colour) and laid slightly
+   larger over the plain one (pets_block's merged body/head mesh is never touched); it is a child of the pet's body/head/front-leg meshes so it follows every move, and it is
+   re-attached the frame the pet mesh is rebuilt (zone.c changes: remesh, zone rebuild).
+   Yarn (item 'yarn', stack 32): 3 balls the first time you open it (one jumper). A hat takes 1 ball, a jumper 3 (taken when it is finished; stopping half way costs nothing).
+   More: "Garnnøste (yarn ×3)" 29 kr at Strikk & ull (Christmas market) and the clothes shop. No reward but the thing itself ([[no-farming]]).
+   Keys: 1 2 3 yarn, ← → (A D) needles, Enter start, Esc close (keeps your place). Pad: d-pad ← → or LB RB needles, X Y A = yarn 1 2 3, B close; start card d-pad + A; done card A = put on.
+   Mouse: everything is clickable (the bar = the next needle). Opening it pauses nothing else (only your own keys are held while it is up).
+   Save: localStorage kv-knit-<player> {items:[{id,k,pat,pet,w,h,g,holes,wrong,stars,d}], worn:{petId:{hat,jumper}}, st, nt}. g = stitch letters row by row from the top, '.' = hole.
+   Off: ?knit=0. Debug: window.__KNIT {state(), open(pet,kind,pat), close(), begin(), auto(holes,wrongs), items(), worn(id), puton(itemId,petId), takeoff(petId,kind), yarn(n), reattach(), pet()} */
+{const KN=W.__KNIT={on:false,err:null,att:{}};
+  let koff=false;try{koff=new URLSearchParams(location.search).get('knit')==='0';}catch(_){}
+  const kerr=e=>{KN.err=String(e&&e.stack||e);try{console.warn('knit',e);}catch(_){}};
+  const kMF=s=>{try{return (W.__MFM||(q=>q))(s);}catch(_){return s;}};
+  const kToast=s=>{try{toast(kMF(s));}catch(_){}};
+  const KD=document;
+  const COL={R:'#c8202a',W:'#f4f0e8',G:'#2f8a3a',B:'#2a5ad0',Y:'#f0c030'},CNM={R:'red',W:'white',G:'green',B:'blue',Y:'gold'};
+  const ITEMS={hat:{n:'Hat',w:8,h:2,yarn:1},jumper:{n:'Jumper',w:9,h:8,yarn:3}};
+  const PATS={
+    trees:{n:'Red with a white band and green trees',yarn:['R','W','G'],
+      jumper:['RRRRRRRRR','RWWWWWWWR','RGRRGRRGR','GGGRGGGRG','RGRRGRRGR','RWWWWWWWR','RRRRRRRRR','RRRRRRRRR'],hat:['WWWWWWWW','RGRRGRRG']},
+    stripes:{n:'Green and white stripes',yarn:['G','W','R'],
+      jumper:['GGGGGGGGG','WWWWWWWWW','GGGGGGGGG','WWWWWWWWW','GGGGGGGGG','WWWWWWWWW','GGGGGGGGG','RRRRRRRRR'],hat:['WWWWWWWW','GGGGGGGG']},
+    snow:{n:'Blue with white snowflakes',yarn:['B','W','Y'],
+      jumper:['BBBBBBBBB','BWBBBBBWB','WBWBBBWBW','BWBBWBBWB','BBBWBWBBB','BBBBWBBBB','BWBBBBBWB','BBBBBBBBB'],hat:['WWWWWWWW','BWBWBWBW']}};
+  const PATK=['trees','stripes','snow'],KINDS=['hat','jumper'];
+  const esc=s=>String(s).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'})[c]);
+  /* ---------------- save (per player) ---------------- */
+  const kWho=()=>String(W.__PLAYER||'').toLowerCase()||'me';
+  let KS=null,KSk='';
+  const okItem=q=>!!(q&&typeof q==='object'&&typeof q.id==='string'&&ITEMS[q.k]&&q.w===ITEMS[q.k].w&&q.h===ITEMS[q.k].h&&typeof q.g==='string'&&q.g.length===q.w*q.h&&/^[RWGBY.]+$/.test(q.g));
+  function ks(){const k='kv-knit-'+kWho();if(KS&&KSk===k)return KS;KSk=k;KS={items:[],worn:{},st:0,nt:0};
+    try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&typeof o==='object'){if(Array.isArray(o.items))KS.items=o.items.filter(okItem);
+      if(o.worn&&typeof o.worn==='object')for(const id in o.worn){const w=o.worn[id];if(w&&typeof w==='object')KS.worn[id]={hat:typeof w.hat==='string'?w.hat:null,jumper:typeof w.jumper==='string'?w.jumper:null};}
+      KS.st=o.st?1:0;KS.nt=o.nt?1:0;}}catch(_){}
+    return KS;}
+  const ksave=()=>{try{localStorage.setItem(KSk||('kv-knit-'+kWho()),JSON.stringify(KS));}catch(_){}};
+  const itemById=id=>{if(!id)return null;const L=ks().items;for(let i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;};
+  const wornBy=itemId=>{const w=ks().worn;for(const id in w){const q=w[id];if(q&&(q.hat===itemId||q.jumper===itemId))return id;}return null;};
+  /* the main colour: hat = the commonest stitch of its lower row (the prototype's cone colour), jumper = the commonest stitch overall; holes do not count */
+  function mainCol(q){const s=q.k==='hat'?q.g.slice(q.w,2*q.w):q.g;const n={};let best='R',bn=0;for(const L of s){if(L==='.')continue;n[L]=(n[L]||0)+1;if(n[L]>bn){bn=n[L];best=L;}}return best;}
+  /* ---------------- the animals (window.__PETS from pets_block; read only, never edited) ---------------- */
+  const PSx=()=>W.__PETS||null;
+  const petDef=id=>{const P_=PSx();return P_&&Array.isArray(P_.defs)?P_.defs.find(d=>d.id===id)||null:null;};
+  let adC=[],adT=-1e9;
+  function adoptedIds(fresh){const now=performance.now();if(!fresh&&now-adT<1500)return adC;adT=now;
+    try{const o=JSON.parse(localStorage.getItem('kv-pets')||'null');const P_=PSx();const all=P_&&Array.isArray(P_.defs)?P_.defs.map(d=>d.id):[];adC=o&&Array.isArray(o.a)?o.a.filter(x=>all.indexOf(x)>=0):[];}catch(_){adC=[];}return adC;}
+  /* named by the player: the name; not named yet: "your black cat" in sentences (petName), "Black cat" on buttons (petLabel) */
+  const petRaw=id=>{const d=petDef(id);let n='';try{n=d?d.name||'':'';}catch(_){}return {d,named:!!n&&!/^your /i.test(n),n};};
+  const petName=id=>{const r=petRaw(id);return r.named?r.n:r.d&&r.d.desc?'your '+r.d.desc.toLowerCase():String(r.n||id);};
+  const petLabel=id=>{const r=petRaw(id);return r.named?r.n:r.d&&r.d.desc?r.d.desc:String(r.n||id);};
+  const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
+  /* ---------------- yarn ---------------- */
+  try{if(typeof defItem==='function')defItem('yarn','Yarn (garnnøste)','string','#e86aa8','A ball of soft wool yarn. Knit with it: G at the knitting basket by the armchair, or sit in the armchair and pick Knit. A hat takes 1 ball, a jumper 3.',{stack:32});}catch(_){}
+  const creative=()=>{try{return typeof INV!=='undefined'&&INV.mode==='creative';}catch(_){return false;}};
+  const yarnN=()=>{try{return countOf('yarn');}catch(_){return 0;}};
+  const enough=n=>creative()||yarnN()>=n;
+  function starter(){const s=ks();if(s.st)return false;s.st=1;ksave();try{give('yarn',3);}catch(_){}setTimeout(()=>kToast('A starter set from the knitting basket: 3 balls of yarn (enough for one jumper).'),300);return true;}
+  function shopAdd(){try{for(const cat of ['mkt_ull','clothes']){const l=SHOP_ITEMS[cat];if(Array.isArray(l)&&!l.some(x=>x&&x.__knit))l.push({__knit:1,n:'Garnnøste (yarn ×3)',p:29,give:'yarn',gn:3});}}catch(_){}}
+  if(!koff){shopAdd();setInterval(shopAdd,10000);}
+  /* ---------------- sound: soft wooden needle clicks + a little chime, made on the fly (no voices) ---------------- */
+  const kAC=()=>{try{if(typeof ac!=='undefined'&&ac)return ac;}catch(_){}return null;};
+  const kOUT=()=>{try{if(typeof master!=='undefined'&&master)return master;}catch(_){}const a=kAC();return a?a.destination:null;};
+  function kclick(hi,ok){try{const a=kAC(),out=kOUT();if(!a||!out)return;const t=a.currentTime;const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=ok?(hi?2600:2200):500;f.Q.value=3;
+    o.type=ok?'triangle':'sawtooth';o.frequency.setValueAtTime(ok?(hi?1800:1500):180,t);g.gain.setValueAtTime(ok?.18:.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(ok?.06:.18));
+    o.connect(f);f.connect(g);g.connect(out);o.start(t);o.stop(t+.2);}catch(_){}}
+  function kchime(){try{const a=kAC(),out=kOUT();if(!a||!out)return;const t=a.currentTime;[523,659,784,1047].forEach((fq,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=fq;
+    g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.15,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.6);o.connect(g);g.connect(out);o.start(t+i*.12);o.stop(t+i*.12+.7);});}catch(_){}}
+  /* ---------------- the 3D clothes: painted from the stitches ---------------- */
+  const TEXC=new Map();/* itemId|fur -> {tex,mat} */
+  function knitMat(q,fur){const key=q.id+'|'+fur;let m=TEXC.get(key);if(m)return m.mat;
+    const SPX=4,jum=q.k==='jumper',C=q.w,R=jum?q.h+2:q.h,cv=KD.createElement('canvas');cv.width=(C+1)*SPX;cv.height=R*SPX;const x=cv.getContext('2d');
+    const furC='#'+('00000'+(fur>>>0).toString(16)).slice(-6),mc=COL[mainCol(q)]||COL.R;
+    for(let r=0;r<R;r++)for(let c=0;c<=C;c++){let col,hole=false;
+      if(c===C)col=jum?COL.W:mc;/* the spare column: jumper ends (collar / hem) and the hat crown */
+      else if(jum&&(r===0||r===R-1))col=COL.W;/* white rib at the collar and the hem, like the finished card */
+      else{const L=q.g[(jum?r-1:r)*C+c];if(L==='.'){hole=true;col=furC;}else col=COL[L]||mc;}
+      x.fillStyle=col;x.fillRect(c*SPX,r*SPX,SPX,SPX);
+      if(!hole&&c<C){x.fillStyle='rgba(0,0,0,.2)';x.fillRect(c*SPX,r*SPX+SPX-1,SPX,1);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(c*SPX+1,r*SPX,SPX-2,1);}}
+    const tex=new THREE.CanvasTexture(cv);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;try{if(THREE.SRGBColorSpace)tex.colorSpace=THREE.SRGBColorSpace;}catch(_){}
+    const mat=new THREE.MeshLambertMaterial({map:tex});TEXC.set(key,{tex,mat});return mat;}
+  function uvBox(w,h,d,fn){const g=new THREE.BoxGeometry(w,h,d);const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
+    for(let i=0;i<p.count;i++){const r=fn(n.getX(i),n.getY(i),n.getZ(i),p.getX(i),p.getY(i),p.getZ(i));uv.setXY(i,r[0],r[1]);}uv.needsUpdate=true;return g;}
+  /* sizes copied from pets_block mkPet (bw/hw/hd are not on the mesh object; bh/bl/legH/hh are) */
+  function buildWear(c,D,jq,hq){const objs=[],keys=[];const dog=D.kind==='dog',bw=dog?.28:.22,hw=dog?.26:.22,hd=dog?.24:.19,bh=c.bh,bl=c.bl,legH=c.legH,hh=c.hh,fur=(D.c&&D.c.K)||0x888888;
+    if(jq&&c.bm){/* the jumper: one box round the body, over the plain one (bw+.04, its trims reach bw+.05 / bh/2+.04) */
+      const sl=bl*.8,sz0=.02,WW=bw+.072,HH=bh+.086,DD=sl+.062,C=jq.w,R=jq.h+2;
+      const g=uvBox(WW,HH,DD,(nx,ny,nz,x,y,z)=>{if(Math.abs(nz)>.5)return [(C+.5)/(C+1),1-.5/R];const v=(z+DD/2)/DD;const t=Math.abs(ny)>.5?(x+WW/2)/WW:(HH/2-y)/HH;return [t*C/(C+1),v];});
+      const m=new THREE.Mesh(g,knitMat(jq,fur));m.position.set(0,.004,sz0);m.name='knitJumper';m.castShadow=m.receiveShadow=false;c.bm.add(m);objs.push(m);keys.push(jq.id+'|'+fur);
+      const mc=COL[mainCol(jq)]||COL.R,lw=(dog?.075:.06)+.035;
+      for(const li of [0,1]){const pv=c.legs&&c.legs[li];if(!pv)continue;const s=new Mg();s.box(lw,legH*.5+.01,lw,0,-legH*.25,0,mc);s.box(lw+.012,.035,lw+.012,0,-legH*.5,0,0xf4f0e8);
+        const sm=s.mesh();sm.name='knitSleeve';pv.add(sm);objs.push(sm);}}
+    if(hq&&c.hm){/* the hat: the knitted band (8 columns round the 4 sides, 2 rows), then the cone in its main colour + a white bobble, all a little larger than the plain cap */
+      const hz=hd*.25-.01,C=hq.w,WW=hw*.86+.035,HH=.08,DD=hd*.86+.035,q4=C/4;
+      const g=uvBox(WW,HH,DD,(nx,ny,nz,x,y,z)=>{if(Math.abs(ny)>.5)return [(C+.5)/(C+1),.5];let k,t;if(nz>.5){k=0;t=(x+WW/2)/WW;}else if(nx>.5){k=1;t=(DD/2-z)/DD;}else if(nz<-.5){k=2;t=(WW/2-x)/WW;}else{k=3;t=(z+DD/2)/DD;}
+        return [(k+t)*q4/(C+1),(y+HH/2)/HH];});
+      const m=new THREE.Mesh(g,knitMat(hq,fur));m.position.set(0,hh+.035,hz);m.name='knitHat';m.castShadow=m.receiveShadow=false;c.hm.add(m);objs.push(m);keys.push(hq.id+'|'+fur);
+      const mc=COL[mainCol(hq)]||COL.R,t=new Mg();t.box(hw*.66+.025,.09,hd*.66+.025,0,hh+.105,hz-.005,mc);t.box(hw*.46+.025,.08,hd*.46+.025,0,hh+.17,hz-.02,mc,.2);
+      t.box(hw*.28+.025,.07,hd*.28+.025,0,hh+.22,hz-.05,mc,.35);t.box(.08,.08,.08,0,hh+.25,hz-.1,0xf4f0e8);const tm=t.mesh();tm.name='knitHatTop';c.hm.add(tm);objs.push(tm);}
+    return {objs,keys};}
+  const ATT=KN.att;/* petId -> {c, sig, objs, keys} */
+  function detach(id){const a=ATT[id];if(!a)return;for(const o of a.objs){try{if(o.parent)o.parent.remove(o);if(o.geometry)o.geometry.dispose();}catch(_){}}delete ATT[id];}
+  function texGC(){const used=new Set();for(const id in ATT)for(const k of ATT[id].keys)used.add(k);for(const [k,v] of TEXC)if(!used.has(k)){try{v.tex.dispose();v.mat.dispose();}catch(_){}TEXC.delete(k);}}
+  function attachAll(force){const P_=PSx();if(!P_||!P_.list)return;const s=ks();let changed=false;
+    for(const id in P_.list){const w=s.worn[id],a=ATT[id];if(!w&&!a)continue;
+      const A=P_.list[id],z=A&&A.zone,c=z&&z.on&&z.c&&z.c.bm?z.c:null,jq=w?itemById(w.jumper):null,hq=w?itemById(w.hat):null;
+      if(!c||(!jq&&!hq)){if(a){detach(id);changed=true;}continue;}
+      const sig=(jq?jq.id:'')+'/'+(hq?hq.id:'');if(a&&a.c===c&&a.sig===sig&&!force)continue;
+      detach(id);try{const D=petDef(id);if(D){const r=buildWear(c,D,jq,hq);ATT[id]={c,sig,objs:r.objs,keys:r.keys};}}catch(e){kerr(e);}changed=true;}
+    if(changed)texGC();}
+  function puton(itemId,petId){const q=itemById(itemId);if(!q)return 'no such item';if(adoptedIds(true).indexOf(petId)<0)return 'not adopted';const s=ks();
+    for(const id in s.worn){const w=s.worn[id];if(w&&w[q.k]===itemId)w[q.k]=null;}
+    const w=s.worn[petId]||(s.worn[petId]={hat:null,jumper:null});w[q.k]=itemId;ksave();
+    try{const A=PSx()&&PSx().list[petId];if(A&&A.zone&&A.zone.on&&typeof A.dressed==='function')A.dressed();}catch(e){kerr(e);}
+    attachAll(false);kchime();return 'ok';}
+  function takeoff(petId,kind){const s=ks(),w=s.worn[petId];if(!w)return 'nothing on';if(kind)w[kind]=null;else{w.hat=null;w.jumper=null;}ksave();attachAll(false);return 'ok';}
+  /* ---------------- the window (port of the prototype) ---------------- */
+  const UI={open:false,scr:'start',pet:null,item:'jumper',pat:'trees',fr:0,el:null};let S=null,E={},raf=0,padPrev=[];
+  function css(){if(KD.getElementById('knitCss'))return;const st=KD.createElement('style');st.id='knitCss';st.textContent=
+    '#knitUI{position:fixed;inset:0;z-index:60;display:none;font-family:var(--label,monospace);color:#f4ead8;background:rgba(14,9,6,.5);user-select:none;-webkit-user-select:none}'
+    +'#knitUI .kp{position:absolute;background:rgba(40,26,18,.94);border:4px solid #c8a060;box-shadow:inset 0 0 0 3px #5a3a20;padding:16px}'
+    +'#knitUI h2{font-size:16px;margin:0 0 12px;color:#ffd98a;letter-spacing:.06em}'
+    +'#knitUI .kg{display:grid;gap:3px}'
+    +'#knitUI .c{width:26px;height:22px;border-radius:3px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);box-sizing:border-box}'
+    +'#knitUI .E{background:#3a2a20;border:2px dashed #8a6a48;box-shadow:none}'
+    +'#knitUI .N{outline:3px solid #ffd98a;outline-offset:1px;animation:knpulse .6s infinite alternate}@keyframes knpulse{to{outline-color:#fff}}'
+    +'#knitUI .hole{background:repeating-linear-gradient(45deg,#2a1a12 0 4px,#6a4a30 4px 7px)!important}'
+    +'#knitUI .bar{position:absolute;left:50%;transform:translateX(-50%);bottom:130px;width:620px;max-width:90vw;height:56px;background:#1c120c;border:4px solid #c8a060;cursor:pointer}'
+    +'#knitUI .zone{position:absolute;top:0;bottom:0;border-left:4px solid #fff;border-right:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:bold;text-shadow:0 2px 0 rgba(0,0,0,.6);white-space:nowrap;overflow:visible;box-sizing:border-box}'
+    +'#knitUI .mark{position:absolute;top:-10px;bottom:-10px;width:8px;margin-left:-4px;background:#ffd98a;box-shadow:0 0 10px #ffd98a}'
+    +'#knitUI .key{display:inline-block;font-size:18px;padding:10px 14px;border:3px solid #c8a060;background:#5a3a20;margin:0 6px;cursor:pointer}'
+    +'#knitUI .key.on{background:#c8202a;border-color:#ffd98a}'
+    +'#knitUI .chip{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:16px;cursor:pointer;padding:4px;border:3px solid transparent}'
+    +'#knitUI .chip.sel{border-color:#ffd98a;background:#5a3a20}#knitUI .chip i{display:inline-block;width:22px;height:22px;border:3px solid #f4ead8}'
+    +'#knitUI .msg{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:22px;color:#ffd98a;text-shadow:0 3px 0 #000;pointer-events:none}'
+    +'#knitUI .yarn{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:110px;line-height:1;transition:transform .08s;pointer-events:none}'
+    +'#knitUI .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}'
+    +'#knitUI .card{background:rgba(40,26,18,.97);border:4px solid #c8a060;padding:22px 28px;text-align:center;max-width:820px;max-height:92vh;overflow:auto;box-sizing:border-box}'
+    +'#knitUI .card h1{font-size:22px;color:#ffd98a;margin:4px 0 14px;letter-spacing:.08em}'
+    +'#knitUI .row{padding:4px 6px;border:2px solid transparent}#knitUI .row.f{border-color:rgba(255,217,138,.6)}'
+    +'#knitUI .opt{display:inline-block;margin:5px;padding:9px 13px;border:3px solid #c8a060;background:#5a3a20;font-size:15px;cursor:pointer}'
+    +'#knitUI .opt.sel{background:#c8202a;border-color:#ffd98a}'
+    +'#knitUI .btn{display:inline-block;font-size:14px;padding:12px 16px;border:3px solid #c8a060;background:#5a3a20;margin:14px 8px 0;cursor:pointer}'
+    +'#knitUI .btn.go{background:#c8202a;border-color:#ffd98a}#knitUI .btn.dis{opacity:.45}'
+    +'#knitUI canvas{image-rendering:pixelated;border:4px solid #5a3a20;background:#2a1c14}'
+    +'#knitUI .lbl{font-size:15px;margin:12px 0 6px}#knitUI .small{font-size:12px;color:#d8c098}#knitUI .warn{color:#ff9a7a}'
+    +'#knitUI .th{display:inline-block;margin:4px;vertical-align:top;cursor:pointer;font-size:11px;width:96px}#knitUI .th canvas{width:90px;height:60px;border-width:3px}#knitUI .th.on canvas{border-color:#ffd98a}'
+    +'#knitTip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 222px);transform:translateX(-50%);z-index:4;display:none;font:13px var(--label,monospace);color:#fff;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.62);border:3px solid #111;padding:6px 12px;white-space:nowrap}'
+    +'#knitTip b{color:#ffd98a;font-weight:normal}#knitTip span{cursor:pointer}';
+    KD.head.appendChild(st);}
+  function ensureEl(){if(UI.el)return UI.el;css();const el=KD.createElement('div');el.id='knitUI';
+    el.innerHTML='<div class="ov ks"><div class="card"></div></div>'
+      +'<div class="kplay" style="display:none">'
+      +'<div class="kp" style="left:30px;top:30px;width:330px"><h2>KNITTING</h2><div class="ttl" style="font-size:16px;margin-bottom:8px"></div><div class="kg"></div><div class="prog" style="font-size:14px;margin-top:10px"></div><div class="pn small" style="font-size:13px;margin-top:6px"></div></div>'
+      +'<div class="kp" style="right:30px;top:30px;width:250px"><h2>YARN</h2><div class="chips"></div><div class="nx small" style="font-size:13px"></div><div class="small" style="margin-top:12px">Esc / pad B: stop for now<br><span class="unr" style="cursor:pointer;text-decoration:underline">unravel and start over</span></div></div>'
+      +'<div class="yarn">🧶</div><div class="msg"></div>'
+      +'<div class="bar"><div class="zone"></div><div class="mark"></div></div>'
+      +'<div style="position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:15px;text-shadow:0 2px 0 #000"><span class="key kL">◀</span><span class="key kR">▶</span>&nbsp; <span>press the number, then the arrow, when the light is in the box</span></div></div>'
+      +'<div class="ov kd" style="display:none"><div class="card"><h1 class="dt"></h1><div class="dx" style="font-size:16px;margin-bottom:14px"></div><canvas width="360" height="240" style="width:360px;height:240px"></canvas>'
+      +'<div class="stars" style="font-size:26px;margin-top:10px"></div><div><span class="btn go put"></span><span class="btn again">KNIT ANOTHER</span><span class="btn cls">CLOSE (Esc)</span></div></div></div>';
+    KD.body.appendChild(el);UI.el=el;const q=s=>el.querySelector(s);
+    E={ks:q('.ks'),sc:q('.ks .card'),play:q('.kplay'),grid:q('.kg'),ttl:q('.ttl'),prog:q('.prog'),pn:q('.pn'),chips:q('.chips'),nx:q('.nx'),yarn:q('.yarn'),msg:q('.msg'),bar:q('.bar'),zone:q('.zone'),mark:q('.mark'),
+      kL:q('.kL'),kR:q('.kR'),kd:q('.kd'),dt:q('.dt'),dx:q('.dx'),cv:q('.kd canvas'),stars:q('.stars'),put:q('.put'),again:q('.again'),cls:q('.cls'),unr:q('.unr')};
+    E.kL.onclick=e=>{e.stopPropagation();press('L');};E.kR.onclick=e=>{e.stopPropagation();press('R');};E.bar.onclick=()=>{if(S&&!S.done)press(S.next);};
+    E.put.onclick=putLast;E.again.onclick=again;E.cls.onclick=close;E.unr.onclick=()=>{S=null;show('start');renderStart();};
+    E.sc.addEventListener('click',e=>{const t=e.target.closest('[data-k],[data-a],[data-it]');if(!t)return;
+      if(t.dataset.k){UI[t.dataset.k]=t.dataset.v;UI.fr=['pet','item','pat'].indexOf(t.dataset.k);renderStart();}
+      else if(t.dataset.a==='begin')begin();else if(t.dataset.a==='close')close();
+      else if(t.dataset.it){if(!UI.pet)return;const it=itemById(t.dataset.it);const r=puton(t.dataset.it,UI.pet);if(r==='ok'&&it){kToast(cap(petName(UI.pet))+' wears your '+ITEMS[it.k].n.toLowerCase()+'!');}renderStart();}});
+    return el;}
+  function show(scr){UI.scr=scr;E.ks.style.display=scr==='start'?'flex':'none';E.play.style.display=scr==='play'?'block':'none';E.kd.style.display=scr==='done'?'flex':'none';}
+  const optH=(k,v,label,sel)=>'<span class="opt'+(sel?' sel':'')+'" data-k="'+k+'" data-v="'+esc(v)+'">'+esc(label)+'</span>';
+  function drawThing(cv,q){const x=cv.getContext('2d');const sc=cv.width/360;x.setTransform(sc,0,0,sc,0,0);x.clearRect(0,0,360,240);
+    const w=q.w,h=q.h,hat=q.k==='hat',px=hat?20:18,ox=(360-w*px)/2,oy=hat?110:30,mc=COL[mainCol(q)]||COL.R;
+    if(hat){x.fillStyle=mc;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+w*px,oy);x.lineTo(ox+w*px*.62,oy-80);x.lineTo(ox+w*px*.5,oy-95);x.closePath();x.fill();x.fillStyle='#f4f0e8';x.beginPath();x.arc(ox+w*px*.5,oy-98,12,0,7);x.fill();}
+    for(let r=0;r<h;r++)for(let c=0;c<w;c++){const L=q.g[r*w+c];x.fillStyle=L==='.'?'#2a1c14':(COL[L]||'#555');x.fillRect(ox+c*px,oy+r*px,px-1,px-1);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(ox+c*px,oy+r*px+px-4,px-1,3);}
+    if(!hat){x.fillStyle='#f4f0e8';x.fillRect(ox-6,oy-8,w*px+12,8);x.fillRect(ox-6,oy+h*px,w*px+12,8);
+      for(const s of [-1,1]){const sx=s<0?ox-46:ox+w*px+6;x.fillStyle=mc;x.fillRect(sx,oy+6,40,px*3);x.fillStyle='#f4f0e8';x.fillRect(sx,oy+6+px*3,40,8);}}
+    x.setTransform(1,0,0,1,0,0);}
+  function renderStart(){if(!UI.el)return;const ids=adoptedIds(true);if(ids.indexOf(UI.pet)<0)UI.pet=ids[0]||null;const it=ITEMS[UI.item],need=it.yarn,have=yarnN(),ok=enough(need);
+    let h='<h1>KNITTING</h1>';
+    h+='<div class="row" data-r="0"><div class="lbl">Who is it for?</div>'+(ids.length?ids.map(id=>optH('pet',id,petLabel(id),UI.pet===id)).join(''):'<span class="warn">No animals yet</span>')+'</div>';
+    h+='<div class="row" data-r="1"><div class="lbl">What?</div>'+KINDS.map(k=>optH('item',k,ITEMS[k].n+' ('+(ITEMS[k].w*ITEMS[k].h)+') · '+ITEMS[k].yarn+' ball'+(ITEMS[k].yarn>1?'s':''),UI.item===k)).join('')+'</div>';
+    h+='<div class="row" data-r="2"><div class="lbl">Pattern</div>'+PATK.map(k=>optH('pat',k,PATS[k].n,UI.pat===k)).join('')+'</div>';
+    h+='<div class="lbl">Yarn: <b style="color:#ffd98a">'+(creative()?'∞':have)+'</b> ball'+(have===1?'':'s')+(ok?'':' <span class="warn">· not enough for a '+it.n.toLowerCase()+' ('+need+'). Strikk &amp; ull at the Christmas market and the clothes shop sell 3 for 29 kr.</span>')+'</div>';
+    h+='<div class="row" data-r="3"><span class="btn go'+(ok&&UI.pet?'':' dis')+'" data-a="begin">START KNITTING</span><span class="btn" data-a="close">CLOSE (Esc)</span></div>';
+    h+='<div class="small" style="margin-top:12px">The box shows the colour number and the arrow: press them when the light is in the box.<br>1 2 3 switch yarn colour. Miss = a little hole.<br>Pad: d-pad to choose, A to start · X Y A = yarn 1 2 3, d-pad ◀ ▶ = needles, B = close</div>';
+    const its=ks().items;if(its.length&&UI.pet){h+='<div class="lbl">Your knitting · click one to put it on '+esc(petName(UI.pet))+'</div><div>';
+      for(const q of its.slice(-8).reverse()){const wb=wornBy(q.id);h+='<span class="th'+(wb?' on':'')+'" data-it="'+esc(q.id)+'"><canvas width="180" height="120"></canvas><br>'+esc(ITEMS[q.k].n)+' '+'★'.repeat(q.stars|0)+(wb?'<br>on '+esc(petLabel(wb)):'')+'</span>';}
+      h+='</div>';}
+    E.sc.innerHTML=h;
+    for(const t of E.sc.querySelectorAll('.th')){const q=itemById(t.dataset.it);const cv=t.querySelector('canvas');if(q&&cv)drawThing(cv,q);}
+    for(const r of E.sc.querySelectorAll('.row'))r.classList.toggle('f',+r.dataset.r===UI.fr);}
+  function cycle(dir){const L=UI.fr===0?adoptedIds():UI.fr===1?KINDS:UI.fr===2?PATK:null;if(!L||!L.length)return;const k=UI.fr===0?'pet':UI.fr===1?'item':'pat';const i=L.indexOf(UI[k]);UI[k]=L[(i+dir+L.length)%L.length];renderStart();}
+  function focusRow(dir){UI.fr=Math.max(0,Math.min(3,UI.fr+dir));renderStart();}
+  /* the play (prototype rules: knitting goes row by row from the bottom, like real knitting) */
+  const cellIdx=k=>(S.h-1-Math.floor(k/S.w))*S.w+k%S.w;
+  const want=k=>{const r=S.h-1-Math.floor(k/S.w),c=k%S.w;return S.rows[r][c];};
+  let msgT=0;const say=t=>{E.msg.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{E.msg.textContent='';},700);};
+  function begin(){const ids=adoptedIds(true);if(!UI.pet||ids.indexOf(UI.pet)<0){kToast('Knitting is for the animals. Adopt one first: Kari’s letter is in the mailbox.');return false;}
+    const it=ITEMS[UI.item];if(!enough(it.yarn)){renderStart();say('');kToast('Not enough yarn: a '+it.n.toLowerCase()+' takes '+it.yarn+'. Strikk & ull at the Christmas market sells more.');return false;}
+    const P_=PATS[UI.pat],rows=P_[UI.item];
+    S={pet:UI.pet,k:UI.item,pat:UI.pat,P:P_,it,rows,w:it.w,h:it.h,cells:[],st:new Array(it.w*it.h).fill(null),i:0,ni:null,cur:P_.yarn[0],next:'L',pos:0,dir:1,speed:.55,zone:[.45,.55],combo:0,holes:0,wrong:0,done:false,last:performance.now()};
+    show('play');E.ttl.innerHTML=esc(it.n)+' for <b style="color:#ffd98a">'+esc(petName(S.pet))+'</b>';E.pn.textContent='Pattern: '+P_.n;
+    E.grid.style.gridTemplateColumns='repeat('+S.w+',26px)';E.grid.innerHTML='';
+    for(let k=0;k<S.w*S.h;k++){const d=KD.createElement('div');d.className='c E';E.grid.appendChild(d);S.cells.push(d);}
+    E.chips.innerHTML='';P_.yarn.forEach((y,n)=>{const d=KD.createElement('div');d.className='chip';d.dataset.y=y;d.innerHTML='<i style="background:'+COL[y]+'"></i>'+(n+1)+' · '+CNM[y];d.onclick=()=>setCol(y);E.chips.appendChild(d);});
+    newZone();ui();return true;}
+  function setCol(y){if(!S||S.done)return;S.cur=y;ui();}
+  function newZone(){const w=Math.max(.07,.13-S.combo*.004);const c=.2+Math.random()*.6;S.zone=[c-w/2,c+w/2];E.zone.style.left=(S.zone[0]*100)+'%';E.zone.style.width=(w*100)+'%';}
+  function ui(){if(!S)return;for(const d of E.chips.children)d.classList.toggle('sel',d.dataset.y===S.cur);
+    const tot=S.w*S.h;if(S.ni!=null&&S.cells[S.ni])S.cells[S.ni].classList.remove('N');S.ni=S.i<tot?cellIdx(S.i):null;if(S.ni!=null)S.cells[S.ni].classList.add('N');
+    const w=S.i<tot?want(S.i):null;E.nx.innerHTML=w?('Next stitch: <b style="color:'+COL[w]+'">'+CNM[w]+'</b>'+(w!==S.cur?'<br>switch yarn: press '+(S.P.yarn.indexOf(w)+1):'')):'';
+    E.prog.textContent='Row '+Math.min(S.h,Math.floor(S.i/S.w)+1)+' of '+S.h+' · '+S.i+' / '+tot+' stitches';
+    E.kL.classList.toggle('on',S.next==='L');E.kR.classList.toggle('on',S.next==='R');
+    /* the target shows the colour you need + which number and which arrow */
+    const z=E.zone;if(w){z.style.background=COL[w];z.style.opacity=.92;z.style.color=w==='W'?'#2a1c14':'#fff';z.textContent=(S.P.yarn.indexOf(w)+1)+(S.next==='L'?' ◀':' ▶');z.style.outline=(w!==S.cur?'3px dashed #ffd98a':'none');}}
+  function press(side){if(!S||S.done||UI.scr!=='play')return;
+    if(side!==S.next){kclick(0,false);say('other needle!');return;}
+    const inZ=S.pos>=S.zone[0]&&S.pos<=S.zone[1];const di=cellIdx(S.i),d=S.cells[di];d.classList.remove('E');
+    if(inZ){d.style.background=COL[S.cur];S.st[di]=S.cur;if(S.cur!==want(S.i)){S.wrong++;say('oops, wrong colour');}else{S.combo++;if(S.combo>2)say('NICE STITCH! ×'+S.combo);}kclick(side==='R',true);}
+    else{d.classList.add('hole');S.st[di]='.';S.holes++;S.combo=0;say('a little hole');kclick(0,false);}
+    E.yarn.style.transform='rotate('+(side==='L'?-8:8)+'deg) scale(1.05)';setTimeout(()=>{E.yarn.style.transform='';},90);
+    S.next=side==='L'?'R':'L';S.i++;S.speed=Math.min(1.1,.55+S.combo*.012);
+    if(S.i>=S.w*S.h){finish();return;}newZone();ui();}
+  function finish(){S.done=true;kchime();const tot=S.w*S.h;
+    const q={id:'k'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),k:S.k,pat:S.pat,pet:S.pet,w:S.w,h:S.h,g:S.st.map(x=>x||'.').join(''),holes:S.holes,wrong:S.wrong,
+      stars:Math.max(1,3-Math.floor((S.holes+S.wrong)/Math.max(2,tot/12))),d:new Date().toISOString().slice(0,10)};
+    try{if(!creative())take('yarn',Math.min(S.it.yarn,yarnN()));}catch(_){}
+    const s=ks();s.items.push(q);while(s.items.length>24){const i=s.items.findIndex(x=>!wornBy(x.id));if(i<0)break;s.items.splice(i,1);}ksave();
+    UI.last=q;show('done');renderDone();}
+  function renderDone(){const q=UI.last;if(!q)return;const it=ITEMS[q.k],nm=petName(q.pet);
+    E.dt.textContent='YOU KNITTED A '+it.n.toUpperCase()+'!';
+    E.dx.innerHTML=esc(PATS[q.pat].n)+' · for <b style="color:#ffd98a">'+esc(nm)+'</b> · '+(q.holes?q.holes+' little hole'+(q.holes>1?'s':'')+' (cosy, not perfect)':'not a single hole!')+(q.wrong?' · '+q.wrong+' odd colour'+(q.wrong>1?'s':''):'');
+    drawThing(E.cv,q);E.stars.textContent='★'.repeat(q.stars)+'☆'.repeat(3-q.stars);
+    const can=adoptedIds(true).indexOf(q.pet)>=0;E.put.style.display=can?'inline-block':'none';E.put.textContent='G · PUT IT ON '+nm.toUpperCase();E.put.dataset.done='';}
+  function putLast(){const q=UI.last;if(!q||E.put.dataset.done)return;const r=puton(q.id,q.pet);if(r!=='ok'){kToast('Could not put it on: '+r);return;}
+    E.put.dataset.done='1';E.put.textContent=petName(q.pet).toUpperCase()+' LOVES IT ♥';kToast(cap(petName(q.pet))+' wears your '+ITEMS[q.k].n.toLowerCase()+'!');
+    setTimeout(()=>{if(UI.open&&UI.scr==='done'&&UI.last===q)close();},1400);}
+  function again(){S=null;show('start');renderStart();}
+  /* open / close: nothing else pauses (the world runs on behind the dimmed window); only your own keys are held while it is up */
+  function open(src){if(koff)return false;if(UI.open)return true;const ids=adoptedIds(true);
+    if(!ids.length){kToast('Knitting is for the animals. Adopt one first: Kari’s letter is in the mailbox.');return false;}
+    starter();ensureEl();UI.open=true;KN.on=true;modal=true;try{KD.exitPointerLock&&KD.exitPointerLock();}catch(_){}
+    if(!UI.pet||ids.indexOf(UI.pet)<0){const SP_=W.__SITP;UI.pet=(SP_&&SP_.on&&SP_.lap&&ids.indexOf(SP_.lap)>=0)?SP_.lap:ids[0];}
+    UI.el.style.display='block';padPrev=padBtns();
+    if(S&&!S.done){show('play');S.last=performance.now();ui();}else{S=null;UI.fr=0;show('start');renderStart();}
+    if(!raf)raf=requestAnimationFrame(loop);tipStep();KN.src=src||'';return true;}
+  function close(){if(!UI.open)return;UI.open=false;KN.on=false;modal=false;if(UI.el)UI.el.style.display='none';if(raf){cancelAnimationFrame(raf);raf=0;}tipStep();}
+  /* keyboard: while the window is up every key is ours (so you do not walk off or change slot); keyup passes through */
+  function uiKey(e,k){if(e.ctrlKey||e.metaKey||/^f\d+$/.test(k))return;e.preventDefault();e.stopImmediatePropagation();
+    if(k==='escape'){close();return;}if(e.repeat&&UI.scr!=='play')return;
+    if(UI.scr==='play'){if(e.repeat)return;if(k==='arrowleft'||k==='a')press('L');else if(k==='arrowright'||k==='d')press('R');else if(k==='1'||k==='2'||k==='3'){const y=S&&S.P.yarn[+k-1];if(y)setCol(y);}}
+    else if(UI.scr==='start'){if(k==='arrowup'||k==='w')focusRow(-1);else if(k==='arrowdown'||k==='s')focusRow(1);else if(k==='arrowleft'||k==='a')cycle(-1);else if(k==='arrowright'||k==='d')cycle(1);
+      else if(k==='enter'||k===' ')begin();else if(k==='e')close();}
+    else if(UI.scr==='done'){if(k==='g'||k==='enter')putLast();else if(k==='k')again();else if(k==='e')close();}}
+  const padBtns=()=>{const out=[];try{for(const g of navigator.getGamepads?navigator.getGamepads():[]){if(!g||!g.connected||!g.buttons)continue;for(let i=0;i<g.buttons.length&&i<17;i++){const b=g.buttons[i];if(b&&b.pressed)out[i]=1;}}}catch(_){}return out;};
+  function loop(t){raf=0;if(!UI.open)return;
+    try{if(UI.scr==='play'&&S&&!S.done){const dt=Math.min(.05,Math.max(0,(t-S.last)/1000));S.last=t;S.pos+=S.dir*S.speed*dt;if(S.pos>1){S.pos=1;S.dir=-1;}if(S.pos<0){S.pos=0;S.dir=1;}E.mark.style.left=(S.pos*100)+'%';}
+      const b=padBtns(),ed=i=>!!b[i]&&!padPrev[i];padPrev=b;
+      if(ed(1)){close();return;}
+      if(UI.scr==='play'){if(ed(14)||ed(4))press('L');if(ed(15)||ed(5))press('R');if(S){if(ed(2))setCol(S.P.yarn[0]);if(ed(3))setCol(S.P.yarn[1]);if(ed(0))setCol(S.P.yarn[2]);}}
+      else if(UI.scr==='start'){if(ed(12))focusRow(-1);if(ed(13))focusRow(1);if(ed(14))cycle(-1);if(ed(15))cycle(1);if(ed(0))begin();}
+      else if(UI.scr==='done'){if(ed(0))putLast();if(ed(2))again();}}catch(e){kerr(e);}
+    if(UI.open)raf=requestAnimationFrame(loop);}
+  /* ---------------- the way in: the armchair (two choices) and the basket ---------------- */
+  const FLk=()=>{const c=W.__CHOME;return c&&c.env&&c.res?c.env.B+3:null;};
+  function basketAt(){try{const c=W.__CHOME,pl=(c&&c.res&&c.res.placed||[]).find(q=>q&&q[0]==='m_knit');if(pl&&isFinite(pl[1])&&isFinite(pl[2]))return {x:+pl[1],z:+pl[2]};}catch(_){}return {x:530.78,z:-718.8};}
+  function tipMode(){if(koff||UI.open)return null;if(typeof started==='undefined'||!started||modal||P.driving)return null;if(!usable())return null;const SP_=W.__SITP;
+    if(SP_&&SP_.on)return SP_.seat&&SP_.seat.id==='chair'&&adoptedIds().length?'seat':null;
+    if(P.fly||P.glide)return null;const f=FLk();if(f===null||Math.abs(P.y-f)>.8)return null;const b=basketAt();return Math.hypot(P.x-b.x,P.z-b.z)<1.45?'basket':null;}
+  let TIPE=null,TIPT='',TIPM=null;
+  function tipEl(){if(TIPE)return TIPE;css();TIPE=KD.createElement('div');TIPE.id='knitTip';KD.body.appendChild(TIPE);
+    TIPE.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.dataset.a==='pet')petAction();else open(TIPM==='seat'?'chair':'basket');});
+    try{W.__HUDLAYOUT&&W.__HUDLAYOUT.register&&W.__HUDLAYOUT.register(TIPE,{priority:50,anchor:'bottom'});}catch(_){}return TIPE;}
+  function tipStep(){let m=null;try{m=tipMode();}catch(_){m=null;}let txt='';
+    if(m==='seat')txt='<span data-a="pet"><b>1</b> · Pet the animal</span> &nbsp;·&nbsp; <span data-a="knit"><b>2</b> · Knit</span> <small>(pad X / Y)</small>';
+    else if(m==='basket')txt='<span data-a="knit"><b>G</b> · Knit something for your animals</span> <small>(pad Y)</small>';
+    if(m==='seat'){const s=ks();if(!s.nt){s.nt=1;ksave();setTimeout(()=>kToast('New: knitting! In the armchair press 2 to knit a hat or a jumper for your animals.'),600);}}
+    TIPM=m;if(txt!==TIPT){TIPT=txt;const el=tipEl();el.innerHTML=txt;el.style.display=txt?'block':'none';}}
+  /* "pet the animal": the lap cuddle. One on your lap: stroke it (purr / wag, hearts). None: call the nearest one over; pets_block puts it on your lap when it arrives. */
+  function petAction(){const SP_=W.__SITP,P_=PSx();if(!SP_||!SP_.on)return 'not sitting';const ids=adoptedIds(true);if(!ids.length||!P_){kToast('No animal to pet yet. Kari’s letter is in the mailbox.');return 'no pets';}
+    if(SP_.lap&&P_.list[SP_.lap]){const id=SP_.lap,A=P_.list[id],st=A.ST,D=petDef(id),dog=D&&D.kind==='dog';st.purr=Math.max(st.purr||0,5);st.joy=Math.max(st.joy||0,2.2);st.greet=Math.max(st.greet||0,1);
+      try{popFx(SP_.lx,SP_.ly+.45,SP_.lz,'♥','#ff6a9a',3);}catch(_){}if(dog&&A.bark)try{A.bark(true);}catch(_){}
+      kToast('You stroke '+petName(id)+'. '+(dog?'The tail goes like mad.':'Purr, purr, purr.'));return 'stroke '+id;}
+    let best=null,bd=1e9;for(const id of ids){const A=P_.list[id];if(!A||!A.zone||!A.zone.on||!A.ST)continue;const st=A.ST;if(st.climb||st.hop)continue;const d=Math.hypot(st.x-SP_.fx,st.z-SP_.fz)+(st.fl!=='m'?20:0);if(d<bd){bd=d;best=id;}}
+    if(!best){kToast('The animals are not home right now.');return 'none home';}
+    let ok=false;try{const r=P_.list[best].goto(SP_.fx,SP_.fz,'m');ok=!!(r&&r.ok);if(ok){P_.list[best].ST.toLap=1;SP_.wantT=5;}}catch(e){kerr(e);}
+    kToast(ok?'Psst, '+petName(best)+'! Come here…':cap(petName(best))+' looks at you but stays put.');return ok?'call '+best:'cannot reach';}
+  addEventListener('keydown',e=>{try{if(koff)return;const k=(e.key||'').toLowerCase();if(UI.open){uiKey(e,k);return;}
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const ae=KD.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
+    if(k!=='1'&&k!=='2'&&k!=='g')return;const m=tipMode();if(!m)return;
+    if(m==='seat'){if(k==='1'){e.preventDefault();e.stopImmediatePropagation();petAction();}else{e.preventDefault();e.stopImmediatePropagation();open('chair');}}
+    else if(m==='basket'&&k==='g'){e.preventDefault();e.stopImmediatePropagation();open('basket');}}catch(er){kerr(er);}},true);
+  {let acc=0,pp=[];TD.ticks.push(dt=>{if(koff)return;try{attachAll(false);}catch(e){kerr(e);}
+    acc+=dt;if(acc>=.1){acc=0;tipStep();}
+    if(TIPM&&!UI.open){const b=padBtns(),ed=i=>!!b[i]&&!pp[i];if(TIPM==='seat'){if(ed(2))petAction();else if(ed(3))open('chair');}else if(TIPM==='basket'&&ed(3))open('basket');pp=b;}else pp=[];});}
+  try{if(typeof actAdd==='function')actAdd({id:'knit',phase:1,title:'Knitting',how:'Sit in the armchair in the flat (2: knit) or G at the knitting basket beside it. Knit a hat or a jumper for an adopted animal in one of 3 patterns; it wears exactly what you knitted. Yarn: 3 balls to start, 3 for 29 kr at Strikk & ull / the clothes shop. Off with ?knit=0.',status:'works'});}catch(_){}
+  /* ---------------- debug ---------------- */
+  Object.assign(KN,{
+    state:()=>({open:UI.open,scr:UI.scr,tip:TIPM,yarn:yarnN(),pet:UI.pet,item:UI.item,pat:UI.pat,adopted:adoptedIds(true).slice(),basket:basketAt(),
+      play:S?{for:S.pet,k:S.k,i:S.i,of:S.w*S.h,holes:S.holes,wrong:S.wrong,cur:S.cur,next:S.next,pos:+S.pos.toFixed(2),zone:S.zone.map(v=>+v.toFixed(2)),done:S.done}:null,
+      items:ks().items.length,worn:JSON.parse(JSON.stringify(ks().worn)),attached:Object.fromEntries(Object.entries(ATT).map(([k,a])=>[k,{sig:a.sig,meshes:a.objs.length}])),textures:TEXC.size,err:KN.err}),
+    open:(pet,kind,pat)=>{if(pet)UI.pet=pet;if(kind&&ITEMS[kind])UI.item=kind;if(pat&&PATS[pat])UI.pat=pat;const r=open('debug');if(r&&UI.scr==='start')renderStart();return r;},
+    close:()=>{close();return KN.state();},
+    begin:()=>{if(!UI.open&&!open('debug'))return KN.state();if(UI.scr!=='play'){S=null;begin();}return KN.state();},
+    /* finish the current knitting through the real press(): the first `holes` stitches missed, the next `wrongs` in the wrong yarn, the rest perfect */
+    auto:(holes,wrongs)=>{if(!S||S.done){if(!KN.begin().play)return KN.state();}holes=holes|0;wrongs=wrongs|0;let n=0;
+      while(S&&!S.done&&n<200){const w=want(S.i);if(n<holes){S.pos=S.zone[0]>.3?.02:.98;}else{S.pos=(S.zone[0]+S.zone[1])/2;S.cur=n<holes+wrongs?(S.P.yarn.find(y=>y!==w)||w):w;}press(S.next);n++;}
+      return Object.assign(KN.state(),{last:UI.last?Object.assign({},UI.last):null});},
+    items:()=>ks().items.map(q=>Object.assign({},q)),
+    worn:id=>{const s=ks();if(!id)return JSON.parse(JSON.stringify(s.worn));const w=s.worn[id]||{};return {hat:itemById(w.hat),jumper:itemById(w.jumper)};},
+    puton:(itemId,petId)=>{const r=puton(itemId||(UI.last&&UI.last.id),petId||(itemById(itemId||(UI.last&&UI.last.id))||{}).pet);return {r,state:KN.state()};},
+    takeoff:(petId,kind)=>({r:takeoff(petId,kind),state:KN.state()}),
+    yarn:n=>{try{give('yarn',(n|0)||3);}catch(_){}return yarnN();},
+    reattach:()=>{for(const id of Object.keys(ATT))detach(id);attachAll(true);return KN.state().attached;},
+    pet:()=>petAction(),tip:()=>{tipStep();return TIPM;}});
+}
+/* /knit */
 /* orrecut */
 /* ORRESTEINEN (10 Dec 2026, Marius): on top of the giant rock, Lykta points out the Feda converter far below by the fjord. A short cinematic: the view, a long zoom,
    a fly-past of the busy converter (drones circling, Wardens on the gate, floodlights), back to you. From day 10 the activity stays at the converter.
@@ -94970,3 +95295,134 @@ const start=()=>{try{if(!ok())return;if(!a){a=new Audio('sfx/kari_letter_1210.m4
 const stop=()=>{try{if(!a||a.paused)return;clearInterval(fade);fade=setInterval(()=>{try{a.volume=Math.max(0,a.volume-.08);if(a.volume<=.01){a.pause();clearInterval(fade);}}catch(_){clearInterval(fade);}},50);}catch(_){}};
 W.__LETTERAUDIO={start,stop,get playing(){return !!(a&&!a.paused);}};
 setInterval(()=>{const el=document.getElementById('petAdopt');const now=!!el;if(now&&!on)start();else if(!now&&on)stop();on=now;},200);})();</script>
+<!--bowgift--><script>
+/* bowgift (10 Dec 2026): Favdna's Bow is a STAR GIFT. It shows in the STAR GIFTS row of the E menu for everyone who earned it
+   (won Favdna's Bow tower = kv-favdna-<player> lit/bow, ever had 'starbow' in the bag = kv-bowgift-<player>, and Marius always).
+   Click it: the bow goes into your hand, even with a full bag (one item moves to a bag at your feet to make room, never silently).
+   It can never be lost: every 2 s, outside menus, if an owner has no bow in the slots it comes back from a dropped bag / overflow,
+   or as a new one into a free slot; extra copies are removed (one bow only). Plain arrows never run out (starbow block), so no arrow stack is needed.
+   Classic <script> that runs before the game module: everything goes through window hooks (__PLAYINV, __STARBOW, __STARGIFTS, __BUSY).
+   Switch: ?bowgift=0. Debug: window.__BOWGIFT {state(), equip(), check(), earned()} */
+(function(){try{
+var W=window,D=document;if(W.__BOWGIFT)return;try{if(new URLSearchParams(location.search).get('bowgift')==='0')return;}catch(_){}
+var ID='starbow',KEEP={starbow:1,hint:1,notebook_page:1};
+var BG=W.__BOWGIFT={err:null,regives:0,pulls:0,dupes:0,equips:0,miss:0,last:null};
+var errs=0;function er(e){BG.err=String(e&&e.stack||e);if(errs++<5)console.warn('bowgift',e);}
+var M=function(t){try{return (W.__MFM||function(s){return s;})(t);}catch(_){return t;}};
+var who=function(){return String(W.__PLAYER||'').toLowerCase();};
+var PI=function(){return W.__PLAYINV||null;};
+var inv=function(){try{var p=PI();return p&&p.inv&&p.inv();}catch(_){return null;}};
+var nm=function(id){try{return PI().name(id)||id;}catch(_){return id;}};
+var save=function(){try{PI().saveNow();}catch(_){}};
+var redraw=function(){try{PI().redraw();}catch(_){}};
+var vis=function(id){var e=D.getElementById(id);if(!e||e.hidden)return false;try{return getComputedStyle(e).display!=='none';}catch(_){return true;}};
+var lsGet=function(k){try{return localStorage.getItem(k);}catch(_){return null;}};
+var lsSet=function(k,v){try{localStorage.setItem(k,v);}catch(_){}};
+/* ---------------- who has earned it ---------------- */
+function earned(){var p=who();if(!p)return false;if(p==='marius')return true;
+  if(lsGet('kv-bowgift-'+p)==='1')return true;
+  try{var o=JSON.parse(lsGet('kv-favdna-'+p)||'null');if(o&&(o.bow||o.lit))return true;}catch(_){}
+  return false;}
+function remember(){var p=who();if(!p||W.__TOWERGM||lsGet('kv-bowgift-'+p)==='1')return;lsSet('kv-bowgift-'+p,'1');}
+/* bow given by the tower already (so the tower's own get-item moment is never stepped on) */
+function towerGave(){var p=who();if(p==='marius')return true;if(lsGet('kv-bowgift-'+p)==='1')return true;try{var o=JSON.parse(lsGet('kv-favdna-'+p)||'null');return !!(o&&o.bow);}catch(_){return false;}}
+/* ---------------- where the bow is ---------------- */
+function where(I){var r={slots:[],ovf:0,bags:0,armor:0};if(!I||!I.slots)return r;
+  for(var i=0;i<I.slots.length;i++){var s=I.slots[i];if(s&&s.id===ID)r.slots.push(i);}
+  var o=I.overflow||[];for(var j=0;j<o.length;j++)if(o[j]&&o[j].id===ID)r.ovf+=o[j].n||1;
+  var b=I.bags||[];for(var k=0;k<b.length;k++){var it=(b[k]&&b[k].items)||[];for(var m=0;m<it.length;m++)if(it[m]&&it[m].id===ID)r.bags+=it[m].n||1;}
+  var a=I.armor||{};for(var q in a)if(a[q]&&a[q].id===ID)r.armor++;
+  return r;}
+/* takes every bow out of the overflow list and the bags dropped in the world; returns how many */
+function pullOut(I){var n=0;
+  if(I.overflow&&I.overflow.length){I.overflow=I.overflow.filter(function(e){if(e&&e.id===ID){n+=e.n||1;return false;}return true;});}
+  var b=I.bags||[];for(var k=b.length-1;k>=0;k--){var bag=b[k];if(!bag||!bag.items)continue;
+    bag.items=bag.items.filter(function(e){if(e&&e.id===ID){n+=e.n||1;return false;}return true;});
+    if(!bag.items.length)b.splice(k,1);}   /* the bag system removes the mesh of a bag that is no longer listed */
+  return n;}
+var selSlot=function(){try{var hb=D.getElementById('hotbar');if(!hb)return -1;var c=hb.children;for(var i=0;i<c.length;i++)if(c[i].classList.contains('sel'))return i;}catch(_){}return -1;};
+function freeSlot(I){for(var i=0;i<9;i++)if(!I.slots[i])return i;for(var j=9;j<I.slots.length;j++)if(!I.slots[j])return j;return -1;}
+function keepable(id){id=String(id||'');return !!(KEEP[id]||id.slice(0,5)==='tape:');}
+/* things worth more than a stack of junk (same list the trash rocket refuses): moved only when nothing else can go */
+function precious(id){id=String(id||'');return /(_helmet|_chest|_legs|_boots)$/.test(id)||id==='elytra'||/jetpack|plane|key|card|star|map|phone|gun|sword|bow|axe|pick/i.test(id);}
+/* the slot that makes room when the bag is full: last bag slot first, never the item in hand, never a quest item, junk before valuables */
+function victim(I){var sel=selSlot();for(var pass=0;pass<2;pass++){
+  for(var i=I.slots.length-1;i>=9;i--){var s=I.slots[i];if(s&&!keepable(s.id)&&(pass||!precious(s.id)))return i;}
+  for(var j=8;j>=0;j--){var t=I.slots[j];if(t&&j!==sel&&!keepable(t.id)&&(pass||!precious(t.id)))return j;}}return -1;}
+/* ---------------- a small note on screen (over the E menu too) ---------------- */
+var TE=null,TT=0;
+function note(t,sec){try{if(!TE){var st=D.createElement('style');st.textContent='#bgNote{position:fixed;left:50%;top:13%;transform:translateX(-50%);z-index:60;max-width:min(560px,86vw);box-sizing:border-box;background:rgba(12,12,34,.92);border:3px solid #000;box-shadow:inset 0 0 0 2px #ffd23f;color:#fff3c8;font:12px/1.6 Silkscreen,monospace;text-align:center;padding:7px 14px;pointer-events:none}#bgNote[hidden]{display:none!important}body.cineOn #bgNote,body.film #bgNote{display:none!important}';D.head.appendChild(st);
+    TE=D.createElement('div');TE.id='bgNote';TE.hidden=true;D.body.appendChild(TE);}
+  TE.textContent=M(t);TE.hidden=false;clearTimeout(TT);TT=setTimeout(function(){TE.hidden=true;},(sec||5)*1000);}catch(e){er(e);}}
+/* ---------------- equip: the bow in your hand, whatever the bag looks like ---------------- */
+function equip(){try{var I=inv();if(!I||!I.slots)return false;if(!earned())return false;
+  var w=where(I),i=w.slots.length?w.slots[0]:-1,moved='';
+  if(i<0){pullOut(I);var j=freeSlot(I);
+    if(j<0){j=victim(I);if(j<0){note("No room for Favdna's Bow: every slot holds something you still need.",5);return false;}
+      var v=I.slots[j];(I.overflow=I.overflow||[]).push({id:v.id,n:v.n});I.slots[j]=null;moved=nm(v.id)+(v.n>1?' x'+v.n:'');}
+    I.slots[j]={id:ID,n:1};i=j;BG.pulls++;}
+  var S=W.__STARBOW,ok=false;
+  if(S&&S.give){try{ok=!!S.give();}catch(e){er(e);}}   /* moves it into the hotbar and selects it */
+  if(!ok){redraw();}
+  save();redraw();BG.equips++;
+  var k=where(I).slots[0];
+  note("Favdna's Bow is in your hand"+(k>=0&&k<9?' (key '+(k+1)+')':'')+'. Hold the left button (R2) to draw, let go to loose.'+(moved?' '+moved+' went into a bag at your feet to make room.':''),6);
+  BG.last={what:'equip',slot:k,moved:moved};return true;}catch(e){er(e);return false;}}
+/* ---------------- the star gift ---------------- */
+var GIFT={id:'bow',item:ID,tag:'BOW',name:"Favdna's Bow",icon:'🏹',
+  lore:M("The archer's star gift. Yours for good: it can never be lost. Click to take it in your hand. Arrows never run out."),
+  owned:function(){try{return earned();}catch(_){return false;}},
+  on:function(){try{var I=inv(),w=where(I);return w.slots.length>0&&w.slots[0]===selSlot();}catch(_){return false;}},
+  toggle:function(){return equip();},
+  sub:function(){try{var I=inv(),w=where(I),k=w.slots.length?w.slots[0]:-1;if(k>=0&&k===selSlot())return 'IN HAND';if(k>=0&&k<9)return 'KEY '+(k+1);return 'EQUIP';}catch(_){return 'EQUIP';}}};
+(W.__STARGIFTS=W.__STARGIFTS||[]).unshift(GIFT);
+/* ---------------- never lost, never doubled ---------------- */
+var missN=0,toldNoRoom=false,quietT=0;
+function check(){try{var p=who(),I=inv();if(!p||!I||!I.slots||W.__LOGINOPEN)return;
+  var w=where(I);
+  if(w.slots.length||w.ovf||w.bags||w.armor)remember();
+  if(!earned())return;
+  /* menus can hold the bow on the cursor or in the crafting grid: leave everything alone while one is open, and a moment after */
+  var ui=vis('inv')||(W.__BUSY&&W.__BUSY('ui'));if(ui){quietT=Date.now()+3000;missN=0;return;}
+  if(Date.now()<quietT||W.__FAV_IN)return;
+  /* never during a death, a cutscene or a get-item moment */
+  try{if(W.__BUSY&&W.__BUSY('dead,intro,cine,itemget,boss'))return;}catch(_){}
+  var ch=false;
+  if(w.slots.length){
+    /* one bow only: keep the one in your hand (else the first), clear the rest */
+    var sel=selSlot(),keep=w.slots.indexOf(sel)>=0?sel:w.slots[0];
+    for(var a=0;a<w.slots.length;a++){if(w.slots[a]===keep)continue;I.slots[w.slots[a]]=null;BG.dupes++;ch=true;}
+    var s0=I.slots[keep];if(s0.n!==1){s0.n=1;ch=true;}
+    if(w.ovf||w.bags){BG.dupes+=pullOut(I);ch=true;}
+    missN=0;if(ch){save();redraw();}return;}
+  if(!towerGave())return;            /* the tower is still handing it over with its own moment */
+  if(++missN<2)return;               /* missing twice in a row (4 s) before anything is done */
+  var j=freeSlot(I);
+  if(j<0){if(!toldNoRoom){toldNoRoom=true;note("Your bag is full. Favdna's Bow waits in STAR GIFTS: press E and click it.",7);}BG.miss++;return;}
+  var back=pullOut(I);I.slots[j]={id:ID,n:1};missN=0;toldNoRoom=false;
+  if(back)BG.pulls++;else BG.regives++;
+  save();redraw();
+  note("Favdna's Bow is back with you"+(j<9?' (key '+(j+1)+')':' (in your bag, press E)')+'. It can never be lost.',6);
+  BG.last={what:back?'pulled':'regive',slot:j};}catch(e){er(e);}}
+setInterval(check,2000);
+/* ---------------- the row, only when the towers block that normally draws it is not running ---------------- */
+var openT=0,css=false;
+function row(){try{var box=D.getElementById('inv');if(!box||box.hidden){openT=0;return;}if(!openT)openT=Date.now();
+  if(W.__WOLFSJAW||Date.now()-openT<1500)return;
+  var list=[];for(var i=0;i<W.__STARGIFTS.length;i++){var g=W.__STARGIFTS[i];try{if(g.owned())list.push(g);}catch(_){}}
+  var r=D.getElementById('giftRow');if(!list.length){return;}
+  if(!css){css=true;var st=D.createElement('style');st.textContent='#giftRow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}#giftRow button{font:11px Silkscreen,monospace;background:#242a52;color:#eef3ff;border:3px solid #000;box-shadow:inset 0 0 0 2px #8ab8ff;padding:6px 8px;min-width:96px;cursor:pointer;text-align:center}#giftRow button.on{box-shadow:inset 0 0 0 2px #ffd23f}#giftRow button i{display:block;font-style:normal;font-size:22px}#giftRow button small{display:block;color:#9fb0e0;font-size:9px}#giftRow button.off{opacity:.55}';D.head.appendChild(st);}
+  if(!r){var main=D.getElementById('invMain');if(!main)return;var lab=D.createElement('div');lab.className='ilab';lab.id='giftLab';lab.textContent='STAR GIFTS';r=D.createElement('div');r.id='giftRow';
+    var at=main.previousElementSibling;if(!at||!at.classList.contains('ilab'))at=null;(at||main).before(lab);lab.after(r);}
+  var sig=list.map(function(g){return g.id+g.on()+g.sub();}).join('|');if(r.dataset.sig===sig)return;r.dataset.sig=sig;r.innerHTML='';
+  list.forEach(function(g){var b=D.createElement('button');b.type='button';b.title=g.lore;b.className=g.on()?'on':'off';b.innerHTML='<i></i><b></b><small></small>';
+    b.querySelector('i').textContent=g.icon;b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=g.tag+' · '+g.sub();
+    if(g.toggle)b.onclick=function(){g.toggle();r.dataset.sig='';};r.appendChild(b);});}catch(e){er(e);}}
+setInterval(row,700);
+/* ---------------- debug ---------------- */
+BG.earned=earned;BG.equip=equip;BG.check=function(){missN=1;quietT=0;check();return BG.state();};
+BG.state=function(){var I=inv(),w=where(I);return {player:who(),earned:earned(),towerGave:towerGave(),slots:w.slots,ovf:w.ovf,bags:w.bags,sel:selSlot(),sub:GIFT.sub(),on:GIFT.on(),
+  regives:BG.regives,pulls:BG.pulls,dupes:BG.dupes,equips:BG.equips,miss:BG.miss,last:BG.last,err:BG.err};};
+}catch(e){console.warn('bowgift',e);window.__BOWGIFT_ERR=String(e&&e.stack||e);}})();
+/* /bowgift */
+</script><!--/bowgift-->
