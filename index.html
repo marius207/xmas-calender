@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 20:25';
+const VRAW='10 Dec 2026 20:36';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -54134,6 +54134,7 @@ const RULES={
   cookies:{p:3,cap:9,hookOnly:1,r:o=>'Shared cookies with a neighbour'},
   kvent:{p:0,cap:0,hookOnly:1,r:o=>'Played Kvent'},
   errand:{p:5,cap:5,hookOnly:1,r:o=>'Did the kind errand of the day'},
+  resist_cam:{p:1,cap:5,hookOnly:1,r:o=>'Broke one of the Mayor\u2019s cameras'+(o.n?' (no. '+o.n+')':'')},/*camsmash*/
   resist:{p:3,cap:15,hookOnly:1,r:o=>'Destroyed one of the Mayor\u2019s Wardens'+(o.n?' (no. '+o.n+')':'')},/*wardentally*/
   /* --- job gooddeeds: playable good deeds (points ~ what the bad deeds cost; daily caps 4..24) --- */
   shovel:{p:5,cap:20,hookOnly:1,r:o=>'Shovelled snow for a neighbour'},
@@ -54152,7 +54153,7 @@ const RULES={
   saved:{p:6,cap:24,hookOnly:1,r:o=>'Saved someone from a '+(o.t||'creature')},
   walkedhome:{p:8,cap:16,hookOnly:1,r:o=>'Walked someone home through the dark'}};
 NL.rules=RULES;
-function wardenTally(){let t=0;try{if(S)for(const e of S.ev)if(e.k==='resist')t+=(e.c||1);}catch(_){}const c=S&&S.cap&&S.cap.k&&S.cap.k.resist;return {total:t,today:c?c.n:0,counted:Math.min(5,c?c.n:0)};}/*wardentally*/
+function wardenTally(){let t=0,m=0;try{if(S)for(const e of S.ev){if(e.k==='resist')t+=(e.c||1);else if(e.k==='resist_cam')m+=(e.c||1);}}catch(_){}const c=S&&S.cap&&S.cap.k&&S.cap.k.resist,q=S&&S.cap&&S.cap.k&&S.cap.k.resist_cam;return {total:t,today:c?c.n:0,counted:Math.min(5,c?c.n:0),cams:m,camsToday:Math.min(5,q?q.n:0)};}/*camsmash*//*wardentally*/
 function award(kind,o){o=o||{};const R=RULES[kind];if(!R||!S)return null;const t0=performance.now();
   try{rollDay();const s=Math.max(1,Math.min(5,o.s|0||1)),mult=o.mult||1;const want=Math.round(R.p*s*mult);
     const c=S.cap.k[kind]||(S.cap.k[kind]={p:0,n:0});c.n++;const room=o.once?Math.abs(want):Math.max(0,R.cap-Math.abs(c.p));/*favourpts*/
@@ -54284,7 +54285,7 @@ function cardHtml(){const sc=S.tot,ti=tierOf(sc),td=today(),yd=yesterday(),e=err
   try{if(window.__SPIRIT&&__SPIRIT.cardBar)h+=__SPIRIT.cardBar();}catch(er){}/*spirit*/
   h+='<h4>THE ROAD TO THE 24TH</h4><div class="nlbar"><i style="width:'+Math.max(2,pct)+'%"></i><u>🎄</u></div><div class="nlsub" style="margin-top:4px">'+esc(dayLine())+'</div>';
   h+='<h4>TODAY’S KIND ERRAND (+5)</h4><div class="nlc">'+esc(e.t)+' · <b class="'+(done?'up':'')+'">'+(done?'done, +5':ep+' / '+e.n)+'</b></div>';
-  /*wardentally*/{const wt=wardenTally();h+='<h4>RESISTANCE AGAINST THE MAYOR</h4><div class="nlc">Wardens destroyed: <b class="up">'+wt.total+'</b> · today '+wt.counted+' / 5 counted (+3 each)<small>Every Warden you destroy goes on Santa\u2019s list and counts towards the 24th. Up to 5 a day earn points.</small></div>';}
+  /*wardentally*/{const wt=wardenTally();h+='<h4>RESISTANCE AGAINST THE MAYOR</h4><div class="nlc">Wardens destroyed: <b class="up">'+wt.total+'</b> · today '+wt.counted+' / 5 counted (+3 each)<br>Cameras broken: <b class="up">'+wt.cams+'</b> · today '+wt.camsToday+' / 5 counted (+1 each)<small>Every Warden you destroy goes on Santa\u2019s list and counts towards the 24th. Up to 5 a day earn points.</small></div>';}
   /*doorscore C*/h+='<h4>WHAT RAISES YOUR NICE POINTS</h4><div class="nlc">Feeding hungry animals · finishing jobs for the town · tipping carol singers and sharing cookies · helping neighbours (snow, groceries, litter, a dark lantern) · visiting someone lonely · paying back what you owe · opening each day’s door (+3, once a day; a missed door can still be opened later for a small −1, but doors left unopened by the evening of 24 Dec cost −2 each)<small>A favour you can only do once always counts. Deeds you can repeat have a daily limit, so a little of everything beats a lot of one thing. Today’s kind errand is worth +5.</small></div>'
   +'<h4>WHAT LOWERS THEM</h4><div class="nlc">Hurting people or animals · taking, denting or wrecking cars · running someone over · firing a gun in town · drunk driving · setting fires · not paying people back<small>Bad deeds have daily limits too. Santa writes it down, and then it is Christmas.</small></div>'
   +'<h4>HOW THE 24TH IS DECIDED</h4><div class="nlc">Nice points + Julestemning = your total. The highest total on Christmas Eve is the nicest in downtown. The lowest gets the lump of coal (a joke: it takes nothing away).<small>Right now: Nice '+esc(fmt(sc))+' + Julestemning '+(window.__SPIRIT&&__SPIRIT.get?Math.round(__SPIRIT.get()):0)+' = '+esc(fmt(tot({s:sc,sp:(window.__SPIRIT&&__SPIRIT.get)?__SPIRIT.get():0})))+'. A 0 early on is normal: nobody is born nice. Start with the errand.</small></div>';
@@ -88617,10 +88618,71 @@ setInterval(()=>{try{if(MC.err||typeof started==='undefined'||!started)return;co
 }catch(e){er(e);}},400);
 /* they never take their eyes off you */
 const T=new THREE.Object3D();
-const turn=()=>{try{const P=W.__CINE&&W.__CINE.P;if(P&&MC.on.length)for(const c of MC.on){/*fw-cam*/if(c.blind>performance.now())continue;T.position.set(c.at[0],c.at[1]+c.h.position.y,c.at[2]);T.lookAt(P.x,P.y+1.5,P.z);if(c.fresh){c.h.quaternion.copy(T.quaternion);c.fresh=false;}else c.h.quaternion.slerp(T.quaternion,.07);}}catch(e){er(e);return;}requestAnimationFrame(turn);};
+const turn=()=>{try{const P=W.__CINE&&W.__CINE.P;if(P&&MC.on.length)for(const c of MC.on){if(c.dead)continue;/*camsmash*//*fw-cam*/if(c.blind>performance.now())continue;T.position.set(c.at[0],c.at[1]+c.h.position.y,c.at[2]);T.lookAt(P.x,P.y+1.5,P.z);if(c.fresh){c.h.quaternion.copy(T.quaternion);c.fresh=false;}else c.h.quaternion.slerp(T.quaternion,.07);}}catch(e){er(e);return;}requestAnimationFrame(turn);};
 requestAnimationFrame(turn);
 })();}catch(e){console.warn('mayorcams',e);}
 /* /mayorcams */
+/* camsmash */
+/* THE MAYOR'S CAMERAS CAN BE BROKEN (10 Dec 2026, Marius: "and like the cameras in the storage thing - cameras should also be destructable").
+   Like the cameras in her arsenal: any weapon (arrows, exploding arrows, guns, sword, magic) breaks a town camera. It sparks, the red eye goes dark,
+   the head drops and stops following you; it is fixed again after 5 minutes. Each one broken goes on the Nice List as resistance (+1, up to 5 a day),
+   next to the Wardens destroyed tally. Hooks the same target/hit lists the Wardens use (__POP, __HORDES, __DMG), marked __kvc.
+   window.__CAMSMASH {hit(c,dmg), broken(), err}   ?camsmash=0 off */
+try{(()=>{
+const W=window;if(W.__CAMSMASH||/[?&]camsmash=0/.test(location.search))return;
+const HPC=4,BACK=300000;
+const CS=W.__CAMSMASH={err:null,n:0};const er=e=>{CS.err=String(e&&e.stack||e);try{console.warn('camsmash',e);}catch(_){}};
+const MC=()=>W.__MAYORCAMS;
+const P=()=>W.__CINE&&W.__CINE.P;
+const proxy=c=>c.px||(c.px={__kvc:true,kind:'mcam',c});
+let AC=null;const ac=()=>{try{if(!AC)AC=new (W.AudioContext||W.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(_){}return AC;};
+function zap(v,big){try{const a=ac();if(!a||v<=0)return;const t=a.currentTime,len=big?.5:.12,n=Math.floor(a.sampleRate*len),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++){const k=1-i/n;d[i]=(Math.random()*2-1)*k*k*(Math.random()<(big?.35:.6)?1:.15);}
+  const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=big?1400:2600;const g=a.createGain();g.gain.value=Math.min(1,v)*(big?.55:.3);
+  try{const M=W.__SETTINGS;if(M&&M.get&&M.get('masterOn')===false)return;}catch(_){}
+  s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);}catch(_){}}
+const vol=(x,z)=>{const p=P();if(!p)return 0;return Math.max(0,1-Math.hypot(x-p.x,z-p.z)/40);};
+/* sparks: one small Points cloud, reused */
+let SP=null;const sparks=[];
+function burst(x,y,z,n){try{if(!SP){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(60*3),3));
+    SP=new THREE.Points(G,new THREE.PointsMaterial({color:0xffd27a,size:.14,transparent:true,depthWrite:false,toneMapped:false}));SP.frustumCulled=false;SP.userData.keep=true;scene.add(SP);}
+  for(let i=0;i<n;i++){if(sparks.length>=60)sparks.shift();sparks.push({x,y,z,vx:(Math.random()-.5)*5,vy:Math.random()*4+1,vz:(Math.random()-.5)*5,t:.5+Math.random()*.5});}}catch(e){er(e);}}
+let last=performance.now();
+function frame(){try{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+  if(SP){const a=SP.geometry.attributes.position.array;let k=0;for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t-=dt;if(s.t<=0){sparks.splice(i,1);continue;}s.vy-=9*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;}
+    for(const s of sparks){a[k++]=s.x;a[k++]=s.y;a[k++]=s.z;}for(;k<a.length;)a[k++]=0;SP.geometry.attributes.position.needsUpdate=true;SP.geometry.setDrawRange(0,sparks.length);SP.visible=sparks.length>0;}
+  /* broken heads hang down; mend after BACK */
+  const M=MC();if(M)for(const c of M.list){if(!c.dead)continue;if(now>c.dead){mend(c);continue;}if(c.h&&c.vis){c.h.rotation.set(.95,c.dropY||0,.25);if(Math.random()<.01)burst(c.at[0],c.at[1]+c.h.position.y,c.at[2],3);}}
+}catch(e){er(e);}requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+function show(c,on){try{const h=c.h;if(!h)return;for(let i=1;i<h.children.length;i++)h.children[i].visible=on;}catch(_){}}
+function mend(c){c.dead=0;c.hp=HPC;show(c,true);c.fresh=true;}
+function down(c){const now=performance.now();c.dead=now+BACK;c.dropY=c.h?c.h.rotation.y:0;show(c,false);
+  const x=c.at[0],y=c.at[1]+(c.h?c.h.position.y:4),z=c.at[2];burst(x,y,z,40);zap(vol(x,z)+.15,true);CS.n++;
+  try{const NL=W.__NICELIST;if(NL&&NL.award){const n=(NL.wardens?NL.wardens().cams:0)+1;NL.award('resist_cam',{n});}}catch(_){}}
+function hit(e,dmg){try{const c=e.c;if(!c||!c.at)return {ok:0,why:'gone'};if(c.dead)return {ok:0,why:'dead'};dmg=Math.max(.2,+dmg||1);if(c.hp==null)c.hp=HPC;c.hp-=dmg;
+    const x=c.at[0],y=c.at[1]+(c.h?c.h.position.y:4),z=c.at[2];burst(x,y,z,8);
+    if(c.hp<=0){down(c);return {ok:1,cls:'cre',hp:0,died:1};}zap(vol(x,z),false);return {ok:1,cls:'cre',hp:c.hp,died:0};}
+  catch(er_){er(er_);return {ok:0,why:'err'};}}
+CS.hit=(c,dmg)=>hit(proxy(c),dmg);
+CS.broken=()=>{const M=MC();return M?M.list.filter(c=>c.dead).length:0;};
+function targets(range){const o=[],p=P(),M=MC();if(!p||!M)return o;
+  for(const c of M.on){if(!c.at||c.dead||!c.h)continue;if(Math.hypot(c.at[0]-p.x,c.at[2]-p.z)>(range||100))continue;
+    o.push({e:proxy(c),key:'mcam',x:c.at[0],y:c.at[1]+c.h.position.y-.8,z:c.at[2],r:.7,h:1.6});}
+  return o;}
+let hooked=false;
+function hooks(){if(hooked)return;const POP=W.__POP,Dm=W.__DMG,HD=W.__HORDES;if(!Dm||!Dm.hit||!HD||!HD.targets||!POP)return;hooked=true;
+  const t1=HD.targets;HD.targets=function(r){const o=(t1.apply(this,arguments)||[]).slice();for(const t of targets(r))o.push(t);return o;};
+  const h0=POP.hit,m0=POP.magicHit,s0=POP.scanT,t0=POP.targets;
+  if(t0)POP.targets=function(r){const o=t0.apply(this,arguments)||[];for(const t of targets(r))if(!o.some(q=>q.e===t.e))o.push(t);return o;};
+  if(h0)POP.hit=function(r,dmg){if(r&&r.__kvc)return hit(r,dmg);return h0.apply(this,arguments);};
+  if(m0)POP.magicHit=function(r,dmg,id,out){if(r&&r.__kvc){const o=hit(r,dmg);if(out){Object.assign(out,o);return out;}return o;}return m0.apply(this,arguments);};
+  POP.scanT=function(S_,rng,cone,maxDy,fx,fz,px,pz,py){if(s0)s0.apply(this,arguments);for(const t of targets(rng+6)){const dx=t.x-px,dz=t.z-pz,dd=Math.hypot(dx,dz),d=dd-t.r;if(d>rng||Math.abs(t.y-py)>maxDy+2.5)continue;if(d>.6&&(fx*dx+fz*dz)/(dd||1)<cone-.1)continue;if(d<S_.d){S_.d=d;S_.e=t.e;S_.kind='popcre';S_.i=-1;}}};
+  const d0=Dm.hit;Dm.hit=function(e,dmg){if(e&&e.__kvc)return hit(e,dmg);return d0.apply(this,arguments);};}
+const hk=setInterval(()=>{try{hooks();if(hooked)clearInterval(hk);}catch(e){er(e);}},1000);
+})();}catch(e){console.warn('camsmash',e);}
+/* /camsmash */
+
 /* citytalk */
 /* THE TOWN TALKS ABOUT IT (7 Dec 2026, Marius's recordings, build/recordings_8dec): from day 8, once the Wardens are in (or from day 9), a townsperson you pass says one of the new lines.
    Marius: push these so they are heard; the usual chatter is thinned to about a third while they run. No line repeats until all are heard (kv-citytalk-said). window.__CITYTALK  ?citytalk=0 off */
@@ -89633,7 +89695,7 @@ function scan(c){try{if(SC)return;const P=W.__CINE.P,h=c.at[1]+(c.h?c.h.position
 CW.scanNow=()=>{const c=W.__MAYORCAMS.on.find(c=>c.at);if(c)scan(c);return !!c;};
 const talking=()=>{const a=W.__WVOICE;return !!(a&&!a.paused&&!a.ended);};
 setInterval(()=>{try{const now=performance.now(),P=W.__CINE&&W.__CINE.P;if(!P||typeof started==='undefined'||!started||(W.__DAY|0)<8||now<next||talking()||busy()||P.driving||P.fly||P.glide)return;
-  let near=null;for(const c of W.__MAYORCAMS.on){if(c.at&&!(c.blind>now)&&Math.hypot(c.at[0]-P.x,c.at[2]-P.z)<13){near=c;break;}}if(!near)return;
+  let near=null;for(const c of W.__MAYORCAMS.on){if(c.at&&!c.dead&&/*camsmash*/!(c.blind>now)&&Math.hypot(c.at[0]-P.x,c.at[2]-P.z)<13){near=c;break;}}if(!near)return;
   const who=String(W.__PLAYER||'').toLowerCase(),set=LINES[who]||LINES.chris;if(!set)return;
   const cake=!!(W.__QUESTS&&W.__QUESTS.st&&W.__QUESTS.st.gudrun_cake==='active');
   let pool=set.filter(l=>l[2]===(cake?'cake':'any')),left=pool.filter(l=>!heard.includes(l[0]));if(!left.length){heard=heard.filter(k=>!pool.some(l=>l[0]===k));left=pool;}
