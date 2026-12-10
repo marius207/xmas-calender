@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 15:24';
+const VRAW='10 Dec 2026 15:29';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -12962,7 +12962,7 @@ function introSound(t,S){const B=t.bus;if(!B)return;const a=ac.currentTime;if(S.
 function insert(t,f){if(!f)return;const id=tid(f);if(!take(id,1))return;t.tape=f;t.t0=performance.now();t.cyc=-1;t.introDone=false;TVS[t.id]=f[0];saveT();try{X.beep(220,.06,'square',.06);X.noise(.2,600,1,.15);}catch(_){}toast('▶ '+f[0]+' ('+fmtOf(f)+') on the TV · G to eject');}
 function eject(t){const f=t.tape;if(!f)return;t.tape=null;delete TVS[t.id];saveT();killBus(t);if(t.mesh)t.mesh.visible=false;give(tid(f),1);try{X.beep(160,.08,'square',.06);X.noise(.15,700,1,.12);}catch(_){}}
 HV.insert=(t,f)=>{if(typeof t==='string')t=HV.tvs.find(q=>q.id===t);if(typeof f==='string')f=FB[f];if(t&&f){if(t.tape)eject(t);insert(t,f);}return !!(t&&t.tape);};HV.eject=t=>{if(typeof t==='string')t=HV.tvs.find(q=>q.id===t);if(t)eject(t);};
-const dist=t=>Math.hypot(t.x-P.x,t.z-P.z,(t.y-(P.y+1.5))*1.3);
+const TVV=new THREE.Vector3();const dist=t=>{let x=t.x,y=t.y,z=t.z;try{if(t.obj&&t.obj.getWorldPosition){t.obj.getWorldPosition(TVV);if(isFinite(TVV.x)&&isFinite(TVV.z)){x=TVV.x;z=TVV.z;if(isFinite(TVV.y))y=TVV.y;}}}catch(_){}return Math.hypot(x-P.x,z-P.z,(y-(P.y+1.5))*1.3);};/*tvdist: the TV where it really stands (build mode moves)*/
 const handTape=()=>{const s=INV.slots[slot];return (s&&fOf(s.id))||null;};/* tv radio shows: a tape in your hand plays; otherwise G changes the channel */
 const hintIt={kind:'hv',tv:null,label(){const t=this.tv;if(!t)return '';if(t.tape)return 'TV · <b>G</b> to eject <b>'+esc(t.tape[0])+'</b> ('+fmtOf(t.tape)+')';const hf=handTape(),zl=HV.zapLabel&&HV.zapLabel(t);if(hf)return '<b>G</b>: put in <b>'+esc(hf[0])+'</b> ('+fmtOf(hf)+') <small>'+dueTxt(hf)+'</small>';if(zl)return zl+(heldTape()?' <small>· hold your tape to play it</small>':'');const f=heldTape();return f?'<b>G</b>: put in <b>'+esc(f[0])+'</b> ('+fmtOf(f)+') <small>'+dueTxt(f)+'</small>':'TV · rent a film at Bowlinghallen to watch';},
   act(){const t=this.tv;if(!t)return;if(t.tape)eject(t);else{const hf=handTape();if(hf){insert(t,hf);return;}if(HV.zap&&HV.zap(t))return;const f=heldTape();if(f)insert(t,f);}}};
@@ -13321,7 +13321,7 @@ function subShow(pos,d,th,tv){let on=false,html='';if(pos&&pos.item.ep&&d<7&&X.f
   if(on){if(html!==subKey){subKey=html;sub.innerHTML=html;}sub.classList.toggle('th',th);sub.style.opacity=1;}else if(subKey!==''){subKey='';sub.style.opacity=0;}}
 /* ---------- the loop ---------- */
 const isVis=t=>{let o=t.obj;if(!o)return true;let top=o;while(o){if(!o.visible)return false;top=o;o=o.parent;}return top===scene;};
-const dist=t=>Math.hypot(t.x-P.x,t.z-P.z,(t.y-(P.y+1.5))*1.3);
+const TVV=new THREE.Vector3();const dist=t=>{let x=t.x,y=t.y,z=t.z;try{if(t.obj&&t.obj.getWorldPosition){t.obj.getWorldPosition(TVV);if(isFinite(TVV.x)&&isFinite(TVV.z)){x=TVV.x;z=TVV.z;if(isFinite(TVV.y))y=TVV.y;}}}catch(_){}return Math.hypot(x-P.x,z-P.z,(y-(P.y+1.5))*1.3);};/*tvdist: the TV where it really stands (build mode moves)*/
 let last=0,brk={on:false,was:false,lastLine:-9,fired:0};
 function brkInfo(){const vb=SH.S.episodes.find(e=>e.bowl);if(!vb||!SH.T.episodes[vb.id])return null;const du=SH.T.episodes[vb.id].dur;const B=window.__BOWLTV;if(!B||!B.cur||B.cur.user)return null;
   let off=-1;if(SH.force){if(!SH.forceT0)SH.forceT0=Date.now()/1000;off=Date.now()/1000-SH.forceT0;if(off>du+1){SH.force=0;SH.forceT0=0;off=-1;}}else{const x=(Date.now()/1000+7)%BREAK;if(x<du&&X.inHall())off=x;}
@@ -56141,6 +56141,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
         /* ---------------- pose ---------------- */
         /* ground: its own floor (main / top), the treads while on the stairs, the cushion on a perch, the arc of a hop */
         {let g0=ST.climb?(ST.cy!=null?ST.cy:stairY(ST.z)):flY(ST.fl);if(!ST.climb&&!ST.perch&&!ST.hop){try{const gg=W.__gt&&W.__gt(ST.x,ST.z,g0+1.5);if(isFinite(gg)&&Math.abs(gg-g0)<.6)g0=gg;}catch(_){}}
+          if(!ST.climb&&!ST.perch&&!ST.hop&&ST.fl==='m'&&ST.bed&&Math.hypot(ST.x-ST.bed[0],ST.z-ST.bed[1])<.5&&/nap|knead|spin|loaf|sit|groom/.test(ST.mode))g0+=.17;/*bedlift: on the cushion, not through it (Marius 10 Dec)*/
           if(ST.fy==null||!isFinite(ST.fy)||Math.abs(ST.fy-g0)>4)ST.fy=g0;else ST.fy+=(g0-ST.fy)*Math.min(1,dt*(ST.climb?16:10));}
         const y=ST.hop?ST.hy:ST.perch?flY(ST.perch.fl)+ST.perch.h:ST.fy+(ST.fl==='m'&&!ST.climb?bedLift(ST.x,ST.z):0);
         const md=ST.mode==='play'?(dog?'bow':'groom'):ST.mode,sit=md==='sit'||md==='eat'||md==='groom'||md==='scratch',nap=md==='nap'||(md==='lap'&&dog),loaf=md==='loaf'||md==='knead'||(md==='lap'&&!dog);
