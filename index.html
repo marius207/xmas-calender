@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 13:40';
+const VRAW='10 Dec 2026 14:02';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -24563,7 +24563,8 @@ function marker(){const show=keyOpen()&&(W.__DAY|0)>=3,c=cab();if(!show||hyp(P.x
     cabMark.traverse(o=>{o.userData.noHide=1;});}
   cabMark.visible=true;const t=performance.now()/1000;cabMark.userData.ar.position.y=2.18+Math.sin(t*4)*.07;cabMark.userData.gl.material.opacity=.35+.2*Math.sin(t*3);}
 
-const onIsland=()=>!!(W.__SKYTREAS&&W.__SKYTREAS.inside())||/*treasury-isle: sky music, silence and no witch down there too*/T.on&&P.y>top-(T3?14:3)&&P.y<top+(T3?112:40)&&hyp(P.x-cx,P.z-cz)<R+DOCK+6;
+const nearChrisLow=()=>{/*nosky_chris*/try{const c=W.__CHOME,B=c&&c.env?c.env.B:null;return B!==null&&P.x>512&&P.x<548&&P.z>-742&&P.z<-702&&P.y<B+20;}catch(_){return false;}};
+const onIsland=()=>!nearChrisLow()&&(!!(W.__SKYTREAS&&W.__SKYTREAS.inside())||/*treasury-isle: sky music, silence and no witch down there too*/T.on&&P.y>top-(T3?14:3)&&P.y<top+(T3?112:40)&&hyp(P.x-cx,P.z-cz)<R+DOCK+6);
 const treeAt=()=>W.__TREEPOS?{x:W.__TREEPOS[0],z:W.__TREEPOS[1]}:{x:-.5,z:15};
 /* what to do NOW (null = nothing of ours: the normal day goal stays) */
 function step(){const day=W.__DAY|0;if(day<3)return null;const h=have(),p=S.placed;
@@ -25036,7 +25037,7 @@ function looper(file){const L={p:null,buf:null,gain:null,low:null,lp:null,next:0
   return L;}
 const WAY=looper('way_up_loop.m4a'),TEMPLE=looper('temple_loop.m4a'),BEAM=looper('beam_loop.m4a');
 const inBeam=()=>{try{if(W.__SKYRIDE&&W.__SKYRIDE.on)return 1;if(landed)return 0;/*skysound*/const T=sky();if(!T.beamDist||(W.__SKYTEMPLE&&T.scene))return 0;const d=T.beamDist(P.x,P.y+1,P.z),low_=P.y<T.lift.y+6;return cl(((low_?5:11)-d)/(low_?3:7));}catch(_){return 0;}};
-function schedule(){const g=G;if(!g)return;const T=sky();
+function schedule(){const g=G;if(!g)return;const T=sky();try{/*nosky_chris2*/const c=W.__CHOME,B=c&&c.env?c.env.B:null;if(B!==null&&P.x>512&&P.x<548&&P.z>-742&&P.z<-702&&P.y<B+20){WAY.tick(g.music,null,0,0,2);TEMPLE.tick(g.music,null,0,0,2);BEAM.tick(g.beam,null,0,0,.25);try{otherMusic(false);}catch(_){}return;}}catch(_){}
   if(!T||!T.on){return;}
   const sp=spell();otherMusic(sp);
   if(!sp&&!(T.seen&&T.seen()))return;
@@ -55684,16 +55685,22 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
 /* pets */
 /* ================================================================ PETS FROM DYREBESKYTTELSEN (10 Dec 2026, Marius) ================================================================
    Replaces the single "Chris's cat". A letter from Dyrebeskyttelsen waits in Chris's mailbox (from day 10). Opening it shows five animals: three cats (Natt, Tiger, Snøball) and two dogs
-   (Bamse, Pølse). Adopt one, some or all (each player in their own save). Adopted animals live in Chris's flat (main floor). Cats want fish, dogs want dog treats.
+   (Bamse, Pølse). Adopt one, some or all (each player in their own save). Adopted animals live in Chris's flat (both floors: see ROAM). Cats want fish, dogs want dog treats.
    They act like animals: walk with speed-up and slow-down, look at you, breathe, blink. Cats groom, stretch after a nap, loaf, slow-blink, rub round your legs, flick the tail; dogs wag the
    whole back end, sniff the floor, scratch an ear with a back leg, play-bow, turn in a circle before lying down, follow you about. Hungry: ears and tail droop, they beg. Fed: a happy hop + hearts.
-   Real cat recordings for the cats (sfx/cat, Kerzoven CC0). The dogs make no sound yet (no recordings, never synthesized voices).
+   Real cat recordings for the cats (sfx/cat, Kerzoven CC0). Real dog barks for the dogs (sfx/dog, CC BY 4.0, credited): happy moments only, at most one per 20 s.
    Save: localStorage kv-pets {a:[ids], r:read letter}. Spirit: +3 once per adopted animal; +2 the first feeding each day per animal ([[no-farming]]: daily, once each).
    Off: ?pets=0. Debug: window.__PETS {state(), adopt(id), unadopt(id), open(), give(id,n), feed(id), hungry(id,n)}; window.__CHRISCAT = Natt's hooks (old test). */
 {const PA=actAdd({id:'pets',phase:1,title:'Pets from Dyrebeskyttelsen',how:"A letter from Dyrebeskyttelsen waits in Chris's mailbox (from 10 Dec). Open it to adopt any of three cats and two dogs; they live in Chris's flat. Cats want fish, dogs want dog treats (E next to them). The first feeding each day per animal gives a little Christmas spirit. Off with ?pets=0.",status:'works'});
   let off=false;try{off=new URLSearchParams(location.search).get('pets')==='0';}catch(_){}
   const CH=()=>W.__CHOME,FLOOR=()=>{const c=CH();return c&&c.env&&c.res?c.env.B+3:null;};
   const KEY='kv-pets';let SV={a:[],r:0};try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.a))SV=Object.assign({},o,{a:o.a.filter(x=>typeof x==='string'),r:o.r?1:0});}catch(_){}
+  /* Kari's box (see KARI'S BOX below): beds/toys lists; a box that was being carried at reload goes back to where it was picked up */
+  if(!Array.isArray(SV.beds))SV.beds=[];if(!Array.isArray(SV.toys))SV.toys=[];if(SV.box&&(typeof SV.box!=='object'||!Array.isArray(SV.box.ids)))SV.box=null;if(SV.box&&SV.box.st==='held'){SV.box.st=SV.box.from||'out';delete SV.box.from;}
+  if(!Array.isArray(SV.clothes))SV.clothes=[];SV.clothes=SV.clothes.filter(q=>q&&(q.k==='hat'||q.k==='jumper'));if(SV.clHeld&&(SV.clHeld.k==='hat'||SV.clHeld.k==='jumper'))SV.clothes.push({k:SV.clHeld.k,for:SV.clHeld.for});delete SV.clHeld;
+  if(!(SV.box&&SV.box.open))SV.clothes=[];/* review 10 Dec: clothes only live in an open box */
+  /* review 10 Dec: Pølse no longer comes in her own jumper (it is in Kari's box like the others); saves from before this whose box is already used keep hers */
+  if(!SV.pv){if(SV.a.indexOf('polse')>=0&&!SV.box)SV.sweater_polse=1;SV.pv=2;}
   const saveSV=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV));}catch(_){}};
   const adopted=id=>SV.a.indexOf(id)>=0;
   const DEFS=[
@@ -55705,34 +55712,136 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
      c:{K:0x9aa0a8,K2:0xf2f0ec,belly:0xf2f0ec,muz:0xf2f0ec,paw:0xf2f0ec,eye:0x6ec0e8,ruff:0xf2f0ec,tufts:1,tail:1.8}},
     {id:'bamse',desc:'Big golden dog',kind:'dog',s:1.3,line:'Big golden dog in a red scarf. Very, very happy to see you.',food:['food_treat'],wants:'dog treats',start:[529.0,-717.0],bed:[526.6,-722.4],
      c:{K:0xd9a04a,K2:0xe8bc6a,muz:0xf0d090,ear:0xc08a3a,scarf:0xc02a2a}},
-    {id:'polse',desc:'Little dachshund',kind:'dog',s:1.1,long:1,line:'Dachshund in a Christmas sweater. Short legs, big plans.',food:['food_treat'],wants:'dog treats',start:[532.2,-716.4],bed:[533.6,-723.0],
-     c:{K:0x6a3418,K2:0x7a4020,muz:0x8a4a28,ear:0x4a2410,sweater:0xc02a2a}}];
+    {id:'polse',desc:'Little dachshund',kind:'dog',s:1.1,long:1,line:'Little long dachshund. Short legs, big plans.',food:['food_treat'],wants:'dog treats',start:[532.2,-716.4],bed:[533.6,-723.0],
+     c:{K:0x6a3418,K2:0x7a4020,muz:0x8a4a28,ear:0x4a2410}}];
   /* no names until the player names them (Marius 10 Dec) */
   const nameOf=D=>SV['n_'+D.id]||'';for(const D of DEFS)Object.defineProperty(D,'name',{get:()=>nameOf(D)||('your '+D.kind),configurable:true});
   const PS=W.__PETS={defs:DEFS,list:{},err:null,adopt:null};
-  const boxesM=()=>{const c=CH();return(c&&c.res&&c.res.boxes&&c.res.boxes.m)||[];};
-  const walk=(x,z,pad)=>{const c=CH(),f=FLOOR();if(f===null)return false;pad=pad||.14;try{if(!c.env.free('m',x,z))return false;}catch(_){return false;}
-    for(const b of boxesM()){if(b[1]>f+.5||b[4]<f+.06)continue;if(x>b[0]-pad&&x<b[3]+pad&&z>b[2]-pad&&z<b[5]+pad)return false;}return true;};
-  const inFlat=()=>{const f=FLOOR();return f!==null&&P.x>523&&P.x<539&&P.z>-726&&P.z<-714&&Math.abs(P.y-f)<2.6;};
+  /* ---------------- ROAM (10 Dec, Marius: "the animals can go into any room in Chris's flat ... they can lay on any couch, on any bed") ----------------
+     Both floors of Chris's flat: the main floor (FLOOR(), env.free('m')) and the top floor (FLOOR()+3, env.free('t')), joined by the real inside stairs (window.__REALSTAIRS).
+     Walkable = env.free on the floor (5 points: centre + 4 corners at the pad) and not in a furniture box (__TOPF.boxes1 main floor, __TOPF.boxes top floor; the cat basket and
+     Kari's open box-bed are walk-in) and not in the stairwell. A 0.5 m grid of both floors is sampled once (again when the furniture boxes change), BFS gives a path per target
+     (string-pulled on the grid), the stairs are one link: foot (528,-721.8) main floor <-> landing (528,-716.55) top floor, climbed along x 528 with y on the treads.
+     Wandering picks 2 m areas of the grid (each pet remembers when it was where, so every room gets its turn). Sofas, the armchair and the beds are perches (found from the
+     furniture as Marius placed it: __BLAY.now / res.placed; a perch must sit inside that item's collision box): walk to the nearest free spot, hop up, knead/loaf/nap on the cushion,
+     hop down after. One pet per perch; a cat and a dog never share a sofa/chair (a bed is fine); the seat you sit on (__SITP) is left free. Furniture is never moved.
+     Debug: window.__PETS.roam {spots(), goto(id,x,z,floor), hop(id,i), rebuild()} */
+  const inFlat=()=>{const f=FLOOR();return f!==null&&P.x>523&&P.x<539&&P.z>-726&&P.z<-714&&P.y>f-.6&&P.y<f+2.2;};/* main floor only (Kari's box); review 10 Dec: not the witch's ground floor (B) below */
+  const inAny=()=>{const f=FLOOR();return f!==null&&!P.driving&&P.x>522&&P.x<540&&P.z>-729.5&&P.z<-714&&P.y>f-.8&&P.y<f+5.6;};/* either floor (the animals) */
+  const flY=fl=>{const f=FLOOR();return f===null?null:f+(fl==='t'?3:0);};
+  const plFl=()=>{const f=FLOOR();return f!==null&&P.y>f+2.1?'t':'m';};
+  const RSt=()=>{const r=W.__REALSTAIRS;return r&&r.on&&typeof r.top==='function'?r:null;};
+  const topOK=()=>{const T=W.__TOPF,c=CH();return !!(RSt()&&T&&Array.isArray(T.boxes)&&c&&c.env&&typeof LOT!=='undefined'&&LOT&&LOT.topfloor);};
+  const SFX=528,SFZ=-721.8,STZ=-716.55;/* stair foot (main floor) and landing (top floor) */
+  const stairY=z=>{const r=RSt();if(!r)return flY('m');if(z<-721.5)return r.SB;const t=r.top(z-.03,z+.03);return t>0?t:r.SB+3;};
+  const NOPET={m_cat:1},WOF=[0,0,1,1,-1,1,1,-1,-1,-1];/* walkF sample points (centre + 4 corners), scaled by pad *//* walk-in: the cat basket */
+  function walkF(fl,x,z,pad){const c=CH();if(!c||!c.env||FLOOR()===null)return false;if(fl==='t'&&!topOK())return false;pad=pad||.14;
+    if(x<522.2||x>539.8||z<-729.5||z>-714.2)return false;
+    if(x>526.95-pad&&x<529.05+pad&&z>(fl==='m'?-721.55:-722.1)-pad&&z<-716.95+pad)return false;/* the stairwell: the stairs and their walls below, the hole above */
+    try{for(let i=0;i<10;i+=2)if(!c.env.free(fl,x+WOF[i]*pad,z+WOF[i+1]*pad))return false;}catch(_){return false;}
+    const T=W.__TOPF,bs=T&&(fl==='m'?T.boxes1:T.boxes);
+    if(bs)for(const b of bs){if(!b||!(b.h>.12))continue;if(b.n&&(NOPET[b.n]||b.n==='petbed'))continue;if(x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad)return false;}
+    return true;}
+  const walk=(x,z,pad)=>walkF('m',x,z,pad);
   const near=(x,z,pad)=>{if(walk(x,z,pad))return[x,z];for(let r=.3;r<3.5;r+=.3)for(let a=0;a<6.28;a+=.5){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(walk(px,pz,pad))return[px,pz];}return null;};
   const ang=(a)=>((a+Math.PI*3)%(Math.PI*2))-Math.PI;
+  /* the grid: 0.5 m cells over both floors; 1 = free, 2 = free and reachable from the stairs / the middle of the main floor */
+  const GX0=522.25,GZ0=-729.25,GS=.5,GW=36,GH=30,GN=GW*GH;
+  const NV={g:null,sig:'',chk:-1e9,ver:0,link:null,bins:[],per:[],drop:[],err:null,n:{m:0,t:0},built:0};
+  const gi=(x,z)=>{const i=Math.floor((x-GX0)/GS),j=Math.floor((z-GZ0)/GS);return i<0||j<0||i>=GW||j>=GH?-1:j*GW+i;};
+  const gx=k=>GX0+(k%GW+.5)*GS,gz=k=>GZ0+(Math.floor(k/GW)+.5)*GS;
+  const eachN=(A,k,fn)=>{const i=k%GW,j=(k-i)/GW;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=GW||jj>=GH)continue;
+      if(di&&dj&&(!A[j*GW+ii]||!A[jj*GW+i]))continue;fn(jj*GW+ii);}};
+  const cellNear=(A,x,z,maxR,need)=>{const i0=Math.floor((x-GX0)/GS),j0=Math.floor((z-GZ0)/GS);let best=-1,bd=1e9;need=need||1;
+    for(let r=0;r<=(maxR||4);r++){for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const i=i0+di,j=j0+dj;if(i<0||j<0||i>=GW||j>=GH)continue;const k=j*GW+i;
+        if(A[k]>=need){const d=Math.hypot(gx(k)-x,gz(k)-z);if(d<bd){bd=d;best=k;}}}if(best>=0&&r>0)break;}return best;};
+  const navSig=()=>{const T=W.__TOPF;return [T&&T.boxes1?T.boxes1.length:0,T&&T.boxes?T.boxes.length:0,topOK()?1:0,FLOOR(),NV.ver].join(',');};
+  /* perches: sofas, the armchair, beds. pts = local [x,z] on the item (its front is local +z), h = cushion / duvet top above the floor */
+  const PDEF=[
+    {fl:'m',id:'furn:sofaL#0',def:{x:524.91,z:-720.99,yaw:Math.PI/2},k:'sofa',h:.47,pts:[[-.5,-.32],[.1,-.32],[.46,.45]]},
+    {fl:'m',ch:'m_chair',k:'chair',h:.46,pts:[[0,-.04]],cat:1},
+    {fl:'m',id:'cf:537.60,-723.00',def:{x:537.6,z:-723,yaw:0},k:'bed',h:.64,pts:[[-.33,.35],[.33,.35],[0,-.3],[0,.8]]},
+    {fl:'t',id:'tf:524.05,-716.00',def:{x:524.05,z:-716,yaw:Math.PI/2},k:'bed',h:.64,pts:[[-.28,.35],[.28,.35],[0,-.3]]},
+    {fl:'t',id:'tf:529.05,-727.05',def:{x:529.05,z:-727.05,yaw:Math.PI/2},k:'bed',h:.64,pts:[[-.4,.35],[.4,.35],[0,-.3],[0,.8]]},
+    {fl:'t',id:'tf:531.50,-716.30',def:{x:531.5,z:-716.3,yaw:Math.PI},k:'sofa',h:.5,pts:[[-.66,.06],[0,.06],[.66,.06]]}];
+  const poseOf=Pd=>{try{if(Pd.ch){const c=CH(),pl=c&&c.res&&(c.res.placed||[]).find(q=>q[0]===Pd.ch);return pl?{x:pl[1],z:pl[2],yaw:pl[3]||0}:null;}
+      const BL=W.__BLAY;if(BL){const e=BL.map&&BL.map.get(Pd.id);if(e&&e.removed)return null;const n=BL.now&&BL.now(Pd.id);if(n&&isFinite(n.x)&&isFinite(n.z))return {x:n.x,z:n.z,yaw:n.yaw||0};}}catch(_){}return Pd.def||null;};
+  const wallLos=(fl,x0,z0,x1,z1)=>{const c=CH(),n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.1);for(let i=1;i<n;i++){const t=i/n;try{if(!c.env.free(fl,x0+(x1-x0)*t,z0+(z1-z0)*t))return false;}catch(_){return false;}}return true;};
+  function navBuild(){NV.g=null;NV.link=null;NV.bins=[];NV.per=[];NV.drop=[];if(FLOOR()===null)return false;const g={m:new Uint8Array(GN),t:new Uint8Array(GN)},top=topOK();NV.n={m:0,t:0};
+    for(const fl of ['m','t']){if(fl==='t'&&!top)continue;const A=g[fl];for(let k=0;k<GN;k++)if(walkF(fl,gx(k),gz(k),.15)){A[k]=1;NV.n[fl]++;}}
+    let link=null;if(top){const a=cellNear(g.m,SFX,SFZ,4),b=cellNear(g.t,SFX,STZ,4);/*calm3: the real flat has furniture by the stair foot; accept the nearest free cell within 1.8 m*/if(a>=0&&b>=0&&Math.hypot(gx(a)-SFX,gz(a)-SFZ)<1.8&&Math.hypot(gx(b)-SFX,gz(b)-STZ)<1.8)link=[a,b];else NV.drop.push('stairs: no free foot/landing cell');}
+    const seed=link?link[0]:cellNear(g.m,531,-719.5,4);if(seed<0){NV.drop.push('no free main-floor cell');return false;}
+    {const AA=[g.m,g.t],q=[seed];g.m[seed]=2;while(q.length){const n=q.pop(),fl=n>=GN?1:0,k=n-fl*GN,A=AA[fl];eachN(A,k,m=>{if(A[m]===1){A[m]=2;q.push(fl*GN+m);}});
+        if(link){const o=fl===0&&k===link[0]?GN+link[1]:fl===1&&k===link[1]?link[0]:-1;if(o>=0){const f2=o>=GN?1:0,k2=o-f2*GN;if(AA[f2][k2]===1){AA[f2][k2]=2;q.push(o);}}}}}
+    NV.g=g;NV.link=link;
+    /* 2 m areas for wandering */
+    {const by={};for(const fl of ['m','t'])for(let k=0;k<GN;k++)if(g[fl][k]===2){const key=fl+':'+Math.floor((k%GW)/4)+','+Math.floor(Math.floor(k/GW)/4);(by[key]||(by[key]={key,fl,cells:[]})).cells.push(k);}
+      for(const key in by){const b=by[key];if(b.cells.length<4)continue;let sx=0,sz=0;for(const k of b.cells){sx+=gx(k);sz+=gz(k);}b.cx=sx/b.cells.length;b.cz=sz/b.cells.length;NV.bins.push(b);}}
+    /* perches */
+    const T=W.__TOPF;for(const Pd of PDEF){if(Pd.fl==='t'&&!top)continue;const po=poseOf(Pd),name=Pd.id||Pd.ch;if(!po){NV.drop.push(name+': not placed / removed');continue;}
+      const c=Math.cos(po.yaw),s=Math.sin(po.yaw),bs=T&&(Pd.fl==='m'?T.boxes1:T.boxes)||[];
+      Pd.pts.forEach((pt,n)=>{const x=po.x+pt[0]*c+pt[1]*s,z=po.z-pt[0]*s+pt[1]*c;
+        if(!bs.some(b=>b&&b.h>=.3&&x>b.x0+.02&&x<b.x1-.02&&z>b.z0+.02&&z<b.z1-.02)){NV.drop.push(name+'/'+n+': no furniture box there');return;}
+        let a=-1,ad=1e9;const A=g[Pd.fl];for(let k=0;k<GN;k++){if(A[k]!==2)continue;const d=Math.hypot(gx(k)-x,gz(k)-z);if(d<ad&&d<1.6&&wallLos(Pd.fl,gx(k),gz(k),x,z)){ad=d;a=k;}}
+        if(a<0){NV.drop.push(name+'/'+n+': no free spot beside it');return;}
+        NV.per.push({id:name+'/'+n,fur:name,k:Pd.k,fl:Pd.fl,x:+x.toFixed(2),z:+z.toFixed(2),h:Pd.h,ax:gx(a),az:gz(a),yaw:po.yaw+Math.PI/2,cat:!!Pd.cat});});}
+    NV.built++;return true;}
+  const navEnsure=()=>{const now=performance.now();if(now-NV.chk<1500)return !!NV.g;NV.chk=now;const s=navSig();if(!NV.g||s!==NV.sig){NV.sig=s;try{navBuild();}catch(e){NV.err=String(e&&e.stack||e);NV.g=null;}}return !!NV.g;};
+  const losG=(fl,a,b)=>{const G=NV.g[fl],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d/.1);for(let i=1;i<n;i++){const t=i/n;if(t*d<.2||(1-t)*d<.2)continue;const k=gi(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);if(k<0||G[k]!==2)return false;}return true;};
+  /* a path: [{fl,x,z} ..., {st:+1|-1} (the stairs), ...]; the last point is the target */
+  function plan(f0,x0,z0,f1,x1,z1){if(!navEnsure())return null;const A=[NV.g.m,NV.g.t],fi=f=>f==='t'?1:0;
+    const s=cellNear(A[fi(f0)],x0,z0,4,2),e=cellNear(A[fi(f1)],x1,z1,4,2);if(s<0||e<0)return null;
+    if(f0===f1&&(s===e||losG(f0,[x0,z0],[x1,z1])))return [{fl:f1,x:x1,z:z1}];
+    const S=fi(f0)*GN+s,E=fi(f1)*GN+e,prev=new Int32Array(2*GN).fill(-1),q=new Int32Array(2*GN);let h=0,t=0;prev[S]=S;q[t++]=S;const L=NV.link;
+    while(h<t){const n=q[h++];if(n===E)break;const fl=n>=GN?1:0,k=n-fl*GN,AA=A[fl];eachN(AA,k,m=>{const nn=fl*GN+m;if(prev[nn]<0&&AA[m]===2){prev[nn]=n;q[t++]=nn;}});
+      if(L){const o=fl===0&&k===L[0]?GN+L[1]:fl===1&&k===L[1]?L[0]:-1;if(o>=0&&prev[o]<0){prev[o]=n;q[t++]=o;}}}
+    if(prev[E]<0)return null;const nodes=[];for(let n=E;;n=prev[n]){nodes.push(n);if(n===S)break;}nodes.reverse();
+    const runs=[];for(const n of nodes){const fl=n>=GN?1:0;if(!runs.length||runs[runs.length-1].fl!==fl)runs.push({fl,ks:[]});runs[runs.length-1].ks.push(n-fl*GN);}
+    const out=[];runs.forEach((r,ri)=>{const F=r.fl?'t':'m',pts=r.ks.map(k=>[gx(k),gz(k)]);
+      if(ri===0)pts.unshift([x0,z0]);else pts.unshift([SFX,r.fl?STZ:SFZ]);
+      if(ri===runs.length-1)pts.push([x1,z1]);else pts.push([SFX,r.fl?STZ:SFZ]);
+      let i=0;while(i<pts.length-1){let j=i+1;while(j+1<pts.length&&losG(F,pts[i],pts[j+1]))j++;out.push({fl:F,x:pts[j][0],z:pts[j][1]});i=j;}
+      if(ri<runs.length-1)out.push({st:r.fl?-1:1});});
+    return out;}
+  const nearF=(fl,x,z,pd)=>{if(walkF(fl,x,z,pd))return [x,z];if(navEnsure()){const k=cellNear(NV.g[fl==='t'?'t':'m'],x,z,5,2);if(k>=0)return [gx(k),gz(k)];return null;}return fl==='m'?near(x,z,pd):null;};
+  const OCC=new Map();/* perch id -> {pet, kind} */
+  const seatBlocks=p=>{const S=W.__SITP;return !!(S&&S.on&&S.seat&&p.fl==='m'&&Math.hypot(S.seat.x-p.x,S.seat.z-p.z)<.8);};
+  const pAvail=(p,D)=>{if(p.cat&&D.kind!=='cat')return false;const o=OCC.get(p.id);if(o&&o.pet!==D.id)return false;if(seatBlocks(p))return false;
+    if(p.k!=='bed')for(const [id,v] of OCC){if(v.pet===D.id||v.kind===D.kind)continue;const q=NV.per.find(r=>r.id===id);if(q&&q.fur===p.fur)return false;}return true;};
+  const relOcc=(pid,id)=>{if(!id)return;const o=OCC.get(id);if(o&&o.pet===pid)OCC.delete(id);};
   /* ---------------- real cat recordings (shared by the cats) ---------------- */
   const CS={buf:{},load:{},last:''};const CSF=['mewfood','softmew','mewpurr','mewpurr2','purr_sleepy','purr_active'];
   function csLoad(){if(typeof ac==='undefined'||!ac)return;for(const n of CSF){if(CS.buf[n]||CS.load[n])continue;CS.load[n]=1;fetch('sfx/cat/'+n+'.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>{const q=ac.decodeAudioData(b,ok,no);if(q&&q.catch)q.catch(no);})).then(d=>{CS.buf[n]=d;}).catch(()=>{CS.load[n]=0;});}}
-  function csPlay(ST,list,gain){try{csLoad();if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return false;const v=inFlat()?Math.max(0,1-Math.hypot(P.x-ST.x,P.z-ST.z)/13):0;if(v<=.03)return false;
+  function csPlay(ST,list,gain){try{csLoad();if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return false;const v=inAny()?Math.max(0,1-Math.hypot(P.x-ST.x,P.z-ST.z,(P.y-(ST.fy==null?P.y:ST.fy))*2)/13):0;if(v<=.03)return false;
     const ok=list.filter(n=>CS.buf[n]&&n!==CS.last);if(!ok.length)return false;const n=ok[Math.floor(Math.random()*ok.length)];CS.last=n;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=CS.buf[n];
     s.playbackRate.value=(ST.pitch||1)*(.92+Math.random()*.16);g.gain.value=gain*v*(.85+Math.random()*.3);s.connect(g);g.connect(master);s.start();return true;}catch(e){return false;}}
   function csPurr(ST,n,gain){try{const want=n&&typeof ac!=='undefined'&&ac&&typeof master!=='undefined'&&master&&CS.buf[n]?n:null;const cur=ST.purrL;
     if(cur&&cur.n!==want){cur.g.gain.setTargetAtTime(0,ac.currentTime,.25);const src=cur.s;setTimeout(()=>{try{src.stop();}catch(_){}},1600);ST.purrL=null;}
     if(want&&!ST.purrL){const b=CS.buf[want],s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=Math.max(.2,b.duration-.06);s.playbackRate.value=ST.pitch||1;g.gain.value=0;s.connect(g);g.connect(master);s.start();ST.purrL={n:want,s,g};}
-    if(ST.purrL&&want){const v=inFlat()?Math.max(0,1-Math.hypot(P.x-ST.x,P.z-ST.z)/9):0;ST.purrL.g.gain.setTargetAtTime(gain*v,ac.currentTime,.3);}}catch(e){}}
+    if(ST.purrL&&want){const v=inAny()?Math.max(0,1-Math.hypot(P.x-ST.x,P.z-ST.z,(P.y-(ST.fy==null?P.y:ST.fy))*2)/9):0;ST.purrL.g.gain.setTargetAtTime(gain*v,ac.currentTime,.3);}}catch(e){}}
+  /* ---------------- real dog barks (10 Dec, picked by Marius; CC BY 4.0, credited on the title credit line): Bamse = InspectorJ studio bark, Pølse = stevemoser dachshund + noctaro small dog.
+     Loaded lazily with the dog, played soft through master (so the game's sound settings apply), only on the same floor of the flat, by distance; happy barks only, at most one per 20 s per dog. */
+  const DS={buf:{},load:{},last:{},fail:{}};const DSF={bamse:['bamse_bark1','bamse_bark2','bamse_bark3','bamse_bark4'],polse:['polse_bark1','polse_bark2','polse_bark3']};
+  function dsLoad(id){if(typeof ac==='undefined'||!ac)return;for(const n of DSF[id]||[]){if(DS.buf[n]||DS.load[n]||(DS.fail[n]|0)>=2)continue;DS.load[n]=1;fetch('sfx/dog/'+n+'.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>{const q=ac.decodeAudioData(b,ok,no);if(q&&q.catch)q.catch(no);})).then(d=>{DS.buf[n]=d;}).catch(()=>{DS.load[n]=0;DS.fail[n]=(DS.fail[n]|0)+1;});}}
+  function dsPlay(ST,id,gain,force){try{dsLoad(id);if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return false;const now=performance.now();if(!force&&now-(ST.barkT||-1e9)<20000)return false;
+    if(!inAny()||ST.climb||plFl()!==ST.fl)return false;const v=Math.max(0,1-Math.hypot(P.x-ST.x,P.z-ST.z)/13);if(v<=.03)return false;
+    const all=(DSF[id]||[]).filter(n=>DS.buf[n]),ok=all.length>1?all.filter(n=>n!==DS.last[id]):all;if(!ok.length)return false;const n=ok[Math.floor(Math.random()*ok.length)];DS.last[id]=n;ST.barkT=now;
+    const s=ac.createBufferSource(),g=ac.createGain();s.buffer=DS.buf[n];s.playbackRate.value=.95+Math.random()*.1;g.gain.value=(gain||.3)*v;s.connect(g);g.connect(master);s.start();return n;}catch(e){return false;}}
   /* ---------------- the models: one rig for all (body, head, ears, eyes, lids, tail in 3 parts, 4 legs, tongue), sizes per animal ---------------- */
+  const JCOL={natt:0xc02a2a,tiger:0x2f6e3a,snoball:0xc02a2a,bamse:0x2f6e3a,polse:0xc02a2a};
   function mkPet(D){const c=D.c,dog=D.kind==='dog',L=D.long?1.6:1,legH=dog?(D.long?.12:.26):.22,by=legH+(dog?.12:.1),bl=(dog?.52:.42)*L,bw=dog?.28:.22,bh=dog?.26:.22;
     const g=new THREE.Group();g.userData.noHide=1;const root=new THREE.Group();g.add(root);
     const body=new Mg();body.box(bw,bh,bl,0,0,0,c.K);body.box(bw*.8,bh*.5,bl*.85,0,-bh*.3,.02,c.belly||c.K2);
     if(c.stripe)for(let i=0;i<4;i++)body.box(bw+.006,.035,.03,0,bh*.2,-bl*.32+i*bl*.2,c.stripe);
     if(c.ruff)body.box(bw+.06,bh*.75,.12,0,bh*.1,bl*.42,c.ruff);
-    if(c.sweater){body.box(bw+.02,bh*.85,bl*.82,0,.0,0,c.sweater);for(let i=0;i<5;i++)body.box(bw+.03,.03,.05,0,bh*.18,-bl*.32+i*bl*.16,0xffffff);for(const zz of [-.12,.08])body.box(bw+.03,.05,.05,0,-bh*.15,zz*L,0x2f6e3a);}
+    /* the Christmas jumper (10 Dec, approved design): all round the body + sleeves on the front legs. Put on by hand from Kari's box (sweater_<id>), Pølse too (review 10 Dec). */
+    const jumper=!!SV['sweater_'+D.id],SW=JCOL[D.id]||0xc02a2a,WH=0xf4f0e8;
+    if(jumper){const sl=bl*.8,sz0=.02;
+      body.box(bw+.04,bh+.04,sl,0,.004,sz0,SW);
+      body.box(bw+.05,bh+.05,.045,0,.004,sz0+sl/2+.005,WH);body.box(bw+.05,bh+.05,.04,0,.004,sz0-sl/2,WH);
+      for(const zz of [-.22,.22]){const z=sz0+zz*sl;body.box(bw+.048,.03,.035,0,bh/2+.025,z,WH);for(const sx of [-1,1])body.box(.012,bh*.75,.035,sx*(bw/2+.024),0,z,WH);}
+      for(let i=-1;i<=1;i++){body.box(.045,.012,.045,0,bh/2+.028,sz0+i*sl*.13,WH,0,.785,0);}
+      for(const sx of [-1,1])for(let i=-1;i<=1;i+=2)body.box(.012,.04,.04,sx*(bw/2+.026),bh*.05,sz0+i*sl*.1,0x2f8a3a);}
     const bm=body.mesh();bm.position.set(0,by,0);root.add(bm);
     /* head on a neck pivot so it can look, tilt and dip */
     const neck=new THREE.Group();neck.position.set(0,by+bh*.45,bl*.48);root.add(neck);
@@ -55741,6 +55850,9 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     else{head.box(.12,.07,.06,0,hh*.22,hd*.25+.1,c.muz);head.box(.04,.03,.02,0,hh*.32,hd*.25+.135,0xd87a8a);for(const sx of [-1,1])for(const dy of [0,.025])head.box(.14,.008,.008,sx*.1,hh*.22+dy,hd*.25+.1,0xeeeeee,0,0,sx*.15);}
     if(c.scarf){head.box(hw+.04,.07,hd+.04,0,-.02,hd*.2,c.scarf);head.box(.07,.18,.04,.07,-.12,hd*.25+.1,c.scarf,0,0,.15);}
     if(c.collar){head.box(hw*.9,.035,hd*.95,0,-.01,hd*.2,c.collar);head.box(.035,.035,.02,0,-.04,hd*.25+.1,0xffd040);}
+    /* the little red nisse cap from Kari's box (put on by hand: hat_<id>) */
+    if(SV['hat_'+D.id]){const hz=hd*.25-.01;head.box(hw*.86,.045,hd*.86,0,hh+.02,hz,0xf4f0e8);head.box(hw*.66,.08,hd*.66,0,hh+.08,hz-.005,0xc8202a);head.box(hw*.46,.07,hd*.46,0,hh+.15,hz-.02,0xc8202a,.2);
+      head.box(hw*.28,.06,hd*.28,0,hh+.2,hz-.05,0xc8202a,.35);head.box(.055,.055,.055,0,hh+.235,hz-.1,0xf4f0e8);}
     const hm=head.mesh();neck.add(hm);
     /* big expressive eyes: iris + slit/round pupil + a white shine, and lids that close (blink, slow-blink, sleep) */
     const eyes=new Mg(),ex=dog?.065:.055,ey=hh*(dog?.66:.62),ez=hd*.25+hd*.5+.004;
@@ -55754,82 +55866,152 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     const tw=(c.tail||1)*(dog?.06:.055),tails=[];let parent=root;const tlen=dog?(D.long?.1:.12):.12;
     for(let i=0;i<3;i++){const p=new THREE.Group();if(i===0)p.position.set(0,by+bh*.3,-bl*.5);else p.position.set(0,0,-tlen);parent.add(p);const tb=new Mg();tb.box(tw,tw,tlen+.01,0,0,-tlen*.5,i===2&&c.K2!==c.K&&!dog?c.K2:c.K);p.add(tb.mesh());tails.push(p);parent=p;}
     /* legs on hip/shoulder pivots */
-    const legs=[];for(const [sx,sz] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const pv=new THREE.Group();pv.position.set(sx*bw*.32,legH,sz*bl*.34);root.add(pv);const l=new Mg();l.box(dog?.075:.06,legH,dog?.075:.06,0,-legH*.5,0,c.K);l.box(dog?.08:.065,.04,dog?.09:.075,0,-legH+.02,.01,c.paw||c.K2);pv.add(l.mesh());legs.push(pv);}
+    const legs=[];for(const [sx,sz] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const pv=new THREE.Group();pv.position.set(sx*bw*.32,legH,sz*bl*.34);root.add(pv);const l=new Mg();l.box(dog?.075:.06,legH,dog?.075:.06,0,-legH*.5,0,c.K);if(jumper&&sz>0){const lw=(dog?.075:.06)+.025;l.box(lw,legH*.5,lw,0,-legH*.25,0,SW);l.box(lw+.008,.03,lw+.008,0,-legH*.5,0,WH);}l.box(dog?.08:.065,.04,dog?.09:.075,0,-legH+.02,.01,c.paw||c.K2);pv.add(l.mesh());legs.push(pv);}
     const ic=iconSprite(dog?'🦴':'🐟','#fff',.5);ic.visible=false;g.add(ic);
-    const s=D.s||1;g.scale.setScalar(s);
+    const s=(D.s||1)*.7;/*calm1: shrunk like the player inside the house (Marius 10 Dec: animals too big)*/g.scale.setScalar(s);
     return {g,root,bm,neck,hm,em,lids,ears,tongue,tails,legs,ic,by,bh,bl,legH,hh,dog,s};}
   /* ---------------- one animal ---------------- */
   function makePet(D){const dog=D.kind==='dog';
-    const ST={x:D.start[0],z:D.start[1],yaw:Math.random()*6,vel:0,y:0,mode:'sit',t:1+Math.random()*3,hunger:.55+Math.random()*.2,tx:0,tz:0,voxT:4+Math.random()*6,eat:0,act:0,stuck:0,wasIn:false,last:performance.now(),
-      greet:0,joy:0,purr:0,blink:2,slow:0,look:0,tilt:0,pitch:D.id==='tiger'?1.08:D.id==='snoball'?.9:1,purrL:null,bed:D.bed,bowl:null,wag:0,breathe:Math.random()*6,circle:0};
+    const CHILL=(D.id==='natt'||D.id==='snoball')?2.2:1;/*calm1: the black cat and the fluffy one are the chill ones*/
+    const ST={x:D.start[0],z:D.start[1],yaw:Math.random()*6,vel:0,y:0,mode:'sit',t:1+Math.random()*3,hunger:.15+Math.random()*.2,/*calm2: not hungry when they arrive*/tx:0,tz:0,voxT:4+Math.random()*6,eat:0,act:0,stuck:0,wasIn:false,last:performance.now(),
+      greet:0,joy:0,purr:0,blink:2,slow:0,look:0,tilt:0,pitch:D.id==='tiger'?1.08:D.id==='snoball'?.9:1,purrL:null,bed:D.bed,bowl:null,wag:0,breathe:Math.random()*6,circle:0,
+      fl:'m',fy:null,tfl:'m',path:null,climb:0,hop:null,hy:0,perch:null,perchT:null,vis:{},rp:0,rep:0};/* roam: floor, path, stairs, hop, perch */
     const haveFood=()=>{for(const id of D.food)if(IT[id]&&countOf(id)>0)return id;return null;};
-    const pad=dog?.2:.14;
-    const say=(list,gain)=>{if(!dog)return csPlay(ST,list,gain);return false;};
+    const pad=dog?.15:.13;const wk=(x,z)=>walkF(ST.fl,x,z,pad);
+    const say=(list,gain)=>{if(!dog)return csPlay(ST,list,gain);return false;};/* dogs: no begging/meow sounds; real barks only at happy moments (bark) */
+    const bark=(gain,force)=>dog?dsPlay(ST,D.id,gain,force):false;
     const begSnd=()=>say(['mewfood','softmew','mewpurr'],.95);
-    const goTo=(x,z,mode)=>{ST.toLap=0;const p=near(x,z,pad);if(p&&Math.hypot(p[0]-ST.x,p[1]-ST.z)>.4){ST.mode=mode||'walk';ST.tx=p[0];ST.tz=p[1];return true;}return false;};
+    /* go to (x,z) on floor fl ('m' main, 't' top): a path through the rooms and over the stairs if needed */
+    const goTo=(x,z,mode,fl)=>{ST.wt=0;/*calm2*/ST.toLap=0;ST.toyI=null;fl=fl==='t'?'t':'m';if(ST.climb||ST.hop)return false;const p=nearF(fl,x,z,pad);if(!p)return false;
+      const sx=ST.perch?ST.perch.ax:ST.x,sz=ST.perch?ST.perch.az:ST.z,sf=ST.perch?ST.perch.fl:ST.fl;if(fl===sf&&Math.hypot(p[0]-sx,p[1]-sz)<=.4)return false;
+      const pa=plan(sf,sx,sz,fl,p[0],p[1]);if(!pa&&(NV.g||fl!==sf))return false;
+      ST.mode=mode||'walk';ST.tx=p[0];ST.tz=p[1];ST.tfl=fl;ST.path=pa;ST.rp=.7;ST.rep=0;return true;};
+    /* hop up onto a perch / down from it (a short jump) */
+    const hopTo=(b,up,p,then,tt)=>{const a=[ST.x,ST.hop?ST.hy:ST.perch?flY(ST.perch.fl)+ST.perch.h:ST.fy,ST.z],d=Math.hypot(b[0]-a[0],b[2]-a[2]);
+      ST.hop={t:0,d:.42+d*.14,a,b,arc:up?.28:.16,up,p,from:ST.perch&&ST.perch.id,then,tt};ST.mode='hop';ST.vel=0;if(d>.05)ST.yaw=Math.atan2(b[0]-a[0],b[2]-a[2]);};
+    const hopUp=p=>{const r=Math.random();let then,tt;if(dog){then='spin';tt=1.6;}else if(r<.5){then='knead';tt=2.2;}else if(r<.78){then='loaf';tt=8+Math.random()*8;}else{then='groom';tt=3+Math.random()*2;}
+      ST.fl=p.fl;hopTo([p.x,flY(p.fl)+p.h,p.z],true,p,then,tt);};
+    const hopDown=()=>{const p=ST.perch;if(!p)return;ST.fl=p.fl;hopTo([p.ax,flY(p.fl),p.az],false,p,ST.mode,ST.t);};
+    const PM={nap:1,loaf:1,knead:1,spin:1,groom:1,stretch:1,hop:1};/* what an animal does up on a sofa / bed */
+    const perchGo=force=>{if(!navEnsure())return false;let best=null;
+      if(force!=null)best=NV.per[force]||null;else{let bs=-1;for(const p of NV.per){if(!pAvail(p,D))continue;const sc=Math.random()*(p.fl===ST.fl?1.4:1)*(p.k==='bed'?1.2:1);if(sc>bs){bs=sc;best=p;}}}
+      if(!best)return false;if(ST.perchT&&ST.perchT.id!==best.id)relOcc(D.id,ST.perchT.id);OCC.set(best.id,{pet:D.id,kind:D.kind});
+      if(ST.perch&&ST.perch.id===best.id){ST.perchT=null;return true;}
+      if(goTo(best.ax,best.az,'toperch',best.fl)){ST.perchT=best;return true;}
+      if(!ST.perch&&best.fl===ST.fl&&Math.hypot(best.ax-ST.x,best.az-ST.z)<.6){ST.perchT=best;hopUp(best);return true;}
+      relOcc(D.id,best.id);return false;};
+    /* wander: the 2 m area of the flat it has not been to for longest (other floor a bit less often) */
+    const roamPick=same=>{/*calm1*/const OT=W.__PETPOS||{};if(!navEnsure())return null;const now=performance.now()/1000;let best=null,bs=-1;
+      for(const b of NV.bins){if(same&&b.fl!==ST.fl)continue;const d=Math.hypot(b.cx-ST.x,b.cz-ST.z);if(same&&d>5)continue;if(b.fl===ST.fl&&d<1.2)continue;
+        const sc=(Math.min(600,now-(ST.vis[b.key]||0))+5)*(b.fl===ST.fl?1:(same?0:1.1))*(.6+Math.random()*.8)*(Object.keys(OT).some(k=>k!==D.id&&OT[k].fl===b.fl&&Math.hypot(OT[k].tx-b.cx,OT[k].tz-b.cz)<2.2)?.15:1);if(sc>bs){bs=sc;best=b;}}
+      if(!best)return null;ST.vis[best.key]=now;const k=best.cells[Math.floor(Math.random()*best.cells.length)];return {fl:best.fl,x:gx(k)+(Math.random()-.5)*.2,z:gz(k)+(Math.random()-.5)*.2};};
+    /* the toy from Kari's box: walk up to it, bat it (cat) / play-bow at it (dog), knock it a little way, sometimes chase it again */
+    const toyGo=i=>{const ty=SV.toys[i];if(!ty)return false;const dx=ty.x-ST.x,dz=ty.z-ST.z,l=Math.hypot(dx,dz)||1;if(goTo(ty.x-dx/l*.3,ty.z-dz/l*.3,'walk')){ST.toyI=i;return true;}
+      if(l<.7&&ST.fl==='m'&&!ST.perch){ST.toyI=i;ST.mode='play';ST.t=1.8+Math.random()*1.5;ST.yaw=Math.atan2(dx,dz);return true;}return false;};
+    const playEnd=()=>{if(dog&&Math.random()<.3)bark(.26);const ty=SV.toys[ST.toyI];if(ty){const a=ST.yaw+(Math.random()-.5)*1.2,d=.45+Math.random()*.6,nx=ty.x+Math.sin(a)*d,nz=ty.z+Math.cos(a)*d;
+        if(nx>HX0+.4&&nx<HX1-.4&&nz>HZ0+.4&&nz<HZ1-.4&&!onStairs(nx,nz)&&walk(nx,nz,.1)){ty.x=+nx.toFixed(2);ty.z=+nz.toFixed(2);saveSV();}}
+      if(ty&&(ST.chase|0)<2&&Math.random()<.5){ST.chase=(ST.chase|0)+1;if(toyGo(ST.toyI))return;}ST.chase=0;ST.toyI=null;ST.mode='sit';ST.t=1.5+Math.random()*2;};
     const zone=zoneAdd({id:'pet_'+D.id,x:531,z:-719.5,rB:42,rD:62,when:()=>!off&&adopted(D.id)&&FLOOR()!==null,
-      build(z){if(!dog)csLoad();const f=FLOOR();const c=mkPet(D);z.c=c;z.root.add(c.g);const s=near(ST.x,ST.z,pad)||[ST.x,ST.z];ST.x=s[0];ST.z=s[1];
+      build(z){if(!dog)csLoad();else dsLoad(D.id);const f=FLOOR();const c=mkPet(D);z.c=c;z.root.add(c.g);
+        /* finish a stair climb / hop that was cut off when the zone was dropped; back to the main floor if the top floor is gone */
+        if(ST.climb){ST.fl=ST.climb>0?'t':'m';ST.x=SFX;ST.z=ST.climb>0?STZ:SFZ;ST.climb=0;}
+        if(ST.hop){const H=ST.hop;ST.hop=null;ST.x=H.b[0];ST.z=H.b[2];if(H.up)ST.perch=H.p;else{ST.perch=null;relOcc(D.id,H.from);}ST.mode=H.then;ST.t=H.tt;}
+        if(ST.fl==='t'&&!topOK()){ST.fl='m';ST.perch=null;ST.x=D.start[0];ST.z=D.start[1];}
+        if(!ST.perch){const s=nearF(ST.fl,ST.x,ST.z,pad)||near(ST.x,ST.z,pad)||[ST.x,ST.z];ST.x=s[0];ST.z=s[1];}ST.fy=flY(ST.fl);
         const bs=near(D.bed[0],D.bed[1],.05)||D.bed;ST.bed=bs;ST.bowl=near(D.id==='bamse'||D.id==='polse'?534.4:535.35,D.id==='bamse'||D.id==='polse'?-716.4:-716.55,.05)||[535.35,-716.55];
         if(!D.basket){/* a bed of its own (soft, not solid) */const b=new Mg();const col=dog?0x7a3a2a:0x4a6aa8;b.box(dog?.95:.62,.08,dog?.75:.5,0,.04,0,col);b.box(dog?.85:.54,.05,dog?.65:.42,0,.1,0,0xe8dcc0);
           b.box(dog?.95:.62,.14,.08,0,.12,-(dog?.35:.23),col);b.box(.08,.14,dog?.75:.5,-(dog?.45:.29),.12,0,col);b.box(.08,.14,dog?.75:.5,(dog?.45:.29),.12,0,col);const bm=b.mesh();bm.position.set(bs[0],f,bs[1]);z.root.add(bm);}
-        c.g.position.set(ST.x,f,ST.z);c.g.rotation.y=ST.yaw;
+        c.g.position.set(ST.x,ST.perch?flY(ST.perch.fl)+ST.perch.h:ST.fy,ST.z);c.g.rotation.y=ST.yaw;
         const a={x:ST.x,z:ST.z,r:2.3,txt:()=>{const h=haveFood();if(ST.hunger<.3)return D.name+' is full <small>pet '+(dog?'him':'her')+' (E)</small>';return h?'Feed '+D.name+' <small>'+itemName(h)+'</small>':D.name+' is hungry <small>wants '+D.wants+'</small>';},
-          ok:()=>inFlat(),act:()=>{if(ST.hunger<.3){ST.purr=3;ST.joy=Math.max(ST.joy,1.2);ST.mode=dog?'bow':'rub';ST.t=dog?1.4:3;ST.circle=0;say(['mewpurr','mewpurr2','softmew'],.7);popFx(ST.x,(FLOOR()||20)+.8*(D.s||1),ST.z,'♥','#ff6a9a',2);return;}
+          ok:()=>inAny()&&Math.abs(P.y-(ST.fy==null?P.y:ST.fy))<1.7,act:()=>{if(ST.hunger<.3){ST.purr=3;ST.joy=Math.max(ST.joy,1.2);ST.mode=dog?'bow':'rub';ST.t=dog?1.4:3;ST.circle=0;say(['mewpurr','mewpurr2','softmew'],.7);popFx(ST.x,(ST.fy||FLOOR()||20)+.8*(D.s||1),ST.z,'♥','#ff6a9a',2);return;}
             const h=haveFood();if(!h){begSnd();ST.greet=1.2;return;}if(!take(h,1))return;
-            ST.hunger=0;ST.eat=dog?3.2:4.5;ST.mode='eat';ST.t=ST.eat;ST.joy=0;say(['mewpurr2','mewpurr'],.85);popFx(ST.x,(FLOOR()||20)+.7,ST.z,'♥','#ff6a9a',4);chime();
+            ST.hunger=0;ST.eat=dog?3.2:4.5;ST.mode='eat';ST.t=ST.eat;ST.joy=0;say(['mewpurr2','mewpurr'],.85);bark(.3);popFx(ST.x,(ST.fy||FLOOR()||20)+.7,ST.z,'♥','#ff6a9a',4);chime();
             if(!isDone('pet_'+D.id)){setDone('pet_'+D.id);try{W.__MORAL&&W.__MORAL.hook&&W.__MORAL.hook('fed',dog?'dog':'cat',ST.x,ST.z);}catch(e){e8(e);}try{W.__SPIRIT&&W.__SPIRIT.add&&W.__SPIRIT.add(2,'You fed '+D.name,'animals');}catch(_){}}
             lg('pet fed '+D.id);}};
         z.ia.push(a);z.a=a;},
       tick(z,dt,t){const c=z.c,f=FLOOR();if(!c||f===null)return;
-        const now=performance.now();ST.hunger=Math.min(1,ST.hunger+Math.min(5,(now-ST.last)/1000)/(dog?360:420));ST.last=now;
-        const hungry=ST.hunger>=.5,ins=inFlat();const dP=Math.hypot(P.x-ST.x,P.z-ST.z);
-        if(ins&&!ST.wasIn){ST.greet=3;ST.voxT=1+Math.random();ST.hello=true;if(!hungry&&ST.mode!=='nap'&&ST.mode!=='eat'){if(dog){ST.mode='greet';ST.t=0;}}}ST.wasIn=ins;
+        const now=performance.now();ST.hunger=Math.min(1,ST.hunger+Math.min(5,(now-ST.last)/1000)/(dog?1500:1700));/*calm1: less hungry*/ST.last=now;
+        const hungry=ST.hunger>=.62,ins=inAny();const same=ins&&!ST.climb&&plFl()===ST.fl,dP=same?Math.hypot(P.x-ST.x,P.z-ST.z):99;/* dP: only on the same floor */
+        if(ins&&!ST.wasIn){ST.greet=3;ST.voxT=1+Math.random();ST.hello=true;ST.helloT=performance.now();if(!hungry&&ST.mode!=='nap'&&ST.mode!=='eat'){if(dog){ST.mode='greet';ST.t=0;ST.rp=0;ST.path=null;}}}ST.wasIn=ins;
         ST.t-=dt;ST.voxT-=dt;ST.greet=Math.max(0,ST.greet-dt);ST.purr=Math.max(0,ST.purr-dt);ST.joy=Math.max(0,ST.joy-dt);ST.blink-=dt;ST.breathe+=dt;
         let want=0,turn=0;/* target speed and turning come from the mode; the body eases into them */
+        /* roam bookkeeping: a hop cut short by another mode (E: feed / pet) lands at once; a perch it no longer walks to is freed; off a perch before doing anything else */
+        if(ST.hop&&ST.mode!=='hop'){const H=ST.hop;ST.hop=null;ST.x=H.b[0];ST.z=H.b[2];if(H.up){ST.perch=H.p;ST.perchT=null;}else{ST.perch=null;relOcc(D.id,H.from);ST.fy=H.b[1];}}
+        if(ST.perchT&&!ST.perch&&ST.mode!=='toperch'&&ST.mode!=='hop'){relOcc(D.id,ST.perchT.id);ST.perchT=null;}
+        if(ST.perch&&!ST.hop&&PM[ST.mode]&&ST.mode!=='hop'&&(seatBlocks(ST.perch)||(hungry&&ST.mode!=='nap'))){ST.mode='sit';ST.t=1+Math.random();}/* you sit down there / it is hungry: get down */
+        if(ST.perch&&!ST.hop&&!PM[ST.mode])hopDown();
+        const climbing=!!ST.climb;
+        if(climbing){/* the inside stairs: straight up/down the treads along x 528 */const dir=ST.climb,sp=dog?1.25:1.45;ST.x+=(SFX-ST.x)*Math.min(1,dt*8);ST.z+=dir*sp*dt;ST.yaw+=ang((dir>0?0:Math.PI)-ST.yaw)*Math.min(1,dt*10);ST.vel=sp*.8;
+          if(dir>0&&ST.z>=STZ){ST.z=STZ;ST.fl='t';ST.climb=0;}else if(dir<0&&ST.z<=SFZ){ST.z=SFZ;ST.fl='m';ST.climb=0;}}
         const M=ST.mode;
-        if(M==='eat'){ST.eat-=dt;if(ST.eat<=0){ST.mode=dog?'shake':'groom';ST.t=dog?1.0:3.5;ST.joy=2.5;}}
-        else if(M==='lap'){const S_=W.__SITP;if(!S_||!S_.on||S_.lap!==D.id){const p=near(S_?S_.fx:ST.x,S_?S_.fz:ST.z,pad)||[ST.x,ST.z];ST.x=p[0];ST.z=p[1];ST.mode='sit';ST.t=2;ST.joy=1;if(S_&&S_.lap===D.id)S_.lap=null;}else ST.purr=Math.max(ST.purr,1);}
-        else if(M==='walk'||M==='follow'||M==='greet'||M==='sniff'||M==='tobed'){
-          if(M==='greet'||(M==='follow'&&ins)){const p=near(P.x,P.z,pad);if(p){ST.tx=p[0];ST.tz=p[1];}}
-          const dx=ST.tx-ST.x,dz=ST.tz-ST.z,d=Math.hypot(dx,dz);
-          const stopR=M==='greet'||M==='follow'?1.0:.3;
-          if(d<stopR||(M!=='walk'&&M!=='tobed'&&M!=='sniff'&&dP<1.2)){
-            if(M==='greet'){ST.mode=dog?'bow':'rub';ST.t=dog?1.6:3.2;ST.circle=0;ST.joy=2;}else if(M==='tobed'){ST.mode=dog?'spin':'knead';ST.t=dog?1.6:2.2;ST.circle=0;}
-            else if(ST.toLap&&W.__SITP&&W.__SITP.on&&!W.__SITP.lap){ST.toLap=0;W.__SITP.lap=D.id;ST.mode='lap';ST.t=1e9;ST.purr=4;ST.joy=1.5;say(['mewpurr','mewpurr2'],.7);try{popFx(W.__SITP.lx,W.__SITP.ly+.4,W.__SITP.lz,'♥','#ff6a9a',3);}catch(_){}}
-            else{ST.toLap=0;ST.mode='sit';ST.t=2+Math.random()*4;}}
-          else{want=(M==='greet'?(dog?2.6:1.6):M==='follow'?(hungry?1.9:1.4):M==='sniff'?.45:(dog?1.2:.9))*Math.min(1,d/.8+.25);
-            const base=Math.atan2(dx,dz);let best=null;for(const da of[0,.45,-.45,.9,-.9,1.4,-1.4]){const a=base+da,nx=ST.x+Math.sin(a)*.25,nz=ST.z+Math.cos(a)*.25;if(walk(nx,nz,pad)){best=a;break;}}
-            if(best===null){ST.stuck+=dt;want=0;if(ST.stuck>.8){ST.stuck=0;ST.mode='sit';ST.t=1;}}else{ST.stuck=0;turn=ang(best-ST.yaw);}}}
+        if(climbing){}
+        else if(M==='eat'){ST.eat-=dt;if(ST.eat<=0){ST.mode=dog?'shake':'groom';ST.t=dog?1.0:3.5;ST.joy=2.5;}}
+        else if(M==='lap'){const S_=W.__SITP;if(!S_||!S_.on||S_.lap!==D.id){const p=near(S_?S_.fx:ST.x,S_?S_.fz:ST.z,pad)||[ST.x,ST.z];ST.x=p[0];ST.z=p[1];ST.fl='m';ST.mode='sit';ST.t=2;ST.joy=1;if(S_&&S_.lap===D.id)S_.lap=null;}else ST.purr=Math.max(ST.purr,1);}
+        else if(M==='hop'){const H=ST.hop;if(!H){ST.mode='sit';ST.t=1;}else{H.t+=dt;const k=Math.min(1,H.t/H.d),e=k*k*(3-2*k);ST.vel=0;
+            ST.x=H.a[0]+(H.b[0]-H.a[0])*e;ST.z=H.a[2]+(H.b[2]-H.a[2])*e;ST.hy=H.a[1]+(H.b[1]-H.a[1])*e+Math.sin(k*Math.PI)*H.arc;
+            if(k>=1){ST.hop=null;if(H.up){ST.perch=H.p;ST.perchT=null;ST.yaw=H.p.yaw+(Math.random()<.5?Math.PI:0)+(H.p.k==='bed'?(Math.random()-.5)*1.6:0);}else{ST.perch=null;relOcc(D.id,H.from);ST.fy=H.b[1];}
+              ST.mode=H.then;ST.t=H.tt;ST.circle=0;}}}
+        else if(M==='walk'||M==='follow'||M==='greet'||M==='sniff'||M==='tobed'||M==='toperch'){
+          ST.wt=(ST.wt||0)+dt;if(ST.wt>(M==='follow'?20:12)){/*calm2: never walk at something unreachable forever*/ST.wt=0;ST.path=null;ST.toyI=null;ST.mode='sit';ST.t=2+Math.random()*4;}
+          if(M==='greet'||(M==='follow'&&ins)){ST.rp-=dt;if(ST.rp<=0){ST.rp=.7;const pf=plFl(),p=nearF(pf,P.x,P.z,pad);/* the player moves: a new path now and then */
+            if(p&&(pf!==ST.tfl||!ST.path||Math.hypot(p[0]-ST.tx,p[1]-ST.tz)>.6)){const pa=plan(ST.fl,ST.x,ST.z,pf,p[0],p[1]);if(pa||(!NV.g&&pf===ST.fl)){ST.tx=p[0];ST.tz=p[1];ST.tfl=pf;ST.path=pa;}}}}
+          const w=ST.path&&ST.path.length?ST.path[0]:null;
+          if(w&&w.st){ST.path.shift();ST.climb=w.st;}/* at the stair foot / landing: climb (next frame) */
+          else{const last=!ST.path||ST.path.length<=1,wx=w?w.x:ST.tx,wz=w?w.z:ST.tz,dx=wx-ST.x,dz=wz-ST.z,d=Math.hypot(dx,dz);
+            if(!last&&d<.3)ST.path.shift();
+            else{const dF=last&&(ST.tfl||'m')===ST.fl?d:99,stopR=M==='greet'||M==='follow'?1.0:.3;
+              if(dF<stopR||(M!=='walk'&&M!=='tobed'&&M!=='sniff'&&M!=='toperch'&&dP<1.2)){ST.path=null;
+                if(M==='greet'){ST.mode=dog?'bow':'rub';ST.t=dog?1.6:3.2;ST.circle=0;ST.joy=2;}else if(M==='tobed'){ST.mode=dog?'spin':'knead';ST.t=dog?1.6:2.2;ST.circle=0;}
+                else if(M==='toperch'){if(ST.perchT&&pAvail(ST.perchT,D)&&ST.perchT.fl===ST.fl)hopUp(ST.perchT);else{ST.mode='sit';ST.t=1+Math.random()*2;}}
+                else if(ST.toLap&&W.__SITP&&W.__SITP.on&&!W.__SITP.lap){ST.toLap=0;W.__SITP.lap=D.id;ST.mode='lap';ST.t=1e9;ST.purr=4;ST.joy=1.5;say(['mewpurr','mewpurr2'],.7);try{popFx(W.__SITP.lx,W.__SITP.ly+.4,W.__SITP.lz,'♥','#ff6a9a',3);}catch(_){}}
+                else if(M==='walk'&&ST.toyI!=null&&SV.toys[ST.toyI]){const ty=SV.toys[ST.toyI];ST.mode='play';ST.t=1.8+Math.random()*1.5;ST.yaw=Math.atan2(ty.x-ST.x,ty.z-ST.z);ST.vel=0;}
+                else{ST.toLap=0;ST.mode='sit';ST.t=2+Math.random()*4;}}
+              else{want=(M==='greet'?(dog?2.6:1.6):M==='follow'?(hungry?1.9:1.4):M==='sniff'?.45:(dog?1.2:.9))*Math.min(1,(last?d:2)/.8+.25);
+                const base=Math.atan2(dx,dz);let best=null;for(const da of[0,.45,-.45,.9,-.9,1.4,-1.4]){const a=base+da,nx=ST.x+Math.sin(a)*.25,nz=ST.z+Math.cos(a)*.25;if(wk(nx,nz)){best=a;break;}}
+                if(best===null){ST.stuck+=dt;want=0;if(ST.stuck>.8){ST.stuck=0;let pa=null;if(ST.path&&(ST.rep|0)<2){ST.rep=(ST.rep|0)+1;pa=plan(ST.fl,ST.x,ST.z,ST.tfl||'m',ST.tx,ST.tz);}if(pa)ST.path=pa;else{ST.path=null;ST.mode='sit';ST.t=1;}}}
+                else{ST.stuck=0;turn=ang(best-ST.yaw);}}}}}
         else if(M==='nap'){if(hungry||ST.t<=0||(ins&&dP<1.8&&ST.greet>0)){ST.mode=dog?'shake':'stretch';ST.t=dog?1.0:2.2;}}
-        else if(M==='spin'){ST.circle+=dt*5.5;ST.yaw+=dt*5.5;if(ST.circle>Math.PI*2*1.3){ST.mode='nap';ST.t=18+Math.random()*16;}}
+        else if(M==='spin'){ST.circle+=dt*5.5;ST.yaw+=dt*5.5;if(ST.circle>Math.PI*2*1.3){ST.mode='nap';ST.t=(18+Math.random()*16+(ST.perch?10:0))*CHILL;}}
         else if(M==='rub'){/* cat: winds round your legs */ST.circle+=dt*1.6;const r=.55,tx=P.x+Math.sin(ST.circle)*r,tz=P.z+Math.cos(ST.circle)*r;const dx=tx-ST.x,dz=tz-ST.z,d=Math.hypot(dx,dz);
-          if(walk(tx,tz,pad)&&d>.05){want=Math.min(1.2,d*3);turn=ang(Math.atan2(dx,dz)-ST.yaw);}if(ST.t<=0||dP>2.5){ST.mode='sit';ST.t=2+Math.random()*2;}}
-        else if(M==='knead'){if(ST.t<=0){ST.mode='nap';ST.t=20+Math.random()*16;}}
+          if(wk(tx,tz)&&d>.05){want=Math.min(1.2,d*3);turn=ang(Math.atan2(dx,dz)-ST.yaw);}if(ST.t<=0||dP>2.5){ST.mode='sit';ST.t=2+Math.random()*2;}}
+        else if(M==='knead'){if(ST.t<=0){ST.mode='nap';ST.t=(20+Math.random()*16+(ST.perch?10:0))*CHILL;}}
+        else if(M==='play'){const q=TM[ST.toyI];if(q)q.j=.25;if(!SV.toys[ST.toyI]||hungry)ST.t=Math.min(ST.t,0);if(ST.t<=0)playEnd();}
         else if(M==='bow'||M==='shake'||M==='scratch'||M==='stretch'||M==='groom'||M==='loaf'){if(ST.t<=0){ST.mode='sit';ST.t=1.5+Math.random()*3;}}
         else{/* sit: watch, decide */
-          if(ST.t<=0){const r=Math.random();const SPt=W.__SITP;
-            if(SPt&&SPt.on&&!SPt.lap&&!hungry&&SPt.wantT<=0&&Math.hypot(SPt.fx-ST.x,SPt.fz-ST.z)<12){SPt.wantT=5;if(goTo(SPt.fx,SPt.fz,'walk'))ST.toLap=1;else ST.t=1;}
-            else if(hungry&&ins){goTo(P.x,P.z,'follow')||(ST.t=2);}
-            else if(hungry){goTo(ST.bowl[0],ST.bowl[1],'walk')||(ST.t=3);}
-            else if(dog&&ins&&r<.3&&dP>2){goTo(P.x,P.z,'follow')||(ST.t=2);}
-            else if(r<.16){goTo(ST.bed[0],ST.bed[1],'tobed')||(Math.hypot(ST.bed[0]-ST.x,ST.bed[1]-ST.z)<.6?(ST.mode=dog?'spin':'knead',ST.t=2,ST.circle=0):(ST.t=2));}
-            else if(r<.32){ST.mode=dog?'scratch':'groom';ST.t=dog?1.6:3+Math.random()*2;}
-            else if(r<.42&&!dog){ST.mode='loaf';ST.t=6+Math.random()*8;}
-            else if(r<.55&&dog){const p=near(526+Math.random()*11,-723+Math.random()*7,pad);if(p){ST.mode='sniff';ST.tx=p[0];ST.tz=p[1];}else ST.t=1;}
-            else{goTo(526+Math.random()*11,-723+Math.random()*7,'walk')||(ST.t=1.5);}}}
+          if(ST.t<=0&&CHILL>1&&!hungry&&Math.random()<.45){ST.t=4+Math.random()*8;}/*calm1: chill pets just sit a while*/
+          else if(ST.t<=0&&!hungry&&(D.id==='tiger'||D.id==='polse'||D.id==='bamse')&&Math.random()<.4){const q=roamPick(false);(q&&goTo(q.x,q.z,'walk',q.fl))||(ST.t=1.5);}/*calm1: walkers explore the whole flat, both floors*/
+          else if(ST.t<=0){const r=Math.random();const SPt=W.__SITP;
+            if(SPt&&SPt.on&&!SPt.lap&&!hungry&&SPt.wantT<=0&&Math.hypot(SPt.fx-ST.x,SPt.fz-ST.z)<12){SPt.wantT=5;if(goTo(SPt.fx,SPt.fz,'walk','m'))ST.toLap=1;else ST.t=1;}
+            else if(hungry&&ins){goTo(P.x,P.z,'follow',plFl())||(ST.t=2);}
+            else if(hungry){goTo(ST.bowl[0],ST.bowl[1],'walk','m')||(ST.t=3);}
+            else if(dog&&ins&&r<.3&&dP>2){goTo(P.x,P.z,'follow',plFl())||(ST.t=2);}
+            else if(r<.14){const bb=SV.beds.length&&Math.random()<.5?SV.beds[Math.floor(Math.random()*SV.beds.length)]:null,BB=bb?[bb.x,bb.z]:ST.bed;/* Kari's box-bed or its own bed */
+              goTo(BB[0],BB[1],'tobed','m')||(ST.fl==='m'&&Math.hypot(BB[0]-ST.x,BB[1]-ST.z)<.6?(ST.mode=dog?'spin':'knead',ST.t=2,ST.circle=0):(ST.t=2));}
+            else if(r<.30){perchGo()||(ST.t=1.5);}/* a sofa, the armchair or a bed, anywhere in the flat */
+            else if(r<.40){ST.mode=dog?'scratch':'groom';ST.t=dog?1.6:3+Math.random()*2;}
+            else if(r<.47&&!dog){ST.mode='loaf';ST.t=6+Math.random()*8;}
+            else if(r<.58&&dog){const q=roamPick(true);(q&&goTo(q.x,q.z,'sniff',q.fl))||(ST.t=1);}
+            else if(r>.84&&SV.toys.length){const pf=SV.toys.findIndex(q=>q.k===(dog?'ball':'feather')),i=pf>=0&&Math.random()<.75?pf:Math.floor(Math.random()*SV.toys.length);ST.chase=0;toyGo(i)||(ST.t=1.5);}
+            else{const q=roamPick(false);(q&&goTo(q.x,q.z,'walk',q.fl))||(ST.t=1.5);}}}
+        /*calm1: where everybody is / is going (for spreading out) + no piling on top of each other */
+        {const mv=(ST.mode==='walk'||ST.mode==='follow'||ST.mode==='sniff'||ST.mode==='tobed'||ST.mode==='toperch');(W.__PETPOS=W.__PETPOS||{})[D.id]={fl:ST.fl,tx:mv?ST.tx:ST.x,tz:mv?ST.tz:ST.z,x:ST.x,z:ST.z};
+          if(ST.mode==='sit'&&!ST.perch&&ST.t>.5){const OT=W.__PETPOS;for(const k in OT){if(k===D.id)continue;const o=OT[k];if(o.fl===ST.fl&&Math.hypot(o.x-ST.x,o.z-ST.z)<.55){const q=roamPick(true);if(q)goTo(q.x,q.z,'walk',q.fl);break;}}}}
         /* ease speed, turn while moving, face the player when standing near */
-        ST.vel+=(want-ST.vel)*Math.min(1,dt*(want>ST.vel?3.5:5));
-        if(ST.vel>.05){ST.yaw+=turn*Math.min(1,dt*(dog?6:7));const nx=ST.x+Math.sin(ST.yaw)*ST.vel*dt,nz=ST.z+Math.cos(ST.yaw)*ST.vel*dt;if(walk(nx,nz,pad)){ST.x=nx;ST.z=nz;}else ST.vel*=.3;}
+        if(!climbing){ST.vel+=(want-ST.vel)*Math.min(1,dt*(want>ST.vel?3.5:5));
+          if(ST.vel>.05){ST.yaw+=turn*Math.min(1,dt*(dog?6:7));const nx=ST.x+Math.sin(ST.yaw)*ST.vel*dt,nz=ST.z+Math.cos(ST.yaw)*ST.vel*dt;if(wk(nx,nz)){ST.x=nx;ST.z=nz;}else ST.vel*=.3;}}
         const moving=ST.vel>.08;
         const toP=Math.atan2(P.x-ST.x,P.z-ST.z);
         if(!moving&&(ST.mode==='sit'||ST.mode==='bow')&&ins&&dP<7)ST.yaw+=ang(toP-ST.yaw)*Math.min(1,dt*1.4);
         /* begging and voice */
         if(ins&&hungry&&ST.voxT<=0&&ST.mode!=='eat'){begSnd();ST.voxT=9+Math.random()*10;ST.greet=Math.max(ST.greet,1);}
-        if(ST.hello&&ins&&(dog||CS.buf.softmew)){ST.hello=false;if(!hungry)say(['softmew','mewpurr2'],.7);}
+        if(ST.hello&&ins&&(dog||CS.buf.softmew)){if(hungry)ST.hello=false;else if(!dog){ST.hello=false;say(['softmew','mewpurr2'],.7);}else if(bark(.28)||performance.now()-(ST.helloT||0)>8000)ST.hello=false;}/* review 10 Dec: dogs keep the hello until the bark can play */
         if(!dog)csPurr(ST,ST.mode==='eat'?'purr_active':(ST.mode==='nap'||ST.mode==='knead'||ST.mode==='loaf'||ST.mode==='lap')?'purr_sleepy':(ST.purr>0||ST.mode==='rub')?'purr_active':null,ST.mode==='eat'?.55:ST.mode==='nap'?.22:.4);
         /* ---------------- pose ---------------- */
-        const y=(()=>{try{const gg=W.__gt&&W.__gt(ST.x,ST.z,f+1.5);return isFinite(gg)&&Math.abs(gg-f)<.6?gg:f;}catch(_){return f;}})();
-        const md=ST.mode,sit=md==='sit'||md==='eat'||md==='groom'||md==='scratch',nap=md==='nap'||(md==='lap'&&dog),loaf=md==='loaf'||md==='knead'||(md==='lap'&&!dog);
+        /* ground: its own floor (main / top), the treads while on the stairs, the cushion on a perch, the arc of a hop */
+        {let g0=ST.climb?stairY(ST.z):flY(ST.fl);if(!ST.climb&&!ST.perch&&!ST.hop){try{const gg=W.__gt&&W.__gt(ST.x,ST.z,g0+1.5);if(isFinite(gg)&&Math.abs(gg-g0)<.6)g0=gg;}catch(_){}}
+          if(ST.fy==null||!isFinite(ST.fy)||Math.abs(ST.fy-g0)>4)ST.fy=g0;else ST.fy+=(g0-ST.fy)*Math.min(1,dt*(ST.climb?16:10));}
+        const y=ST.hop?ST.hy:ST.perch?flY(ST.perch.fl)+ST.perch.h:ST.fy+(ST.fl==='m'&&!ST.climb?bedLift(ST.x,ST.z):0);
+        const md=ST.mode==='play'?(dog?'bow':'groom'):ST.mode,sit=md==='sit'||md==='eat'||md==='groom'||md==='scratch',nap=md==='nap'||(md==='lap'&&dog),loaf=md==='loaf'||md==='knead'||(md==='lap'&&!dog);
         const hop=ST.joy>0&&md==='sit'?Math.abs(Math.sin(t*9))*.08*Math.min(1,ST.joy):0;
         const LP=md==='lap'&&W.__SITP&&W.__SITP.on?W.__SITP:null;if(LP){ST.x=LP.lx;ST.z=LP.lz;ST.yaw=LP.lyaw;ST.vel=0;}
         c.g.position.set(ST.x,LP?LP.ly:y+hop,ST.z);c.g.rotation.y=ST.yaw;
@@ -55859,6 +56041,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
           else if(md==='stretch'&&front)rx=-.9*Math.sin(Math.min(1,(2.2-ST.t)/2.2)*Math.PI);
           else if(md==='scratch'&&i===3)rx=-1.1+Math.sin(t*32)*.45;
           else if(md==='groom'&&i===0&&Math.sin(t*1.3)>-.2)rx=-1.2;
+          else if(md==='hop')rx=front?-.75:.75;/* a leap: front legs reach, back legs push */
           const lp=atB(c.legH-c.by,(front?1:-1)*c.bl*.34);L.rotation.x=rx;L.visible=!(nap||loaf||(sit&&md!=='scratch'&&!front));L.position.y=lp[0];L.position.z=lp[1];
           if(front&&(sit||md==='bow')){L.position.y=Math.min(lp[0],c.legH+(md==='bow'?-.06:.0));}}
         /* head: looks at you, tilts (curious), dips to eat/sniff/groom, rests in sleep */
@@ -55895,12 +56078,27 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
         if(nap&&ins&&Math.random()<dt*.15&&dP<7)popFx(ST.x,y+.5,ST.z,'z','#cfe6ff',1);
         if(ST.joy>1.5&&Math.random()<dt*2)popFx(ST.x,y+.7*(D.s||1),ST.z,'♥','#ff6a9a',1);
         const a=z.a;if(a){a.x=ST.x;a.z=ST.z;}},
-      drop(z){if(!dog)csPurr(ST,null,0);}});
-    const A={state:()=>({id:D.id,adopted:adopted(D.id),built:zone.on,mode:ST.mode,hunger:+ST.hunger.toFixed(2),x:+ST.x.toFixed(2),z:+ST.z.toFixed(2),inFlat:inFlat(),floor:FLOOR(),fed:isDone('pet_'+D.id)}),
-      feed:()=>{const a=zone.a;if(a&&a.act)a.act();},hint:()=>{const a=zone.a;return a?a.txt():'';},hungry:n=>{ST.hunger=n===undefined?.9:n;},zone,ST};
+      drop(z){if(!dog)csPurr(ST,null,0);if(!adopted(D.id)){for(const [k,v] of OCC)if(v.pet===D.id)OCC.delete(k);ST.perch=ST.perchT=null;ST.hop=null;ST.climb=0;ST.fl='m';}}});
+    const A={state:()=>({id:D.id,adopted:adopted(D.id),built:zone.on,mode:ST.mode,hunger:+ST.hunger.toFixed(2),x:+ST.x.toFixed(2),z:+ST.z.toFixed(2),inFlat:inFlat(),floor:FLOOR(),fed:isDone('pet_'+D.id),
+        fl:ST.fl,y:ST.fy==null?null:+ST.fy.toFixed(2),climb:ST.climb,perch:ST.perch&&ST.perch.id,perchT:ST.perchT&&ST.perchT.id,hop:!!ST.hop,path:ST.path?ST.path.map(w=>w.st?(w.st>0?'stairs up':'stairs down'):w.fl+' '+w.x.toFixed(2)+','+w.z.toFixed(2)):null,target:[ST.tfl,+(+ST.tx||0).toFixed(2),+(+ST.tz||0).toFixed(2)]}),
+      feed:()=>{const a=zone.a;if(a&&a.act)a.act();},hint:()=>{const a=zone.a;return a?a.txt():'';},hungry:n=>{ST.hunger=n===undefined?.9:n;},zone,ST,
+      goto:(x,z,fl)=>{if(ST.perch&&!ST.hop)hopDown();const H=ST.hop;if(H){ST.hop=null;ST.x=H.b[0];ST.z=H.b[2];if(H.up)ST.perch=H.p;else{ST.perch=null;relOcc(D.id,H.from);ST.fy=H.b[1];}}
+        if(ST.perch){relOcc(D.id,ST.perch.id);ST.x=ST.perch.ax;ST.z=ST.perch.az;ST.fl=ST.perch.fl;ST.perch=null;}const ok=goTo(x,z,'walk',fl);return {ok,state:A.state()};},
+      hop:i=>{const ok=perchGo(i|0);return {ok,spot:NV.per[i|0]||null,state:A.state()};}};
+    /* clothes put on by hand: swap the mesh (old one disposed), then a happy moment */
+    A.remesh=()=>{const z=zone;if(!z.on||!z.c||!z.root)return false;const o=z.c,c=mkPet(D);c.g.position.copy(o.g.position);c.g.rotation.copy(o.g.rotation);z.root.remove(o.g);try{disposeObj(o.g);}catch(_){}z.root.add(c.g);z.c=c;return true;};
+    A.dressed=()=>{A.remesh();ST.joy=Math.max(ST.joy,2.2);ST.greet=Math.max(ST.greet,1.5);if(!dog){ST.purr=Math.max(ST.purr,3);say(['mewpurr','mewpurr2'],.7);}else{bark(.3,true);if(ST.mode==='sit'&&!ST.perch){ST.mode='bow';ST.t=1.4;}}
+      try{popFx(ST.x,(ST.perch?flY(ST.perch.fl)+ST.perch.h:ST.fy||FLOOR()||20)+.8*(D.s||1),ST.z,'♥','#ff6a9a',4);}catch(_){}};
+    A.bark=force=>({played:bark(.3,force!==false),loaded:(DSF[D.id]||[]).filter(n=>DS.buf[n]),last:DS.last[D.id]||null});
     if(!dog){A.snd=()=>({loaded:Object.keys(CS.buf),purr:ST.purrL&&ST.purrL.n,last:CS.last});A.say=()=>{begSnd();return CS.last;};}
     PS.list[D.id]=A;return A;}
   for(const D of DEFS)makePet(D);
+  /* roam debug */
+  PS.roam={spots:()=>{navEnsure();return {grid:{built:NV.built,free:Object.assign({},NV.n),reach:{m:NV.g?NV.g.m.reduce((a,v)=>a+(v===2),0):0,t:NV.g?NV.g.t.reduce((a,v)=>a+(v===2),0):0}},stairs:NV.link?{foot:[SFX,SFZ],landing:[SFX,STZ]}:null,top:topOK(),
+      areas:NV.bins.map(b=>b.key),perches:NV.per.map((p,i)=>({i,id:p.id,k:p.k,fl:p.fl,x:p.x,z:p.z,y:+((flY(p.fl)||0)+p.h).toFixed(2),from:[+p.ax.toFixed(2),+p.az.toFixed(2)],catOnly:p.cat,taken:OCC.has(p.id)?OCC.get(p.id).pet:null})),
+      left_out:NV.drop.slice(),err:NV.err};},
+    goto:(id,x,z,fl)=>PS.list[id]?PS.list[id].goto(x,z,fl):'no such animal',hop:(id,i)=>PS.list[id]?PS.list[id].hop(i):'no such animal',
+    rebuild:()=>{NV.sig='';NV.chk=-1e9;navEnsure();return PS.roam.spots();},walk:(fl,x,z,pad)=>walkF(fl,x,z,pad),plan:(f0,x0,z0,f1,x1,z1)=>plan(f0,x0,z0,f1,x1,z1)};
   /* old hooks: Natt is the cat that was here */
   {const n=PS.list.natt;W.__CHRISCAT=Object.assign({},n,{give:(id,k)=>give(id,k),fish:()=>countOf('food_fish')});}
   /* ---------------- the letter + the adoption page ---------------- */
@@ -55928,7 +56126,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     el.querySelector('.cnt').textContent=SV.a.length?('Adopted: '+SV.a.map(id=>(DEFS.find(d=>d.id===id)||{}).name).join(', ')):'You can adopt as many as you like.';}
   function adopt(id){const D=DEFS.find(d=>d.id===id);if(!D||adopted(id))return false;SV.a.push(id);saveSV();chime();
     try{if(!isDone('adopt_'+id)){/* once per animal, ever: setDone is daily, so keep our own record */}if(!SV['s_'+id]){SV['s_'+id]=1;saveSV();W.__SPIRIT&&W.__SPIRIT.add&&W.__SPIRIT.add(3,'You adopted '+D.name,'animals');}}catch(_){}
-    VAN.pend.push(id);lg('adopted '+id);return true;}
+    VAN.pend.push(id);if(!Array.isArray(SV.boxPend))SV.boxPend=[];if(SV.boxPend.indexOf(id)<0)SV.boxPend.push(id);saveSV();/* review 10 Dec: the box still comes after a reload mid-scene */lg('adopted '+id);return true;}
   function openPage(){if(pageOn)return true;css();pageOn=true;modal=true;try{D_.exitPointerLock&&D_.exitPointerLock();}catch(_){}
     const el=D_.createElement('div');el.id='petAdopt';el.innerHTML='<div class="pa"><h2>DYREBESKYTTELSEN</h2><div class="lt"></div><div class="row"></div><div class="ft"><span class="cnt"></span><button type="button" class="cl">Close (Esc)</button></div></div>';
     el.querySelector('.lt').textContent=letterText();el.querySelector('.cl').onclick=closePage;el.addEventListener('click',e=>{if(e.target===el)closePage();});D_.body.appendChild(el);render();
@@ -55938,7 +56136,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
      put down, the van drives off and the animals run in through the door. About 13 s. Hold Right = 4x, double-tap Right/Space or Esc = skip. ?petvan=0 = no scene (old toast). */
   const VAN={pend:[],on:false,err:null};W.__PETS.van=VAN;
   const vanOff=()=>{try{return new URLSearchParams(location.search).get('petvan')==='0';}catch(_){return false;}};
-  const arrivedToast=ids=>{try{const n=ids.map(id=>(DEFS.find(d=>d.id===id)||{}).name).filter(Boolean);if(n.length)toast((n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]+' are':n[0]+' is')+' home in Chris’s flat');}catch(_){}};
+  const arrivedToast=ids=>{try{const n=ids.map(id=>(DEFS.find(d=>d.id===id)||{}).name).filter(Boolean);if(n.length)toast((n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]+' are':n[0]+' is')+(W.__MFM||(q=>q))(' home in Chris’s flat'));}catch(_){}};
   function vanScene(ids){const CI=W.__CINE;if(!CI||VAN.on||!ids.length)return false;
     const objs=[],dis=[];let ov=null,real=null;
     try{const DX=530.5,DZ=-715;const isRoad=(x,z)=>{try{const t=typeAt(x,z);return t===1||t===5;}catch(_){return false;}};const gy=(x,z)=>{/*v2: on top of the road, not in it*/try{const y=W.__gt(x,z,Hm(x,z)+4);if(isFinite(y))return y;}catch(_){}return Hm(x,z);};
@@ -55972,6 +56170,9 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
       const pets=ids.map((id,i)=>{const Dd=DEFS.find(d=>d.id===id);const m=mkPet(Dd);m.g.visible=false;scene.add(m.g);objs.push(m.g);return {m,i,dog:Dd.kind==='dog',name:Dd.name};});
       const side=[DX-R[0],DZ-R[1]];{const l=Math.hypot(side[0],side[1])||1;side[0]/=l;side[1]/=l;}
       const hop=[R[0]+side[0]*1.4,R[1]+side[1]*1.4];VAN.dbg={R,dir,side,hop};
+      /* Kari's box: where the crate is put down is where the real box stays (a new crate only if there is no closed box from before) */
+      const newBox=!SV.box;let bxz=[hop[0]+dir[0]*1.1,hop[1]+dir[1]*1.1],boxAt=[bxz[0],gy(bxz[0],bxz[1]),bxz[1]],bxr=null;
+      if(newBox)try{const s0=outSpot(boxAt);bxz=[s0.x,s0.z];boxAt=[s0.x,s0.y,s0.z];bxr=s0.ry||0;}catch(_){}/* review 10 Dec: the crate lands exactly where the real box stays */
       ov=D_.createElement('div');ov.id='petVanOv';try{if(!D_.getElementById('petVanCss')){const sc=D_.createElement('style');sc.id='petVanCss';sc.textContent='body.film #petVanOv,body.film #petVanOv *{visibility:visible!important}';D_.head.appendChild(sc);}}catch(_){}ov.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none';ov.innerHTML='<div style="position:absolute;left:0;right:0;top:0;height:11vh;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:11vh;background:#000"></div><div class="vs" style="position:absolute;left:0;right:0;bottom:13vh;text-align:center;color:#fff;font:600 22px Georgia,serif;text-shadow:0 2px 6px #000"></div>';D_.body.appendChild(ov);
       const sub=t=>{try{ov.querySelector('.vs').textContent=t||'';}catch(_){}};
       const S={t:0,fast:false,skip:false,tapR:0,tapJ:0};VAN.on=true;D_.body.classList.add('film');
@@ -55983,16 +56184,16 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
       const END=13,ARR=5,OUT=6,GO=9.2;let honked=0,lastT=performance.now();
       const fin=()=>{if(!VAN.on)return;VAN.on=false;removeEventListener('keydown',kd,true);removeEventListener('keyup',kd,true);if(CI.f===S.f)CI.f=null;D_.body.classList.remove('film');
         try{ov.remove();}catch(_){}for(const o of objs)try{scene.remove(o);}catch(_){}try{real&&real.dispose&&real.dispose();}catch(_){}for(const d of dis)try{d.dispose();}catch(_){}
-        try{P.x=sv.x;P.y=sv.y;P.z=sv.z;P.vx=P.vy=P.vz=0;}catch(_){}arrivedToast(ids);};
+        try{P.x=sv.x;P.y=sv.y;P.z=sv.z;P.vx=P.vy=P.vz=0;}catch(_){}arrivedToast(ids);boxArrive(ids,boxAt);};
       S.f=c=>{try{const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000)*(S.fast?4:1);lastT=now;S.t+=dt;const t=S.t;if(S.skip||t>=END){fin();return;}
         const P2=c.P;P2.x=sv.x;P2.y=sv.y;P2.z=sv.z;P2.vx=P2.vy=P2.vz=0;
         /* van: rolls in and slows, waits, drives off */
         let u;if(t<ARR){const k=t/ARR;u=-38*(1-k)*(1-k);}else if(t<GO)u=0;else u=(t-GO)*(t-GO)*3.2;
         const vp=at(u);kg.position.set(vp[0],gy(vp[0],vp[1])+.02,vp[1]);
         if(t>GO&&!honked){honked=1;honk();}
-        sub(t<ARR?'A pink van comes rattling up the road.':t<OUT+1.6?'KARI (from inside): "Out you get, my darlings. Be good. Be VERY good."':t<GO+1.5?'KARI: "Be good for your new family! Byeee!"':'');
+        sub(t<ARR?'A pink van comes rattling up the road.':t<OUT+1.6?'KARI (from inside): "Out you get, my darlings. Be good. Be VERY good."':t<GO+1.5?'KARI: "And there are hats in the box! Little hats! Byeee!"':'');
         /* crate + animals */
-        if(t>=OUT){crate.visible=true;const k=Math.min(1,(t-OUT)/.5);const cx=hop[0]+dir[0]*1.1,cz=hop[1]+dir[1]*1.1;crate.position.set(cx,gy(cx,cz)+(1-k)*.9,cz);crate.rotation.y=kg.rotation.y;}
+        if(t>=OUT&&newBox){crate.visible=true;const k=Math.min(1,(t-OUT)/.5);const cx=bxz[0],cz=bxz[1];crate.position.set(cx,boxAt[1]+(1-k)*.9,cz);crate.rotation.y=bxr!=null?bxr:kg.rotation.y;}
         for(const p of pets){const t0=OUT+.35+p.i*.45;if(t<t0)continue;const g=p.m.g;g.visible=true;
           const run=Math.max(0,t-(t0+.6)),sp=p.dog?3.2:2.6;const sx=hop[0]-dir[0]*(p.i-(pets.length-1)/2)*.6,sz=hop[1]-dir[1]*(p.i-(pets.length-1)/2)*.6;
           /* v3 (10 Dec): not into the witch's front door: round the corner of the house towards Chris's own stairs at the back, out of sight */
@@ -56012,18 +56213,197 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
     }catch(e){VAN.err=String(e&&e.stack||e);VAN.on=false;try{ov&&ov.remove();}catch(_){}for(const o of objs)try{scene.remove(o);}catch(_){}D_.body.classList.remove('film');return false;}}
   VAN.play=ids=>vanScene(ids||SV.a.slice());
   function closePage(){const el=D_.getElementById('petAdopt');if(el)el.remove();pageOn=false;modal=false;
-    const ids=VAN.pend.splice(0);if(ids.length)setTimeout(()=>{if(vanOff()||!vanScene(ids))arrivedToast(ids);},400);}
+    const ids=VAN.pend.splice(0);if(ids.length)setTimeout(()=>{if(vanOff()||!vanScene(ids)){arrivedToast(ids);boxArrive(ids,null);}},400);}
   addEventListener('keydown',e=>{const ae=D_.activeElement;if(pageOn&&ae&&ae.tagName==='INPUT')return;if(pageOn&&(e.key==='Escape'||(e.key||'').toLowerCase()==='e')){e.preventDefault();e.stopImmediatePropagation();closePage();}},true);
+  /* ---------------- KARI'S BOX (10 Dec, Marius: "they need to be able to take it inside") ----------------
+     The crate from the van stays where Kari put it down (outside, solid). G picks it up and carries it in front of you; G puts it down again anywhere outside, or in Chris's flat
+     (main floor). In the flat, G opens it (once): a red nisse cap for each animal of that delivery (they wear it from then on), a toy (dogs: a ball, cats: a feather on a stick; it lies
+     in the flat and the animals bat and chase it) and 3 fish / 3 dog treats into the inventory. The empty box becomes a bed with a cushion (solid); the animals nap in it.
+     A later delivery brings a new box only if the last one was opened; otherwise the new animals go into the box that is still closed. Not while driving: starting to drive or dying puts it down.
+     Save (kv-pets): box {st:'out'|'held'|'inside',x,y,z,ry,ids,from}, beds [{x,z,ry}], toys [{k,x,z}], hat_<id>. Built lazily: the box as a zone within 120 m, beds/toys with the flat.
+     Collision: outside one whole cell in __XSOLID, in the flat an exact box in __TOPF.boxes1 (only added once you are not standing in it). Debug: window.__PETS.box {state(),give(),pick(),drop(),open()} */
+  const BW=.7,BD=.5,BH=.42,HX0=523,HX1=539,HZ0=-726,HZ1=-714,DOOR=[530.5,-715],QP=Math.PI/2;
+  const MF=s=>(W.__MFM||(q=>q))(s),toastS=s=>{try{toast(s);}catch(_){}};
+  const inHouse=(x,z)=>x>HX0&&x<HX1&&z>HZ0&&z<HZ1,onStairs=(x,z)=>x>527.1&&x<528.9&&z>-722&&z<-716.6,ext=ry=>(Math.round((ry||0)/QP)&1)?[BD,BW]:[BW,BD];
+  const isRoadB=(x,z)=>{try{const t=typeAt(x,z);return t===1||t===5;}catch(_){return false;}};
+  const gyOut=(x,z,ref)=>{try{const y=W.__gt(x,z,ref!=null?ref+1.2:Hm(x,z)+4);if(isFinite(y)&&(ref==null||Math.abs(y-ref)<1.6))return y;}catch(_){}if(ref!=null)return gyOut(x,z,null);/* review 10 Dec: the ground, not mid-air */try{return Hm(x,z);}catch(_){return 0;}};
+  const pOver=(x0,x1,z0,z1,y0,y1)=>P.x+.35>x0&&P.x-.35<x1&&P.z+.35>z0&&P.z-.35<z1&&P.y<y1&&P.y+1.8>y0;
+  const bedLift=(x,z)=>{for(const b of SV.beds){const e=ext(b.ry);if(Math.abs(x-b.x)<e[0]/2-.05&&Math.abs(z-b.z)<e[1]/2-.05)return .1;}return 0;};
+  const BX={held:null,act:null,txt:'',err:null};const TM=[];
+  /* collision pieces: added when the thing is built and the player is not inside it, removed when it is dropped */
+  const SOL=new Set();
+  function solTry(r){if(r.on)return;const e=ext(r.ry);
+    if(r.ins){const TF=W.__TOPF;if(!TF||!TF.boxes1)return;const b={x0:r.x-e[0]/2,x1:r.x+e[0]/2,z0:r.z-e[1]/2,z1:r.z+e[1]/2,h:r.h,n:r.bed?'petbed':'petbox'};if(pOver(b.x0,b.x1,b.z0,b.z1,r.y,r.y+r.h))return;TF.boxes1.push(b);r.b=b;r.on=true;NV.ver++;return;}
+    const X=W.__XSOLID;if(!X)return;const iy=Math.floor(r.y+.01),ix=Math.floor(r.x),iz=Math.floor(r.z);if(pOver(ix,ix+1,iz,iz+1,iy,iy+1))return;const k=ix+','+iy+','+iz;r.keys=[];if(!X.has(k)){X.add(k);r.keys.push(k);}r.on=true;}
+  function solOff(r){if(!r)return;SOL.delete(r);if(!r.on)return;r.on=false;NV.ver++;try{if(r.b){const a=W.__TOPF.boxes1,i=a.indexOf(r.b);if(i>=0)a.splice(i,1);r.b=null;}for(const k of r.keys||[])W.__XSOLID.delete(k);r.keys=[];}catch(_){}}
+  const solOn=r=>{SOL.add(r);solTry(r);return r;};
+  /* the box (closed: the crate from the van with caps and parcels peeking out; open: a bed with a red cushion) and the toys */
+  function boxMesh(open){const m=new Mg(),WOOD=0xb8803a,DK=0x8a5a26;
+    if(!open){m.box(BW,BH,BD,0,BH/2,0,WOOD);for(const sz of [-1,1])m.box(BW+.02,.05,.06,0,.3,sz*(BD/2-.01),DK);for(const sx of [-1,1])m.box(.06,.05,BD+.02,sx*(BW/2-.01),.3,0,DK);
+      m.box(.18,.12,.18,-.18,BH+.06,0,0xd0283a);m.box(.1,.08,.1,-.18,BH+.15,-.02,0xd0283a);m.box(.06,.06,.06,-.18,BH+.21,-.04,0xfff4f8);m.box(.2,.1,.2,.14,BH+.05,.05,0x2f8a3a);m.box(.1,.1,.1,.05,BH+.05,-.12,0xf2c230);}
+    else{m.box(BW,.06,BD,0,.03,0,WOOD);for(const sz of [-1,1])m.box(BW,.24,.04,0,.12,sz*(BD/2-.02),WOOD);for(const sx of [-1,1])m.box(.04,.24,BD-.08,sx*(BW/2-.02),.12,0,WOOD);
+      m.box(BW-.1,.08,BD-.1,0,.1,0,0xc03040);for(let i=0;i<3;i++)m.box(BW-.09,.082,.03,0,.1,-.12+i*.12,0xf0e6d0);m.box(BW+.01,.03,.05,0,.235,BD/2-.02,DK);}
+    const o=m.mesh();o.userData.noHide=1;return o;}
+  /* the clothes from Kari's box: a little nisse hat, a folded Christmas jumper (in the open box, and the one you carry) */
+  const CLW=0xf4f0e8,clCol=q=>q.k==='hat'?0xc8202a:(JCOL[q.for]||0xc02a2a);
+  function clPut(m,q,x,y,z,s){s=s||1;if(q.k==='hat'){m.box(.1*s,.03*s,.1*s,x,y+.015*s,z,CLW);m.box(.08*s,.06*s,.08*s,x,y+.06*s,z,0xc8202a);m.box(.055*s,.05*s,.055*s,x,y+.11*s,z-.01*s,0xc8202a,.25);m.box(.03*s,.03*s,.03*s,x,y+.145*s,z-.025*s,CLW);}
+    else{const c=clCol(q);m.box(.15*s,.045*s,.12*s,x,y+.0225*s,z,c);m.box(.152*s,.012*s,.022*s,x,y+.04*s,z-.032*s,CLW);m.box(.152*s,.012*s,.022*s,x,y+.04*s,z+.032*s,CLW);m.box(.03*s,.01*s,.03*s,x,y+.047*s,z,CLW,0,.785,0);}}
+  function boxMeshCl(list){const m=new Mg(),WOOD=0xb8803a;m.box(BW,.06,BD,0,.03,0,WOOD);for(const sz of [-1,1])m.box(BW,.24,.04,0,.12,sz*(BD/2-.02),WOOD);for(const sx of [-1,1])m.box(.04,.24,BD-.08,sx*(BW/2-.02),.12,0,WOOD);
+    m.box(BW-.1,.04,BD-.1,0,.08,0,0xd8c070);/* straw */
+    list.slice(0,12).forEach((q,i)=>{const cx=-.21+(i%4)*.14,cz=-.12+(Math.floor(i/4)%3)*.12;clPut(m,q,cx,.1+(i>=4?.015:0)+(i%2)*.006,cz,i>=4?.9:1);});
+    const o=m.mesh();o.userData.noHide=1;return o;}
+  function clMesh(q){const m=new Mg();clPut(m,q,0,0,0,1.25);const o=m.mesh();o.userData.noHide=1;return o;}
+  function toyMesh(k){const m=new Mg();if(k==='ball'){m.box(.15,.15,.15,0,.075,0,0xd8302a);m.box(.155,.03,.155,0,.075,0,0xfff4f8);m.box(.03,.155,.155,0,.075,0,0xfff4f8);}/* review 10 Dec: this Mg has box() only, no sph() */
+    else{m.box(.022,.022,.42,0,.012,0,0xc8a060);m.box(.03,.03,.03,0,.015,.22,0xd8302a);m.box(.09,.015,.14,.02,.02,-.26,0xe86aa8,0,.35);m.box(.07,.016,.12,-.03,.028,-.27,0x3ab8b0,0,-.4);}
+    const o=m.mesh();o.userData.noHide=1;return o;}
+  const BZ=zoneAdd({id:'petbox',x:DOOR[0],z:DOOR[1],rB:120,rD:140,when:()=>!off&&!!SV.box&&SV.box.st!=='held'&&(SV.box.st==='out'||FLOOR()!==null),
+    build(z){const b=SV.box,ins=b.st==='inside',op=ins&&b.open,y=ins?FLOOR():b.y,m=op?boxMeshCl(SV.clothes):boxMesh(false);m.position.set(b.x,y,b.z);m.rotation.y=b.ry||0;z.root.add(m);z.m=m;z.sol=solOn({x:b.x,y,z:b.z,ry:b.ry||0,h:op?.26:BH,ins});},
+    drop(z){solOff(z.sol);z.sol=null;z.m=null;}});
+  if(SV.box&&isFinite(SV.box.x)&&isFinite(SV.box.z)){BZ.x=SV.box.x;BZ.z=SV.box.z;}/* review 10 Dec: after a reload the box builds where it is, not only near the door */
+  const SZ=zoneAdd({id:'petstuff',x:531,z:-719.5,rB:42,rD:62,when:()=>!off&&(SV.beds.length>0||SV.toys.length>0)&&FLOOR()!==null,
+    build(z){const f=FLOOR();z.sols=[];for(const b of SV.beds){const m=boxMesh(true);m.position.set(b.x,f,b.z);m.rotation.y=b.ry||0;z.root.add(m);z.sols.push(solOn({x:b.x,y:f,z:b.z,ry:b.ry||0,h:.26,ins:true,bed:1}));}
+      TM.length=0;for(const t of SV.toys){let m=null;try{m=toyMesh(t.k);}catch(e){BX.err=String(e&&e.stack||e);m=new THREE.Group();}m.position.set(t.x,f,t.z);z.root.add(m);TM.push({m,j:0});}},
+    tick(z,dt,t){const f=FLOOR();if(f===null)return;for(let i=0;i<TM.length;i++){const q=TM[i],s=SV.toys[i];if(!s)continue;const dx=s.x-q.m.position.x,dz=s.z-q.m.position.z,d=Math.hypot(dx,dz);
+        if(d>.005){const k=Math.min(1,dt*3.2);q.m.position.x+=dx*k;q.m.position.z+=dz*k;if(s.k==='ball'){q.m.rotation.x+=dz*k/.075;q.m.rotation.z-=dx*k/.075;}else q.m.rotation.y+=d*k*2;}
+        q.j=Math.max(0,q.j-dt);q.m.position.y=f+(q.j>0?Math.abs(Math.sin(t*14))*.05:0);if(s.k!=='ball'&&q.j>0)q.m.rotation.y+=Math.sin(t*20)*.04;}},
+    drop(z){for(const r of z.sols||[])solOff(r);z.sols=[];TM.length=0;}});
+  const nearZ=z=>z.when()&&Math.hypot(z.x-P.x,z.z-P.z)<z.rB;
+  /* review 10 Dec ([[spoonfeed-new-things]]): the box is on the map + in the search while it waits outside */
+  const boxMark=()=>{try{const PL=W.__PLACES;if(!PL||!PL.put)return;const b=SV.box;if(b&&b.st==='out'&&!off)PL.put('pets:box',{name:'Kari’s box',aliases:['Kari box','Pet box','Kari’s crate'],kind:MF('Kari’s box · carry it up to Chris’s flat (G)'),cat:'home',gl:'K',x:b.x,z:b.z,short:'Kari’s box'});else if(PL.drop)PL.drop('pets:box');}catch(_){}};
+  /* review 10 Dec ([[perf-gate-first]]): take / put back / dress only swap the open box's mesh; the solid (same size) and the pets' nav grid stay */
+  const boxClRe=()=>{const b=SV.box;if(!(b&&b.open&&BZ.on&&BZ.root&&BZ.m))return boxRe();const o=BZ.m,m=boxMeshCl(SV.clothes);m.position.copy(o.position);m.rotation.copy(o.rotation);BZ.root.remove(o);try{disposeObj(o);}catch(_){}BZ.root.add(m);BZ.m=m;};
+  const boxRe=()=>{if(SV.box){BZ.x=SV.box.x;BZ.z=SV.box.z;}if(BZ.on)zoneDrop(BZ);if(nearZ(BZ))zoneBuild(BZ);boxMark();};
+  const boxIds=()=>SV.box?SV.box.ids.filter(id=>DEFS.some(d=>d.id===id)):[];
+  /* a free spot outside: off the road (towards the door), one clear 1 m cell */
+  function outSpot(at){let x=at?at[0]:DOOR[0]+1.5,z=at?at[2]:DOOR[1]+3;
+    for(let i=0;i<14&&isRoadB(x,z);i++){const dx=DOOR[0]-x,dz=DOOR[1]-z,l=Math.hypot(dx,dz)||1;x+=dx/l*.5;z+=dz/l*.5;}
+    const ok=(x,z)=>{if(inHouse(x,z)||isRoadB(x,z))return null;const ix=Math.floor(x),iz=Math.floor(z),cx=ix+.5,cz=iz+.5,y=gyOut(cx,cz,null),iy=Math.floor(y+.01);
+      try{const bs=W.__blockSolid;if(bs&&(bs(ix,iy,iz)||bs(ix,iy+1,iz)))return null;}catch(_){}return {x:cx,z:cz,y:+y.toFixed(2),ry:0};};
+    for(let r=0;r<6;r+=.8)for(let a=0;a<6.28;a+=r?.6:7){const s=ok(x+Math.cos(a)*r,z+Math.sin(a)*r);if(s)return s;}
+    return {x:Math.floor(x)+.5,z:Math.floor(z)+.5,y:+gyOut(x,z,null).toFixed(2),ry:0};}
+  function boxArrive(ids,at){try{ids=(ids||[]).filter(id=>DEFS.some(d=>d.id===id));if(!ids.length||off)return;
+    if(Array.isArray(SV.boxPend))SV.boxPend=SV.boxPend.filter(id=>ids.indexOf(id)<0);SV.boxMig=1;saveSV();
+    if(SV.box&&SV.box.open){/* the box in the flat is open (clothes still in it): the new animals' things go straight in */for(const id of ids)if(SV.box.ids.indexOf(id)<0)SV.box.ids.push(id);
+      const got=boxExtras(ids,SV.box);const cl=clothesFor(ids);SV.clothes=SV.clothes.concat(cl);saveSV();boxRe();if(SZ.on)zoneDrop(SZ);if(nearZ(SZ))zoneBuild(SZ);
+      setTimeout(()=>toastS(MF('Kari put more things in her box in Chris’s flat: '+clCount(cl).concat(got).join(', ')+'.')),2600);return;}
+    if(SV.box){for(const id of ids)if(SV.box.ids.indexOf(id)<0)SV.box.ids.push(id);saveSV();setTimeout(()=>toastS('Kari put more little hats and jumpers in her box.'),2600);return;}
+    const s=outSpot(at);SV.box={st:'out',x:s.x,y:s.y,z:s.z,ry:s.ry,ids:ids.slice()};saveSV();boxRe();
+    setTimeout(()=>toastS(MF("Kari left a box by the front of the house. Carry it round the back and up the stairs to Chris's flat (G). It is on the map.")),2600);lg('petbox arrived');}catch(e){BX.err=String(e&&e.stack||e);}}
+  /* carrying */
+  function holdPos(){const m=BX.held;if(!m)return;const a=P.yaw;m.position.set(P.x-Math.sin(a)*.58,P.y+.78,P.z-Math.cos(a)*.58);m.rotation.y=a;m.visible=!P.driving&&busy('scene')==='';}
+  function dropHeld(){const m=BX.held;if(!m)return;BX.held=null;try{scene.remove(m);m.geometry.dispose();}catch(_){}}
+  function pick(force){const b=SV.box;if(!b||b.st==='held')return 'no box to pick up';if(b.open)return 'the open box stays in the flat';if(BX.cl)return 'your hands are full';if(P.driving)return 'not while driving';if(!force&&(P.fly||P.glide))return 'not while flying';
+    if(!force&&Math.hypot(b.x-P.x,b.z-P.z)>1.8)return 'too far';
+    b.from=b.st;b.st='held';saveSV();if(BZ.on)zoneDrop(BZ);boxMark();const m=boxMesh(false);m.scale.setScalar(.9);scene.add(m);BX.held=m;holdPos();try{chime();}catch(_){}lg('petbox picked');return 'ok';}
+  function spotIn(){const f=FLOOR(),c=CH();if(f===null)return null;const TF=W.__TOPF;
+    for(const d of [.95,1.25,.75])for(const da of [0,.45,-.45,.9,-.9,1.5,-1.5,2.2,-2.2,Math.PI]){const a=P.yaw+da,x=P.x-Math.sin(a)*d,z=P.z-Math.cos(a)*d,ry=Math.round(a/QP)*QP,e=ext(ry);
+      const x0=x-e[0]/2,x1=x+e[0]/2,z0=z-e[1]/2,z1=z+e[1]/2;if(x0<HX0+.3||x1>HX1-.3||z0<HZ0+.3||z1>HZ1-.3)continue;if(onStairs(x0,z0)||onStairs(x1,z1)||onStairs(x0,z1)||onStairs(x1,z0)||onStairs(x,z))continue;
+      let ok=true;try{const KP=(c.env.keep&&c.env.keep.m)||[];for(const q of [[x0,z0],[x1,z0],[x0,z1],[x1,z1],[x,z]]){if(!c.env.free('m',q[0],q[1])){ok=false;break;}
+        for(const k of KP)if(Math.hypot(q[0]-k[0],q[1]-k[1])<k[2]+.3){ok=false;break;}if(!ok)break;}}catch(_){ok=false;}if(!ok)continue;/* review 10 Dec: never on the stair foot or in a doorway (env.keep.m) */
+      if(TF&&TF.boxes1)for(const b of TF.boxes1)if(x1>b.x0-.05&&x0<b.x1+.05&&z1>b.z0-.05&&z0<b.z1+.05){ok=false;break;}if(!ok||pOver(x0,x1,z0,z1,f,f+BH))continue;
+      return {x,z,y:f,ry};}return null;}
+  function spotOut(){for(const d of [1.0,1.4,1.9])for(const da of [0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,Math.PI]){const a=P.yaw+da,x=Math.floor(P.x-Math.sin(a)*d)+.5,z=Math.floor(P.z-Math.cos(a)*d)+.5;
+      if(inHouse(x,z)||isRoadB(x,z))continue;const y=gyOut(x,z,P.y),ix=Math.floor(x),iz=Math.floor(z),iy=Math.floor(y+.01);if(pOver(ix,ix+1,iz,iz+1,iy,iy+1))continue;
+      try{const bs=W.__blockSolid;if(bs&&(bs(ix,iy,iz)||bs(ix,iy+1,iz)))continue;}catch(_){}return {x,z,y,ry:Math.round(a/QP)*QP};}return null;}
+  function put(force){const b=SV.box;if(!b||b.st!=='held')return 'not carrying';if(!force&&(P.fly||P.glide))return 'not while flying';let s=null,ins=false;
+    if(inFlat()){s=spotIn();ins=true;}
+    else if(inHouse(P.x,P.z)){if(!force){toastS(MF("Put it down in Chris's flat (the main floor) or outside."));return 'not here';}s=outSpot(null);}
+    else if(force)s=outSpot([P.x,0,P.z]);/* review 10 Dec: driving off / dying: off the road, snapped to its cell, on the ground */
+    else s=spotOut();
+    if(!s){if(!force){toastS('No room for the box here. Try a clearer spot.');return 'no room';}s=ins?{x:P.x,z:P.z,y:FLOOR(),ry:0}:outSpot([P.x,0,P.z]);/* forced: where you stand; it turns solid once you step off */}
+    Object.assign(b,{st:ins?'inside':'out',x:+s.x.toFixed(2),y:+(+s.y).toFixed(2),z:+s.z.toFixed(2),ry:s.ry||0});delete b.from;saveSV();dropHeld();boxRe();
+    if(ins&&!b.told){b.told=1;saveSV();toastS(MF("Kari's box is in Chris's flat. G to open it."));}lg('petbox put '+b.st);return b.st;}
+  /* opening (Marius 10 Dec: "they don't automatically have those hats and stuff on. You put them on. You grab them from the box and then you place them on their little heads and bodies"):
+     the box opens and stays open in the flat with a nisse hat + a Christmas jumper for every adopted animal (SV.clothes [{k:'hat'|'jumper',for:id}]); toys + food as before.
+     G at the open box takes one (hat / jumper in turn), you carry it; G next to an animal (< 1.3 m, same floor) puts it on (hat_<id> / sweater_<id>); any animal can wear any of them.
+     G at the box with one in your hands puts it back. Empty (and nothing carried): the box becomes the bed as before. Driving / dying with one in your hands: it goes back in the box. */
+  const wears=(id,k)=>!!SV[(k==='hat'?'hat_':'sweater_')+id];
+  const clName=k=>k==='hat'?'hat':'jumper';
+  function clothesFor(ids){const out=[];for(const id of ids)for(const k of ['hat','jumper']){if(wears(id,k))continue;if(SV.clothes.some(q=>q.k===k&&q.for===id)||(BX.cl&&BX.cl.k===k&&BX.cl.for===id))continue;out.push({k,for:id});}return out;}
+  const clCount=cl=>{const h=cl.filter(q=>q.k==='hat').length,j=cl.length-h,o=[];if(h)o.push(h===1?'a nisse hat':h+' nisse hats');if(j)o.push(j===1?'a Christmas jumper':j+' Christmas jumpers');return o;};
+  function boxExtras(ids,b){const got=[],ds=ids.map(id=>DEFS.find(d=>d.id===id)).filter(Boolean),all=DEFS.filter(d=>adopted(d.id)||ds.indexOf(d)>=0),cat=ds.some(d=>d.kind==='cat'),dog=ds.some(d=>d.kind==='dog');
+    const catA=all.some(d=>d.kind==='cat'),dogA=all.some(d=>d.kind==='dog');
+    const toyAt=(dx,dz)=>{const p=near(b.x+dx,b.z+dz,.12)||[b.x+dx,b.z+dz];return [+p[0].toFixed(2),+p[1].toFixed(2)];};
+    if(dogA&&!SV.toys.some(t=>t.k==='ball')){const p=toyAt(.85,.35);SV.toys.push({k:'ball',x:p[0],z:p[1]});got.push('a ball');}
+    if(catA&&!SV.toys.some(t=>t.k==='feather')){const p=toyAt(-.85,.35);SV.toys.push({k:'feather',x:p[0],z:p[1]});got.push('a feather toy');}
+    if(cat){give('food_fish',3);got.push('3 fish');}if(dog){give('food_treat',3);got.push('3 dog treats');}return got;}
+  function toBed(){const b=SV.box;if(!b||!b.open||SV.clothes.length||BX.cl)return false;SV.beds.push({x:b.x,z:b.z,ry:b.ry||0});SV.box=null;saveSV();if(BZ.on)zoneDrop(BZ);boxMark();if(SZ.on)zoneDrop(SZ);if(nearZ(SZ))zoneBuild(SZ);
+    setTimeout(()=>toastS('Kari’s box is empty. It is a bed now.'),700);lg('petbox bed');return true;}
+  function openBox(force){const b=SV.box;if(!b||b.st!=='inside')return 'the box is not in the flat';if(b.open)return 'already open';if(!force&&Math.hypot(b.x-P.x,b.z-P.z)>1.8)return 'too far';
+    const all=DEFS.filter(d=>adopted(d.id)||boxIds().indexOf(d.id)>=0).map(d=>d.id);/* every adopted animal without its own, not only this delivery */
+    const got=boxExtras(boxIds(),b),cl=clothesFor(all);SV.clothes=SV.clothes.concat(cl);b.open=1;saveSV();
+    if(SZ.on)zoneDrop(SZ);if(nearZ(SZ))zoneBuild(SZ);
+    if(!toBed())boxRe();
+    try{chime();popFx(b.x,(FLOOR()||20)+.6,b.z,'♥','#ff6a9a',4);}catch(_){}
+    const what=clCount(cl).concat(got);
+    setTimeout(()=>toastS(MF('In Kari’s box: '+(what.length?what.join(', '):'some straw')+'.'+(SV.clothes.length?' Take the clothes out (G) and put them on the animals.':' The box is a bed now.'))),900);lg('petbox opened');return what;}
+  /* the clothes you carry */
+  function clHold(){const q=BX.cl;if(!q||!q.m)return;const a=P.yaw;q.m.position.set(P.x-Math.sin(a)*.42,P.y+.95,P.z-Math.cos(a)*.42);q.m.rotation.y=a;q.m.visible=!P.driving&&busy('scene')==='';}
+  function clDrop(){const q=BX.cl;if(!q)return null;BX.cl=null;delete SV.clHeld;if(q.m){try{scene.remove(q.m);q.m.geometry.dispose();}catch(_){}}return q;}
+  function clNext(){const L=SV.clothes;if(!L.length)return null;const k=L.some(q=>q.k===BX.nk)?BX.nk:L[0].k;const of=L.filter(q=>q.k===k);return of.find(q=>adopted(q.for)&&!wears(q.for,k))||of[0];}
+  function clTake(kind,force){const b=SV.box;if(BX.cl)return 'already carrying a '+clName(BX.cl.k);if(BX.held)return 'carrying the box';if(!b||!b.open)return 'the box is not open';
+    if(!force&&Math.hypot(b.x-P.x,b.z-P.z)>1.8)return 'too far';const q=kind?SV.clothes.find(c=>c.k===kind&&adopted(c.for)&&!wears(c.for,kind))||SV.clothes.find(c=>c.k===kind):clNext();if(!q)return 'none left';
+    SV.clothes.splice(SV.clothes.indexOf(q),1);SV.clHeld={k:q.k,for:q.for};saveSV();const m=clMesh(q);scene.add(m);BX.cl={k:q.k,for:q.for,m};BX.nk=q.k==='hat'?'jumper':'hat';clHold();boxClRe();try{chime();}catch(_){}lg('clothes take '+q.k);return q.k;}
+  function clBack(){const q=clDrop();if(!q)return 'not carrying';SV.clothes.push({k:q.k,for:q.for});BX.nk=q.k==='hat'?'jumper':'hat';saveSV();boxClRe();lg('clothes back '+q.k);return 'back in the box';}
+  function clPet(kind){if(!inAny())return null;const pf=plFl();let best=null,bd=1.3,wo=null,wd=1.3;for(const d of DEFS){if(!adopted(d.id))continue;const A=PS.list[d.id];if(!A||!A.zone.on)continue;const S=A.ST;if(S.climb||S.hop||S.fl!==pf)continue;
+      const dd=Math.hypot(S.x-P.x,S.z-P.z);if(kind&&wears(d.id,kind)){if(dd<wd){wd=dd;wo=d;}continue;}if(dd<bd){bd=dd;best=d;}}return best||(wo?{worn:wo}:null);}/* review 10 Dec: an animal already wearing one never blocks the one beside it */
+  function clDress(id){const q=BX.cl;if(!q)return 'not carrying';const D=DEFS.find(d=>d.id===id);if(!D||!adopted(id))return 'no such animal';
+    if(wears(id,q.k)){toastS(MF(D.name+' already wears a '+(q.k==='hat'?'nisse hat':'Christmas jumper')+'.'));return 'already';}
+    clDrop();SV[(q.k==='hat'?'hat_':'sweater_')+id]=1;saveSV();try{PS.list[id].dressed();}catch(e){BX.err=String(e&&e.stack||e);}try{chime();}catch(_){}
+    if(!toBed())boxClRe();lg('clothes '+q.k+' on '+id);return 'ok';}
+  /* the G prompt (own chip, registered with the HUD layout) */
+  let TIP=null;const tipEl=()=>{if(TIP)return TIP;TIP=D_.createElement('div');TIP.id='petBoxTip';TIP.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 186px);transform:translateX(-50%);z-index:4;display:none;font:13px Silkscreen,monospace;color:#fff;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.62);border:3px solid #111;padding:6px 12px;pointer-events:none;white-space:nowrap';
+    D_.body.appendChild(TIP);try{W.__HUDLAYOUT&&W.__HUDLAYOUT.register&&W.__HUDLAYOUT.register(TIP,{priority:50,anchor:'bottom'});}catch(_){}return TIP;};
+  function promptStep(){let a=null,txt='';const b=SV.box;
+    if(BX.cl&&!off&&usable()&&!P.fly&&!P.glide){const q=BX.cl,nm=clName(q.k),d=clPet(q.k);
+      if(d&&!d.worn){txt='G · put the '+nm+' on '+d.name;a=()=>clDress(d.id);}
+      else if(b&&b.open&&inFlat()&&Math.hypot(b.x-P.x,b.z-P.z)<1.8&&Math.abs((FLOOR()||0)-P.y)<1.8){txt='G · put the '+nm+' back in the box';a=()=>clBack();}
+      else if(d&&d.worn)txt=d.worn.name+' already wears a '+(q.k==='hat'?'nisse hat':'Christmas jumper');
+      else if(inAny())txt='Carrying a '+nm+' · go to an animal (G)';}
+    else if(b&&!off&&usable()&&!P.fly&&!P.glide){
+      if(b.st==='held'){txt=inFlat()?'G · put Kari’s box down here':'G · put Kari’s box down';a=()=>put(false);}
+      else if(Math.hypot(b.x-P.x,b.z-P.z)<1.8){const by=b.st==='inside'?FLOOR():b.y;if(by!==null&&Math.abs(by-P.y)<1.8){if(b.st==='out'){txt='G · pick up Kari’s box';a=()=>pick(false);}else if(b.st==='inside'&&inFlat()){if(!b.open){txt='G · open Kari’s box';a=()=>openBox(false);}else{const q=clNext();if(q){txt='G · take a '+clName(q.k);a=()=>clTake(q.k,false);}}}}}}
+    BX.act=a;if(txt!==BX.txt){BX.txt=txt;const el=tipEl();el.textContent=txt;el.style.display=txt?'block':'none';}}
+  addEventListener('keydown',e=>{try{if(off||e.repeat||(e.key||'').toLowerCase()!=='g'||e.ctrlKey||e.metaKey||e.altKey)return;const ae=D_.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
+    if(!SV.box&&!BX.cl)return;promptStep();if(!BX.act||!usable())return;e.stopImmediatePropagation();e.preventDefault();const f=BX.act;f();promptStep();}catch(er){BX.err=String(er&&er.stack||er);}},true);
+  {let acc=0;TD.ticks.push(dt=>{try{if(off||!SV.box&&!SOL.size&&!BX.txt&&!BX.cl)return;if(BX.held){holdPos();if(P.driving||busy('dead')!=='')put(true);}
+    if(BX.cl){clHold();if(P.driving||busy('dead')!=='')clBack();}
+    acc+=dt;if(acc<.1)return;acc=0;for(const r of SOL)if(!r.on)solTry(r);promptStep();}catch(e){BX.err=String(e&&e.stack||e);}});}
+  PS.box={state:()=>({box:SV.box?JSON.parse(JSON.stringify(SV.box)):null,held:!!BX.held,beds:SV.beds.slice(),toys:SV.toys.map(t=>Object.assign({},t)),hats:DEFS.filter(d=>SV['hat_'+d.id]).map(d=>d.id),
+      prompt:BX.txt,built:BZ.on,stuff:SZ.on,solids:[...SOL].map(r=>({on:!!r.on,ins:!!r.ins,keys:(r.keys||[]).slice(),box:r.b?Object.assign({},r.b):null})),inFlat:inFlat(),floor:FLOOR(),err:BX.err}),
+    give:ids=>{ids=(ids||(SV.a.length?SV.a:['natt','bamse'])).slice();dropHeld();clDrop();SV.clothes=[];if(BZ.on)zoneDrop(BZ);SV.box=null;boxArrive(ids,null);return PS.box.state();},
+    pick:()=>pick(true),drop:()=>put(true),open:()=>openBox(true),prompt:()=>{promptStep();return BX.txt;}};
+  /* debug: window.__PETS.clothes {state(), take(kind), dress(id), give()}; window.__PETS.bark(id) */
+  const clState=()=>({clothes:SV.clothes.map(q=>Object.assign({},q)),held:BX.cl?{k:BX.cl.k,for:BX.cl.for}:null,next:(clNext()||{}).k||null,box:SV.box?{st:SV.box.st,open:!!SV.box.open,x:SV.box.x,z:SV.box.z}:null,
+    wearing:Object.fromEntries(DEFS.filter(d=>adopted(d.id)).map(d=>[d.id,{hat:wears(d.id,'hat'),jumper:wears(d.id,'jumper')}])),near:(clPet()||{}).id||null,prompt:(promptStep(),BX.txt),beds:SV.beds.length,err:BX.err});
+  PS.clothes={state:clState,
+    take:kind=>{const r=clTake(kind==='jumper'||kind==='hat'?kind:null,true);return {r,state:clState()};},
+    dress:id=>{let r;if(!BX.cl){const s=SV.box&&SV.box.open?clTake(null,true):'no open box';if(!BX.cl)return {r:s,state:clState()};}id=id||(clPet()||{}).id||SV.a[0];r=clDress(id);return {r,state:clState()};},
+    /* give(): undress every adopted animal and put a fresh hat + jumper for each into an open box in the flat (the closed box is opened; no box: one is put where the last box-bed is, or by you) */
+    give:()=>{dropHeld();clDrop();for(const id of SV.a){delete SV['hat_'+id];delete SV['sweater_'+id];}SV.clothes=[];
+      if(!SV.box||SV.box.st!=='inside'){let at=SV.beds.length?SV.beds.pop():null;if(!at){const s=inFlat()?spotIn():null;at=s?{x:s.x,z:s.z,ry:s.ry}:{x:533.5,z:-719.5,ry:0};}
+        SV.box={st:'inside',x:at.x,y:FLOOR()||0,z:at.z,ry:at.ry||0,ids:SV.a.slice()};if(SZ.on)zoneDrop(SZ);if(nearZ(SZ))zoneBuild(SZ);}
+      SV.box.open=1;SV.clothes=clothesFor(SV.a);saveSV();boxRe();for(const id of SV.a)try{PS.list[id].remesh();}catch(_){}return clState();}};
+  PS.bark=id=>{id=id||'bamse';const A=PS.list[id];if(!A||!DSF[id])return 'no such dog';return A.bark(true);};
+  /* credits: both barks are CC BY 4.0 (sfx/dog/CREDITS.md); added once to the title credit line */
+  {let n=0;const cr=()=>{try{const el=[...D_.querySelectorAll('.credit')].find(e=>/Open mic crowd laugh/.test(e.textContent));if(!el){if(++n<20)setTimeout(cr,3000);return;}
+    if(!/Dog barks:/.test(el.textContent))el.appendChild(D_.createTextNode(' · Dog barks: InspectorJ, stevemoser, noctaro (Freesound, CC BY 4.0)'));}catch(_){}};cr();}
+  /* review 10 Dec: catch-up at load. (a) ids adopted in an earlier session whose box never came (reload during the page or the van scene: SV.boxPend);
+     (b) saves from the van-only build: animals adopted, but no box and no box-bed ever (once, SV.boxMig). The box is put by the house like a normal delivery. */
+  {const P0=(Array.isArray(SV.boxPend)?SV.boxPend:[]).filter(adopted),MIG=!SV.boxMig&&SV.a.length>0&&!SV.box&&!SV.beds.length;let tries=0;
+    const go=()=>{try{if(off)return;const ids=(MIG&&!SV.boxMig?SV.a:P0.filter(id=>Array.isArray(SV.boxPend)&&SV.boxPend.indexOf(id)>=0)).slice();if(!ids.length){boxMark();return;}
+      if(typeof started==='undefined'||!started||!W.__gt||VAN.on||pageOn||busy('scene,dead,ui')!==''){if(++tries<400)setTimeout(go,3000);return;}
+      boxArrive(ids,null);}catch(e){BX.err=String(e&&e.stack||e);}};setTimeout(go,8000);}
   /* the mailbox: one more letter while it is unread; with an empty mailbox the letter can be read again until every animal is home */
   (function hookMail(){const M_=W.__MAIL;if(!M_||M_.__pets){setTimeout(hookMail,1500);return;}M_.__pets=1;const oc=M_.count,oo=M_.open;
     M_.count=()=>(oc()|0)+(letterOn()&&!SV.r?1:0);
     M_.open=function(){if(letterOn()&&!SV.r)return openPage();const n=oc()|0;if(!n&&letterOn()&&SV.a.length<DEFS.length)return openPage();return oo.apply(this,arguments);};})();
   /* spoon-feed: tell them the letter is there (a few times a session until read) */
   {let told=0,tT=25;setInterval(()=>{try{if(!letterOn()||SV.r||told>=3||typeof started==='undefined'||!started||busy('scene,dead,ui')!=='')return;tT-=5;if(tT>0)return;tT=240;told++;
-    toast('📬 A letter from Dyrebeskyttelsen is in Chris’s mailbox. Press G at the mailbox.');}catch(_){}},5000);}
+    toast((W.__MFM||(q=>q))('📬 A letter from Dyrebeskyttelsen is in Chris’s mailbox. Press G at the mailbox.'));}catch(_){}},5000);}
   PS.state=()=>({adopted:SV.a.slice(),read:!!SV.r,letter:letterOn(),page:pageOn,pets:Object.fromEntries(DEFS.map(d=>[d.id,PS.list[d.id].state()]))});
   PS.adopt=adopt;PS.unadopt=id=>{SV.a=SV.a.filter(x=>x!==id);saveSV();};PS.open=openPage;PS.close=closePage;PS.give=(id,n)=>give(id,n);
-  PS.feed=id=>PS.list[id]&&PS.list[id].feed();PS.hungry=(id,n)=>PS.list[id]&&PS.list[id].hungry(n);PS.reset=()=>{SV={a:[],r:0};saveSV();};
+  PS.feed=id=>PS.list[id]&&PS.list[id].feed();PS.hungry=(id,n)=>PS.list[id]&&PS.list[id].hungry(n);PS.reset=()=>{BX.held&&dropHeld();clDrop();OCC.clear();SV={a:[],r:0,beds:[],toys:[],clothes:[]};saveSV();for(const z of [BZ,SZ])if(z.on)zoneDrop(z);};
   void PA;}
 /* /pets */
 /* shrinkhouse */
@@ -56031,7 +56411,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
    model), so every room, the stairs and the furniture feel 1.5x bigger; step out and you grow back (only when there is head room). The house outside never changes.
    House box: x 522..539, z -725..-715, all floors (Gertrud's flat, Chris's flat, the top floor). Off: ?shrink=0. Debug window.__SHRINK {state(), s, target}. */
 {let off=false;try{off=new URLSearchParams(location.search).get('shrink')==='0';}catch(_){}
-  const SH=W.__SHRINK={s:1,target:1,err:null,inside:false,SMALL:.67};
+  const SH=W.__SHRINK={s:1,target:1,err:null,inside:false,SMALL:.8};/*Marius 10 Dec: furniture felt too big, shrink less*/
   const B=()=>{const c=W.__CHOME;return c&&c.env?c.env.B:null;};
   const inHouse=()=>{const b=B();return b!==null&&!P.driving&&P.x>522.15&&P.x<538.85&&P.z>-724.85&&P.z<-715.05&&P.y>b-1.5&&P.y<b+10;};
   let last=performance.now();
