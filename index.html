@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 14:48';
+const VRAW='10 Dec 2026 14:55';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -12990,9 +12990,9 @@ HV.state=()=>HV.tvs.map(t=>({id:t.id,home:t.home,tape:t.tape&&t.tape[0],fmt:t.ta
    The same bulletins and short episodes are added to Downtown FM, and Heksa FM reads "the real news". Test API: window.__SHOWS. */
 try{(()=>{
 const HV=window.__HOMEVIDEO;if(!HV){console.warn('shows: needs the home video system');return;}
-const W=160,H=90,LSK='kv-tv-ch',BREAK=300;
+const W=160,H=90,LSK='kv-tv-ch2'/*tvtrailer: new key = everyone starts on CH 11 once*/,BREAK=300;
 const SH={cs:{n:0,sum:0,max:0,fr:0},S:null,T:null,ok:false,ch:1,osd:0,flash:0,force:0,err:null,hour:0};
-try{SH.ch=Math.max(1,Math.min(10,parseInt(localStorage.getItem(LSK)||'1',10)||1));}catch(_){}
+try{SH.ch=Math.max(1,Math.min(11,parseInt(localStorage.getItem(LSK)||'11',10)||11));}catch(_){SH.ch=11;}/*tvtrailer*/
 const DAY=()=>Math.max(1,Math.min(31,(window.__DAY|0)||1));
 const thOn=()=>{try{const T_=window.__THRESH;return !!(T_&&T_.on);}catch(_){return false;}};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -13155,14 +13155,15 @@ function guide(g,pos,th){return guide2(g,pos,th);}function guideOld(g,pos,th){co
     TX(g,ch+' '+S.shows[sh].name,13,y,5.5,ch===SH.ch?'#fff':'#9ab','left');TX(g,(th?glitchText(ti,performance.now()/1000):ti).slice(0,16),124,y,5,'#ffe27a','right');}g.globalAlpha=1;}
 /* tv1c */
 /* more TV channels (4..10). Drawn from code, no files: low frame rate (about 8 fps), only for a TV that is near AND in front of / looked at (see watching()). */
-const NCH=10;
+const NCH=11;/*tvtrailer: CH 11 = BACKSPACE TV*/
 const XCH={4:{id:'kvn',name:'Kvinesdal Nytt',short:'KVN',tag:'Local news and weather',col:'#1f5fa8'},
   5:{id:'kok',name:'Julekjøkkenet',short:'KJØKKEN',tag:'Cooking show',col:'#c8402a'},
   6:{id:'peis',name:'Peiskos',short:'PEIS',tag:'Crackling fireplace',col:'#d8761a'},
   7:{id:'snow',name:'Snøstøy',short:'SNØSTØY',tag:'Static',col:'#778'},
   8:{id:'klosse',name:'Klosse og Kompis',short:'KLOSSE',tag:'Voxel cartoon',col:'#3aa868'},
   9:{id:'shop',name:'Julesalg-TV',short:'SALG',tag:'Shopping channel',col:'#d8a020'},
-  10:{id:'troll',name:'Trollhulen: Dokumentaren',short:'TROLL',tag:'Documentary',col:'#4a7a5a'}};
+  10:{id:'troll',name:'Trollhulen: Dokumentaren',short:'TROLL',tag:'Documentary',col:'#4a7a5a'},
+  11:{id:'trailer',name:'BACKSPACE TV',short:'BKSP',tag:'Round Trip — the trailer',lbl:'Round Trip trailer',col:'#c83a5a'}};/*tvtrailer*/
 function chInfo(ch){if(ch>3)return XCH[ch]||XCH[4];return SH.S.shows[SH.S.channels[ch-1].show];}
 function posX(ch,nowS){if(ch>3){const x=XCH[ch];return {item:{xtra:x.id,dur:1,t0:0,show:x.id},off:0,idx:-1,ch,show:x.id};}return posAt(ch,nowS);}
 /* near AND in front of the screen AND looking its way (or very close) */
@@ -13270,7 +13271,7 @@ function guide2(g,pos,th){const S=SH.S,e=SH.osd-performance.now();g.globalAlpha=
   for(let ch=st;ch<st+5;ch++){const y=28+(ch-st)*9,inf=chInfo(ch);let ti=inf.tag;if(ch<=3){const p=posAt(ch,Date.now()/1000),it=p.item;ti=it.ep?it.ep.title:(it.gap?'· · ·':'');}
     if(ch===SH.ch)R(g,10,y-4,124,9,'#2a4aaa');TX(g,ch+' '+inf.name.toUpperCase().slice(0,17),13,y,5.5,ch===SH.ch?'#fff':'#9ab','left');TX(g,(th?glitchText(ti,performance.now()/1000):ti).slice(0,11),133,y,4.5,'#ffe27a','right');}
   TX(g,(st>1?'▲ ':'')+'CH '+SH.ch+'/'+NCH+(st+4<NCH?' ▼':''),132,67,4.5,'#9ab','right');g.globalAlpha=1;}
-function zapLabel2(t){if(!SH.ok||!t||!t.chOn)return '';const a=chInfo(SH.ch),nx=SH.ch%NCH+1,b=chInfo(nx);return 'TV · <b>G</b>: change channel <small>(CH '+SH.ch+' '+a.name+' → CH '+nx+' '+b.name+')</small>';}
+function zapLabel2(t){if(!SH.ok||!t||!t.chOn)return '';const a=chInfo(SH.ch),nx=SH.ch%NCH+1,b=chInfo(nx);return 'TV · <b>G</b>: change channel <small>(CH '+SH.ch+(a.lbl?' · '+a.name+' ('+a.lbl+')':' '+a.name)+' → CH '+nx+' '+b.name+')</small>';}
 /* a little sound from the nearest TV on the new channels (cheap, random, no files) */
 function xSound(tv,d,pos){const id=pos.item.xtra,v=clamp(1-(d-1.5)/7,0,1);if(v<.03)return;
   if(id==='peis'){if(Math.random()<.2)X.noise(.04+Math.random()*.05,2400+Math.random()*3000,.9,.05*v);}
@@ -13279,6 +13280,18 @@ function xSound(tv,d,pos){const id=pos.item.xtra,v=clamp(1-(d-1.5)/7,0,1);if(v<.
   else if(id==='klosse'){if(XS.boing){XS.boing=0;X.beep(420,.09,'square',.05*v,900);}}
   else if(id==='shop'){if(XS.ding){XS.ding=0;X.beep(1320,.12,'triangle',.06*v);}}
   else if(id==='troll'){if(Math.random()<.05)X.noise(.5,130,2,.08*v,0,'lowpass');}}
+/* tvtrailer */
+const TRL=11,TRV={el:null,node:null,routed:false,err:null,synced:0,mf:0,tryAt:0};
+function trvEl(){if(TRV.el)return TRV.el;try{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.display='none';v.addEventListener('error',()=>{TRV.err='video error';});v.src='video/round_trip_tv.mp4';TRV.el=v;}catch(e){TRV.err=String(e);}return TRV.el;}
+function trvRoute(){const v=TRV.el;if(!v||TRV.routed||TRV.mf)return;if(!AU.ok&&!auInit())return;try{const a=X.ac();TRV.node=a.createMediaElementSource(v);TRV.node.connect(AU.g);TRV.routed=true;v.muted=false;v.volume=1;}catch(e){TRV.err='route '+e;}}
+function trvTick(on){const v=on?trvEl():TRV.el;if(!v)return;
+  if(!on){if(!v.paused){try{v.pause();}catch(_){}}TRV.synced=0;return;}
+  trvRoute();const dur=(isFinite(v.duration)&&v.duration>1)?v.duration:0;
+  if(dur&&v.readyState>=1&&!v.seeking){const want=(Date.now()/1000)%dur;let df=Math.abs(v.currentTime-want);df=Math.min(df,dur-df);if(!TRV.synced||df>1.5){TRV.synced=1;try{v.currentTime=want;}catch(_){}}}
+  if(v.paused){const n=performance.now();if(n<TRV.tryAt)return;TRV.tryAt=n+1000;const p=v.play();if(p&&p.catch)p.catch(()=>{if(!TRV.mf){TRV.mf=1;v.muted=true;}const q=v.play();if(q&&q.catch)q.catch(()=>{});});}}
+XD.trailer=(g,c)=>{const v=TRV.el;if(v&&v.videoWidth>0&&v.readyState>=2){try{g.drawImage(v,0,0,W,H);return;}catch(_){}}
+  GR(g,0,H,'#10061a','#05060e');TX(g,'BACKSPACE TV',80,36,9,'#ffe27a','center','#000');TX(g,'ROUND TRIP',80,50,6,'#c8a0b8');TX(g,'. '.repeat(1+Math.floor(c.e*2)%4),80,62,8,'#9ab');};
+/* /tvtrailer */
 /* /tv1c */
 /* ---------- sound: one voice from the nearest TV ---------- */
 const AU={el:null,node:null,g:null,s3:null,pan:null,ok:false,tv:null,url:'',want:0,mode:'',cut:0,lastItem:null,seek:null};
@@ -13320,8 +13333,9 @@ function frame(now){requestAnimationFrame(frame);if(!SH.ok||typeof started==='un
       if(bp&&!brk.on){brk.on=true;brk.lastLine=-9;brk.fired=0;try{window.__BOWLTV.react('lean');}catch(_){}}if(!bp&&brk.on){brk.on=false;try{window.__BOWLTV.react('clap');}catch(_){}}
       if(bp&&bp.idx!==brk.lastLine){brk.lastLine=bp.idx;const L=lineOf(bp);if(L&&L.cue==='bowling'&&bp.idx>0)try{window.__BOWLTV.react(bp.idx%2?'cheer':'smile');}catch(_){}}}
     cand.sort((a,b)=>a.d-b.d);let ap=null,atv=null,ad=99,abowl=false;
-    cand.forEach((q,i)=>{const t=q.t;if(i>=3){t.chOn=false;return;}HV.ensureMesh(t);t.chOn=true;t.mesh.visible=true;const pos=q.pos||posX(SH.ch,nowS);q.p=pos;{const wk=q.bowl||!t._dr||(watching(t)&&(!pos.item.xtra||now-t._dr>=110));if(wk){t._dr=now;drawTV(t,now,pos,{bowl:q.bowl});}}
+    cand.forEach((q,i)=>{const t=q.t;if(i>=3){t.chOn=false;return;}HV.ensureMesh(t);t.chOn=true;t.mesh.visible=true;const pos=q.pos||posX(SH.ch,nowS);q.p=pos;{const wk=q.bowl||!t._dr||(watching(t)&&(!pos.item.xtra||pos.item.xtra==='trailer'||now-t._dr>=110));if(wk){t._dr=now;drawTV(t,now,pos,{bowl:q.bowl});}}
       if(i===0||(AU.tv===t&&q.d<cand[0].d+1.5)){if(!atv||AU.tv===t){ap=pos;atv=t;ad=q.d;abowl=q.bowl;}}});
+    try{trvTick(SH.ch===TRL&&cand.some(q=>!q.bowl&&q.t.chOn));}catch(e){if(!TRV.err)TRV.err=String(e);}/*tvtrailer: play only while a TV on CH 11 is near + visible*/
     if(atv&&AU.tv&&AU.tv!==atv){const cur=cand.find(q=>q.t===AU.tv);if(cur&&cur.d<ad+1.5){atv=cur.t;ap=cur.p;ad=cur.d;abowl=cur.bowl;}}
     if(atv)auTick(atv,ad,ap,th&&!abowl,now);else{auStop();AU.lastItem=null;}try{if(atv&&ap&&ap.item&&ap.item.xtra)xSound(atv,ad,ap);}catch(_){}
     subShow(atv?ap:null,ad,th&&!abowl,atv);
@@ -13347,7 +13361,7 @@ setTimeout(load,1500);
 window.__SHOWS={SH,AU,posAt,playlist,eligible,lineOf,SC,get ch(){return SH.ch;},setCh(n){SH.ch=clamp(n|0,1,NCH);try{localStorage.setItem(LSK,String(SH.ch));}catch(_){}SH.osd=0;},osd(){SH.osd=performance.now()+8000;},forceBreak(){SH.force=1;SH.forceT0=0;},
   state(){return HV.tvs.filter(t=>t.chOn).map(t=>({id:t.id,d:+dist(t).toFixed(1),vis:!!(t.mesh&&t.mesh.visible)}));},
   now(ch){const p=posAt(ch||SH.ch,Date.now()/1000);const L=lineOf(p);return {ch:p.ch,show:p.show,id:p.item.ep&&p.item.ep.id,gap:!!p.item.gap,off:+p.off.toFixed(1),line:L&&L.text,cue:L&&L.cue};},
-  radio(){return SH.radioAdded;},radioHook};
+  radio(){return SH.radioAdded;},radioHook,TRV,TRL};
 })();}catch(e){console.warn('tv radio shows',e);}
 /* /tv radio shows */
 }
@@ -33538,7 +33552,20 @@ function paintFace(){const p=PC(32,32);furFill(p,3,'#f2efe7',true);
   smear(p,10,1,15,7,1.2,'#c24459',.8,11);smear(p,18,1,23,8,1,'#d36a7a',.7,12);smear(p,14,3,17,9,.8,'#b3364b',.6,13);
   smear(p,3,17,6,24,1.2,'#c24459',.75,14);smear(p,5,19,9,26,1,'#d9707f',.65,15);smear(p,28,16,25,23,1.2,'#c24459',.75,16);smear(p,27,21,22,27,.9,'#d36a7a',.6,17);
   return p;}
-const FACE_P=paintFace();
+/*pandamask_01: the blue-eyed face (same design as the Round Trip trailer)*/
+function blueFace(set,R){
+  for(const s of [0,1]){const X=v=>s?31-v:v;
+    for(let y=8;y<24;y++)for(let x=2;x<16;x++){const cx=9.5-(y-8)*.28,cy=14.5,rx=5.2-(y>17?(y-17)*.35:0),ry=7;const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d<1){const k=(R(x,y)-.5)*16;set(X(x),y,[14+k,14+k,17+k]);}}
+    for(let y=10;y<17;y++)for(let x=6;x<14;x++){const d=Math.hypot(x-9.5,y-13);if(d<3.6)set(X(x),y,d>2.6?'#1d5fae':(d>1.4?'#3aa0f0':'#05070c'));}
+    set(X(8),11,'#ffffff');set(X(9),11,'#dff3ff');set(X(11),15,'#9ad6ff');}
+  for(let y=19;y<23;y++)for(let x=13;x<19;x++)if(!(y===22&&(x===13||x===18)))set(x,y,'#0e0e10');set(15,19,'#3a3a40');
+  for(let x=12;x<20;x++)set(x,25,'#2a0a0c');set(15,24,'#2a0a0c');set(16,24,'#2a0a0c');set(11,24,'#2a0a0c');set(20,24,'#2a0a0c');
+  const sm=(x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n),y=Math.round(y0+(y1-y0)*i/n);set(x,y,c);if(R(i,x)>.4)set(x+1,y,c);}};
+  sm(3,22,7,27,'#b3262e');sm(5,23,9,28,'#c0303a');sm(28,22,24,27,'#b3262e');sm(26,23,23,28,'#c0303a');sm(12,6,14,9,'#a0222a');sm(20,5,18,8,'#a0222a');
+  for(const [x,y] of [[2,18],[29,17],[10,26],[21,27],[16,29],[6,29],[25,30],[14,4],[18,3]])set(x,y,'#9a1c24');}
+function paintFace2(){const p=PC(32,32);furFill(p,3,'#f2efe7',true);for(const [x,y] of [[0,0],[1,0],[0,1],[31,0],[30,0],[31,1],[0,31],[31,31],[1,31],[30,31]])p.mix(x,y,'#8e8b86',.7);
+  blueFace((x,y,c)=>p.set(x,y,c),(a,b)=>H2(a,b,77));return p;}
+const FACE_P=paintFace2();/*/pandamask_01*/
 let TEX=null;
 function maskTex(){if(TEX)return TEX;
   const side=PC(16,16);furFill(side,5,'#eeebe3',true);const top=PC(16,16);furFill(top,6,'#f3f0e8',true);const back=PC(16,16);furFill(back,7,'#e9e6de',true);
@@ -33561,7 +33588,7 @@ function makeMask(k){const T=maskTex(),s=k*PXU,g=new THREE.Group();
   const em=new THREE.MeshLambertMaterial({map:T.ear,emissive:0x1c1c22});
   for(const sx of[-1,1]){const ear=new THREE.Group();ear.position.set(sx*s*.38,s*.56,-s*.03);ear.rotation.z=-sx*.16;
     for(const [w,h] of [[.34,.34],[.46,.22],[.22,.46]]){const m=new THREE.Mesh(new THREE.BoxGeometry(s*w,s*h,s*.2),em);ear.add(m);}g.add(ear);}
-  const eye=new THREE.Mesh(new THREE.PlaneGeometry(s*5.4/32,s*5.4/32),GLOWMAT());eye.position.set((22.5/32-.5)*s,(.5-13.5/32)*s,s*.47+.004);eye.userData.glow=1;g.add(eye);
+  const eye=new THREE.Mesh(new THREE.PlaneGeometry(s*5.4/32,s*5.4/32),GLOWMAT());eye.position.set((22.5/32-.5)*s,(.5-13.5/32)*s,s*.47+.004);eye.userData.glow=1;eye.visible=false;/*pandamask_01: both eyes are painted now*/g.add(eye);
   g.userData.eye=eye;return g;}
 /* ---- the Panda figure (kid-sized, same blocky rig as mcPerson), built lazily and pooled: ONE figure ---- */
 function plaidTex(w,h,seed,hands){return pxTex(w,h,(p)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -33669,6 +33696,7 @@ IT.panda_mask={n:'Panda mask',ic:'helmet',c:'#f2efe8',slot:'head'};
 {const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
  R(2,0,4,4,'#15151a');R(10,0,4,4,'#15151a');R(1,1,6,2,'#15151a');R(9,1,6,2,'#15151a');R(2,3,12,11,'#f1eee6');R(1,5,1,6,'#f1eee6');R(14,5,1,6,'#f1eee6');R(2,13,12,1,'#cfcbc2');
  R(3,6,4,3,'#1c1c21');R(9,6,4,3,'#1c1c21');R(4,7,2,2,'#000');R(10,7,2,2,'#bfe6f4');R(10,7,1,1,'#fff');R(7,9,2,1,'#0a0a0c');R(4,11,8,1,'#0a0a0c');R(5,12,6,1,'#3a0a10');R(3,3,3,2,'#c24459');R(11,10,2,2,'#c24459');
+ try{/*pandamask_01: icon from the new face*/g.clearRect(0,0,16,16);R(2,0,4,4,'#15151a');R(10,0,4,4,'#15151a');R(1,1,6,2,'#15151a');R(9,1,6,2,'#15151a');g.imageSmoothingEnabled=false;g.drawImage(FACE_P.canvas(),0,0,32,32,1,2,14,13);}catch(_){}
  try{ICON.set('panda_mask',c);}catch(_){}}
 function wearerMask(){if(A_.mask)return A_.mask;try{const neck=martin.userData.head;const m=makeMask(9.7);m.position.y=4*PXU;m.visible=false;neck.add(m);A_.mask=m;}catch(_){}return A_.mask;}
 function vignette(){if(A_.vig)return A_.vig;const d=document.createElement('div');d.id='pandaVig';
