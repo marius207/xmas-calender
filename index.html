@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 17:29';
+const VRAW='10 Dec 2026 20:25';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -45953,7 +45953,7 @@ function wardenUp(r){const u=r.userData,p=u.post;u.down=0;u.hp=HPW;r.rotation.se
 function killed(){const now=performance.now();S.kills.push(now);const lv=level(now),l=LEVEL[lv](myName());banner('THE MAYOR’S LOUDSPEAKER',l[0],l[1]);setTimeout(()=>{try{answer(lv);}catch(e){er(e);}},1800);}
 function hit(e,dmg){dmg=Math.max(.2,+dmg||1);
   if(e.kind==='warden'){const r=e.r,u=r.userData;if(u.down)return {ok:0,why:'dead'};if(u.hp==null)u.hp=HPW;u.hp-=dmg;u.flinch=.25;burst(r.position.x,r.position.y+1.5,r.position.z,5);noise(.4*vol(r.position.x,r.position.z),3200,.12);
-    if(u.hp<=0){wardenDown(r);/*fw-killw*/if(!(u.birds>performance.now()))killed();return {ok:1,cls:'cre',hp:0,died:1};}
+    if(u.hp<=0){wardenDown(r);/*wardentally*/try{const NL=W.__NICELIST;if(NL&&NL.award){const n=(NL.wardens?NL.wardens().total:0)+1;NL.award('resist',{n});}}catch(_){}/*fw-killw*/if(!(u.birds>performance.now()))killed();return {ok:1,cls:'cre',hp:0,died:1};}
     /*fw-hitw*/if(!u.hunt&&!(u.birds>performance.now())){sendWarden(r);S.until=Math.max(S.until,performance.now()+20000);}return {ok:1,cls:'cre',hp:u.hp,died:0};}
   const d=e.d;if(d.st==='dead')return {ok:0,why:'dead'};d.hp-=dmg;burst(d.g.position.x,d.g.position.y,d.g.position.z,5);noise(.4*vol(d.g.position.x,d.g.position.z),3800,.12);
   if(d.hp<=0){d.st='dead';d.t=0;d.vy=0;d.g.userData.fan.visible=d.g.userData.line.visible=false;burst(d.g.position.x,d.g.position.y,d.g.position.z,26);noise(.7,900,.7);/*fw-killd*/if(!(d.birds>performance.now()))killed();return {ok:1,cls:'cre',hp:0,died:1};}
@@ -54134,6 +54134,7 @@ const RULES={
   cookies:{p:3,cap:9,hookOnly:1,r:o=>'Shared cookies with a neighbour'},
   kvent:{p:0,cap:0,hookOnly:1,r:o=>'Played Kvent'},
   errand:{p:5,cap:5,hookOnly:1,r:o=>'Did the kind errand of the day'},
+  resist:{p:3,cap:15,hookOnly:1,r:o=>'Destroyed one of the Mayor\u2019s Wardens'+(o.n?' (no. '+o.n+')':'')},/*wardentally*/
   /* --- job gooddeeds: playable good deeds (points ~ what the bad deeds cost; daily caps 4..24) --- */
   shovel:{p:5,cap:20,hookOnly:1,r:o=>'Shovelled snow for a neighbour'},
   carried:{p:6,cap:24,hookOnly:1,r:o=>'Carried groceries home for a neighbour'},
@@ -54151,6 +54152,7 @@ const RULES={
   saved:{p:6,cap:24,hookOnly:1,r:o=>'Saved someone from a '+(o.t||'creature')},
   walkedhome:{p:8,cap:16,hookOnly:1,r:o=>'Walked someone home through the dark'}};
 NL.rules=RULES;
+function wardenTally(){let t=0;try{if(S)for(const e of S.ev)if(e.k==='resist')t+=(e.c||1);}catch(_){}const c=S&&S.cap&&S.cap.k&&S.cap.k.resist;return {total:t,today:c?c.n:0,counted:Math.min(5,c?c.n:0)};}/*wardentally*/
 function award(kind,o){o=o||{};const R=RULES[kind];if(!R||!S)return null;const t0=performance.now();
   try{rollDay();const s=Math.max(1,Math.min(5,o.s|0||1)),mult=o.mult||1;const want=Math.round(R.p*s*mult);
     const c=S.cap.k[kind]||(S.cap.k[kind]={p:0,n:0});c.n++;const room=o.once?Math.abs(want):Math.max(0,R.cap-Math.abs(c.p));/*favourpts*/
@@ -54163,7 +54165,7 @@ function award(kind,o){o=o||{};const R=RULES[kind];if(!R||!S)return null;const t
     if(give!==0){flash(e);pushDirty=true;try{window.__SANTA&&window.__SANTA.onAward(e,give);}catch(er){}/*santabarks*/}try{window.__SPIRIT&&window.__SPIRIT.deed&&window.__SPIRIT.deed(kind,e,give);}catch(er){}/*spirit*/errandCheck();uiDirty=true;return e;}
   catch(er){NL.err=String(er&&er.stack||er);return null;}
   finally{const c=performance.now()-t0;NL.cost.n++;NL.cost.sum+=c;if(c>NL.cost.max)NL.cost.max=c;}}
-NL.award=award;
+NL.award=award;NL.wardens=()=>{try{rollDay();}catch(_){}return wardenTally();};/*wardentally*/
 /* neutral deeds (0 points, only written in the log): NL.neutral('kvent','Won a round of Kvent') or dispatchEvent(new CustomEvent('kvent-win',{detail:{text:'...'}})) */
 NL.neutral=(k,r)=>award(k==='kvent'?'kvent':'kvent',{r:String(r||'Played Kvent')});
 addEventListener('kvent-win',e=>{try{NL.neutral('kvent',(e.detail&&e.detail.text)||'Won a round of Kvent');}catch(er){}});
@@ -54282,6 +54284,7 @@ function cardHtml(){const sc=S.tot,ti=tierOf(sc),td=today(),yd=yesterday(),e=err
   try{if(window.__SPIRIT&&__SPIRIT.cardBar)h+=__SPIRIT.cardBar();}catch(er){}/*spirit*/
   h+='<h4>THE ROAD TO THE 24TH</h4><div class="nlbar"><i style="width:'+Math.max(2,pct)+'%"></i><u>🎄</u></div><div class="nlsub" style="margin-top:4px">'+esc(dayLine())+'</div>';
   h+='<h4>TODAY’S KIND ERRAND (+5)</h4><div class="nlc">'+esc(e.t)+' · <b class="'+(done?'up':'')+'">'+(done?'done, +5':ep+' / '+e.n)+'</b></div>';
+  /*wardentally*/{const wt=wardenTally();h+='<h4>RESISTANCE AGAINST THE MAYOR</h4><div class="nlc">Wardens destroyed: <b class="up">'+wt.total+'</b> · today '+wt.counted+' / 5 counted (+3 each)<small>Every Warden you destroy goes on Santa\u2019s list and counts towards the 24th. Up to 5 a day earn points.</small></div>';}
   /*doorscore C*/h+='<h4>WHAT RAISES YOUR NICE POINTS</h4><div class="nlc">Feeding hungry animals · finishing jobs for the town · tipping carol singers and sharing cookies · helping neighbours (snow, groceries, litter, a dark lantern) · visiting someone lonely · paying back what you owe · opening each day’s door (+3, once a day; a missed door can still be opened later for a small −1, but doors left unopened by the evening of 24 Dec cost −2 each)<small>A favour you can only do once always counts. Deeds you can repeat have a daily limit, so a little of everything beats a lot of one thing. Today’s kind errand is worth +5.</small></div>'
   +'<h4>WHAT LOWERS THEM</h4><div class="nlc">Hurting people or animals · taking, denting or wrecking cars · running someone over · firing a gun in town · drunk driving · setting fires · not paying people back<small>Bad deeds have daily limits too. Santa writes it down, and then it is Christmas.</small></div>'
   +'<h4>HOW THE 24TH IS DECIDED</h4><div class="nlc">Nice points + Julestemning = your total. The highest total on Christmas Eve is the nicest in downtown. The lowest gets the lump of coal (a joke: it takes nothing away).<small>Right now: Nice '+esc(fmt(sc))+' + Julestemning '+(window.__SPIRIT&&__SPIRIT.get?Math.round(__SPIRIT.get()):0)+' = '+esc(fmt(tot({s:sc,sp:(window.__SPIRIT&&__SPIRIT.get)?__SPIRIT.get():0})))+'. A 0 early on is normal: nobody is born nice. Start with the errand.</small></div>';
