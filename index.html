@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 14:28';
+const VRAW='10 Dec 2026 14:35';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -55867,7 +55867,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
       const BL=W.__BLAY;if(BL){const e=BL.map&&BL.map.get(Pd.id);if(e&&e.removed)return null;const n=BL.now&&BL.now(Pd.id);if(n&&isFinite(n.x)&&isFinite(n.z))return {x:n.x,z:n.z,yaw:n.yaw||0};}}catch(_){}return Pd.def||null;};
   const wallLos=(fl,x0,z0,x1,z1)=>{const c=CH(),n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.1);for(let i=1;i<n;i++){const t=i/n;try{if(!c.env.free(fl,x0+(x1-x0)*t,z0+(z1-z0)*t))return false;}catch(_){return false;}}return true;};
   function navBuild(){NV.g=null;NV.link=null;NV.bins=[];NV.per=[];NV.drop=[];if(FLOOR()===null)return false;const g={m:new Uint8Array(GN),t:new Uint8Array(GN)},top=topOK();NV.n={m:0,t:0};
-    for(const fl of ['m','t']){if(fl==='t'&&!top)continue;const A=g[fl];for(let k=0;k<GN;k++)if(walkF(fl,gx(k),gz(k),.15)){A[k]=1;NV.n[fl]++;}}
+    for(const fl of ['m','t']){if(fl==='t'&&!top)continue;const A=g[fl];for(let k=0;k<GN;k++)if(walkF(fl,gx(k),gz(k),.2)){A[k]=1;NV.n[fl]++;}}
     let link=null;if(top){const a=cellNear(g.m,SFX,SFZ,4),b=cellNear(g.t,SFX,STZ,4);/*calm3: the real flat has furniture by the stair foot; accept the nearest free cell within 1.8 m*/if(a>=0&&b>=0&&Math.hypot(gx(a)-SFX,gz(a)-SFZ)<1.8&&Math.hypot(gx(b)-SFX,gz(b)-STZ)<1.8)link=[a,b];else NV.drop.push('stairs: no free foot/landing cell');}
     const seed=link?link[0]:cellNear(g.m,531,-719.5,4);if(seed<0){NV.drop.push('no free main-floor cell');return false;}
     {const AA=[g.m,g.t],q=[seed];g.m[seed]=2;while(q.length){const n=q.pop(),fl=n>=GN?1:0,k=n-fl*GN,A=AA[fl];eachN(A,k,m=>{if(A[m]===1){A[m]=2;q.push(fl*GN+m);}});
@@ -55976,7 +55976,7 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
       greet:0,joy:0,purr:0,blink:2,slow:0,look:0,tilt:0,pitch:D.id==='tiger'?1.08:D.id==='snoball'?.9:1,purrL:null,bed:D.bed,bowl:null,wag:0,breathe:Math.random()*6,circle:0,
       fl:'m',fy:null,tfl:'m',path:null,climb:0,hop:null,hy:0,perch:null,perchT:null,vis:{},rp:0,rep:0};/* roam: floor, path, stairs, hop, perch */
     const haveFood=()=>{for(const id of D.food)if(IT[id]&&countOf(id)>0)return id;return null;};
-    const pad=dog?.15:.13;const wk=(x,z)=>walkF(ST.fl,x,z,pad);
+    const pad=D.long?.3:dog?.24:.2;/*noclip: the whole body stays clear of furniture, not just the middle*/const wk=(x,z)=>walkF(ST.fl,x,z,pad);
     const say=(list,gain)=>{if(!dog)return csPlay(ST,list,gain);return false;};/* dogs: no begging/meow sounds; real barks only at happy moments (bark) */
     const bark=(gain,force)=>dog?dsPlay(ST,D.id,gain,force):false;
     const begSnd=()=>say(['mewfood','softmew','mewpurr'],.95);
@@ -56093,11 +56093,13 @@ GD.state=name=>{if(name)return ACT[name]&&ACT[name].state?ACT[name].state():null
             else if(r>.84&&SV.toys.length){const pf=SV.toys.findIndex(q=>q.k===(dog?'ball':'feather')),i=pf>=0&&Math.random()<.75?pf:Math.floor(Math.random()*SV.toys.length);ST.chase=0;toyGo(i)||(ST.t=1.5);}
             else{const q=roamPick(false);(q&&goTo(q.x,q.z,'walk',q.fl))||(ST.t=1.5);}}}
         /*calm1: where everybody is / is going (for spreading out) + no piling on top of each other */
-        {const mv=(ST.mode==='walk'||ST.mode==='follow'||ST.mode==='sniff'||ST.mode==='tobed'||ST.mode==='toperch');(W.__PETPOS=W.__PETPOS||{})[D.id]={fl:ST.fl,tx:mv?ST.tx:ST.x,tz:mv?ST.tz:ST.z,x:ST.x,z:ST.z};
+        {const mv=(ST.mode==='walk'||ST.mode==='follow'||ST.mode==='sniff'||ST.mode==='tobed'||ST.mode==='toperch');(W.__PETPOS=W.__PETPOS||{})[D.id]={fl:ST.fl,tx:mv?ST.tx:ST.x,tz:mv?ST.tz:ST.z,x:ST.x,z:ST.z,perch:!!ST.perch,r:(D.long?.32:dog?.26:.2)*(D.s||1)};
           if(ST.mode==='sit'&&!ST.perch&&ST.t>.5){const OT=W.__PETPOS;for(const k in OT){if(k===D.id)continue;const o=OT[k];if(o.fl===ST.fl&&Math.hypot(o.x-ST.x,o.z-ST.z)<.55){const q=roamPick(true);if(q)goTo(q.x,q.z,'walk',q.fl);break;}}}}
         /* ease speed, turn while moving, face the player when standing near */
         if(!climbing){ST.vel+=(want-ST.vel)*Math.min(1,dt*(want>ST.vel?3.5:5));
-          if(ST.vel>.05){ST.yaw+=turn*Math.min(1,dt*(dog?6:7));const nx=ST.x+Math.sin(ST.yaw)*ST.vel*dt,nz=ST.z+Math.cos(ST.yaw)*ST.vel*dt;if(wk(nx,nz)){ST.x=nx;ST.z=nz;}else ST.vel*=.3;}}
+          if(ST.vel>.05){ST.yaw+=turn*Math.min(1,dt*(dog?6:7));const nx=ST.x+Math.sin(ST.yaw)*ST.vel*dt,nz=ST.z+Math.cos(ST.yaw)*ST.vel*dt;if(wk(nx,nz)){ST.x=nx;ST.z=nz;}else ST.vel*=.3;
+          /*noclip: animals never stand inside each other: push apart (not when sharing a sofa/bed)*/
+          if(!ST.perch&&!ST.hop&&!ST.climb){const OT=W.__PETPOS||{},me=(D.long?.32:dog?.26:.2)*(D.s||1);for(const k in OT){if(k===D.id)continue;const o=OT[k];if(o.fl!==ST.fl||o.perch)continue;const dx=ST.x-o.x,dz=ST.z-o.z,dd=Math.hypot(dx,dz),mn=me+(o.r||.22);if(dd<mn&&dd>1e-4){const push=Math.min(.04,(mn-dd)*.5),px=ST.x+dx/dd*push,pz=ST.z+dz/dd*push;if(wk(px,pz)){ST.x=px;ST.z=pz;}}}}}}
         const moving=ST.vel>.08;
         const toP=Math.atan2(P.x-ST.x,P.z-ST.z);
         if(!moving&&(ST.mode==='sit'||ST.mode==='bow')&&ins&&dP<7)ST.yaw+=ang(toP-ST.yaw)*Math.min(1,dt*1.4);
