@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 15:00';
+const VRAW='10 Dec 2026 15:10';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -48145,7 +48145,7 @@ const witchAround=()=>!(window.__WITCH_GONE||(window.__DAY|0)>=13);
 function tear(t){try{let n=0;if(t.bauble){give('julekule',t.bauble);n+=t.bauble;t.bauble=0;}if(t.star){give('halmstjerne',1);t.star=false;n++;}if(t.lights){give('julelys',1);t.lights=false;n++;}if(t.tinsel){give('glitter',1);t.tinsel=false;n++;}
   for(const p of t.presents||[]){giveStackBack(p);n++;}t.presents=[];t.since=0;build(t);saveTrees();if(n){I10.torn++;try{toast('The witch tore everything off the tree! (It all came back to your pockets.)');}catch(_){}try{mcSound('wood',1,.5);}catch(_){}}}catch(e){e10(e);}}
 I10.tear=()=>{for(const t of TREES)tear(t);};
-setInterval(()=>{try{if(!witchAround())return;const now=performance.now();for(const t of TREES){const any=t.bauble||t.star||t.lights||t.tinsel||(t.presents&&t.presents.length);if(!any){t.since=0;continue;}if(!t.since)t.since=now;if(now-t.since>32000&&$('deco').hidden)tear(t);}}catch(e){e10(e);}},2000);
+setInterval(()=>{try{if(!witchAround())return;const now=performance.now();for(const t of TREES){if(t.x>522&&t.x<539&&t.z>-725.5&&t.z<-714.5){t.since=0;continue;}/*treestay: inside Chris's flat the witch can't reach*/const any=t.bauble||t.star||t.lights||t.tinsel||(t.presents&&t.presents.length);if(!any){t.since=0;continue;}if(!t.since)t.since=now;if(now-t.since>32000&&$('deco').hidden)tear(t);}}catch(e){e10(e);}},2000);
 /* ---------- 5. presents ---------- */
 const TOS=['Chris','Martin','Mamma','Anyone'];
 function giveStackBack(p){try{const i=INV.slots.findIndex(x=>!x);const st={id:'pakke',n:1,in:p.in,inN:p.inN,to:p.to,col:p.col,note:p.note};if(i>=0)INV.slots[i]=st;else{const o=INV.overflow=INV.overflow||[];o.push({id:'pakke',n:1});}renderHotbar();saveInv();}catch(e){e10(e);}}
@@ -48184,7 +48184,7 @@ addEventListener('keydown',e=>{if(W.hidden)return;const tg=e.target;if(tg&&tg.ta
 const D=document.createElement('div');D.className='screen';D.id='deco';D.hidden=true;document.body.appendChild(D);let cur=null;
 const canNow=()=>DEVOK||(window.__DAY|0)>=24;
 function paintDeco(msg){if(!cur)return;D.innerHTML='';const t=cur;const b=document.createElement('div');b.className='kbox';const h=document.createElement('h2');h.textContent='THE CHRISTMAS TREE';b.appendChild(h);
-  const s=document.createElement('div');s.className='st';s.textContent='Baubles '+t.bauble+'/12 · star '+(t.star?'yes':'no')+' · lights '+(t.lights?'on':'no')+' · tinsel '+(t.tinsel?'yes':'no')+' · presents '+t.presents.length+(witchAround()?'  ·  THE WITCH IS STILL AROUND: she will tear it down. It stays from 13 Dec.':'  ·  it stays up now.');b.appendChild(s);
+  const s=document.createElement('div');s.className='st';s.textContent='Baubles '+t.bauble+'/12 · star '+(t.star?'yes':'no')+' · lights '+(t.lights?'on':'no')+' · tinsel '+(t.tinsel?'yes':'no')+' · presents '+t.presents.length+(witchAround()&&!(t.x>522&&t.x<539&&t.z>-725.5&&t.z<-714.5)/*treestay*/?'  ·  THE WITCH IS STILL AROUND: she will tear it down. It stays from 13 Dec.':'  ·  it stays up now.');b.appendChild(s);
   const gl=document.createElement('div');gl.className='gl';const mk=(label,fn,dis,cls,id)=>{const x=document.createElement('button');x.className='go2'+(cls?' '+cls:'');x.textContent=label;x.disabled=!!dis;if(id)x.dataset.k=id;x.addEventListener('click',()=>{fn();paintDeco();});gl.appendChild(x);};
   mk('HANG A BAUBLE  (you have '+countOf('julekule')+')',()=>decorate('bauble'),!countOf('julekule')||t.bauble>=12,'','bauble');
   mk('HANG 4 BAUBLES',()=>{for(let i=0;i<4;i++)decorate('bauble');},countOf('julekule')<1||t.bauble>=12,'','bauble4');
