@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='10 Dec 2026 14:16';
+const VRAW='10 Dec 2026 14:28';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -10599,14 +10599,14 @@ ML.dropTree=()=>{if(!PL.carrying)return false;const s=PL.carrying,d=P.driving;le
   const mm=getMesh(POOL.drop,3);if(mm){mm.size=s;mm.x=x;mm.z=z;mm.t=nowMs();mm.m.visible=true;mm.m.position.set(x,(!d&&P.y>gAt(x,z)+2?P.y:gAt(x,z))+.18,z);mm.y=mm.m.position.y;mm.m.rotation.set(Math.PI/2+.12,Math.atan2(PL.hx,PL.hz),0);mm.m.scale.setScalar(SIZES[s].h/HN);DROPPED.push(mm);}
   fire('dropped',s,x,z);return true;};
 ML.placeTreeAt=(x,z,yy)=>{if(!PL.carrying)return false;const s=PL.carrying;PL.carrying=null;if(PL.mesh){freeMesh(PL.mesh);PL.mesh=null;}slow(false);
-  const mm=getMesh(POOL.place,8);if(!mm)return false;mm.size=s;mm.x=x;mm.z=z;mm.m.visible=true;const py=(yy==null?gAt(x,z):yy);mm.m.position.set(x,py,z);mm.m.rotation.set(0,0,0);/*xmastree: square to the room, decorations follow its tiers*/mm.m.scale.setScalar(SIZES[s].h/HN);PLACED.push(mm);fire('placed',s,x,z,py);return true;};
+  const mm=getMesh(POOL.place,8);if(!mm)return false;mm.size=s;mm.x=x;mm.z=z;mm.m.visible=true;const py=(yy==null?gAt(x,z):yy);mm.m.position.set(x,py,z);mm.m.rotation.set(0,0,0);/*xmastree: square to the room, decorations follow its tiers*/mm.m.scale.setScalar(SIZES[s].h/HN);PLACED.push(mm);try{if(window.__BIGTREE&&__BIGTREE.absorb&&__BIGTREE.absorb(mm,s,x,z,py))mm.m.visible=false;}catch(_){}/*bigtree*/fire('placed',s,x,z,py);return true;};
 /* firstquest: the shop list (quest prices + home delivery), delivery order, a tree put down at a spot, the dropped trees */
 function shopList(){const o=[];for(const k of ['s','m','l'])o.push({n:SIZES[k].n,p:ML.treePrice(k),fun:()=>shopTree(k)});
   if(ML.pr.deliv)for(const k of ['s','m','l'])o.push({n:(window.__MFM||(s=>s))(SIZES[k].n.split(' · ')[0]+' · delivered to Chris'),/*martin_lines_03*/p:ML.treePrice(k)+ML.pr.deliv,fun:()=>shopDeliver(k)});return o;}
 function shopDeliver(k){sellSlot(k);fire('ordered',k,P.x,P.z);return (window.__MFM||(s=>s))(SIZES[k].n.split(' · ')[0]+' · '+(ML.treePrice(k)+ML.pr.deliv)+' kr · it will be left at Chris\'s front step');/*martin_lines_03*/}
 ML.setPrices=(m,deliv)=>{ML.pr.m=m||null;ML.pr.deliv=deliv||0;try{if(LOT.seller&&GOODS.tree)SHOP_ITEMS[GOODS.tree.cat]=shopList();}catch(e){}try{ML.signRedraw&&ML.signRedraw();}catch(e){}};/*coldfix1*/
 ML.dropAt=(s,x,z,y)=>{s=normSize(s);const mm=getMesh(POOL.drop,3);if(!mm)return false;const yy=(y==null?gAt(x,z):y)+.18;mm.size=s;mm.x=x;mm.z=z;mm.y=yy;mm.t=nowMs()-2500;mm.m.visible=true;mm.m.position.set(x,yy,z);mm.m.rotation.set(Math.PI/2+.12,1.2,0);mm.m.scale.setScalar(SIZES[s].h/HN);DROPPED.push(mm);fire('dropped',s,x,z,yy);return true;};
-ML.droppedAt=()=>DROPPED.map(o=>({x:o.x,z:o.z,y:o.y,size:o.size}));
+ML.placedList=()=>PLACED;/*bigtree*/ML.droppedAt=()=>DROPPED.map(o=>({x:o.x,z:o.z,y:o.y,size:o.size}));
 /* /firstquest hooks */
 function playerFrame(dt,t){const m=PL.mesh&&PL.mesh.m;
   if(PL.carrying&&m){const d=P.driving;
@@ -48085,7 +48085,7 @@ const rad=(h,y)=>Math.max(.02,.4*h*(1-(y-.12*h)/(.88*h)))+.03*h;
    Its visible side face: k=0 y .14..34, k>=1 y .19+.15k..34+.15k. tierPt() returns a point (in the tree group) ON that side face, pushed out by `off` (local units). */
 const TWID=k=>.66-k*.1,TY0=k=>.14+.15*k;
 const tierK=y=>Math.max(0,Math.min(5,Math.floor((y-.19)/.15)));
-function tierPt(t,k,a,fy,off){const sc=t.sc||1,hw=TWID(k)/2,c=Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),r=hw/c+off;return [Math.cos(a)*r*sc,(TY0(k)+.09+fy*.07)*sc,Math.sin(a)*r*sc];}
+function tierPt(t,k,a,fy,off){if(t.big&&window.__BIGTREE&&__BIGTREE.tierPt)return __BIGTREE.tierPt(t,k,a,fy,off);/*bigtree*/const sc=t.sc||1,hw=TWID(k)/2,c=Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),r=hw/c+off;return [Math.cos(a)*r*sc,(TY0(k)+.09+fy*.07)*sc,Math.sin(a)*r*sc];}
 function helixPt(t,f,turns,a0,y0,y1,off){const y=y0+(y1-y0)*f,k=tierK(y),sc=t.sc||1,a=a0+f*Math.PI*2*turns,hw=TWID(k)/2,c=Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),r=hw/c+off;return {x:Math.cos(a)*r*sc,y:y*sc,z:Math.sin(a)*r*sc,a};}
 I10.tierPt=tierPt;
 function buildTier(t,g){const sc=t.sc||1;
@@ -48096,7 +48096,7 @@ function buildTier(t,g){const sc=t.sc||1;
   if(t.lights){const cols=[0xff4a3a,0xffd23f,0x4ad86a,0x4a9aff],n=34;for(let i=0;i<n;i++){const f=i/n,q=helixPt(t,f,3.6,.4,.17,.98,.026);const m=mesh('s',cols[i%4],.03*sc,.03*sc,.03*sc,q.x,q.y,q.z,cols[i%4],1.6);m.userData.ph=i%2;g.add(m);t.lampMs.push(m);}}
   (t.presents||[]).forEach((p,i)=>{const a=i*1.1+.4,rr=(.33+.1)*sc+.3;const cols=[0xc8102e,0x2f9a4a,0xe8b830,0x2a6ad8];const w=(.2+((i*7)%3)*.05)*Math.max(1,sc*.8);const bx=mesh('b',cols[(p.col|0)%4],w,w*.8,w,Math.cos(a)*rr,w*.4,Math.sin(a)*rr);bx.rotation.y=a;g.add(bx);const rib=mesh('b',0xf4f4f0,w*1.04,.04,w*.14,Math.cos(a)*rr,w*.82,Math.sin(a)*rr);rib.rotation.y=a;g.add(rib);});}
 /* /xmastree */
-function build(t){try{if(t.g){scene.remove(t.g);}const g=new THREE.Group();g.position.set(t.x,t.y,t.z);const h=t.h;if(t.tiered){buildTier(t,g);scene.add(g);t.g=g;return;}/*xmastree*/
+function build(t){try{if(t.g){scene.remove(t.g);}const g=new THREE.Group();g.position.set(t.x,t.y,t.z);const h=t.h;if(t.big&&window.__BIGTREE&&__BIGTREE.draw){__BIGTREE.draw(t,g,mesh);scene.add(g);t.g=g;return;}/*bigtree*/if(t.tiered){buildTier(t,g);scene.add(g);t.g=g;return;}/*xmastree*/
   for(let i=0;i<t.bauble;i++){const f=(i+.5)/Math.max(12,t.bauble);const y=h*(.2+.62*((i*5)%12)/12+.04),r=rad(h,y);const a=i*2.4;g.add(mesh('s',BAUBLE[i%BAUBLE.length],.07*h/3,.07*h/3,.07*h/3,Math.cos(a)*r,y,Math.sin(a)*r));}
   if(t.star){g.add(mesh('o',0xffd23f,.16*h/3,.2*h/3,.06*h/3,0,h*.99,0,0xffc020,1.4));}
   if(t.tinsel){for(let i=0;i<46;i++){const f=i/46;const y=h*(.2+.7*f),r=rad(h,y)+.01*h,a=f*6.28*4;g.add(mesh('b',0xdfe3ee,.05*h/3,.03*h/3,.05*h/3,Math.cos(a)*r,y,Math.sin(a)*r));}}
@@ -48109,7 +48109,8 @@ I10.addTree=(x,z,h,y,real)=>{const t={x,z,h:h||3,y:y===undefined?P.y:y,bauble:0,
 function restoreFor(t){try{const sv=JSON.parse(localStorage.getItem('kv-i10-trees')||'[]');const m=sv.find(s=>Math.hypot(s.x-t.x,s.z-t.z)<1.6);if(m){Object.assign(t,{bauble:m.bauble|0,star:!!m.star,lights:!!m.lights,tinsel:!!m.tinsel,presents:m.presents||[]});}}catch(_){}}
 function saveTrees(){try{localStorage.setItem('kv-i10-trees',JSON.stringify(TREES.filter(t=>t.bauble||t.star||t.lights||t.tinsel||(t.presents&&t.presents.length)).map(t=>({x:t.x,z:t.z,bauble:t.bauble,star:t.star,lights:t.lights,tinsel:t.tinsel,presents:t.presents}))));}catch(_){}}
 /* the real trees: put down from the Juletre stall */
-addEventListener('market:tree',e=>{try{const d=e.detail;if(!d||d.type!=='placed')return;const sc=({s:1,m:1.5,l:2})[d.size]||1.5;const t=I10.addTree(d.x,d.z,1.2*sc,(d.y==null?gAt(d.x,d.z):d.y),true);t.tiered=true;t.sc=sc;restoreFor(t);build(t);/*xmastree: real tier geometry*/}catch(x){e10(x);}});
+I10.build=build;I10.saveTrees=saveTrees;I10.restoreFor=restoreFor;/*bigtree*/
+addEventListener('market:tree',e=>{try{const d=e.detail;if(!d||d.type!=='placed')return;if(window.__BIGTREE&&__BIGTREE.claim&&__BIGTREE.claim(d))return;/*bigtree*/const sc=({s:1,m:1.5,l:2})[d.size]||1.5;const t=I10.addTree(d.x,d.z,1.2*sc,(d.y==null?gAt(d.x,d.z):d.y),true);t.tiered=true;t.sc=sc;restoreFor(t);build(t);/*xmastree: real tier geometry*/}catch(x){e10(x);}});
 setInterval(()=>{try{const on=Math.floor(performance.now()/450)%2;for(const t of TREES)if(t.lampMs)for(const m of t.lampMs){const lit=(m.userData.ph+on)%2;m.visible=true;m.scale.setScalar(t.ls?(lit?t.ls[0]:t.ls[1]):(lit?.045*t.h/3:.03*t.h/3));}}catch(_){}},450);
 /* the witch tears it down (until 13 Dec, while she is around) */
 const witchAround=()=>!(window.__WITCH_GONE||(window.__DAY|0)>=13);
@@ -48214,7 +48215,7 @@ const tip=document.createElement('div');tip.id='decoTip';document.body.appendChi
 const uiFree=()=>{try{if(window.__BUSY&&window.__BUSY())return false;/*janitor_48*/if(!$('inv').hidden||!$('search').hidden||!shopUI.hidden||!D.hidden||!W.hidden||!R_.hidden)return false;if(window.__I8&&I8.open)return false;if(window.__BIGMAP&&window.__BIGMAP.open)return false;if(window.__INTRO_ON||document.body.classList.contains('film'))return false;return true;}catch(_){return false;}};
 setInterval(()=>{try{tgt=null;if(typeof started==='undefined'||!started||P.driving||!uiFree()){tip.style.display='none';return;}
   if(window.__I8&&I8.nearStove&&I8.nearStove()){tip.style.display='none';return;}
-  const t=nearestTree(3.4);if(t){tgt={k:'tree',t};tip.innerHTML='CHRISTMAS TREE<br><span style="color:#ffd23f">'+(TOUCH?'tap here':'press G')+'</span> to decorate';tip.style.display='block';return;}
+  const t=(window.__MARKET&&__MARKET.player&&__MARKET.player.carrying)?null:nearestTree(3.4);/*bigtree: carrying a tree, G stands it up*/if(t){tgt={k:'tree',t};tip.innerHTML='CHRISTMAS TREE<br><span style="color:#ffd23f">'+(TOUCH?'tap here':'press G')+'</span> to decorate';tip.style.display='block';return;}
   const p=nearestProp(1.6);if(p){tgt={k:'prop',p};tip.innerHTML=itemName(p.id).toUpperCase()+'<br><span style="color:#ffd23f">'+(TOUCH?'tap here':'press G')+'</span> to pick it up';tip.style.display='block';return;}
   tip.style.display='none';}catch(e){e10(e);}},200);
 function act(){if(!tgt||!uiFree())return;if(tgt.k==='tree')openDeco(tgt.t);else pickProp(tgt.p);}
@@ -48406,7 +48407,7 @@ const sphG=()=>TMP.g||(TMP.g=new THREE.SphereGeometry(1,10,8));
 const matOf=d=>{if(!TMP.m)TMP.m={};if(!TMP.m[d.id]){const c=new THREE.Color(d.c1);TMP.m[d.id]=new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.45});}return TMP.m[d.id];};
 const capG=()=>TMP.cg||(TMP.cg=new THREE.CylinderGeometry(.5,.5,.8,6)),capM=()=>TMP.cm||(TMP.cm=new THREE.MeshLambertMaterial({color:0xe8b830,emissive:0x604000}));
 const rad=(h,y)=>Math.max(.02,.4*h*(1-(y-.12*h)/(.88*h)))+.03*h;
-function ornBuild(t){try{if(t.og){scene.remove(t.og);t.og=null;}const ids=t.orn||[];if(!ids.length)return;const g=new THREE.Group();g.position.set(t.x,t.y,t.z);const h=t.h;if(t.tiered&&I10.tierPt){const sc=t.sc||1;ids.forEach(id=>{const d=OR.byId[id];if(!d)return;const i=d.n-1,k=(i*4+1)%6,s=.05*sc,q=I10.tierPt(t,k,i*2.39996+.7+.55,((i*3)%5)/5,.052);const m=new THREE.Mesh(sphG(),matOf(d));m.scale.setScalar(s);m.position.set(q[0],q[1],q[2]);g.add(m);const c=new THREE.Mesh(capG(),capM());c.scale.setScalar(s*.3);c.position.set(q[0],q[1]+s*1.05,q[2]);g.add(c);});scene.add(g);t.og=g;return;}/*xmastree*/
+function ornBuild(t){try{if(t.og){scene.remove(t.og);t.og=null;}const ids=t.orn||[];if(!ids.length)return;const g=new THREE.Group();g.position.set(t.x,t.y,t.z);const h=t.h;if(t.big&&window.__BIGTREE&&__BIGTREE.ornDraw){__BIGTREE.ornDraw(t,g,ids,OR.byId,sphG,matOf,capG,capM);scene.add(g);t.og=g;return;}/*bigtree*/if(t.tiered&&I10.tierPt){const sc=t.sc||1;ids.forEach(id=>{const d=OR.byId[id];if(!d)return;const i=d.n-1,k=(i*4+1)%6,s=.05*sc,q=I10.tierPt(t,k,i*2.39996+.7+.55,((i*3)%5)/5,.052);const m=new THREE.Mesh(sphG(),matOf(d));m.scale.setScalar(s);m.position.set(q[0],q[1],q[2]);g.add(m);const c=new THREE.Mesh(capG(),capM());c.scale.setScalar(s*.3);c.position.set(q[0],q[1]+s*1.05,q[2]);g.add(c);});scene.add(g);t.og=g;return;}/*xmastree*/
   ids.forEach(id=>{const d=OR.byId[id];if(!d)return;const i=d.n-1;const y=h*(.2+.64*((i*7)%23)/23+.03),r=rad(h,y)+.035*h,a=i*2.39996+.7;const s=.085*h/3;
     const m=new THREE.Mesh(sphG(),matOf(d));m.scale.setScalar(s);m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);g.add(m);
     const c=new THREE.Mesh(capG(),capM());c.scale.setScalar(s*.3);c.position.set(m.position.x,y+s*1.05,m.position.z);g.add(c);});
@@ -48422,7 +48423,7 @@ function tearOrn(t){const n=(t.orn||[]).length;t.orn=[];t.ornSince=0;ornBuild(t)
 function treeNow(){try{return I10.tree&&I10.tree();}catch(e){return null;}}
 function hang(id,t){t=t||treeNow();const d=OR.byId[id];OR.dbg={id,t:!!t,d:!!d,f:!!OR.found[id],h:isHung(id)};if(!t||!d||!OR.found[id]||isHung(id))return false;t.orn=t.orn||[];t.orn.push(id);if(!t.ornSince)t.ornSince=performance.now();ornBuild(t);saveHung();try{mcSound('wood',.5,2.8);}catch(e){}try{paintList();}catch(e){}return true;}
 function unhang(id){for(const t of I10.trees||[]){const i=(t.orn||[]).indexOf(id);if(i>=0){t.orn.splice(i,1);ornBuild(t);saveHung();return true;}}return false;}
-OR.hang=hang;OR.unhang=unhang;OR.isHung=isHung;
+OR.hang=hang;OR.unhang=unhang;OR.isHung=isHung;OR.saveHung=saveHung;OR.ornBuild=ornBuild;/*bigtree*/
 /* the decorating panel: a row of found baubles under the buttons */
 function decoAdd(){try{const D_=$$('deco');if(!D_||D_.hidden)return;const gl=D_.querySelector('.kbox .gl');if(!gl||gl.querySelector('[data-orn]'))return;
   const wrap=document.createElement('div');wrap.dataset.orn='1';const st=document.createElement('div');st.className='st';
@@ -48444,6 +48445,104 @@ OR.loc=d=>locOf(typeof d==='string'?OR.byId[d]:d);OR.icon=icon;OR.reset=()=>{OR.
 loadF();setInterval(poll,1000);setInterval(pickTick,250);setInterval(bob,90);
 })();}catch(e){console.warn('ornaments',e);}
 /* /ornaments */
+/* bigtree */
+/* ONE TREE IN CHRIS'S LIVING ROOM (10 Dec 2026, Marius: "I just want the big large tree there with the presents - and I want to be able to decorate it").
+   The big tree = the 'Christmas tree with presents' (it:xtree) Marius placed in build mode on the living-room floor (data/chris_layout.json, read via window.__BLAY; never moved,
+   never written). It becomes a normal I10 decorating tree (G at it: same panel, same items, special baubles, gingerbread house, witch tear-down until 13 Dec).
+   The first-quest tree: when it is stood up in the living room (or comes back from a save) it is not drawn and no second I10 tree is made; the quest's "decorate" step uses the
+   big tree. Old saves: decorations / special baubles / the gingerbread house saved on the little tree's spot move onto the big tree (once, at load).
+   Nothing per frame: one look-up at load (+ a retry timer until the house is there). No __BLAY (?layout=0) or build mode: nothing changes.
+   Debug: window.__BIGTREE (state(), merge(), tree(), place(size), kit()). */
+try{(()=>{
+if(window.__BIGTREE)return;
+const W=window;
+const BT=W.__BIGTREE={ver:1,err:null,big:null,t:null,hid:0,claimed:0,moved:{saveTrees:0,saveOrn:0,ginger:0,live:0,over:[]},log:[]};
+const E=e=>{BT.err=String(e&&e.stack||e);};
+const lg=a=>{BT.log.push(Math.round(performance.now())+' '+a);if(BT.log.length>30)BT.log.shift();};
+const MF=s=>{try{return (W.__MFM||(x=>x))(s);}catch(_){return s;}};
+const SPOT={x:528.1,z:-715.55};/* the quest's spot (firstquest SPOT) */
+const B0=()=>(typeof LOT!=='undefined'&&LOT&&LOT.base!==undefined)?LOT.base:17;
+/* the model (CF.M.xtree, about 1.3 x 1.3 x 2.0 m): 5 square tiers .3 high */
+const TW=[1.0,.8,.6,.4,.22],TYc=[.5,.82,1.12,1.38,1.58];
+const BAUB=[0xd01a2e,0xe8b830,0x2a6ad8,0xd01a2e,0xc8c8d0,0x2a9a4a];
+/* ---------------- find his tree ---------------- */
+function find(){const BL=W.__BLAY;if(!BL||BL.bm||!BL.J)return null;const B=B0();let best=null,bd=6;
+  const look=(id,x,y,z,yaw,src)=>{if(![x,y,z].every(isFinite))return;if(x<520.5||y<B+2.5||y>=B+5.5)return;/* Chris's main floor (build mode's 'm') */const d=Math.hypot(x-SPOT.x,z-SPOT.z);if(d<bd){bd=d;best={id,x,y,z,yaw:isFinite(yaw)?yaw:0,src,w:1.3,d:1.3,h:2.0};}};
+  for(const a of (BL.J.added||[]))if(a&&a.model==='it:xtree')look(a.id,+a.x,+a.y,+a.z,+a.yaw||0,'add');
+  for(const e of (BL.J.items||[]))if(e&&!e.removed&&e.model==='xtree'&&e.y!=null)look(e.id,+e.x,+e.y,+e.z,+e.yaw||0,'item');
+  return best;}
+/* is (x,z,y) the quest tree's place in the same room as the big tree? */
+const near=(x,z,y)=>{const b=BT.big;if(!b||!isFinite(x)||!isFinite(z))return false;if(y!=null&&isFinite(y)&&Math.abs(y-b.y)>1.6)return false;return Math.hypot(x-SPOT.x,z-SPOT.z)<1.6||Math.hypot(x-b.x,z-b.z)<3;};
+/* ---------------- the shape: points ON the tier faces (offsets from the tree's foot, turned with the tree) ---------------- */
+const rot=(t,p)=>{const y=t.yaw||0,c=Math.cos(y),s=Math.sin(y);return [p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c];};
+const sq=a=>Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));
+function lp(k,a,fy,off){k=Math.max(0,Math.min(4,k|0));const r=TW[k]/2/sq(a)+off;return [Math.cos(a)*r,TYc[k]-.11+(fy||0)*.22,Math.sin(a)*r];}
+const kAt=y=>{let k=0;for(let i=0;i<5;i++)if(y>=TYc[i]-.15)k=i;return k;};
+function hx(t,f,turns,a0,y0,y1,off){const y=y0+(y1-y0)*f,k=kAt(y),a=a0+f*Math.PI*2*turns,r=TW[k]/2/sq(a)+off;const p=rot(t,[Math.cos(a)*r,y,Math.sin(a)*r]);return {x:p[0],y:p[1],z:p[2],a};}
+BT.tierPt=(t,k,a,fy,off)=>rot(t,lp(Math.min(3,k|0),a,fy,(off||0)+.01));/* I10.tierPt for this tree (the gingerbread house uses it) */
+BT.draw=(t,g,mesh)=>{/* called by I10 build(t): t.g is at the tree's foot, not turned */
+  t.lampMs=[];t.ls=[.034,.022];
+  for(let i=0;i<t.bauble;i++){const k=[0,1,2,0,1,3,2,0,1,2,3,0][i%12],p=rot(t,lp(k,i*2.4+k*.7+.3,((i*5)%7)/7,.04));g.add(mesh('s',BAUB[i%BAUB.length],.045,.045,.045,p[0],p[1],p[2]));}
+  if(t.star)g.add(mesh('o',0xffd23f,.13,.17,.06,0,1.99,0,0xffc020,1.4));
+  if(t.tinsel){const n=60;for(let i=0;i<n;i++){const f=i/n,q=hx(t,f,4,2.6,.42,1.66,.02),sag=Math.sin(f*Math.PI*2*18)*.015;const m=mesh('b',0xdfe3ee,.07,.018,.025,q.x,q.y+sag,q.z);m.rotation.y=-(q.a+Math.PI/2)+(t.yaw||0);g.add(m);}}
+  if(t.lights){const cols=[0xff4a3a,0xffd23f,0x4ad86a,0x4a9aff],n=34;for(let i=0;i<n;i++){const q=hx(t,i/n,3.6,.4,.4,1.66,.03);const m=mesh('s',cols[i%4],.034,.034,.034,q.x,q.y,q.z,cols[i%4],1.6);m.userData.ph=i%2;g.add(m);t.lampMs.push(m);}}
+  (t.presents||[]).forEach((p,i)=>{const a=i*1.1+.4,rr=.86;const cols=[0xc8102e,0x2f9a4a,0xe8b830,0x2a6ad8];const w=.22+((i*7)%3)*.05;const q=rot(t,[Math.cos(a)*rr,0,Math.sin(a)*rr]);const ry=a+(t.yaw||0);
+    const bx=mesh('b',cols[(p.col|0)%4],w,w*.8,w,q[0],w*.4,q[2]);bx.rotation.y=ry;g.add(bx);const rib=mesh('b',0xf4f4f0,w*1.04,.04,w*.14,q[0],w*.82,q[2]);rib.rotation.y=ry;g.add(rib);});};
+BT.ornDraw=(t,g,ids,byId,sphG,matOf,capG,capM)=>{/* called by the ornaments block's ornBuild(t): the special baubles */
+  ids.forEach(id=>{const d=byId[id];if(!d)return;const i=d.n-1,k=(i*3)%4,p=rot(t,lp(k,i*2.39996+1.25,((i*3)%5)/5,.058)),s=.055;
+    const m=new THREE.Mesh(sphG(),matOf(d));m.scale.setScalar(s);m.position.set(p[0],p[1],p[2]);g.add(m);const c=new THREE.Mesh(capG(),capM());c.scale.setScalar(s*.3);c.position.set(p[0],p[1]+s*1.05,p[2]);g.add(c);});};
+/* ---------------- old saves: what was saved on the little tree's spot goes to the big tree (once, at load, before anything reads it) ---------------- */
+const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(_){return d;}};
+const PUT=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
+const isBig=s=>s&&BT.big&&Math.hypot(s.x-BT.big.x,s.z-BT.big.z)<1.6;
+const isSmall=s=>s&&!isBig(s)&&Math.hypot(s.x-SPOT.x,s.z-SPOT.z)<1.6;
+function mergeDeco(into,from){/* returns what does not fit (given back later) */const over={julekule:0,halmstjerne:0,julelys:0,glitter:0};
+  const b=(into.bauble|0)+(from.bauble|0);into.bauble=Math.min(12,b);over.julekule=Math.max(0,b-12);
+  if(from.star){if(into.star)over.halmstjerne++;into.star=true;}if(from.lights){if(into.lights)over.julelys++;into.lights=true;}if(from.tinsel){if(into.tinsel)over.glitter++;into.tinsel=true;}
+  into.presents=(into.presents||[]).concat(from.presents||[]);return over;}
+function migrate(){const b=BT.big;if(!b)return;
+  /* I10 decorations */
+  {const sv=J('kv-i10-trees',[]);if(Array.isArray(sv)){const sm=sv.filter(isSmall);if(sm.length){let big=sv.find(isBig);if(!big){big={x:b.x,z:b.z,bauble:0,star:false,lights:false,tinsel:false,presents:[]};sv.push(big);}
+    for(const s of sm){const o=mergeDeco(big,s);BT.moved.over.push(o);sv.splice(sv.indexOf(s),1);BT.moved.saveTrees++;}PUT('kv-i10-trees',sv);lg('save: decorations moved '+sm.length);}}}
+  /* special baubles */
+  {const sv=J('kv-orn-hung',[]);if(Array.isArray(sv)){const sm=sv.filter(isSmall);if(sm.length){let big=sv.find(isBig);if(!big){big={x:b.x,z:b.z,ids:[]};sv.push(big);}
+    for(const s of sm){for(const id of (s.ids||[]))if(big.ids.indexOf(id)<0)big.ids.push(id);sv.splice(sv.indexOf(s),1);BT.moved.saveOrn++;}PUT('kv-orn-hung',sv);lg('save: special baubles moved');}}}
+  /* the gingerbread house (kv-bakingday-<player>.hung) */
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('kv-bakingday-')!==0)continue;const st=J(k,null);if(st&&st.hung&&isSmall(st.hung)){st.hung={x:b.x,z:b.z};PUT(k,st);BT.moved.ginger++;lg('save: gingerbread house moved');}}}catch(e){E(e);}}
+/* ---------------- the big tree as an I10 tree ---------------- */
+function register(){try{const I=W.__I10;if(BT.t||!BT.big||!I||!I.addTree||!I.build)return !!BT.t;const b=BT.big;
+  const t=I.addTree(b.x,b.z,b.h,b.y,true);t.big=1;t.yaw=b.yaw;t.lid=b.id;BT.t=t;try{I.restoreFor&&I.restoreFor(t);}catch(e){E(e);}I.build(t);lg('registered '+b.id);
+  giveBack();merge();return true;}catch(e){E(e);return false;}}
+function giveBack(){try{if(typeof started==='undefined'||!started){if(BT.moved.over.length)setTimeout(giveBack,3000);return;}for(const o of BT.moved.over.splice(0)){for(const k in o)if(o[k]>0&&typeof give==='function')give(k,o[k]);}}catch(e){E(e);}}
+/* a little tree already standing (made before this ran): its decorations move over, it goes */
+function merge(){try{const I=W.__I10,t=BT.t;if(!I||!t)return 0;let n=0;const OR=W.__ORN;
+  for(let i=I.trees.length-1;i>=0;i--){const s=I.trees[i];if(s===t||s.big||!near(s.x,s.z,s.y))continue;
+    BT.moved.over.push(mergeDeco(t,s));if(s.orn&&s.orn.length){t.orn=t.orn||[];for(const id of s.orn)if(t.orn.indexOf(id)<0)t.orn.push(id);}
+    try{if(s.g)scene.remove(s.g);if(s.og)scene.remove(s.og);if(s.base)scene.remove(s.base);}catch(_){}I.trees.splice(i,1);n++;}
+  if(n){BT.moved.live+=n;giveBack();I.build(t);try{if(OR&&OR.ornBuild){OR.ornBuild(t);OR.saveHung&&OR.saveHung();}}catch(e){E(e);}try{I.saveTrees&&I.saveTrees();}catch(e){E(e);}lg('merged '+n+' standing tree(s)');}
+  hideSmall();return n;}catch(e){E(e);return 0;}}
+function hideSmall(){try{const M=W.__MARKET;const L=M&&M.placedList&&M.placedList();if(!L)return;for(const mm of L)if(mm&&mm.m&&mm.m.visible&&near(mm.x,mm.z,mm.m.position.y)){mm.m.visible=false;BT.hid++;}}catch(e){E(e);}}
+/* market: placeTreeAt asks here; true = do not draw the little tree */
+let told=0;
+BT.absorb=(mm,size,x,z,y)=>{try{if(!BT.big||!near(x,z,y))return false;register();BT.hid++;lg('quest tree absorbed ('+size+')');
+  const st=W.__FQ&&W.__FQ.step;if(!told&&(st==='place'||st==='haul')){told=1;try{toast(MF("Chris already has the big tree with the presents, so your spruce joins it. One tree. Press G at it to decorate."));}catch(_){}}
+  return true;}catch(e){E(e);return false;}};
+/* I10: a 'placed' tree here is not a new tree */
+BT.claim=d=>{try{if(!d||!BT.big||!near(d.x,d.z,d.y))return false;if(!register())return false;BT.claimed++;merge();return true;}catch(e){E(e);return false;}};
+BT.tree=()=>BT.t;
+/* ---------------- start ---------------- */
+try{BT.big=find();if(BT.big){migrate();let tries=0;const go=()=>{if(register()||++tries>60)return;setTimeout(go,2000);};go();}else lg('no big tree in the layout');}catch(e){E(e);}
+/* ---------------- debug ---------------- */
+BT.merge=()=>{try{if(!BT.big)BT.big=find();if(BT.big){migrate();register();merge();}}catch(e){E(e);}return BT.state();};
+BT.state=()=>{const t=BT.t,I=W.__I10,fq=(()=>{try{return W.__FQ&&W.__FQ.state();}catch(_){return null;}})();
+  const others=I&&I.trees?I.trees.filter(s=>!s.big&&BT.big&&near(s.x,s.z,s.y)).length:null;
+  return {big:BT.big,registered:!!t,deco:t?{bauble:t.bauble,star:t.star,lights:t.lights,tinsel:t.tinsel,presents:(t.presents||[]).length,special:(t.orn||[]).length}:null,
+    quest:fq?{step:fq.step,placed:fq.placed,carrying:fq.carrying}:null,smallTreesHere:others,smallHidden:BT.hid,claimed:BT.claimed,moved:{saveTrees:BT.moved.saveTrees,saveOrn:BT.moved.saveOrn,ginger:BT.moved.ginger,live:BT.moved.live},err:BT.err,log:BT.log.slice(-10)};};
+/* test helpers (console): place(size) stands a quest tree on the quest spot as if carried up; kit() hands out decorations (dev host or ?dev=1 only) */
+BT.place=size=>{try{const M=W.__MARKET;if(!M||!M.placeTreeAt)return 'no market';M.player.carrying=size||'m';return M.placeTreeAt(SPOT.x,SPOT.z,BT.big?BT.big.y:B0()+3);}catch(e){E(e);return String(e);}};
+BT.kit=()=>{try{const dev=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&]dev=1\b/.test(location.search);if(!dev)return 'dev only';give('julekule',8);give('halmstjerne',1);give('julelys',1);give('glitter',1);try{renderHotbar();saveInv();}catch(_){}return 'ok';}catch(e){E(e);return String(e);}};
+})();}catch(e){console.warn('bigtree',e);}
+/* /bigtree */
 /* decor */
 /* DECORATING CHRIS'S HOUSE (Marius, 25 Oct): after the witch has wrecked the opening decorations, the house starts BARE (no tree in the yard, no lights, no stars,
    no wreath). Standing in the front yard, G opens a small panel: WINDOW STARS (4 glowing stars in the top windows), LIGHTS OUTSIDE (the roof, window and path
@@ -48566,7 +48665,7 @@ let near=false;
 setInterval(()=>{try{near=false;if(typeof started==='undefined'||!started||P.driving||!uiFree()||!DC.bareDone){if(tip.style.display!=='none')tip.style.display='none';return;}
   const d=Math.hypot(P.x-FRONT.x,P.z-FRONT.z);const gnd=P.y<B0()+4.5&&P.y>B0()-4/*wd-deco*/;
   const other=(()=>{try{const a=document.getElementById('decoTip'),f=document.getElementById('fqTip');return (a&&a.style.display!=='none'&&a.style.display!=='')||(f&&f.style.display==='block');}catch(_){return false;}})();
-  if(d<12&&gnd&&!other&&!(window.__MARKET&&window.__MARKET.player&&window.__MARKET.player.carrying)){near=true;const t=(TOUCH?'Tap':'G')+(window.__MFM?window.__MFM(": decorate Chris's house"):": decorate Chris's house");/*martin_lines_03*/if(tip.textContent!==t)tip.textContent=t;if(tip.style.display!=='block')tip.style.display='block';}
+  const outH=!(P.x>521.3&&P.x<539.7&&P.z>-725.7&&P.z<-714.3)&&P.y<B0()+1.2;/*decoout: outside, on the ground*/const lk=(()=>{const hx=530.5-P.x,hz=-720-P.z,l=Math.hypot(hx,hz)||1,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);return (hx*fx+hz*fz)/l>.55;})();/*looking at the house*/const pbt=(()=>{try{const e=document.getElementById('petBoxTip');return !!(e&&e.style.display!=='none'&&e.offsetParent!==null&&e.textContent);}catch(_){return false;}})();if(d<12&&gnd&&outH&&lk&&!pbt&&!other&&!(window.__MARKET&&window.__MARKET.player&&window.__MARKET.player.carrying)){near=true;const t=(TOUCH?'Tap':'G')+(window.__MFM?window.__MFM(": decorate Chris's house"):": decorate Chris's house");/*martin_lines_03*/if(tip.textContent!==t)tip.textContent=t;if(tip.style.display!=='block')tip.style.display='block';}
   else if(tip.style.display!=='none')tip.style.display='none';}catch(x){DC.err=String(x);}},300);
 addEventListener('keydown',e=>{if((e.key||'').toLowerCase()!=='g'||e.repeat||!near||!PN.hidden)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;e.stopImmediatePropagation();e.preventDefault();tip.style.display='none';openP();},true);
 tip.addEventListener('click',()=>{if(near){tip.style.display='none';openP();}});
@@ -48620,7 +48719,7 @@ let hudTxt='';
 const setHud=(t,sub)=>{t=MFQ(t);sub=MFQ(sub);/*martin_lines_02*/const k=t+'|'+sub;if(k===hudTxt)return;hudTxt=k;if(!t){hud.style.display='none';return;}hud.innerHTML='<b>FIRST QUEST: A TREE FOR '+(window.__PLAYER==='martin'?'MARTIN':'CHRIS')+'</b> '+t+(sub?'<br><i>'+sub+'</i>':'');hud.style.display='block';};
 /* ---------------- state helpers ---------------- */
 const carrying=()=>{try{return ML()&&ML().player&&ML().player.carrying||null;}catch(_){return null;}};
-const tOf=()=>{try{const I=window.__I10;return I&&I.trees?I.trees.find(t=>Math.hypot(t.x-SPOT.x,t.z-SPOT.z)<1.6):null;}catch(_){return null;}};
+const tOf=()=>{try{const I=window.__I10;return I&&I.trees?(I.trees.find(t=>t.big)||I.trees.find(t=>Math.hypot(t.x-SPOT.x,t.z-SPOT.z)<1.6)):null;/*bigtree*/}catch(_){return null;}};
 const inHouse=()=>P.x>522.4&&P.x<540&&P.z>-735&&P.z<-715.4;
 const upstairs=()=>inHouse()&&P.y>flatY()-1.2;
 const busy=()=>{try{return !!(window.__BUSY&&window.__BUSY()||window.__INTRO_ON||(window.__OPENING&&window.__OPENING.on)||(window.__INTROSTORY&&window.__INTROSTORY.state().on)||document.body.classList.contains('film')||(window.__THRESH&&window.__THRESH.on));}catch(_){return false;}};/*janitor_48*/
@@ -48639,7 +48738,7 @@ function target(){/* where the marker goes now */
     if(inHouse())return {x:525.5,z:-727.2,y:B,n:'The stairs up to Chris'};
     return {x:519,z:-730.2,y:(typeof gAt==='function'?gAt(519,-730.2):B),n:"Chris's door (the arch at the back)"};}
   if(S.step==='place')return {x:SPOT.x,z:SPOT.z,y:flatY(),n:"Chris's living room"};
-  if(S.step==='decorate'){return {x:SPOT.x,z:SPOT.z,y:flatY(),n:'The tree'};}
+  if(S.step==='decorate'){const t_=tOf();/*bigtree*/return {x:t_?t_.x:SPOT.x,z:t_?t_.z:SPOT.z,y:flatY(),n:'The tree'};}
   return null;}
 let lastPt='';
 let fqTg=null;(window.__BEAMSRC=window.__BEAMSRC||{}).fq=()=>fqTg&&!inHouse()?{x:fqTg.x,z:fqTg.z,y:fqTg.y}:null;/*beams*/
