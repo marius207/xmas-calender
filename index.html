@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='11 Dec 2026 03:17';
+const VRAW='11 Dec 2026 06:24';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -57783,7 +57783,7 @@ setInterval(()=>{try{if(!isStarted())return;ticks++;
   if(ticks===8)refresh(true);
   if(DOORG&&!TD.inside){if(ticks%60===0)refresh(false);looks();
     if(!told&&onTop()&&hyp(P.x-UX,P.z-UZ)<4){told=1;try{if(!sv().n&&!localStorage.getItem('kv-tardis-told-'+who())){localStorage.setItem('kv-tardis-told-'+who(),'1');toast('That blue door was not there before...');}}catch(_){}}}
-  if(ticks%20===10&&!TD.inside){const o=sv(),r=room();if(r&&o.n>0&&(r.n|0)>=o.n&&o.seen<(r.n|0)&&o.state!=='ready'){o.state='ready';svPut(o);try{toast('Your wish came true! The blue door in the workout room is open.');}catch(_){}}}
+  if(ticks%20===10&&!TD.inside){const o=sv(),r=room();if(r&&o.n>0&&(r.n|0)>=o.n&&o.seen<(r.n|0)&&o.state!=='ready'){o.state='ready';svPut(o);try{toast('Somewhere in the house, something has been wrapped. Very, very carefully.');}catch(_){}}}
   }catch(e){er(e);}},500);
 /* ---------------- debug ---------------- */
 TD.state=()=>{const o=sv();return {music:musicUrl(),musicOn:!!RM.src,err:TD.err,fy:FY(),player:who(),inside:TD.inside,book:TD.book,save:o,locked:locked(),ready:ready(),room:room()?{n:room().n,title:room().title||''}:null,fetches:TD.fetches,
@@ -57799,6 +57799,309 @@ TD.reset=()=>{try{localStorage.removeItem(KEY());}catch(_){}looks();return true;
 TD.shot=i=>{if(!TD.inside||!H)return false;const sp=[[H.exit.x+.5,DD-1.8,0],[H.bookX,H.bookZ+2.6,0],[WW/2,DD/2,Math.PI]][i|0]||[WW/2,DD-2,0];P.x=OX+sp[0];P.z=OZ+sp[1];P.yaw=sp[2];P.pitch=.08;return true;};
 })();}catch(e){console.warn('tardis',e);try{window.__TARDIS_ERR=String(e&&e.stack||e);}catch(_){}}
 /* /tardis */
+/* wishgate */
+/* WISH GATE + THE WISHES-CAME-TRUE ROOM (11 Dec 2026, Marius: "chris and martin ... dont see them until they open the wishroom - the others see the others wishes only after
+   they have been opened by the wisher" + "make cutscenes for the player when they click to see their wishes in the wishroom").
+   GATE  window.__WISHGATE: owner = {bakeoff,grinch,skating,sleigh: chris; skyway,avalanche: martin}. A feature is ON for the current player when its owner has unwrapped it
+         (in the wish room), or the player is Marius (as=marius), or god mode is on, or ?wishgate=0 / window.__WISHGATE_OFF (tests). dev=1 alone does NOT open it.
+         __WISHGATE.on[f] is the cached answer (recomputed every second; feature blocks read it cheaply); __WISHGATE.open(f) asks now. Event 'wishgate' {detail:{opened:[f]}}
+         on window when something switches on. When off the feature blocks build nothing (no arch / tent / rink / hut / stable / pads / beams / map / search / prompts).
+   KNOWN localStorage 'kv-wishopen-v1' = {chris:{bakeoff:ms,...}, martin:{...}} (kept forever; shared by every player on this computer: it is a fact about the owner).
+         Learned from: the owner unwrapping here; ntfy topic downtown-wishopen-6a1a40ed0d4d (poll on boot + every 4 min, "opened:<owner>:<f>,<f>");
+         data/wish_opened.json {"chris":["bakeoff"],...} (Marius can fill it at deploys; boot + every 10 min).
+   POSTS only from the real site (window.__PUBLIC_HOST, not localhost) or ?wishpost=1: when the owner unwraps a present; KEEP-ALIVE (ntfy keeps ~12 h): after a poll, any flag
+         this computer knows whose newest copy on ntfy is older than 6 h (or missing) is posted again (at most once per 30 min per computer, 0-45 s jitter).
+   ROOM  Chris's and Martin's rooms in data/tardis_rooms.json (cozy hall, tree, fireplace, plinths with signs). This block draws a big wrapped present on each plinth
+         (and the plinths themselves if the room is not built for this player, e.g. they never wished on this computer). E / G / left click / ▢ at a present = unwrap it:
+         the lid pops, fade, a live cutscene of the feature (Zelda way: the player is moved there under black, the scene waits until the chunks round it and the
+         feature itself are built, then the camera flies over it; title card, a line per shot, sleigh-bell sting, the room music as the bed). Hold → = 4x,
+         double-tap → or SPACE = next shot, Esc = skip (◯ on a pad). Back in the room after; the feature is now on (map marker, search); when you step out the GPS
+         is set to it and Lykta tells you where. Unwrapped presents stay open (E = watch it again).
+   Others: a toast once per feature when a friend's wish opens for them ("Chris's wish came true: ... It is on your map.").
+   Lykta riddles: see the HINTS part below (ready + not yet found only).
+   Debug window.__WISHGATE {hint, hintState(), hintNow(), state(), open(f), learn(owner,f), reveal(f), skip(), next(), poll(), fetchStatic(), keepAlive(newest,now), recompute()}. ?wishgate=0 = all open. */
+try{(()=>{const W=window,D=document;if(W.__WISHGATE)return;
+const QS=new URLSearchParams(location.search);
+const OWNER={bakeoff:'chris',grinch:'chris',skating:'chris',sleigh:'chris',skyway:'martin',avalanche:'martin'};
+const FEATS=Object.keys(OWNER),OWNERS=['chris','martin'];
+const TOPIC='downtown-wishopen-6a1a40ed0d4d',NT='https://ntfy.sh/'+TOPIC,LK='kv-wishopen-v1';
+const BYP=QS.get('wishgate')==='0';
+const G=W.__WISHGATE={owner:OWNER,topic:TOPIC,on:{},ver:0,err:null,polls:0,pollOk:0,statics:0,posts:[],reposts:0,learned:[],told:[],cut:null,cuts:0,lastCut:null};
+let errs=0;const er=e=>{G.err=String(e&&e.stack||e).slice(0,500);if(errs++<6)try{console.warn('wishgate',e);}catch(_){}};
+const who=()=>String(W.__PLAYER||'').toLowerCase();
+const nowMs=()=>Date.now(),nowP=()=>performance.now(),hyp=Math.hypot,PI=Math.PI;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+/* ---------------- what is known ---------------- */
+function load(){let o=null;try{o=JSON.parse(localStorage.getItem(LK)||'null');}catch(_){}if(!o||typeof o!=='object')o={};for(const k of OWNERS)if(!o[k]||typeof o[k]!=='object')o[k]={};return o;}
+let K=load();
+function save(){try{localStorage.setItem(LK,JSON.stringify(K));}catch(_){}}
+function learn(owner,f,ts,src){if(OWNER[f]!==owner)return false;const t=+ts||nowMs(),had=K[owner][f];if(had&&had<=t)return false;K[owner][f]=t;if(!had){G.learned.push(owner+':'+f+':'+src);return true;}return false;}
+const opened=f=>!!(OWNER[f]&&K[OWNER[f]][f]);
+function godOn(){try{const g=W.__GODMODE;return !!(g&&g.state&&g.state().on);}catch(_){return false;}}
+const bypass=()=>BYP||!!W.__WISHGATE_OFF||who()==='marius'||godOn();
+G.open=f=>!(f in OWNER)||bypass()||opened(f);G.opened=opened;
+/* ---------------- spoonfeed text ---------------- */
+const INFO={
+ bakeoff:{t:'THE GREAT KVINESDAL BAKE OFF',lab:'BAKE OFF',place:'wg_bakeoff',lyk:'A pink arch just appeared by the town tree. Walk through it: the Bake Off tent is up in the sky!'},
+ grinch:{t:'GRINCHEN',lab:'GRINCHEN',place:'wg_grinch',lyk:'Keep an eye on the town tree. Someone green and grumpy is coming for those presents. Catch him!'},
+ skating:{t:'SKØYTEBANEN · THE ICE RINK',lab:'ICE SKATING',place:'skatebane',lyk:'Skøytebanen is open, north of the church. Rent skates at the red hut!'},
+ sleigh:{t:"SANTA'S FLYING SLEIGH",lab:"SANTA'S SLEIGH",place:'sleigh',lyk:"Santa's sleigh is waiting at Reinsdyrstallen. Press G next to it and fly!"},
+ skyway:{t:'NORDLYS SKYWAY',lab:'NORDLYS SKYWAY',place:'skyway',lyk:'Drive a car onto the green launch pad north of the square. The cannon shoots you up to the aurora road!'},
+ avalanche:{t:'SKREDET · AVALANCHE RUN',lab:'AVALANCHE RUN',place:'avalanche',lyk:'The Skredheis lift is down by the main road east of Tvøråsen. Drive in, and do NOT stop on the way down!'}};
+const tellQ=[];
+function tellKey(){return 'kv-wishopen-told-'+(who()||'guest');}
+const tellPend=[];
+function tellOthers(list){const me=who();if(!me){tellPend.push(...list);return;}if(bypass())return;let told=[];try{told=JSON.parse(localStorage.getItem(tellKey())||'[]');}catch(_){}
+  for(const f of list){if(OWNER[f]===me||told.indexOf(f)>=0)continue;told.push(f);tellQ.push(f);}try{localStorage.setItem(tellKey(),JSON.stringify(told));}catch(_){}}
+/* the two features without a search entry of their own get one (only while on) */
+const EXTRA={bakeoff:()=>({name:'Bake Off arch (to the sky tent)',aliases:['Bake Off','The Great Kvinesdal Bake Off','Baking','Bake'],kind:'Walk through the pink arch by the town tree: it takes you to the Bake Off tent in the sky',cat:'fun',gl:'B',x:-4.5,z:-3.5,short:'Bake Off',map:false}),
+  grinch:()=>{const t=W.__TREEPOS;const x=t&&isFinite(t[0])?t[0]:-.5,z=t&&isFinite(t[1])?t[1]:15;return {name:'The town tree (Grinchen)',aliases:['Grinchen','Grinch','The Grinch'],kind:'Grinchen comes here for the presents. Catch him!',cat:'fun',gl:'!',x,z:z+7,short:'Grinchen',map:false};}};
+const extraOn={};
+function extras(){try{const PL=W.__PLACES;if(!PL||!PL.put)return;for(const f in EXTRA){const v=!!G.on[f];if(v===!!extraOn[f])continue;if(v)PL.put(INFO[f].place,EXTRA[f]());else if(PL.drop)PL.drop(INFO[f].place);extraOn[f]=v;}}catch(e){er(e);}}
+function recompute(remote){const b=bypass();const ch=[];for(const f of FEATS){const v=b||opened(f);if(G.on[f]!==v){if(G.on[f]===false&&v)ch.push(f);G.on[f]=v;}}
+  if(ch.length){G.ver++;try{W.dispatchEvent(new CustomEvent('wishgate',{detail:{opened:ch}}));}catch(_){}if(remote)tellOthers(ch);}extras();return ch;}
+for(const f of FEATS)G.on[f]=bypass()||opened(f);
+/* ---------------- the network (ntfy) + the static file ---------------- */
+const postOK=()=>!BYP&&(QS.get('wishpost')==='1'||(W.__PUBLIC_HOST===true&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)));
+function post(owner,list){if(!postOK()||!list.length||OWNERS.indexOf(owner)<0)return false;const body='opened:'+owner+':'+list.join(',');G.posts.push(body);
+  try{fetch(NT,{method:'POST',mode:'cors',body,headers:{'Title':'A wish was unwrapped','Tags':'gift'}}).then(r=>{G.postSt=r&&r.status;}).catch(()=>{G.postSt='failed';});}catch(e){er(e);}return true;}
+function keepAlive(newest,noJitter){if(!postOK())return 0;let last=0;try{last=+localStorage.getItem('kv-wishopen-rp')||0;}catch(_){}if(nowMs()-last<30*60000)return 0;
+  const stale={};let n=0;for(const o of OWNERS)for(const f in K[o]){if(OWNER[f]!==o)continue;const k=o+':'+f;if(!newest[k]||nowMs()-newest[k]>6*3600000){(stale[o]=stale[o]||[]).push(f);n++;}}
+  if(!n)return 0;try{localStorage.setItem('kv-wishopen-rp',String(nowMs()));}catch(_){}
+  const go=()=>{for(const o in stale)post(o,stale[o]);G.reposts++;};if(noJitter)go();else setTimeout(go,Math.random()*45000);return n;}
+function poll(){if(typeof fetch!=='function')return Promise.resolve();G.polls++;
+  return fetch(NT+'/json?poll=1&since=all',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(typeof t!=='string')return;G.pollOk++;const newest={};let any=false;
+    for(const line of t.split('\n')){if(!line.trim())continue;let m=null;try{m=JSON.parse(line);}catch(_){continue;}if(!m||m.event!=='message')continue;
+      const mm=/^opened:(chris|martin):([a-z,]+)\s*$/.exec(String(m.message||''));if(!mm)continue;const ts=(+m.time||0)*1000||nowMs();
+      for(const f of mm[2].split(',')){if(OWNER[f]!==mm[1])continue;const k=mm[1]+':'+f;newest[k]=Math.max(newest[k]||0,ts);if(learn(mm[1],f,ts,'ntfy'))any=true;}}
+    if(any){save();recompute(true);}G.newest=newest;keepAlive(newest);}).catch(()=>{});}
+function fetchStatic(){if(typeof fetch!=='function')return Promise.resolve();
+  return fetch('data/wish_opened.json?t='+nowMs(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||typeof j!=='object')return;G.statics++;let any=false;
+    for(const o of OWNERS){const l=j[o];if(Array.isArray(l))for(const f of l)if(learn(o,String(f),nowMs(),'static'))any=true;}if(any){save();recompute(true);}}).catch(()=>{});}
+function markOpened(f){const o=OWNER[f];if(!o)return;const fresh=!K[o][f];if(fresh){K[o][f]=nowMs();save();G.learned.push(o+':'+f+':self');}recompute(false);if(fresh)post(o,[f]);}
+setTimeout(()=>{fetchStatic();poll();},4000);
+setInterval(()=>{if(!D.hidden)poll();},240000);
+setInterval(()=>{if(!D.hidden)fetchStatic();},600000);
+addEventListener('storage',e=>{if(e.key===LK){K=load();recompute(true);}});
+/* ---------------- the presents in the wish room ---------------- */
+const LAYER=4,OY=700,CX=530,CZ=-720,PZ=-8,TOPY=1.15;/* the TARDIS hall: x 510..550, z -740..-700, floor y 700; plinth tops 1.15 m */
+const WISH={chris:[{f:'bakeoff',x:-9,col:0xe0558a,rib:0xffe36e},{f:'grinch',x:-3,col:0x2a8a3a,rib:0xd8202a},{f:'skating',x:3,col:0x3a7ad8,rib:0xf4f4ff},{f:'sleigh',x:9,col:0xc8202a,rib:0xffd84a}],
+  martin:[{f:'skyway',x:-4.5,col:0x1aa880,rib:0xb8fff0},{f:'avalanche',x:4.5,col:0xe8eef8,rib:0x2a5ad0}]};
+const TD=()=>W.__TARDIS;
+let MAT=null;const mat=()=>MAT||(MAT=new THREE.MeshBasicMaterial({vertexColors:true,fog:false}));
+function bx(par,w,h,d,x,y,z,c,ry,rz,glow){const g=new THREE.BoxGeometry(w,h,d),n=g.attributes.normal,cnt=n.count,col=new Float32Array(cnt*3),cc=new THREE.Color(c);
+  for(let i=0;i<cnt;i++){const ny=n.getY(i),nx=Math.abs(n.getX(i));const s=glow?1:ny>.5?1.04:ny<-.5?.5:nx>.5?.8:.68;col[i*3]=Math.min(1,cc.r*s);col[i*3+1]=Math.min(1,cc.g*s);col[i*3+2]=Math.min(1,cc.b*s);}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(g,mat());m.position.set(x,y,z);m.rotation.set(0,ry||0,rz||0);par.add(m);return m;}
+function signMesh(text,w,h){const c=D.createElement('canvas');c.width=512;c.height=Math.max(64,Math.round(512*h/w));const g=c.getContext('2d');g.fillStyle='#8a1e2a';g.fillRect(0,0,c.width,c.height);
+  g.fillStyle='#fff3c8';let fs=Math.round(c.height*.5);g.font='bold '+fs+'px Georgia,serif';while(g.measureText(text).width>c.width*.9&&fs>10){fs-=2;g.font='bold '+fs+'px Georgia,serif';}
+  g.textAlign='center';g.textBaseline='middle';g.fillText(text,c.width/2,c.height/2+2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace||t.colorSpace;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false,fog:false}));}
+let RG=null;/* {g, list:[{w,root,lid,glow,sparks,open,anim}], plinths} */
+function buildPresents(me,plinths){const L=WISH[me];if(!L)return null;const g=new THREE.Group();g.name='wishPresents';const list=[];
+  for(const w of L){const root=new THREE.Group();root.position.set(CX+w.x,OY+TOPY,CZ+PZ);g.add(root);
+    if(plinths){const pl=new THREE.Group();pl.position.set(0,-TOPY,0);root.add(pl);bx(pl,2.4,.25,2.4,0,.125,0,0xd8a850);bx(pl,2,.75,2,0,.625,0,0xf4ead6);bx(pl,2.4,.15,2.4,0,1.075,0,0xd8a850);
+      const s=signMesh(INFO[w.f].lab,1.9,.42);s.position.set(0,.54,1.211);pl.add(s);}
+    const body=new THREE.Group();root.add(body);bx(body,1.5,1.2,1.5,0,.6,0,w.col);bx(body,.26,1.22,1.52,0,.6,0,w.rib);bx(body,1.52,1.22,.26,0,.6,0,w.rib);
+    const lid=new THREE.Group();lid.position.set(0,1.2,0);root.add(lid);bx(lid,1.64,.3,1.64,0,.15,0,w.col);bx(lid,.28,.32,1.66,0,.15,0,w.rib);bx(lid,1.66,.32,.28,0,.15,0,w.rib);
+    bx(lid,.6,.36,.2,-.26,.46,0,w.rib,0,.55);bx(lid,.6,.36,.2,.26,.46,0,w.rib,0,-.55);bx(lid,.6,.36,.2,0,.46,-.24,w.rib,PI/2,.55);bx(lid,.6,.36,.2,0,.46,.24,w.rib,PI/2,-.55);bx(lid,.24,.24,.24,0,.4,0,w.rib);
+    const glow=new THREE.Group();glow.visible=false;root.add(glow);bx(glow,1.34,.04,1.34,0,1.18,0,0xffe9a8,0,0,true);bx(glow,.5,2.4,.5,0,2.3,0,0xfff6d0,0,0,true).material=new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+    const sparks=[];for(let i=0;i<10;i++){const m=bx(glow,.08,.08,.08,0,1.5,0,i%2?0xffe36e:0xbfe6ff,0,0,true);m.userData.a=i/10*PI*2;m.userData.r=.45+(i%3)*.18;m.userData.h=1.4+(i%4)*.3;sparks.push(m);}
+    const it={w,root,body,lid,glow,sparks,open:opened(w.f),anim:0,ph:Math.random()*6};poseOpen(it);list.push(it);}
+  g.traverse(o=>o.layers.set(LAYER));scene.add(g);return {g,list,plinths};}
+function poseOpen(it){if(it.open){it.lid.position.set(1.45,-TOPY+.16,.55);it.lid.rotation.set(.0,.5,-.35);it.glow.visible=true;}else{it.lid.position.set(0,1.2,0);it.lid.rotation.set(0,0,0);it.glow.visible=false;}}
+function dropPresents(){if(!RG)return;try{scene.remove(RG.g);RG.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material!==MAT){if(o.material.map)o.material.map.dispose();o.material.dispose();}}});}catch(e){er(e);}RG=null;near=null;prompt_('');}
+/* ---------------- words on the screen ---------------- */
+let UI=null;
+function ui(){if(UI)return UI;const st=D.createElement('style');st.textContent=
+ '#wgPrompt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.62);border:3px solid #111;box-shadow:inset 2px 2px 0 rgba(255,255,255,.18);color:#fff;font:13px var(--label,monospace);padding:6px 12px 7px;text-shadow:1px 1px 0 #000;white-space:nowrap;letter-spacing:.03em;pointer-events:none}#wgPrompt b{color:#ffe36e;font-weight:normal}'
++'#wgPrompt[hidden],#wgCard[hidden],#wgCut[hidden]{display:none!important}'
++'#wgCard{position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:31;max-width:min(660px,88vw);text-align:center;background:rgba(40,8,14,.9);border:3px solid #000;box-shadow:inset 0 0 0 3px #ffd36a;color:#fff3c8;font:22px/1.4 var(--label,monospace);letter-spacing:.06em;padding:16px 26px;white-space:pre-line;pointer-events:none}#wgCard small{display:block;font-size:13px;color:#ffe0b0;letter-spacing:.02em;margin-top:6px}'
++'#wgCut{position:fixed;inset:0;z-index:99980;pointer-events:none}#wgCut .bk{position:absolute;inset:0;background:#05030c;opacity:0;transition:opacity .45s}#wgCut .bar{position:absolute;left:0;right:0;height:10vh;background:#000;display:none}'
++'#wgCut .tc{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;color:#ffe9a8;font:bold 46px/1.15 Georgia,serif;letter-spacing:.06em;text-shadow:0 3px 0 #5a1a10,0 0 24px rgba(255,200,90,.7);opacity:0;transition:opacity .8s;white-space:nowrap}#wgCut .tc small{display:block;font:15px/1.6 var(--label,monospace);color:#fff;letter-spacing:.24em;text-shadow:0 2px 3px #000;margin-top:8px}'
++'#wgCut .sub{position:absolute;left:50%;bottom:12vh;transform:translateX(-50%);max-width:72vw;text-align:center;font:600 22px/1.35 system-ui,sans-serif;color:#ffe9a8;text-shadow:0 2px 6px #000,0 0 2px #000}'
++'#wgCut .sk{position:absolute;right:16px;top:calc(10vh + 8px);color:#c8c8e0;font:10px var(--label,monospace);text-align:right;display:none}#wgCut .ld{position:absolute;right:24px;bottom:24px;color:#ffd36a;font:13px var(--label,monospace);letter-spacing:.2em;opacity:0;transition:opacity .4s}'
++'body.film #wgCut,body.film #wgCut *{visibility:visible!important}';
+  D.head.appendChild(st);const mk=(id,html)=>{const e=D.createElement('div');e.id=id;e.hidden=true;if(html)e.innerHTML=html;D.body.appendChild(e);return e;};
+  UI={prompt:mk('wgPrompt'),card:mk('wgCard'),cut:mk('wgCut','<div class="bk"></div><div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div><div class="tc"></div><div class="sub"></div><div class="sk">HOLD → FASTER · DOUBLE-TAP SPACE TO JUMP AHEAD · Esc (◯) TO SKIP</div><div class="ld">✦ UNWRAPPING ✦</div>'),cardT:0};
+  const q=s=>UI.cut.querySelector(s);UI.bk=q('.bk');UI.bars=[...UI.cut.querySelectorAll('.bar')];UI.tc=q('.tc');UI.sub=q('.sub');UI.sk=q('.sk');UI.ld=q('.ld');UI.cut.setAttribute('data-hud','off');
+  try{const HL=W.__HUDLAYOUT;if(HL&&HL.register){HL.register(UI.prompt,{priority:64,anchor:'bottom'});HL.register(UI.card,{priority:61,anchor:'top'});}}catch(_){}
+  return UI;}
+let prT=null;function prompt_(t){if(!UI&&!t)return;const u=ui();if(t===prT)return;prT=t;u.prompt.hidden=!t;if(t)u.prompt.innerHTML=t;}
+function card(t,sub,s){const u=ui();u.card.textContent=t;if(sub){const sm=D.createElement('small');sm.textContent=sub;u.card.appendChild(sm);}u.card.hidden=false;u.cardT=nowP()+(s||5)*1000;}
+/* ---------------- sound: chimes + real files (sleigh bells, the wish-room music as the bed) ---------------- */
+const au=()=>{try{return typeof ac!=='undefined'&&ac&&typeof master!=='undefined'&&master?ac:null;}catch(_){return null;}};
+function tone(f,len,vol,delay,wave){try{const a=au();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=wave||'sine';o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(master);o.start(t);o.stop(t+len+.05);}catch(_){}}
+const sUnwrap=()=>{[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,i===5?1.4:.4,.055,i*.11,'triangle'));};
+const BUF={};function buf(url){if(BUF[url]!==undefined)return BUF[url];const a=au();if(!a)return Promise.resolve(null);
+  return BUF[url]=fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?a.decodeAudioData(b):null).catch(()=>null);}
+function playFile(url,vol,loop){const a=au();if(!a)return null;const h={src:null,g:null,stop(){try{if(h.g){const t=a.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setValueAtTime(h.g.gain.value,t);h.g.gain.linearRampToValueAtTime(0,t+.8);}const s=h.src;setTimeout(()=>{try{s&&s.stop();}catch(_){}},900);}catch(_){}h.dead=1;}};
+  Promise.resolve(buf(url)).then(b=>{if(!b||h.dead)return;try{const s=a.createBufferSource();s.buffer=b;s.loop=!!loop;const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(vol,a.currentTime+.6);s.connect(g);g.connect(master);s.start();h.src=s;h.g=g;}catch(e){er(e);}});return h;}
+function duck(on){try{const M=W.__MUS,a=au();if(M&&M.vol&&a)M.vol.gain.setTargetAtTime(on?0:(M.on?.55:0),a.currentTime,.5);}catch(_){}}
+/* ---------------- the room loop ---------------- */
+let near=null,padPrev=0,raf=0,last=0;
+function roomFrame(now){raf=0;const T=TD();if(!RG||!T||!T.inside)return;raf=requestAnimationFrame(roomFrame);const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;
+  try{for(const it of RG.list){if(it.anim>0){it.anim=Math.max(0,it.anim-dt);const k=1-it.anim/1.1;it.lid.position.set(0,1.2+k*2.6,0);it.lid.rotation.set(k*1.4,k*5,k*.6);it.glow.visible=true;}
+      else if(!it.open){const sh=Math.max(0,Math.sin(t*1.3+it.ph)-.93)*14;it.body.rotation.z=it.lid.rotation.z=Math.sin(t*28)*.035*sh;it.lid.position.y=1.2+Math.abs(Math.sin(t*28))*.06*sh;}
+      if(it.glow.visible)for(const s of it.sparks){const a=s.userData.a+t*.9;s.position.set(Math.cos(a)*s.userData.r,s.userData.h+Math.sin(t*2+s.userData.a)*.2,Math.sin(a)*s.userData.r);}}
+    if(UI&&UI.cardT&&now>UI.cardT){UI.card.hidden=true;UI.cardT=0;}
+    near=null;if(!G.cut&&!T.book){let bd=2.4;for(const it of RG.list){const d=hyp(P.x-it.root.position.x,P.z-it.root.position.z);if(d<bd&&Math.abs(P.y-OY)<2){bd=d;near=it;}}}
+    prompt_(near?'<b>E</b>  '+(near.open?'Watch it again: ':'Unwrap your present: ')+INFO[near.w.f].lab:'');
+    try{const gp=navigator.getGamepads&&navigator.getGamepads();let pr=0;if(gp)for(const q of gp){if(q&&q.buttons&&q.buttons[2]&&q.buttons[2].pressed)pr=1;}if(pr&&!padPrev&&near)reveal(near.w.f);padPrev=pr;}catch(_){}
+  }catch(e){er(e);}}
+setInterval(()=>{try{recompute(false);const T=TD(),me=who(),inside=!!(T&&T.inside);
+  if(inside&&!RG&&WISH[me]&&!G.cut){let st=null;try{st=T.state();}catch(_){}const built=!!(st&&st.ready&&st.room);RG=buildPresents(me,!built);if(RG&&!raf){last=nowP();raf=requestAnimationFrame(roomFrame);}}
+  else if(!inside&&RG&&!G.cut)dropPresents();
+  if(inside&&RG&&!raf&&!G.cut){last=nowP();raf=requestAnimationFrame(roomFrame);}
+  if(tellPend.length&&who())tellOthers(tellPend.splice(0));
+  if(!inside&&!G.cut){if(UI&&!UI.prompt.hidden)prompt_('');spoon();}
+  if(tellQ.length&&calm()){const f=tellQ.shift();try{toast(cap(OWNER[f])+"'s wish came true: "+INFO[f].t+' is open! It is on your map.');}catch(_){}G.told.push(f);}}catch(e){er(e);}},250);
+const calm=()=>{try{if(typeof started==='undefined'||!started||W.__INTRO_ON)return false;if(W.__BUSY&&W.__BUSY('scene,dead,ui,phone'))return false;return true;}catch(_){return false;}};
+/* after a reveal: when you step out, the GPS takes you to the newest thing and Lykta says where */
+let pendGps=null,spoonT=0;
+function spoon(){if(!pendGps||!calm())return;if(!spoonT){spoonT=nowP()+1600;return;}if(nowP()<spoonT)return;const f=pendGps;pendGps=null;spoonT=0;
+  try{toast('Lykta: '+INFO[f].lyk);}catch(_){}
+  try{const GP=W.__GPS,PL=W.__PLACES;const r=PL&&PL.REG&&PL.REG.get(INFO[f].place);if(GP&&GP.start&&r&&!r.gone){GP.start(r);G.gps=f;}}catch(e){er(e);}}
+function keyRoom(e){try{if(G.cut||!near||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const T=TD();if(!T||!T.inside||T.book)return;const tg=(D.activeElement&&D.activeElement.tagName)||'';if(/INPUT|TEXTAREA/.test(tg))return;
+  const k=(e.key||'').toLowerCase();if(k!=='e'&&k!=='g')return;e.preventDefault();e.stopImmediatePropagation();reveal(near.w.f);}catch(x){er(x);}}
+addEventListener('keydown',keyRoom,true);
+addEventListener('mousedown',e=>{try{if(G.cut||!near||e.button!==0)return;const T=TD();if(!T||!T.inside||T.book)return;e.preventDefault();e.stopImmediatePropagation();reveal(near.w.f);}catch(x){er(x);}},true);
+/* ---------------- the cutscene: stops (where the player is held while the camera flies), each with shots ---------------- */
+const gy=(x,z)=>{try{const y=W.__gt?W.__gt(x,z,Math.round(Hm(x,z))):NaN;if(isFinite(y))return y;}catch(_){}try{return Math.round(Hm(x,z));}catch(_){return 0;}};
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,lerp=(a,b,k)=>a+(b-a)*k;
+/* orbit round (cx,cy,cz): radius r0->r1, height h0->h1, angle a0->a1 (x=cos, z=sin), looking at the centre + lh */
+const orbit=(cx,cy,cz,r,h,a,lh,fov)=>k=>{const R=lerp(r[0],r[1],k),A=lerp(a[0],a[1],k);return {p:[cx+Math.cos(A)*R,cy+lerp(h[0],h[1],k),cz+Math.sin(A)*R],l:[cx,cy+(lh||0),cz],fov:fov||48};};
+/* along a track's frame list (x,y,z,tx,tz): chase camera behind and above */
+const along=(API,s0,s1,back,up,ahead)=>k=>{const i=API.frameAtS(lerp(s0,s1,k)),f=API.F(i);return {p:[f.x-f.tx*back,f.y+up,f.z-f.tz*back],l:[f.x+f.tx*ahead,f.y+1,f.z+f.tz*ahead],fov:56};};
+function stopsFor(f){const S=[];
+  if(f==='bakeoff'){const B=W.__BAKEOFF;let isl={x:123,z:-9198,top:560};try{const s=B.state();if(s.island)isl=s.island;}catch(_){}const ag=gy(-4.5,-3.5);
+    S.push({px:-4.5,pz:4,yaw:0,ready:()=>{try{return B.state().built.arch;}catch(_){return true;}},shots:[{len:6.5,los:1,fn:orbit(-4.5,ag,-3.5,[24,11],[9,2.6],[PI*.38,PI*.62],2.2,50),line:'Chris wished for a bake off. A pink arch has appeared by the town tree...'}]});
+    S.push({px:isl.x+.5,pz:isl.z+13.5,py:isl.top+.02,yaw:0,ready:()=>{try{return B.state().built.tent;}catch(_){return true;}},
+      shots:[{len:7,fn:orbit(isl.x,isl.top,isl.z,[72,40],[34,13],[PI*.2,PI*.55],3,50),line:'...and it takes you up to a tent in the sky.'},
+        {len:6.5,fn:orbit(isl.x,isl.top,isl.z,[6,3.6],[3.4,2.3],[PI*.3,PI*.75],1.2,58),line:'Weigh, mix, bake. Brock and Tank are watching. Your bench has the gold star.'}]});}
+  else if(f==='grinch'){const t=W.__TREEPOS,x=t&&isFinite(t[0])?t[0]:-.5,z=t&&isFinite(t[1])?t[1]:15,y=gy(x,z);
+    S.push({px:x,pz:z+22,yaw:0,ready:()=>{try{return !!scene.getObjectByName('grinchPresents');}catch(_){return true;}},
+      shots:[{len:7,fn:orbit(x,y,z,[40,28],[22,12],[PI*.42,PI*.6],5,50),line:'Something green and grumpy has moved into town.'},
+        {len:6.5,fn:orbit(x,y,z,[15,12],[1.4,1.9],[PI*1.1,PI*1.5],.3,42),line:'He wants the presents under the town tree. Catch him, and he drops his disguise.'}]});}
+  else if(f==='skating'){const SK=W.__SKATE,c={x:26,z:-192};let y=gy(c.x,c.z);try{y=SK.ice();}catch(_){}
+    S.push({px:32,pz:-180.8,yaw:0,ready:()=>!!(SK&&SK.built),
+      shots:[{len:7,los:1,fn:orbit(c.x,y,c.z,[56,32],[26,11],[PI*.22,PI*.58],1,50),line:'Skøytebanen: a real ice rink, north of the church.'},
+        {len:6.5,fn:orbit(c.x,y,c.z,[22,15],[3.2,4.6],[PI*1.3,PI*1.7],.8,50),line:'Rent skates at the red hut. Jump, spin, and let the judges hold up their cards.'}]});}
+  else if(f==='sleigh'){const SL=W.__SLEIGH;let s={x:-57,y:gy(-57,-237),z:-237};try{const st=SL.state();if(isFinite(st.x))s={x:st.x,y:st.y,z:st.z};}catch(_){}
+    S.push({px:s.x+14,pz:s.z+10,yaw:0,ready:()=>{try{return SL.state().built;}catch(_){return true;}},
+      shots:[{len:7,los:1,fn:orbit(s.x,s.y,s.z,[48,26],[24,9],[PI*.1,PI*.5],1,50),line:'Reinsdyrstallen. All nine reindeer, and Rudolph in front.'},
+        {len:6.5,fn:orbit(s.x,s.y,s.z,[12,8.5],[1.8,3],[PI*.6,PI*1.1],1.2,50),line:'Press G by the sleigh, take the reins and fly presents down the chimneys.'}]});}
+  else if(f==='skyway'){const SW=W.__SKYWAY,pd={x:-108,z:-372},y=gy(pd.x,pd.z);const shots=[{len:6,los:1,fn:orbit(pd.x,y,pd.z,[46,24],[16,6],[PI*.15,PI*.5],3,50),line:'Martin wished for a racetrack. Not a normal one.'}];
+    try{const nf=SW.state().nf;if(nf>40&&SW.F&&SW.frameAtS){const f1=SW.F(SW.frameAtS(140));
+      shots.push({len:5.5,fn:k=>({p:[pd.x+8,y+lerp(5,60,ease(k)),pd.z+12],l:[lerp(pd.x,f1.x,k),lerp(y+4,f1.y,k),lerp(pd.z,f1.z,k)],fov:52}),line:'Drive onto the launch pad, and the cannon shoots you into the sky...'});
+      shots.push({len:8,fn:along(SW,170,470,15,7,30),line:'...onto a road made of northern lights. Jumps, a loop, a corkscrew.'});}}catch(e){er(e);}
+    S.push({px:pd.x+14,pz:pd.z+6,yaw:0,ready:()=>{try{const s=SW.state();return s.startBuilt&&s.built;}catch(_){return true;}},shots});}
+  else if(f==='avalanche'){const AV=W.__AVAL,lf={x:1808,z:-1130},y=gy(lf.x,lf.z);const shots=[{len:6,los:1,fn:orbit(lf.x,y,lf.z,[72,44],[42,26],[PI*.6,PI*.95],3,50),line:'And a second one: Skredet, the Avalanche Run.'}];
+    try{const fin=AV.segs&&AV.segs.fin;if(fin>400&&AV.F&&AV.frameAtS)shots.push({len:8,fn:along(AV,fin-300,fin-25,20,12,40),line:'Take the lift up with your car, then race down the mountain with an avalanche right behind you.'});}catch(e){er(e);}
+    S.push({px:lf.x+14,pz:lf.z+8,yaw:0,ready:()=>{try{const s=AV.state();return s.built&&s.venue;}catch(_){return true;}},shots});}
+  return S;}
+function chunksReady(x,z){try{if(typeof chunks==='undefined'||!(chunks instanceof Map))return true;let r=2;try{if(typeof RAD==='number'&&isFinite(RAD))r=Math.max(1,Math.min(2,Math.floor(RAD)));}catch(_){}
+  const kx=Math.floor(x/64),kz=Math.floor(z/64);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(!chunks.has((kx+a)+','+(kz+b)))return false;return true;}catch(_){return true;}}
+const keysD={};let tapR=0,tapJ=0,cutRaf=0,cutLast=0,padB={};
+function clearKeys(){try{for(const k in keys)keys[k]=false;input.x=input.z=0;P.vx=P.vz=0;P.run=false;}catch(_){}}
+function reveal(f){try{if(G.cut||!(f in OWNER))return false;const T=TD();if(!T||!T.inside||T.book)return false;const me=who();
+  if(OWNER[f]!==me&&!QS.get('wishas'))return false;
+  const it=RG&&RG.list.find(i=>i.w.f===f);const first=!opened(f);
+  const C=G.cut={f,on:true,st:'pop',stops:null,si:-1,shot:0,t:0,said:{},t0:nowP(),hold:null,first,bed:null,log:[]};G.cuts++;clearKeys();prompt_('');ui();
+  W.addEventListener('keydown',cutKey,true);W.addEventListener('keyup',cutKey,true);
+  if(it&&first){it.anim=1.1;it.open=true;}sUnwrap();
+  setTimeout(()=>{if(G.cut!==C)return;UI.cut.hidden=false;UI.bk.style.opacity='1';UI.ld.style.opacity='1';},700);
+  setTimeout(()=>{if(G.cut!==C)return;try{start2(C);}catch(e){er(e);abort(C);}},1250);
+  cancelAnimationFrame(cutRaf);cutLast=nowP();cutRaf=requestAnimationFrame(cutFrame);return true;}catch(e){er(e);return false;}}
+function start2(C){try{C.fov0=cam.fov;}catch(_){}markOpened(C.f);C.stops=stopsFor(C.f);const T=TD();try{T.leave();}catch(e){er(e);}
+  try{const H=W.__HEALTH;if(H&&H.hurt&&!H.hurt.__wg){const h0=H.hurt,h=function(){if(G.cut&&G.cut.on)return;return h0.apply(this,arguments);};Object.assign(h,h0);h.__wg=1;H.hurt=h;}}catch(_){}
+  duck(true);C.bed=playFile('sfx/tardis/room.m4a',.42,true);D.body.classList.add('film');goStop(C,0);}
+function goStop(C,i){C.si=i;C.shot=0;C.t=0;const s=C.stops[i];if(!s){finish(C);return;}C.st='prep';C.t0=nowP();UI.bk.style.opacity='1';UI.ld.style.opacity='1';UI.sub.textContent='';UI.sk.style.display='none';UI.bars.forEach(b=>b.style.display='none');
+  try{W.__go(s.px,s.pz,s.yaw||0,-.05,0);}catch(e){er(e);P.x=s.px;P.z=s.pz;}if(s.py!=null)P.y=s.py;P.vx=P.vy=P.vz=0;C.hold={x:P.x,y:P.y,z:P.z};
+  const CI=W.__CINE;if(CI)CI.f=c=>{const P2=c.P;P2.x=C.hold.x;P2.y=C.hold.y;P2.z=C.hold.z;P2.vx=P2.vy=P2.vz=0;try{camAt(c.cam,C);}catch(e){er(e);}};}
+/* a shot's camera path must stay out of buildings and hills: sample it once the stage is built and lift the whole shot (constant, so no jumps) */
+function lift(sh){if(sh.lift!=null)return sh.lift;let L=0;try{const PH=W.__PHYS;const solid=(x,y,z)=>{try{if(PH&&PH.bodySolid&&PH.bodySolid(Math.floor(x),Math.floor(y),Math.floor(z)))return true;}catch(_){}return y<gy(x,z)+1.2;};
+  /* los: wide shots also keep a clear line to what they look at (10..75 % of the way) */
+  const blocked=(v,d)=>{if(solid(v.p[0],v.p[1]+d,v.p[2])||solid(v.p[0],v.p[1]+d-1,v.p[2]))return true;if(!sh.los)return false;for(let j=1;j<=12;j++){const u=.1+j/12*.65;if(solid(lerp(v.p[0],v.l[0],u),lerp(v.p[1]+d,v.l[1],u),lerp(v.p[2],v.l[2],u)))return true;}return false;};
+  for(let i=0;i<=24;i++){const v=sh.fn(i/24);let d=0;while(d<60&&blocked(v,d))d+=1;if(d>L)L=d;}}catch(e){er(e);}return sh.lift=L;}
+function camAt(cm,C){const s=C.stops&&C.stops[C.si];if(!s)return;const sh=s.shots[Math.min(C.shot,s.shots.length-1)];const k=C.st==='prep'?0:ease(Math.min(1,C.t/sh.len));const v=sh.fn(k);const lf=C.st==='prep'?0:(sh.lift||0);
+  cm.position.set(v.p[0],v.p[1]+lf,v.p[2]);cm.up.set(0,1,0);cm.lookAt(v.l[0],v.l[1],v.l[2]);const fov=v.fov||48;if(Math.abs(cm.fov-fov)>.05){cm.fov=fov;cm.updateProjectionMatrix();}}
+function title(C){const u=UI,f=C.f;u.tc.innerHTML='';u.tc.appendChild(D.createTextNode(INFO[f].t));const sm=D.createElement('small');sm.textContent='A WISH COME TRUE · FOR '+OWNER[f].toUpperCase();u.tc.appendChild(sm);
+  u.tc.style.opacity='1';setTimeout(()=>{if(G.cut===C)u.tc.style.opacity='0';},4200);playFile('sfx/sleigh_bells_2.m4a',.7,false);[784,988,1175,1568].forEach((q,i)=>tone(q,1.2,.04,.2+i*.12,'sine'));}
+function nextShot(C){if(C.st!=='play')return;const s=C.stops[C.si];C.shot++;C.t=0;if(C.shot<s.shots.length)return;
+  if(C.si+1<C.stops.length){C.st='out';UI.bk.style.opacity='1';setTimeout(()=>{if(G.cut===C)goStop(C,C.si+1);},480);}else finish(C);}
+function cutFrame(now){const C=G.cut;if(!C)return;cutRaf=requestAnimationFrame(cutFrame);const dt=Math.min(.1,(now-cutLast)/1000);cutLast=now;
+  try{let pad=null;try{const gp=navigator.getGamepads&&navigator.getGamepads();if(gp)for(const q of gp)if(q&&q.connected){pad=q;break;}}catch(_){}
+    const pb=i=>!!(pad&&pad.buttons[i]&&pad.buttons[i].pressed);if(pb(1)&&!padB[1]&&C.st!=='end')finish(C);padB[1]=pb(1);
+    if(C.st==='prep'){const s=C.stops[C.si],el=now-C.t0;if(now-(C.chk||0)<300)return;C.chk=now;const cr=chunksReady(s.px,s.pz),fr=!s.ready||!!s.ready();C.why={chunks:cr,feat:fr};const ok=el>1500&&cr&&fr;if(ok||el>12000){C.log.push(C.si+':'+(ok?'ready':'timeout')+':'+Math.round(el));
+        for(const sh of s.shots)lift(sh);C.lifts=s.shots.map(q=>q.lift);C.st='play';C.t=0;UI.bk.style.opacity='0';UI.ld.style.opacity='0';UI.bars.forEach(b=>b.style.display='block');UI.sk.style.display='block';if(C.si===0)title(C);}return;}
+    if(C.st!=='play')return;const s=C.stops[C.si],sh=s.shots[C.shot];const fast=!!keysD['arrowright']||pb(15)||pb(5);C.t+=dt*(fast?4:1);
+    const key=C.si+'|'+C.shot;if(sh.line&&!C.said[key]&&C.t>.5){C.said[key]=1;UI.sub.textContent=sh.line;}
+    if(C.t>=sh.len)nextShot(C);}catch(e){er(e);abort(C);}}
+function cutKey(e){const C=G.cut;if(!C)return;const k=String(e.key||'').toLowerCase();e.stopImmediatePropagation();e.preventDefault();
+  if(e.type==='keyup'){keysD[k]=false;return;}keysD[k]=true;if(e.repeat)return;const n=nowP();
+  if(k==='escape'){finish(C);return;}
+  if(k==='arrowright'){if(n-tapR<350)nextShot(C);tapR=n;}
+  if(k===' '){if(n-tapJ<350)nextShot(C);tapJ=n;}}
+function finish(C){if(!C||C.st==='end')return;const was=C.st;C.st='end';C.skipped=was!=='play'||C.si<C.stops.length-1||C.shot<(C.stops[C.si]?C.stops[C.si].shots.length:0);ui();UI.cut.hidden=false;UI.bk.style.opacity='1';UI.tc.style.opacity='0';UI.sub.textContent='';
+  if(was==='pop'){/* skipped before we left the room: still unwrap it */try{markOpened(C.f);}catch(e){er(e);}setTimeout(()=>back(C,true),300);return;}
+  setTimeout(()=>back(C,false),480);}
+function back(C,stillInside){try{const CI=W.__CINE;if(CI)CI.f=null;D.body.classList.remove('film');UI.bars.forEach(b=>b.style.display='none');UI.sk.style.display='none';UI.ld.style.opacity='0';
+    if(C.bed)C.bed.stop();W.removeEventListener('keydown',cutKey,true);W.removeEventListener('keyup',cutKey,true);for(const k in keysD)keysD[k]=false;
+    try{if(C.fov0){cam.fov=C.fov0;cam.updateProjectionMatrix();}}catch(_){}
+    C.on=false;const T=TD();let inside=stillInside||!!(T&&T.inside);
+    if(!inside&&T){try{inside=!!T.enter();}catch(e){er(e);}}
+    const it=RG&&RG.list.find(i=>i.w.f===C.f);
+    if(inside){const x=it?it.root.position.x:CX,z=(it?it.root.position.z:CZ+PZ)+3.8;P.x=x;P.z=z;P.y=OY+.02;P.vx=P.vy=P.vz=0;P.yaw=0;P.pitch=-.04;try{const tc=D.getElementById('tdCard');if(tc)tc.hidden=true;}catch(_){}}
+    else{try{const fy=T&&T.state().fy;if(fy!=null){P.x=524.55;P.z=-723.2;P.y=fy+.02;P.vx=P.vy=P.vz=0;P.yaw=PI;try{streamChunks(P.x,P.z,200);}catch(_){}}}catch(e){er(e);}}
+    duck(!!inside);
+    G.lastCut={f:C.f,skipped:!!C.skipped,log:C.log.slice(),back:inside?'room':'house'};G.cut=null;
+    if(it&&!it.open){it.open=true;}if(it)poseOpen(it);
+    pendGps=C.f;spoonT=0;
+    setTimeout(()=>{UI.bk.style.opacity='0';setTimeout(()=>{if(!G.cut)UI.cut.hidden=true;},500);card(INFO[C.f].t+' IS OPEN','It is on your map now. When you step out, the GPS takes you there.',6);},250);
+  }catch(e){er(e);G.cut=null;try{const CI=W.__CINE;if(CI)CI.f=null;D.body.classList.remove('film');if(UI)UI.cut.hidden=true;}catch(_){}}}
+function abort(C){try{if(C&&C.st!=='end'){C.st='end';back(C,false);}}catch(e){er(e);G.cut=null;}}
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('wishcut','scene',()=>!!(G.cut&&G.cut.on));}catch(_){}
+/* ---------------- Lykta's riddles (Marius 11 Dec): while a player's wish room is READY and they have not stepped in yet, Lykta now and then drops a
+   cryptic text line in her normal bubble (through __LANTERNGUIDE.say, so the speech queue keeps it out of cutscenes and away from other lines; these texts
+   have no recorded clip, so they stay silent text). Never says "go to the wish room". At most one per 8-10 min, 4 per day; stops for good the first time
+   the player walks into the ready room (TARDIS sets save.seen = room n). Save 'kv-wishhint-<player>' = {d:'YYYY-MM-DD', c, last, found}. ---------------- */
+const HINTS={chris:["Something upstairs is humming like a wrapped present.","Your wish has stopped waiting. It is sitting very still now.","I smell icing sugar. Not from any bakery I know.",
+  "Somewhere in your house, a door is bigger than it was this morning.","Did you hear bells? Tiny ones. Indoors.","There is a ribbon somewhere with your name on it. I can feel it fidgeting.",
+  "Paper rustled where the workout room should end. Paper does not rustle by itself.","Something sweet is cooling on a windowsill that is not in this town."],
+ martin:["Something upstairs is humming like a wrapped present.","Your wish has stopped waiting. It is sitting very still now.","A draught just came from inside a wall. A fast one.",
+  "Somewhere in Chris's house, a door is bigger than it was this morning.","I heard wheels spinning where no road goes.","There is a ribbon somewhere with your name on it. It keeps flapping, like in a wind.",
+  "Paper rustled where the workout room should end. Paper does not rustle by itself.","The wind smells of tyres and snow. That is not normal wind."]};
+const HG={said:[],due:0,why:''};G.hint=HG;
+const hkey=()=>'kv-wishhint-'+(who()||'guest');
+const hday=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+function hsv(){let o=null;try{o=JSON.parse(localStorage.getItem(hkey())||'null');}catch(_){}if(!o||typeof o!=='object')o={d:'',c:0,last:0,found:0};if(o.d!==hday()){o.d=hday();o.c=0;}return o;}
+function hput(o){try{localStorage.setItem(hkey(),JSON.stringify(o));}catch(_){}}
+/* ready and not found yet (the room answers their wish, and they have not walked in since) */
+function hintState(){const T=TD(),me=who();if(!T||!HINTS[me]||!WISH[me])return 'player';let st=null;try{st=T.state();}catch(_){}if(!st)return 'tardis';
+  const r=T.data&&T.data[me],n=r&&(r.n|0);if(!st.ready||!n)return 'notready';if(st.inside||(st.save&&(st.save.seen|0)>=n))return 'found';return 'ready';}
+function hintTick(){try{const me=who();if(!HINTS[me]||BYP)return;const o=hsv();if(o.found){HG.why='found';return;}
+  const hs=hintState();HG.why=hs;if(hs==='found'){if(!o.found){o.found=1;hput(o);}return;}if(hs!=='ready'){HG.due=0;return;}
+  const t=nowMs();if(!HG.due){HG.due=Math.max(t+(QS.get('wishhint')==='fast'?3000:150000+Math.random()*90000),(o.last||0)+480000+Math.random()*120000);return;}
+  if(t<HG.due)return;if(o.c>=4){HG.why='daycap';return;}
+  if(G.cut||!calm())return;if(W.__SKYQUIETUP&&W.__SKYQUIETUP())return;
+  try{const S=W.__SPEECH;if(S&&S.busy&&S.busy())return;}catch(_){}
+  try{const el=D.getElementById('lyLine');if(el&&+getComputedStyle(el).opacity>.05)return;}catch(_){}
+  const L=W.__LANTERNGUIDE;if(!L||!L.say)return;
+  const pool=HINTS[me];let i=(Math.random()*pool.length)|0;if(pool.length>1&&pool[i]===HG.said[HG.said.length-1])i=(i+1)%pool.length;
+  L.say(pool[i],{kind:'hint'});HG.said.push(pool[i]);o.c++;o.last=t;hput(o);HG.due=t+480000+Math.random()*120000;}catch(e){er(e);}}
+setInterval(hintTick,2000);
+/* ---------------- debug ---------------- */
+G.state=()=>({player:who(),bypass:bypass(),on:Object.assign({},G.on),known:JSON.parse(JSON.stringify(K)),ver:G.ver,polls:G.polls,pollOk:G.pollOk,statics:G.statics,posts:G.posts.slice(),reposts:G.reposts,
+  learned:G.learned.slice(-20),told:G.told.slice(),err:G.err,room:RG?{n:RG.list.length,plinths:RG.plinths,open:RG.list.map(i=>i.w.f+':'+(i.open?1:0))}:null,near:near?near.w.f:null,prompt:UI&&!UI.prompt.hidden?UI.prompt.textContent:'',
+  cut:G.cut?{f:G.cut.f,st:G.cut.st,stop:G.cut.si,shot:G.cut.shot,t:+G.cut.t.toFixed(2),stops:G.cut.stops?G.cut.stops.length:0,log:G.cut.log.slice(),why:G.cut.why||null,lifts:G.cut.lifts||null}:null,lastCut:G.lastCut,cuts:G.cuts,gps:G.gps||null,pendGps,postOK:postOK()});
+G.learn=(o,f,ts)=>{const r=learn(o,f,ts||nowMs(),'test');if(r){save();recompute(true);}return G.on[f];};
+G.reveal=reveal;G.skip=()=>{if(G.cut)finish(G.cut);return true;};G.next=()=>{if(G.cut)nextShot(G.cut);return true;};
+G.hintState=hintState;G.hintNow=()=>{HG.due=1;const o=hsv();o.last=0;hput(o);hintTick();return HG.said.slice(-1)[0]||null;};G.poll=poll;G.fetchStatic=fetchStatic;G.keepAlive=keepAlive;G.recompute=recompute;
+G.dbg=()=>{let ck=null;try{ck={t:typeof chunks,map:chunks instanceof Map,size:chunks.size,keys:[...chunks.keys()].slice(0,3),rad:typeof RAD==='number'?RAD:String(typeof RAD)};}catch(e){ck=String(e);}let c=null;try{c=[+cam.position.x.toFixed(1),+cam.position.y.toFixed(1),+cam.position.z.toFixed(1)];}catch(_){}return {ck,cam:c,P:[+P.x.toFixed(1),+P.y.toFixed(1),+P.z.toFixed(1)],cine:!!(W.__CINE&&W.__CINE.f),cineErr:W.__CINEERR||null};};
+G.goPresent=f=>{if(!RG)return false;const it=RG.list.find(i=>i.w.f===f);if(!it)return false;P.x=it.root.position.x;P.z=it.root.position.z+2.4;P.y=OY+.02;P.yaw=0;P.pitch=-.1;return true;};
+})();}catch(e){console.warn('wishgate',e);try{window.__WISHGATE_ERR=String(e&&e.stack||e);}catch(_){}}
+/* /wishgate */
 
 /* buildmode */
 /* BUILD MODE (10 Dec 2026, Marius): index-build.html (window.__BUILDMODE=1, served by build/buildmode/serve.py on 127.0.0.1:8797) opens straight into Chris's house as a
@@ -77119,7 +77422,7 @@ const prevF=W.__RACEF;W.__RACEF=(dt,t)=>{if(typeof prevF==='function')prevF(dt,t
 try{(()=>{
 if(typeof scene==='undefined'||typeof P==='undefined'||typeof Hm!=='function'||typeof THREE==='undefined'||typeof makeCar!=='function'||typeof addCar!=='function'||typeof cars==='undefined'||typeof groundTop!=='function')return;
 const QS_=new URLSearchParams(location.search);if(QS_.get('skyway')==='0'||window.__SKYWAY)return;
-const W=window;
+const W=window;const WGo=()=>{const g=W.__WISHGATE;return !g||g.on.skyway!==false;};/*wishgate: off until the wisher unwraps it*/const wgOff=()=>{try{if(SW.st!=='idle')return;disposeTrack();disposeStart();SW.live=false;if(UI.prompt)UI.prompt.hidden=true;}catch(_){}};/*wishgate*/
 const SW=W.__SKYWAY={ready:false,err:0,lastErr:'',st:'idle',mode:'',t:0,cpN:0,splits:[],idx:0,s:0,lat:0,car:null,log:[],built:false,startBuilt:false,live:false,lockUntil:0,run:0,res:null,boosts:0,respawns:0,falls:0,scripts:{},auto:false};
 const ERR=(w,e)=>{SW.err++;SW.lastErr=w+': '+String(e&&e.stack||e).slice(0,400);};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -77193,8 +77496,8 @@ function roadAt(x,z,ref,margin){const l=HASH.get(hk(Math.floor(x/CELL),Math.floo
   return best;}
 function floorHook(x,z){if(!SW.live)return undefined;if(Math.abs(x-P.x)>16||Math.abs(z-P.z)>16)return undefined;const ref=P.y;if(ref<MINY-10||ref>MAXY+12)return undefined;
   if(SW.mode==='script'||SW.mode==='fall'){/* hold the car where the ride put it, so drive() (which runs before the camera) does not drag it towards the ground */const c=SW.car;if(c&&Math.abs(x-c.x)<7&&Math.abs(z-c.z)<7&&SW.holdY!=null)return SW.holdY;return undefined;}const r=roadAt(x,z,ref);if(!r||Math.abs(r.y-ref)>6)return undefined;return r.y;}
-let FBASE=null;const FWRAP=function(x,z){const r=floorHook(x,z);if(r!==undefined)return r;return FBASE?FBASE(x,z):undefined;};
-function hookFloor(){try{if(W.__SKYFLOOR!==FWRAP){FBASE=(typeof W.__SKYFLOOR==='function'&&W.__SKYFLOOR!==FWRAP)?W.__SKYFLOOR:null;W.__SKYFLOOR=FWRAP;}}catch(e){ERR('hook',e);}}
+let FBASE=null;const FWRAP=function(x,z){const r=floorHook(x,z);if(r!==undefined)return r;return FBASE?FBASE(x,z):undefined;};FWRAP.__has=(f,d)=>f===FWRAP||((d|0)<8&&!!(FBASE&&FBASE.__has&&FBASE.__has(f,(d|0)+1)));/*skyfloor loop fix (wishgate 11 Dec)*/
+function hookFloor(){try{const cur_=W.__SKYFLOOR;if(cur_!==FWRAP&&!(cur_&&cur_.__has&&cur_.__has(FWRAP))){FBASE=(typeof W.__SKYFLOOR==='function'&&W.__SKYFLOOR!==FWRAP)?W.__SKYFLOOR:null;W.__SKYFLOOR=FWRAP;}}catch(e){ERR('hook',e);}}
 SW.floor=(x,z,ref)=>{const r=roadAt(x,z,ref==null?P.y:ref);return r?+r.y.toFixed(3):null;};
 /* progress along the whole frame list (3D nearest within a window): {i,t,s,lat,d} */
 function proj(x,y,z,hint,win,roadOnly){let best=null,bd=1e18;const i0=Math.max(0,hint-win),i1=Math.min(NF-2,hint+win);
@@ -77593,9 +77896,9 @@ SW.sweep=sweep;SW.build=()=>{if(!VW.g)buildTrack();if(!SV.g)buildStart();return 
 /* ---------------- boot ---------------- */
 hookFloor();hookDrive();hookIce();setTimeout(hookDrive,2500);setTimeout(hookIce,3000);setTimeout(hookIce,12000);
 SW.ready=true;
-{const t=setInterval(()=>{try{if(!mapOk)mapOk=mapDef();putPlace();if(mapOk&&placed)clearInterval(t);}catch(e){}},2500);}
-setInterval(()=>{try{if(document.hidden||!started)return;sweep();promptTick();}catch(e){ERR('tick',e);}},700);
-setInterval(()=>{try{if(!started)return;padTick();}catch(e){ERR('pad',e);}},150);
+{const t=setInterval(()=>{try{if(!WGo())return;if(!mapOk)mapOk=mapDef();putPlace();if(mapOk&&placed)clearInterval(t);}catch(e){}},2500);}
+setInterval(()=>{try{if(document.hidden||!started)return;if(!WGo()){wgOff();return;}sweep();promptTick();}catch(e){ERR('tick',e);}},700);
+setInterval(()=>{try{if(!started||!WGo())return;padTick();}catch(e){ERR('pad',e);}},150);
 const prevF=W.__RACEF;W.__RACEF=(dt,t)=>{if(typeof prevF==='function')prevF(dt,t);try{frame(dt,t);}catch(e){ERR('frame',e);try{SW.leave();}catch(_){}}};
 })();}catch(e){console.warn('skyway',e);window.__SKYWAY_ERR=String(e&&e.stack||e);}
 /* /skyway */
@@ -77616,7 +77919,7 @@ const prevF=W.__RACEF;W.__RACEF=(dt,t)=>{if(typeof prevF==='function')prevF(dt,t
 try{(()=>{
 if(typeof scene==='undefined'||typeof P==='undefined'||typeof Hm!=='function'||typeof THREE==='undefined'||typeof makeCar!=='function'||typeof addCar!=='function'||typeof cars==='undefined'||typeof groundTop!=='function')return;
 const QS_=new URLSearchParams(location.search);if(QS_.get('avalanche')==='0'||window.__AVAL)return;
-const W=window;
+const W=window;const WGo=()=>{const g=W.__WISHGATE;return !g||g.on.avalanche!==false;};/*wishgate: off until the wisher unwraps it*/const wgOff=()=>{try{if(AV.st!=='idle')return;disposeTrack();disposeVenue();AV.live=false;if(UI.prompt)UI.prompt.hidden=true;}catch(_){}};/*wishgate*/
 const AV=W.__AVAL={ready:false,err:0,lastErr:'',st:'idle',mode:'',t:0,cpN:0,splits:[],idx:0,s:0,lat:0,car:null,log:[],built:false,venueBuilt:false,live:false,lockUntil:0,run:0,res:null,respawns:0,caught:0,scripts:{},auto:false,avS:-70,avV:0,gap:0,offT:0};
 const ERR=(w,e)=>{AV.err++;AV.lastErr=w+': '+String(e&&e.stack||e).slice(0,400);};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -77686,8 +77989,8 @@ function roadAt(x,z,ref,margin){const l=HASH.get(hk(Math.floor(x/CELL),Math.floo
 function floorHook(x,z){if(!AV.live)return undefined;if(Math.abs(x-P.x)>16||Math.abs(z-P.z)>16)return undefined;const ref=P.y;if(ref<MINY-14||ref>MAXY+30)return undefined;
   if(AV.mode==='script'||AV.mode==='buried'){const c=AV.car;if(c&&Math.abs(x-c.x)<7&&Math.abs(z-c.z)<7&&AV.holdY!=null)return AV.holdY;return undefined;}
   const r=roadAt(x,z,ref);if(!r||r.y-ref>6||ref-r.y>8)return undefined;return r.y;}
-let FBASE=null;const FWRAP=function(x,z){const r=floorHook(x,z);if(r!==undefined)return r;return FBASE?FBASE(x,z):undefined;};
-function hookFloor(){try{if(W.__SKYFLOOR!==FWRAP){FBASE=(typeof W.__SKYFLOOR==='function'&&W.__SKYFLOOR!==FWRAP)?W.__SKYFLOOR:null;W.__SKYFLOOR=FWRAP;}}catch(e){ERR('hook',e);}}
+let FBASE=null;const FWRAP=function(x,z){const r=floorHook(x,z);if(r!==undefined)return r;return FBASE?FBASE(x,z):undefined;};FWRAP.__has=(f,d)=>f===FWRAP||((d|0)<8&&!!(FBASE&&FBASE.__has&&FBASE.__has(f,(d|0)+1)));/*skyfloor loop fix (wishgate 11 Dec)*/
+function hookFloor(){try{const cur_=W.__SKYFLOOR;if(cur_!==FWRAP&&!(cur_&&cur_.__has&&cur_.__has(FWRAP))){FBASE=(typeof W.__SKYFLOOR==='function'&&W.__SKYFLOOR!==FWRAP)?W.__SKYFLOOR:null;W.__SKYFLOOR=FWRAP;}}catch(e){ERR('hook',e);}}
 AV.floor=(x,z,ref)=>{const r=roadAt(x,z,ref==null?P.y:ref);return r?+r.y.toFixed(3):null;};
 /* progress along the route (2D nearest within a window, y as a tie-break) */
 function proj(x,y,z,hint,win){let best=null,bd=1e18;const i0=Math.max(0,hint-win),i1=Math.min(NF-2,hint+win);
@@ -77696,7 +77999,7 @@ function proj(x,y,z,hint,win){let best=null,bd=1e18;const i0=Math.max(0,hint-win
     if(d2<bd){bd=d2;const ll=Math.sqrt(l2);best={i,t,s:a.s+(b.s-a.s)*t,lat:(x-px)*(-dz/ll)+(z-pz)*(dx/ll),fy:py,d:Math.sqrt(d2),k:a.k};}}
   return best;}
 /* the world trees standing on the piste / the stations are switched off (before their chunks are meshed) */
-function clearTrees(){try{const FA=W.__FLOATAUDIT,E=W.__ENT;if(!FA||!E||!E.noTree||!FA.TIDX)return 0;let n=0;const add=(x,z,r)=>{for(let kx=Math.floor((x-r)/64);kx<=Math.floor((x+r)/64);kx++)for(let kz=Math.floor((z-r)/64);kz<=Math.floor((z+r)/64);kz++){const l=FA.TIDX.get(kx+','+kz);if(!l)continue;
+function clearTrees(){try{if(!WGo())return 0;const FA=W.__FLOATAUDIT,E=W.__ENT;if(!FA||!E||!E.noTree||!FA.TIDX)return 0;let n=0;const add=(x,z,r)=>{for(let kx=Math.floor((x-r)/64);kx<=Math.floor((x+r)/64);kx++)for(let kz=Math.floor((z-r)/64);kz<=Math.floor((z+r)/64);kz++){const l=FA.TIDX.get(kx+','+kz);if(!l)continue;
       for(const i of l){const tx=FA.TXA[i]+.5,tz=FA.TZA[i]+.5;if((tx-x)*(tx-x)+(tz-z)*(tz-z)<r*r){const k=FA.TXA[i]+','+FA.TZA[i];if(!E.noTree.has(k)){E.noTree.add(k);n++;}}}}};
     for(let i=0;i<NF;i+=2){const f=F[i];add(f.x,f.z,f.hw+4.5);}add(LIFT.x,LIFT.z,22);add(F[0].x,F[0].z,26);const fz=F[T.FIN];add(fz.x,fz.z,40);
     if(n)try{W.__TS&&W.__TS.flush();}catch(e){}AV.treesOff=(AV.treesOff||0)+n;return n;}catch(e){ERR('trees',e);return 0;}}
@@ -78131,9 +78434,9 @@ AV.sweep=sweep;AV.build=()=>{if(!VW.g)buildTrack();if(!SV.g)buildVenue();return 
 /* ---------------- boot ---------------- */
 hookFloor();hookDrive();hookIce();setTimeout(hookDrive,2500);setTimeout(hookIce,3000);setTimeout(hookIce,12000);clearTrees();setTimeout(clearTrees,4000);
 AV.ready=true;
-{const t=setInterval(()=>{try{if(!mapOk)mapOk=mapDef();putPlace();if(mapOk&&placed)clearInterval(t);}catch(e){}},2500);}
-setInterval(()=>{try{if(document.hidden||!started)return;sweep();promptTick();}catch(e){ERR('tick',e);}},700);
-setInterval(()=>{try{if(!started)return;padTick();}catch(e){ERR('pad',e);}},150);
+{const t=setInterval(()=>{try{if(!WGo())return;if(!mapOk)mapOk=mapDef();putPlace();if(mapOk&&placed)clearInterval(t);}catch(e){}},2500);}
+setInterval(()=>{try{if(document.hidden||!started)return;if(!WGo()){wgOff();return;}if(!AV.wgT&&W.__FLOATAUDIT&&W.__FLOATAUDIT.TIDX){AV.wgT=1;clearTrees();}sweep();promptTick();}catch(e){ERR('tick',e);}},700);
+setInterval(()=>{try{if(!started||!WGo())return;padTick();}catch(e){ERR('pad',e);}},150);
 const prevF=W.__RACEF;W.__RACEF=(dt,t)=>{if(typeof prevF==='function')prevF(dt,t);try{frame(dt,t);}catch(e){ERR('frame',e);try{AV.leave();}catch(_){}}};
 })();}catch(e){console.warn('avalanche',e);window.__AVALANCHE_ERR=String(e&&e.stack||e);}
 /* /avalanche */
@@ -78156,7 +78459,7 @@ const prevF=W.__RACEF;W.__RACEF=(dt,t)=>{if(typeof prevF==='function')prevF(dt,t
 try{(()=>{
 if(typeof scene==='undefined'||typeof P==='undefined'||typeof Hm!=='function'||typeof THREE==='undefined'||typeof keys==='undefined')return;
 const QS_=new URLSearchParams(location.search);if(QS_.get('sleigh')==='0'||window.__SLEIGH)return;
-const W=window,D=document,PI=Math.PI;
+const W=window,D=document,PI=Math.PI;const WGo=()=>{const g=W.__WISHGATE;return !g||g.on.sleigh!==false;};/*wishgate: off until the wisher unwraps it*/
 const SL=W.__SLEIGH={ready:false,on:false,ph:'park',err:0,lastErr:'',log:[],built:false,x:0,y:0,z:0,h:0,v:0,vy:0,pitch:0,bank:0,t:0,pt:0,lt:0,boostT:0,boostCD:0,
   flights:0,drops:0,miss:0,paidN:0,hoopsHit:0,minClr:1e9,aborts:0,lands:0,quickN:0,away:false,near:false,autoTo:null,spot:null,ends:[]};
 const ERR=(w,e)=>{SL.err++;SL.lastErr=w+': '+String(e&&e.stack||e).slice(0,400);try{console.warn('sleigh',w,e);}catch(_){}};
@@ -78503,16 +78806,16 @@ function cam_(dt){try{if(!SL.on||!G.root)return false;const [fx,fz]=fwd(SL.h);co
   return true;}catch(e){ERR('cam',e);return false;}}
 /* ---------------- per-frame (idle near, presents still falling) + 700 ms sweep ---------------- */
 function frame(dt,t){if(SL.on||!G.root)return;const d=hyp(P.x-SL.x,P.z-SL.z);if(d<90)pose('idle',dt);}
-function sweep(){try{if(D.hidden||typeof started==='undefined'||!started)return;const dH=hyp(P.x-HOME.x,P.z-HOME.z),dS=hyp(P.x-SL.x,P.z-SL.z);
+function sweep(){try{if(!WGo()){if(G.root&&!SL.on)disposeAll();if(UI.prompt)UI.prompt.hidden=true;SL.near=false;return;}if(!SL.wgT&&W.__FLOATAUDIT&&W.__FLOATAUDIT.TIDX){SL.wgT=1;clearTrees();}/*wishgate*/if(D.hidden||typeof started==='undefined'||!started)return;const dH=hyp(P.x-HOME.x,P.z-HOME.z),dS=hyp(P.x-SL.x,P.z-SL.z);
   if(!G.root&&Math.min(dH,dS)<300)build();else if(G.root&&!SL.on&&dH>380&&dS>380)disposeAll();
   if(!SL.on&&SL.away&&dS>150){park(HOME.x,HOME.z,HOME.h,false);LOG('home');}
   if(G.beam){G.beam.visible=!SL.on&&dH>70;}
   promptTick();}catch(e){ERR('sweep',e);}}
 /* the beam is part of the stable group (built within 300 m): a far beam is a separate light mesh, always there */
-let FARB=null;function farBeam(){try{if(FARB)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,420,10,1,true),matBeam());m.position.set(HOME.x+6,gtop(HOME.x,HOME.z)+210,HOME.z+6);m.renderOrder=4;m.frustumCulled=false;scene.add(m);FARB=m;}catch(e){ERR('farbeam',e);}}
-function farTick(){if(!FARB)return;const d=hyp(P.x-HOME.x,P.z-HOME.z);FARB.visible=!SL.on&&d>290&&d<4000;}
+let FARB=null;function farBeam(){try{if(FARB)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,420,10,1,true),matBeam());m.position.set(HOME.x+6,gtop(HOME.x,HOME.z)+210,HOME.z+6);m.renderOrder=4;m.frustumCulled=false;scene.add(m);FARB=m;m.visible=WGo();}catch(e){ERR('farbeam',e);}}
+function farTick(){if(!FARB)return;if(!WGo()){FARB.visible=false;return;}/*wishgate*/const d=hyp(P.x-HOME.x,P.z-HOME.z);FARB.visible=!SL.on&&d>290&&d<4000;}
 /* trees standing on the clearing are switched off (before their chunks are meshed) */
-function clearTrees(){try{const FA=W.__FLOATAUDIT,E=W.__ENT;if(!FA||!E||!E.noTree||!FA.TIDX)return 0;let n=0;const x=HOME.x+8,z=HOME.z-2,r=26;
+function clearTrees(){try{if(!WGo())return 0;const FA=W.__FLOATAUDIT,E=W.__ENT;if(!FA||!E||!E.noTree||!FA.TIDX)return 0;let n=0;const x=HOME.x+8,z=HOME.z-2,r=26;
   for(let kx=Math.floor((x-r)/64);kx<=Math.floor((x+r)/64);kx++)for(let kz=Math.floor((z-r)/64);kz<=Math.floor((z+r)/64);kz++){const l=FA.TIDX.get(kx+','+kz);if(!l)continue;
     for(const i of l){const tx=FA.TXA[i]+.5,tz=FA.TZA[i]+.5;if((tx-x)*(tx-x)+(tz-z)*(tz-z)<r*r){const k=FA.TXA[i]+','+FA.TZA[i];if(!E.noTree.has(k)){E.noTree.add(k);n++;}}}}
   if(n)try{W.__TS&&W.__TS.flush();}catch(e){}SL.treesOff=(SL.treesOff||0)+n;return n;}catch(e){ERR('trees',e);return 0;}}
@@ -78551,7 +78854,7 @@ SL.state=()=>({ready:SL.ready,on:SL.on,ph:SL.ph,built:SL.built,x:+SL.x.toFixed(1
 park(HOME.x,HOME.z,HOME.h,true);/* before build: only numbers (no meshes yet) */
 clearTrees();setTimeout(clearTrees,4000);farBeam();regBusy();setTimeout(regBusy,3000);
 SL.ready=true;
-{const t=setInterval(()=>{try{if(!mapOk)mapOk=mapDef();putPlace();if(mapOk&&placed)clearInterval(t);}catch(e){}},2500);}
+{const t=setInterval(()=>{try{if(!WGo())return;if(!mapOk)mapOk=mapDef();putPlace();if(mapOk&&placed)clearInterval(t);}catch(e){}},2500);}
 setInterval(()=>{try{sweep();farTick();}catch(e){ERR('tick',e);}},700);
 const prevF=W.__RACEF;W.__RACEF=(dt,t)=>{if(typeof prevF==='function')prevF(dt,t);try{frame(dt,t);}catch(e){ERR('frame',e);}};
 })();}catch(e){console.warn('sleigh',e);window.__SLEIGH_ERR=String(e&&e.stack||e);}
@@ -78577,7 +78880,7 @@ const prevF=W.__RACEF;W.__RACEF=(dt,t)=>{if(typeof prevF==='function')prevF(dt,t
 try{(()=>{
 if(typeof scene==='undefined'||typeof P==='undefined'||typeof Hm!=='function'||typeof THREE==='undefined'||typeof keys==='undefined')return;
 const QS_=new URLSearchParams(location.search);if(QS_.get('skating')==='0'||window.__SKATE)return;
-const W=window,D=document,PI=Math.PI,TAU=PI*2;
+const W=window,D=document,PI=Math.PI,TAU=PI*2;const WGo=()=>{const g=W.__WISHGATE;return !g||g.on.skating!==false;};/*wishgate: off until the wisher unwraps it*/
 const SK=W.__SKATE={ready:false,on:false,worn:false,built:false,err:0,lastErr:'',log:[],vx:0,vz:0,h:0,s:0,air:false,ay:0,avy:0,airT:0,jt:0,jw:0,tuck:false,fin:false,target:1,openT:-1,jSpeed:0,
   spinning:false,spinA:0,spinW:0,spinT:0,spinDir:1,sitT:0,spinKey:0,fall:0,wob:0,rhythm:0,side:1,sinceStride:9,strideT:9,wPrev:false,turnRate:0,camYaw:0,
   comboN:0,comboPot:0,comboT:0,sess:0,tricks:0,falls:0,getups:0,wallHits:0,wallFalls:0,jumps:0,strides:0,landed:0,perfects:0,exits:0,begins:0,lastTrick:'',lastPts:0,trickLog:[],
@@ -79044,14 +79347,14 @@ function frame(dt){if(!G.root)return;const dx=P.x-C.x,dz=P.z-C.z,dd=dx*dx+dz*dz;
   if(!SK.on&&SK.worn&&dd<40*40&&sdf(P.x,P.z)<-.3&&Math.abs(P.y-IY())<.75&&canSkate())begin();
   if(UI.cards&&!UI.cards.hidden&&performance.now()-UI.cardsT>12000)cardsOff();
   PT+=dt;if(PT>.15&&dd<40*40){PT=0;promptTick();if(!SK.on)hudTick();}}
-function sweep(){try{if(D.hidden){musicTick(1e9);return;}if(typeof started==='undefined'||!started)return;const d=hyp(P.x-C.x,P.z-C.z);
+function sweep(){try{if(!WGo()){if(G.root&&!SK.on)disposeAll();if(FARB)FARB.visible=false;musicTick(1e9);if(UI.prompt)UI.prompt.hidden=true;SK.nearHut=SK.nearStand=false;return;}if(!SK.wgT&&W.__FLOATAUDIT&&W.__FLOATAUDIT.TIDX){SK.wgT=1;clearTrees();}/*wishgate*/if(D.hidden){musicTick(1e9);return;}if(typeof started==='undefined'||!started)return;const d=hyp(P.x-C.x,P.z-C.z);
   if(!G.root&&d<170)build();else if(G.root&&!SK.on&&d>230)disposeAll();
   if(G.root&&d<230)lightTick(false);if(NPC.grp)NPC.grp.visible=d<175;if(FARB)FARB.visible=!SK.on&&d>80&&d<4000;
   if(SK.worn&&!SK.on&&d>70){SK.worn=false;say('You handed the skates back at Skøytebanen.');}
   if(G.root&&d<60&&!SAVE.seen&&!SK.on){SAVE.seen=1;store();say('Skøytebanen! Rent skates at the red hut by the gate (G) and take to the ice.');}
   musicTick(d);if(d<45)promptTick();else if(UI.prompt&&!UI.prompt.hidden)UI.prompt.hidden=true;}catch(e){ERR('sweep',e);}}
-let FARB=null;function farBeam(){try{if(FARB)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,380,10,1,true),matBeam());m.position.set(C.x,ICEY+190,C.z-HZ-3);m.renderOrder=4;m.frustumCulled=false;m.userData.noLOD=true;scene.add(m);FARB=m;}catch(e){ERR('farbeam',e);}}
-function clearTrees(){try{const FA=W.__FLOATAUDIT,E=W.__ENT;if(!FA||!E||!E.noTree||!FA.TIDX)return 0;let n=0;
+let FARB=null;function farBeam(){try{if(FARB)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,380,10,1,true),matBeam());m.position.set(C.x,ICEY+190,C.z-HZ-3);m.renderOrder=4;m.frustumCulled=false;m.userData.noLOD=true;scene.add(m);FARB=m;m.visible=WGo();}catch(e){ERR('farbeam',e);}}
+function clearTrees(){try{if(!WGo())return 0;const FA=W.__FLOATAUDIT,E=W.__ENT;if(!FA||!E||!E.noTree||!FA.TIDX)return 0;let n=0;
   for(let kx=Math.floor((C.x-HX-12)/64);kx<=Math.floor((C.x+HX+12)/64);kx++)for(let kz=Math.floor((C.z-HZ-12)/64);kz<=Math.floor((C.z+HZ+12)/64);kz++){const l=FA.TIDX.get(kx+','+kz);if(!l)continue;
     for(const i of l){const tx=FA.TXA[i]+.5,tz=FA.TZA[i]+.5;if(sdf(tx,tz)<7||hyp(tx-HUT.x,tz-HUT.z)<5||hyp(tx-ST.x,tz-ST.z)<4){const k=FA.TXA[i]+','+FA.TZA[i];if(!E.noTree.has(k)){E.noTree.add(k);n++;}}}}
   if(n)try{W.__TS&&W.__TS.flush();}catch(e){}SK.treesOff=(SK.treesOff||0)+n;return n;}catch(e){ERR('trees',e);return 0;}}
@@ -79099,7 +79402,7 @@ SK.state=()=>({ready:SK.ready,on:SK.on,worn:SK.worn,built:SK.built,x:+P.x.toFixe
 /* ---------------- boot ---------------- */
 clearTrees();setTimeout(clearTrees,4000);setTimeout(clearTrees,12000);farBeam();regBusy();setTimeout(regBusy,3000);
 SK.ready=true;
-{const t=setInterval(()=>{try{if(!mapOk)mapOk=mapDef();putPlace();if(mapOk&&placed)clearInterval(t);}catch(e){}},2500);}
+{const t=setInterval(()=>{try{if(!WGo())return;if(!mapOk)mapOk=mapDef();putPlace();if(mapOk&&placed)clearInterval(t);}catch(e){}},2500);}
 setInterval(()=>{try{sweep();}catch(e){ERR('tick',e);}},700);
 const prevF=W.__RACEF;W.__RACEF=(dt,t)=>{if(typeof prevF==='function')prevF(dt,t);try{frame(dt,t);}catch(e){ERR('frame',e);}};
 })();}catch(e){console.warn('skating',e);window.__SKATE_ERR=String(e&&e.stack||e);}
@@ -79121,7 +79424,7 @@ const prevF=W.__RACEF;W.__RACEF=(dt,t)=>{if(typeof prevF==='function')prevF(dt,t
 try{(()=>{
 if(typeof scene==='undefined'||typeof P==='undefined'||typeof Hm!=='function'||typeof THREE==='undefined')return;
 const QS_=new URLSearchParams(location.search);if(QS_.get('grinch')==='0'||window.__GRINCH)return;
-const W=window,D=document,PI=Math.PI,hyp=Math.hypot;
+const W=window,D=document,PI=Math.PI,hyp=Math.hypot;const WGo=()=>{const g=W.__WISHGATE;return !g||g.on.grinch!==false;};/*wishgate: off until the wisher unwraps it*/
 const GR=W.__GRINCH={ready:false,on:false,ph:'idle',err:0,lastErr:'',log:[],x:0,y:0,z:0,h:0,hp:3,hits:0,jukes:0,loot:[],stolen:0,returned:0,next:0,startT:0,
   spawns:0,nice:[],freeze:'',catches:0,escapes:0,paid:[],restoreAt:0,why:'',inTown:false,bubble:'',music:0,
   cfg:{chase:90000,restore:300000,first:[60000,110000],gap:[540000,840000],town:190,kr:150,capN:2}};
@@ -79427,9 +79730,9 @@ function step(dt){const now=performance.now();GR.phT+=dt;const d=dist();const T=
   anim(dt,spd,mode);place();sparkTick(dt);GR.spd=spd;}
 /* ---------------- the frame hook + the 1 s scheduler ---------------- */
 function frame(dt){if(!GR.on)return;try{if(GR.freeze){const d_=Math.min(.05,dt||.016);anim(d_,GR.freeze==='run'?5:0,GR.freeze);place();sparkTick(d_);return;}step(Math.min(.05,dt||.016));hudTick();}catch(e){ERR('frame',e);}}
-function sched(){try{if(!hooked)hooks();if(!mapOk)mapOk=mapDef();const now=performance.now();
+function sched(){try{if(!hooked)hooks();if(!mapOk&&WGo())mapOk=mapDef();const now=performance.now();
   if(GR.restoreAt&&now>GR.restoreAt&&!GR.on){restoreAll(true);say('The town tree sparkles again. Someone found what Grinchen took.');}
-  GR.inTown=inTown();if(GR.on){if(typeof started!=='undefined'&&!started)abort('menu');return;}
+  GR.inTown=inTown();if(GR.on){if(typeof started!=='undefined'&&!started)abort('menu');return;}if(!WGo()){if(PR.built&&!GR.loot.length)presentsDrop();GR.next=0;GR.why='wishgate';return;}
   presentsTick();if(!GR.next){const c=GR.inTown?((typeof started!=='undefined'&&!started)?'notstarted':''):'away';GR.why=c;if(!c)GR.next=now+rnd(GR.cfg.first[0],GR.cfg.first[1]);return;}
   if(now<GR.next)return;if(!GR.inTown){GR.why='away';return;}const c=calm();if(c){GR.why=c;if(c==='story'&&W.__STORYQUIET&&W.__STORYQUIET.why)try{GR.why='story:'+W.__STORYQUIET.why();}catch(_){}return;}GR.why='';spawn();}catch(e){ERR('sched',e);}}
 setInterval(sched,1000);
@@ -94458,7 +94761,7 @@ setInterval(()=>{try{scan();}catch(e){S.err=String(e&&e.stack||e);console.warn('
    Debug: window.__BAKEOFF {state(), start(i), open(), cancel(), go('town'|'island'|'bench'), err, said, queued}. Off: ?bakeoff=0 */
 try{(()=>{
 if(window.__BAKEOFF)return;
-const W=window,hyp=Math.hypot,QS=new URLSearchParams(location.search);
+const W=window,hyp=Math.hypot,QS=new URLSearchParams(location.search);const WGo=()=>{const g=W.__WISHGATE;return !g||g.on.bakeoff!==false;};/*wishgate: off until the wisher unwraps it*/
 const B=W.__BAKEOFF={on:QS.get('bakeoff')!=='0',err:null,said:[],queued:[],log:[],built:{tent:0,arch:0},stats:{bakes:0,rewarded:0}};
 if(!B.on)return;
 const note=e=>{B.err=String(e&&e.stack||e).slice(0,600);try{console.warn('bakeoff',e);}catch(_){}};
@@ -94486,7 +94789,7 @@ function solidMine(ix,iy,iz){
   const p=B.isl;if(p){const lx=ix-p.x,lz=iz-p.z,ly=iy-p.top;if(ly>=0&&ly<9&&lx>-14&&lx<14&&lz>-9&&lz<22){for(let i=0;i<TB.length;i++){const b=TB[i];if(lx>=b[0]&&lx<b[1]&&lz>=b[2]&&lz<b[3]&&ly>=b[4]&&ly<b[5])return true;}}}
   if(iz===ARCH.iz&&(ix===ARCH.ix0||ix===ARCH.ix1)&&ARCH.g!=null&&iy>=ARCH.g&&iy<ARCH.g+8)return true;
   return false;}
-let BASE=null;const WRAP=(a,b,c)=>(BASE!==null&&BASE(a,b,c))||solidMine(a,b,c);
+let BASE=null;const WRAP=(a,b,c)=>(BASE!==null&&BASE(a,b,c))||(WGo()&&solidMine(a,b,c));
 function hook(){try{if(SKYS!==WRAP){BASE=SKYS;SKYS=WRAP;}}catch(e){note(e);}}
 /* ======================================================================= meshes */
 function merge(list){const P_=[],N_=[],C_=[],c=new THREE.Color();for(const b of list){const g0=new THREE.BoxGeometry(b[0],b[1],b[2]),g=g0.toNonIndexed();g.translate(b[4],b[5],b[6]);c.setHex(b[3]);const pos=g.attributes.position.array,nor=g.attributes.normal.array;for(let i=0;i<pos.length;i+=3){P_.push(pos[i],pos[i+1],pos[i+2]);N_.push(nor[i],nor[i+1],nor[i+2]);C_.push(c.r,c.g,c.b);}g.dispose();g0.dispose();}
@@ -94989,7 +95292,7 @@ function tp(to){const t=now();if(t<cool)return false;cool=t+2500;
     return true;}catch(e){note(e);return false;}}
 B.tp=tp;
 let lastArchZ=null,lastRetZ=null,inTent=false,banterT=0,mapOk=false,nearBench=false;
-function tick(){try{if(typeof started==='undefined'||!started)return;
+function tick(){try{if(typeof started==='undefined'||!started)return;if(!WGo()){if(TENT){drop(TENT);TENT=null;}if(ARCHM){drop(ARCHM);ARCHM=null;}nearBench=false;if(TIP)TIP.style.display='none';lastArchZ=null;return;}/*wishgate*/
   if(!mapOk)mapOk=mapDef();
   const p=island();B.isl=p;hook();archG();
   const dI=hyp(P.x-p.x,P.z-p.z),dA=hyp(P.x-ARCH.x,P.z-ARCH.z);
