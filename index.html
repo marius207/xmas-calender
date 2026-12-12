@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='13 Dec 2026 00:06';
+const VRAW='13 Dec 2026 00:13';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -25149,8 +25149,8 @@ function where(){const T=sky(),o={k:0,duck:0,choir:0,near:0};if(T&&W.__SKYRIDE&&
   if(!T.arrived())o.choir=Math.max(.22,inBeam,high*.8);
   return o;}
 let lastDuck=-1;
-function tick(){try{/* the item-get card pauses the game (started=false): the sky's music still begins the moment the key is in his hands */if(typeof started==='undefined'||!(started||W.__ITEMGET_ON))return;const g=graph();const w=where();A.k=w.k;A.duck=w.duck;A.choir=w.choir;{const hz=hushOn();if(hz!==HZ)hushEdge(hz);}/*skysound*/media();if(!g)return;const t=ac.currentTime,vm=volMusic(),vv=volVoice(),m=volMaster();
-  landing(t,g);g.gate.gain.setTargetAtTime(HZ?0:1-w.duck,t,HZ?.08:(W.__SKYRIDE&&W.__SKYRIDE.on?.12:.7));/*skysound*/const dk=ST.cur?levels(_dir().p).music:1;g.music.gain.setTargetAtTime(vm*dk,t,ST.cur?.35:.9);g.choir.gain.setTargetAtTime(vm*dk,t,ST.cur?.35:.9);g.beam.gain.setTargetAtTime(landed?0:vm*(ST.cur?.7:1),t,landed?.06:.25);
+function tick(){try{/* the item-get card pauses the game (started=false): the sky's music still begins the moment the key is in his hands */if(typeof started==='undefined'||!(started||W.__ITEMGET_ON))return;const g=graph();const w=where();A.k=w.k;A.duck=W.__WD_IN?0:w.duck;/*wdunmute11: the sky hush never mutes the dungeon music*/A.choir=w.choir;{const hz=hushOn()&&!W.__WD_IN;if(hz!==HZ)hushEdge(hz);}/*skysound*/media();if(!g)return;const t=ac.currentTime,vm=volMusic(),vv=volVoice(),m=volMaster();
+  landing(t,g);g.gate.gain.setTargetAtTime(HZ?0:1-A.duck,t,HZ?.08:(W.__SKYRIDE&&W.__SKYRIDE.on?.12:.7));/*skysound*/const dk=ST.cur?levels(_dir().p).music:1;g.music.gain.setTargetAtTime(vm*dk,t,ST.cur?.35:.9);g.choir.gain.setTargetAtTime(vm*dk,t,ST.cur?.35:.9);g.beam.gain.setTargetAtTime(landed?0:vm*(ST.cur?.7:1),t,landed?.06:.25);
   g.voice.gain.setTargetAtTime(vv,t,.1);g.fx.gain.setTargetAtTime(performance.now()<fxHold?0:m,t,performance.now()<fxHold?.06:.1);g.wets.gain.setTargetAtTime(Math.max(vm,m*.4),t,.3);
   schedule();}catch(e){er(e);}}
 setInterval(tick,200);
