@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='12 Dec 2026 21:47';
+const VRAW='12 Dec 2026 22:47';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -15354,7 +15354,7 @@ function winFight(){const n=nowT();F.st='dying';F.sT=n+3200;F.dieY=g.position.y;
 function finishWin(){const x=Math.max(526.8,Math.min(535.2,g.position.x)),z=Math.max(-709.2,Math.min(-702.8,g.position.z));const onC=x>529.6&&x<532.4&&z>-707.4&&z<-704.6;
   g.visible=false;window.__WGT=performance.now();window.__WITCH_GONE=true;saveGone(true);WI.st.downLeft=Infinity;try{ambStop();}catch(_){}try{if(window.__MUS)__MUS.setWitch(false);}catch(_){}endFight();
   makeParcel(onC?533.2:x,onC?-705.5:z);
-  $('banSmall').textContent='The spell is broken. Something was left behind where she fell…';$('banReset').style.display=DEV?'inline-block':'none';ban.style.display='grid';setTimeout(()=>{ban.style.display='none';},DEV?9000:6500);}
+  $('banSmall').textContent=window.__WD_QUIETWIN?'The spell is broken. Something was left behind by the cauldron…':'The spell is broken. Something was left behind where she fell…';$('banReset').style.display=DEV?'inline-block':'none';ban.style.display='grid';setTimeout(()=>{ban.style.display='none';},DEV?9000:6500);}
 function makeParcel(x,z){if(parcel){scene.remove(parcel);parcel=null;}const q=new THREE.Group();const M=c=>new THREE.MeshLambertMaterial({color:c});
   const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.28,.38),M(0xb08a5a));b.position.y=.14;q.add(b);for(const [w,d] of [[.52,.03],[.03,.4]]){const s=new THREE.Mesh(new THREE.BoxGeometry(w,.29,d),M(0xe8e0c8));s.position.y=.145;q.add(s);}
   const lab=new THREE.Mesh(new THREE.BoxGeometry(.16,.01,.1),M(0xfbf6e8));lab.position.set(-.13,.285,.1);q.add(lab);const bow=new THREE.Mesh(new THREE.BoxGeometry(.12,.05,.06),M(0xc8202a));bow.position.y=.3;q.add(bow);
@@ -40510,6 +40510,7 @@ function decide(){
   if(window.__PHONEMUS&&window.__PHONEMUS.duck)return 'muted';/*phonemusic*/
   const M=window.__MUS;if(!M||!M.on)return 'muted';
   if(window.__WD_IN){if(window.__WD_WARM)return window.__WD_WARM===2?'wdeepwarm2':'wdeepwarm';if(window.__WD_QUIET&&performance.now()<window.__WD_QUIET)return 'off';if(window.__WDEEP){try{return window.__WDEEP.state().room===4&&window.__WD_BOSSMUS?'wdeepboss':'wdeep';}catch(_){return 'wdeep';}}}/*wdfirst*/
+  if(window.__WD_AFTER&&performance.now()<window.__WD_AFTER&&!window.__WD_IN&&window.__WD_UNDER&&window.__WD_UNDER())return 'wdeepwarm2';/*wdafter*/
   {const RCx=window.__RACECARS;const rs=RCx&&RCx.mus?RCx.mus():'';if(rs&&ST[rs])return rs;}/*racecars*/{const BO=window.__BAKEOFF2;const bs=BO&&BO.mus?BO.mus():'';if(bs&&ST[bs])return bs;}/*bakeoff2*/
   const R=window.__RADIO;if(R&&R.audible&&R.cur>0)return 'radio';
   try{const T=window.__THRESH;if(T&&T.on)return 'threshold';}catch(_){}
@@ -68396,6 +68397,7 @@ const pick2=(spec,cond)=>{const p=String(spec).split('|');return p.length>1?(con
 const VO={au:null,tts:false};
 function voiceStop(){try{if(VO.au){VO.au.pause();VO.au=null;}}catch(_){}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(_){}}
 function voiceSay(id,who,text){voiceStop();if(SC.spd>1)return;/*speechaudit: no voice while fast-forwarding*/const ly=who==='LYKTA',tt=t=>{if(!ly)tts(t);};/*Lykta has no browser-voice fallback: her clip or her caption only*/
+  try{if(who!=='LYKTA'&&(window.__WD_IN||window.__WD_G)&&window.__WD_VOICE){const h_=window.__WD_VOICE('voice/gertrud/'+id+'.m4a',.95*Math.min(1,(window.SMIX&&SMIX.v&&typeof SMIX.v.voices==='number')?SMIX.v.voices:1));if(h_){VO.au={pause(){h_.stop();}};return;}}}catch(_){}/*wdvoice*/
   try{const a=new Audio('voice/gertrud/'+id+'.m4a');a.volume=.95*Math.min(1,(window.SMIX&&SMIX.v&&typeof SMIX.v.voices==='number')?SMIX.v.voices:1);try{a.addEventListener('playing',()=>{window.__GFY&&window.__GFY.duck((isFinite(a.duration)?a.duration*1000:8000)+300);},{once:true});}catch(_){}/*gamefeel_13*/VO.au=a;a.onerror=()=>{if(VO.au===a){VO.au=null;tt(text);}};const p=a.play();if(p&&p.catch)p.catch(()=>{if(VO.au===a){VO.au=null;tt(text);}});}catch(_){tt(text);}}
 function tts(text){return;/*fable_03: NO computer voice ever: the subtitle is shown silently*/try{if(!window.speechSynthesis||SC.spd>1||!SC.on)return;const vv_=(window.SMIX&&SMIX.v&&typeof SMIX.v.voices==='number')?SMIX.v.voices:1;if(vv_<.03)return;const u=new SpeechSynthesisUtterance(text);u.pitch=1.55;u.rate=.92;u.volume=.8*Math.min(1,vv_);const vs=speechSynthesis.getVoices();const v=vs.find(x=>/en[-_]US/i.test(x.lang)&&/female|samantha|victoria|allison|ava|susan/i.test(x.name))||vs.find(x=>/en[-_]US/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(_){}}
 /* ---------------------------------------------------------------- the cut scene engine (letterbox + captions + fast-forward) */
@@ -95228,8 +95230,16 @@ setInterval(wdWatch,250);
  setInterval(()=>{try{const r=RMSNOW();WDG.rmsMax=Math.max(WDG.rmsMax*.97,r);if(!D.body)return;if(!el){el=D.createElement('div');el.id='wdAud';el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9000;font:700 11px monospace;color:#9fffa8;background:rgba(0,0,0,.72);padding:4px 8px;border:1px solid #3a6;pointer-events:none;display:none;white-space:pre';D.body.appendChild(el);}
   const vis=inside&&performance.now()<until;if(!vis){if(el.style.display!=='none')el.style.display='none';return;}
   const a=au(),M=W.__MUSDIR;const o=(typeof ac!=='undefined'&&ac)?ac.state:'-';
-  el.style.display='block';el.textContent='AUDIO ctx='+(a?a.state:'none')+' mode='+OWN.mode+' game master='+((typeof master!=='undefined'&&master)?master.gain.value.toFixed(2):'-')+' OUTM='+(OWN.g?OWN.g.gain.value.toFixed(2):'-')+' level='+RMSNOW().toFixed(3)+' music='+(M&&M.state)+' last error='+(AUDF.length?AUDF[AUDF.length-1]:'none')+' culprit='+WDG.culprit;}catch(_){}},250);
+  el.style.display='block';el.textContent='AUDIO ctx='+(a?a.state:'none')+' mode='+OWN.mode+' game master='+((typeof master!=='undefined'&&master)?master.gain.value.toFixed(2):'-')+' OUTM='+(OWN.g?OWN.g.gain.value.toFixed(2):'-')+' level='+RMSNOW().toFixed(3)+' music='+(M&&M.state)+' track='+((M&&M.cur&&M.cur.name)||'-')+' last error='+(AUDF.length?AUDF[AUDF.length-1]:'none')+' culprit='+WDG.culprit;}catch(_){}},250);
  addEventListener('keydown',e=>{try{if(e.key==='F9'&&!e.shiftKey&&inside){show(6000);}}catch(_){}},true);W.__WD_AUDDIAG=show;})();
+
+W.__WD_UNDER=()=>{try{return P.y<LOT.base-4&&hyp(P.x-531,P.z+706)<22;}catch(_){return false;}};
+/* wdvoice: a spoken clip through the dungeon's own gain (decoded), same path as the dungeon sounds */
+{const VB=new Map();
+W.__WD_VOICE=(url,vol)=>{try{const a=au();if(!a)return null;const g=OUTG();if(!g)return null;let stopped=false,src=null;const h={stop(){stopped=true;try{src&&src.stop();}catch(_){}},url,started:0,fail:''};
+  const go=b=>{if(stopped)return;const s=a.createBufferSource();s.buffer=b;const gg=a.createGain();gg.gain.value=Math.max(0,Math.min(1.2,vol===undefined?.95:vol));s.connect(gg);gg.connect(g);s.start();src=s;h.started=1;W.__WD_VOICELOG=(W.__WD_VOICELOG||[]);W.__WD_VOICELOG.push(url);};
+  const have=VB.get(url);if(have&&have.buf)go(have.buf);else fetch(url).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer();}).then(b=>a.decodeAudioData(b)).then(b=>{VB.set(url,{buf:b});go(b);}).catch(e=>{h.fail=String(e);afail('voice '+url)(e);try{const o=new Audio(url);o.volume=.95;o.play().catch(()=>{});}catch(_){}});
+  return h;}catch(e){afail('voice')(e);return null;}};}
 W.__WDAUDIO={state:()=>W.__WD_AUD(),rms:()=>RMSNOW(),wdg:WDG,mode:()=>OWN.mode,ctx:()=>(OWN.mode==='own'?OWN.ctx:(typeof ac!=='undefined'?ac:null)),fails:()=>AUDF.slice(),own:OWN};
 W.__WD_AUD=()=>{try{const M=W.__MUSDIR;return {ac:(typeof ac!=='undefined'&&ac)?ac.state:null,master:(typeof master!=='undefined'&&master)?master.gain.value:null,wdin:!!W.__WD_IN,musState:M&&M.state,musCur:M&&M.cur&&M.cur.name,musOn:!!(W.__MUS&&W.__MUS.on),thresh:!!(W.__THRESH&&W.__THRESH.on),radio:!!(W.__RADIO&&W.__RADIO.audible&&W.__RADIO.cur>0),force:M&&M.force||null,cineMute:!!W.__CINE_MUTE,res:performance.getEntriesByType('resource').map(r=>r.name).filter(n=>/\.(m4a|mp3)/.test(n)).length};}catch(e){return String(e);}};
 const WV={until:0,src:null,g:null,prio:0,real:0,int:0,log:[],t0:Date.now(),over:0,url:{}};let NOI=0,BL=null;
@@ -96479,7 +96489,7 @@ function defeatSpeech(){const C=BOSS.cine;if(!C||C.talk)return;try{const wm=D.ge
   if(r&&r.then)r.then(next,next);else next();}
 function win(){W.__WD_WARM=false;SV.done=15;SV.stage=2;save();leave(false);
   /* back up in her cauldron room, where the spell breaks */
-  const B=W.__BOSS;try{const g=W.__WITCH&&W.__WITCH.g,y=doorSpot().y;P.x=530.9;P.y=y+.05;P.z=-709.6;P.vx=P.vy=P.vz=0;P.yaw=Math.PI;P.pitch=-.05;try{streamChunks(P.x,P.z,60);}catch(_){}const L=W.__LANTERN;if(L){L.has=true;L.oil=1;}if(g){g.position.set(531,y,-705.2);g.rotation.set(0,Math.PI,0);}if(B&&B.defeat)B.defeat();else{W.__WITCH_GONE=true;}}catch(e){er(e);}}
+  const B=W.__BOSS;try{const g=W.__WITCH&&W.__WITCH.g,y=doorSpot().y;P.x=530.9;P.y=y+.05;P.z=-709.6;P.vx=P.vy=P.vz=0;P.yaw=Math.PI;P.pitch=-.05;try{streamChunks(P.x,P.z,60);}catch(_){}const L=W.__LANTERN;if(L){L.has=true;L.oil=1;}W.__WD_QUIETWIN=1;try{if(g)g.visible=false;}catch(_){}if(B&&B.defeat)B.defeat();else{W.__WITCH_GONE=true;}W.__WGT=-1e9;W.__WD_QUIETWIN=0;W.__WD_AFTER=performance.now()+90000;/*wdfix: gone at once*/}catch(e){er(e);}}
 /* ---------------- the flock ---------------- */
 const SW=[];
 function swarm(tgt,x,y,z,secs){const now=now_(),e=eye();while(SW.length>=NSW)SW.shift();SW.push({tgt,x,y,z,sx:e[0]-Math.sin(P.yaw)*.8,sy:e[1]-.3,sz:e[2]-Math.cos(P.yaw)*.8,t0:now,until:now+secs*1000});}
