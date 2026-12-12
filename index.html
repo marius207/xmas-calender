@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='12 Dec 2026 19:50';
+const VRAW='12 Dec 2026 20:16';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -2395,6 +2395,16 @@ if(__BLJ||window.__BUILDMODE){try{(()=>{
 window.__DAY=(()=>{const q=new URLSearchParams(location.search);if(q.has('day')&&isFinite(+q.get('day')))return Math.max(0,Math.min(31,Math.floor(+q.get('day'))));const d=new Date(),mo=d.getMonth(),real=mo===11?Math.min(25,d.getDate()):(mo<=9&&d.getFullYear()>=2027?25:0);/*storyspine: epilogue = 25 Dec..31 Oct reports day 25 (everything unlocked); 1 Nov..30 Nov stays 0*/
   const dev=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||q.get('dev')==='1';return dev?1:real;})();/*decstart: the dev copy starts on day 1 (1 December) unless ?day=N is given (?day=8 opens the dungeon); the public site uses the real date */
 /* heldday: real players stay on the day they stopped and move on when it is finished, never past the real date (window.__REALDAY). Position = the highest door opened; if that day still has things left, stay on it. A NEW DAY with more to do than its door adds a line to __DAYFIN. Localhost and ?day=N are untouched. */
+/*wdreset*/try{(()=>{const q=new URLSearchParams(window.__QS_STRIPPED!==undefined?window.__QS_STRIPPED:location.search),L=localStorage;if(!(q.get('wdreset')==='1'||q.get('wdundo')==='1'))return;
+const J=k=>{try{return JSON.parse(L.getItem(k)||'{}')||{};}catch(e){return {};}},C=[],B={};
+if(q.get('wdundo')==='1'){const b=J('kv-wd-backup-12dec');for(const k in b){if(b[k]===null)L.removeItem(k);else L.setItem(k,b[k]);C.push(k);}L.removeItem('kv-wd-backup-12dec');console.log('wdundo restored',C);}
+else{const K=['kv-witch-gone'];for(let i=0;i<L.length;i++){const k=L.key(i);if(/^kv-witchdeep-/.test(k))K.push(k);}
+for(const k of K)if(L.getItem(k)!==null){B[k]=L.getItem(k);L.removeItem(k);C.push(k);}
+const d=J('kv-lantern-done');if(d[12]!==undefined){B['kv-lantern-done']=L.getItem('kv-lantern-done');delete d[12];L.setItem('kv-lantern-done',JSON.stringify(d));C.push('kv-lantern-done[12]');}
+const s=J('kv-story-v1');let t=0;for(const pl in s)for(const k in (s[pl]||{}))if(/^(spellBroken|gunScene|gertrudThanks:|gertrudGift:)/.test(k)){if(!t){B['kv-story-v1']=L.getItem('kv-story-v1');t=1;}delete s[pl][k];C.push('kv-story-v1.'+pl+'.'+k);}
+if(t)L.setItem('kv-story-v1',JSON.stringify(s));
+if(C.length&&L.getItem('kv-wd-backup-12dec')===null)L.setItem('kv-wd-backup-12dec',JSON.stringify(B));console.log('wdreset cleared',C);}
+try{const u0=new URLSearchParams(location.search);u0.delete('wdreset');u0.delete('wdundo');history.replaceState(null,'',location.pathname+(u0.toString()?'?'+u0.toString():'')+location.hash);}catch(_){}window.__WDRESET_DONE=C;})();}catch(e){console.warn('wdreset',e);}/*/wdreset*/
 window.__REALDAY=window.__DAY;
 {const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(_){return {};}};
 window.__DAYFIN=d=>{try{if(!J('kv-lantern-done')[d])return false;
@@ -8204,7 +8214,7 @@ xmas:[["xmas_1","I HATE Christmas. I hate the lights, I hate the singing, I hate
     "I DON'T LIKE NOISE.\nI don't like noise.\nI don't like noise.","If this were America, I would sue you.\nI still might.","Final warning, young man.\nNext time I call the police.\nThen my lawyer.\nThen I come up myself.","I have started a file on you.\nIt is very thick.\nIt is getting thicker.","NO CHRISTMAS LIGHTS.\nNot on the balcony. Not in the windows. Not anywhere.\nI WILL know.","I saw a light in your window last night.\nIt's gone now. You're welcome.","Christmas is cancelled in this building.\nAny decorations found will be destroyed.\nAny singing will be dealt with.","I hate Christmas.\nI hate the smell of pepperkaker.\nI hate YOU a little bit more every December.","Put up a tree and I will come up those stairs.\nYou do not want me to come up those stairs."];
   const bag={};const pick=k=>{if(!bag[k]||!bag[k].length){let pool=LINES[k];if(window.__PLAYER==='martin'){pool=pool.map(l=>/\bChris\b/.test(l[1])?[l[0]+'_martin',l[1].replace(/\bChris\b/g,'Martin')]:l);}/*martin_03*//*martin_01: no 'Chris' lines for Martin*/bag[k]=pool.slice().sort(()=>Math.random()-.5);}return bag[k].pop();};
   if(window.__PLAYER==='martin')for(let i=0;i<NOTES.length;i++)NOTES[i]=NOTES[i].replace(/\bChris\b/g,'Martin');/*martin_01*/window.__WNOTES=NOTES;/*notesmail*/const WITCH_ST={};const buf=new Map();let nextTalk=performance.now()+6000,lastNote=-1e9,noteI=0,noteBag=[];
-  function say(kind,dist){if(!ac||window.__CINE_MUTE)return;try{if(P.x>522&&P.x<539&&P.z>-725.5&&P.z<-714.5&&typeof LOT!=='undefined'&&LOT&&P.y>=LOT.base+2.5)return;}catch(_){}/*witchquiet: never inside Chris's flat*/try{if(P.x>522&&P.x<539&&P.z>-725.5&&P.z<-714.5&&typeof LOT!=='undefined'&&LOT&&P.y>=LOT.base+2.5)return;}catch(_){}/*witchquiet: never inside Chris's flat*/if(window.__WQUIET&&performance.now()<window.__WQUIET&&kind!=='birds'&&!/angry|raid|ouch|defeat/.test(kind))return;/* witchbirds: quiet while the bird rant is on */const [id,text]=(window.__WSAYID&&kind==='birds'&&LINES.birds.find(l=>l[0]===window.__WSAYID))||pick(kind);const vol=/angry|raid|ouch|defeat/.test(kind)?1:Math.max(0,1-dist/(kind==='scream'?42:34));if(vol<=0)return;if(kind==='scream'){try{window.__VO&&__VO.ev('witch_scream');}catch(e){}}/*witchlaugh*/if(kind==='cackle'&&window.__WLAUGH&&__WLAUGH.house&&__WLAUGH.house(dist,window.__WITCH_VP||g.position,vol,function(d_){WITCH_ST.talkUntil=performance.now()+d_*1000;},!(P.x>H.x&&P.x<H.X&&P.z>H.z&&P.z<H.Z&&P.y<LOT.base+2.5)))return;/*/witchlaugh*/
+  function say(kind,dist){if(!ac||window.__CINE_MUTE)return;if(window.__WGX&&__WGX())return;/*witchgone*/try{if(P.x>522&&P.x<539&&P.z>-725.5&&P.z<-714.5&&typeof LOT!=='undefined'&&LOT&&P.y>=LOT.base+2.5)return;}catch(_){}/*witchquiet: never inside Chris's flat*/try{if(P.x>522&&P.x<539&&P.z>-725.5&&P.z<-714.5&&typeof LOT!=='undefined'&&LOT&&P.y>=LOT.base+2.5)return;}catch(_){}/*witchquiet: never inside Chris's flat*/if(window.__WQUIET&&performance.now()<window.__WQUIET&&kind!=='birds'&&!/angry|raid|ouch|defeat/.test(kind))return;/* witchbirds: quiet while the bird rant is on */const [id,text]=(window.__WSAYID&&kind==='birds'&&LINES.birds.find(l=>l[0]===window.__WSAYID))||pick(kind);const vol=/angry|raid|ouch|defeat/.test(kind)?1:Math.max(0,1-dist/(kind==='scream'?42:34));if(vol<=0)return;if(kind==='scream'){try{window.__VO&&__VO.ev('witch_scream');}catch(e){}}/*witchlaugh*/if(kind==='cackle'&&window.__WLAUGH&&__WLAUGH.house&&__WLAUGH.house(dist,window.__WITCH_VP||g.position,vol,function(d_){WITCH_ST.talkUntil=performance.now()+d_*1000;},!(P.x>H.x&&P.x<H.X&&P.z>H.z&&P.z<H.Z&&P.y<LOT.base+2.5)))return;/*/witchlaugh*/
     let sub=null;const SPd=window.__SPEECH;if(dist<30&&!SPd)sub=subLine($('witchLine'),id,text,4200);
     const play=b=>{const src=ac.createBufferSource();src.buffer=b;src.playbackRate.value=.94+Math.random()*.12;WITCH_ST.talkUntil=performance.now()+b.duration/src.playbackRate.value*1000;const gn=ac.createGain();gn.gain.value=1.5*vol*vol;
       let node=gn;const A3o=window.__AUDIO3D&&__AUDIO3D.ready;if(A3o){const vp=window.__WITCH_VP||g.position;node=__AUDIO3D.out({x:vp.x,y:vp.y+1.5,z:vp.z,att:false,dialog:true,rev:1,ref:5,prio:3,life:b.duration/src.playbackRate.value+.7,lfe:/scream|raid|angry/.test(kind)?.5:.15});}else if(ac.createStereoPanner){const pn=ac.createStereoPanner();const ang=Math.atan2(g.position.x-P.x,g.position.z-P.z);let rel=ang-(P.yaw+Math.PI);rel=Math.atan2(Math.sin(rel),Math.cos(rel));pn.pan.value=Math.max(-1,Math.min(1,-Math.sin(rel)));gn.connect(pn);node=pn;}
@@ -8256,7 +8266,7 @@ xmas:[["xmas_1","I HATE Christmas. I hate the lights, I hate the singing, I hate
   const saveMail=()=>{};let mailT=0,hoverMail=false;
   const tip=document.createElement('div');tip.id='mailTip';tip.style.cssText='position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);z-index:4;font:13px Silkscreen,monospace;color:#fbf6e8;background:rgba(7,11,24,.8);border:3px solid #111;padding:6px 12px;text-align:center;pointer-events:auto;cursor:pointer;display:none;text-shadow:1px 1px 0 #000;line-height:1.5';document.body.appendChild(tip);
   setInterval(()=>{if(typeof started!=='undefined'&&!started)return;
-    if(WITCH_ST.downLeft>0){}else{mailT+=.15;if(mailT>480){mailT=0;try{window.__MAIL&&__MAIL.tick();}catch(_){}}}
+    if(WITCH_ST.downLeft>0||(window.__WGX&&__WGX())){}else{mailT+=.15;if(mailT>480){mailT=0;try{window.__MAIL&&__MAIL.tick();}catch(_){}}}
     {const cur=window.__DEVW&&__DEVW.CUR&&__DEVW.CUR();const ms=cur&&cur.objects?cur.objects.filter(o=>o.type==='mailstand'||o.type==='mailbox').sort((a,b)=>Math.hypot(a.x-526.5,a.z+706.5)-Math.hypot(b.x-526.5,b.z+706.5))[0]:null;if(ms&&Math.hypot(ms.x-526.5,ms.z+706.5)<60){MBX.x=ms.x;MBX.z=ms.z;MBX.y=ms.y;}}
     const y=(MBX.y??LOT.base)+1.0,dx=MBX.x-cam.position.x,dy=y-cam.position.y,dz=MBX.z-cam.position.z,dd=Math.hypot(dx,dy,dz);let on=false;
     if(dd<6.5&&!P.driving){const v=new THREE.Vector3();cam.getWorldDirection(v);const dot=(v.x*dx+v.y*dy+v.z*dz)/dd;on=dot>Math.cos(Math.max(.09,.45/dd));}
@@ -8266,7 +8276,7 @@ xmas:[["xmas_1","I HATE Christmas. I hate the lights, I hate the singing, I hate
     el.innerHTML='<h4>'+(title||'A note under the door…')+'</h4><div>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'</div><div class="sig">— Downstairs</div><div class="hint">click to close</div>';el.hidden=false;
     clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,11000);}
   $('witchNote').addEventListener('click',()=>$('witchNote').hidden=true);tip.addEventListener('click',e=>{e.stopPropagation();if(hoverMail&&window.__MAIL)__MAIL.open();});
-  let t=0;setInterval(()=>{t+=.1;if(typeof started!=='undefined'&&!started)return;
+  let t=0;setInterval(()=>{t+=.1;if(typeof started!=='undefined'&&!started)return;if(window.__WGX&&__WGX()){try{g.visible=false;for(const w2 of winGlow)w2.intensity=0;}catch(_){}return;}/*witchgone*/
     // she sways, turns to follow you and her eyes pulse
     g.rotation.y=Math.atan2(P.x-g.position.x,P.z-g.position.z)*.6+Math.sin(t*.7)*.25;head.position.x=Math.sin(t*1.3)*.04;eyeM.color.setRGB(.06,1.0+Math.sin(t*3)*.25+(window.__WSYNC?__WSYNC.eye:0),.1);/*witchsync*/eyeGlowM.opacity=.6+.25*Math.sin(t*3);
     {/* pupils look at you: sideways/up-down offset inside the eye from where you are relative to her face */const dx=P.x-g.position.x,dz=P.z-g.position.z,ry=g.rotation.y;const side=dx*Math.cos(ry)-dz*Math.sin(ry),fwd=dx*Math.sin(ry)+dz*Math.cos(ry);const a=Math.atan2(side,Math.max(.3,fwd));const ox=Math.max(-.028,Math.min(.028,a*.03));const oy=Math.max(-.012,Math.min(.012,(P.y+1.6-(g.position.y+1.53))*.01));for(const pu of pupils){pu.position.x=pu.userData.ex+ox;pu.position.y=1.53+oy;pu.scale.x=1+.25*Math.sin(t*.7);}}glow.intensity=1.2+Math.sin(t*2.1)*.5;
@@ -15206,7 +15216,8 @@ const GKEY=DEV?'kv-witch-gone-dev':'kv-witch-gone';
 const gstore=()=>{try{return DEV?sessionStorage:localStorage;}catch(e){return null;}};
 const loadGone=()=>{try{const s=gstore();return !!(s&&s.getItem(GKEY)==='1');}catch(e){return false;}};
 const saveGone=v=>{try{const s=gstore();if(!s)return;if(v)s.setItem(GKEY,'1');else s.removeItem(GKEY);}catch(e){}};
-if(loadGone()&&(DEV||window.__DAY>=BOSS_DAY)){window.__WITCH_GONE=true;if(WI&&WI.st)WI.st.downLeft=Infinity;if(g)g.visible=false;}
+window.__WGX=()=>{if(!window.__WITCH_GONE)return false;if(window.__WGT===undefined)window.__WGT=performance.now();return performance.now()-window.__WGT>150000;};/*witchgone*/window.__WGTXT=t=>{try{return !!(window.__WGX()&&/\b(witch|heks\w*|cackl\w*|broomstick)\b/i.test(String(t||'')));}catch(_){return false;}};/*witchgone*/
+if(loadGone()&&(DEV||window.__DAY>=BOSS_DAY)){window.__WGT=-1e9;window.__WITCH_GONE=true;if(WI&&WI.st)WI.st.downLeft=Infinity;if(g)g.visible=false;}
 /* ---------- the lantern model ---------- */
 function makeLantern(){const q=new THREE.Group();const iron=new THREE.MeshLambertMaterial({color:0x2b2620}),brass=new THREE.MeshLambertMaterial({color:0x8a6a2a});
   const glass=new THREE.MeshBasicMaterial({color:new THREE.Color(1.4,.85,.35),toneMapped:false,transparent:true,opacity:.6,depthWrite:false});const flame=new THREE.MeshBasicMaterial({color:new THREE.Color(3,2.1,.8),toneMapped:false});
@@ -15341,7 +15352,7 @@ let parcel=null;
 function winFight(){const n=nowT();F.st='dying';F.sT=n+3200;F.dieY=g.position.y;clearProj();if(L.seq&&L.seq.boss)L.seq=null;voice('scream_1','Heh heh HA HA HA!',0,1);sting();jolt=1;bar.style.display='none';
   for(let i=0;i<50;i++)spark(g.position.x,g.position.y+1.2,g.position.z,i%2?0x7cff4a:0x2a1a3a,(Math.random()-.5)*8,Math.random()*7,(Math.random()-.5)*8,1.4);}
 function finishWin(){const x=Math.max(526.8,Math.min(535.2,g.position.x)),z=Math.max(-709.2,Math.min(-702.8,g.position.z));const onC=x>529.6&&x<532.4&&z>-707.4&&z<-704.6;
-  g.visible=false;window.__WITCH_GONE=true;saveGone(true);WI.st.downLeft=Infinity;try{ambStop();}catch(_){}try{if(window.__MUS)__MUS.setWitch(false);}catch(_){}endFight();
+  g.visible=false;window.__WGT=performance.now();window.__WITCH_GONE=true;saveGone(true);WI.st.downLeft=Infinity;try{ambStop();}catch(_){}try{if(window.__MUS)__MUS.setWitch(false);}catch(_){}endFight();
   makeParcel(onC?533.2:x,onC?-705.5:z);
   $('banSmall').textContent='The spell is broken. Something was left behind where she fell…';$('banReset').style.display=DEV?'inline-block':'none';ban.style.display='grid';setTimeout(()=>{ban.style.display='none';},DEV?9000:6500);}
 function makeParcel(x,z){if(parcel){scene.remove(parcel);parcel=null;}const q=new THREE.Group();const M=c=>new THREE.MeshLambertMaterial({color:c});
@@ -17519,7 +17530,7 @@ function mcwPTick(dt){if(!mcwPn)return;let any=0;const g=MCW_T.PARTICLES.grav;
   mcwPI.instanceMatrix.needsUpdate=true;if(!any){mcwPn=0;mcwPI.visible=false;}}
 /* ---- sound: the game's own recordings, pitched and filtered ---- */
 const mcwBuf={},mcwLoad={};
-function mcwSfx(name,o){try{if(!ac)return;const b=mcwBuf[name];if(!b){if(!mcwLoad[name]){mcwLoad[name]=1;fetch('sfx/'+name+'.m4a').then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).then(d=>{mcwBuf[name]=d;}).catch(()=>{});}return;}
+function mcwSfx(name,o){try{if(!ac)return;if(!name)return;/*sfxguard*/const b=mcwBuf[name];if(!b){if(!mcwLoad[name]){mcwLoad[name]=1;fetch('sfx/'+name+'.m4a').then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).then(d=>{mcwBuf[name]=d;}).catch(()=>{});}return;}
   const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=o.rate||1;const f=ac.createBiquadFilter();f.type=o.hp?'highpass':'lowpass';f.frequency.value=o.hp||o.lp||4000;const g=ac.createGain();const t=ac.currentTime+(o.delay||0),d=o.dur||.2;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol||.8,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect((typeof master!=='undefined'&&master)||ac.destination);s.start(t,o.off||0);s.stop(t+d+.05);}catch(_){}}
 function mcwSound(kind,crit){try{
@@ -28459,6 +28470,7 @@ S.say=function(o){
   if(e.cool>0){const c=S.cd.get(e.id);if(c&&c>t){drop(e,'cooldown');return pr;}}
   if(S.q.some(x=>x.id===e.id)||(S.cur&&S.cur.id===e.id)){drop(e,'duplicate');return pr;}
   if(!e.src&&!e.text){drop(e,'empty');return pr;}
+  if((window.__WGX&&__WGX())&&(e.who==='witch'||(window.__WGTXT&&__WGTXT(e.text)))){drop(e,'witchgone');return pr;}/*witchgone*/
   e.born=e.t0;S.q.push(e);kick(0);return pr;};
 /*lyktacut: is a cut scene (or the card game's silence) on right now?*/
 S.cutscene=()=>{try{const b=document.body.classList;if(window.__INTRO_ON||(window.__OPENING&&window.__OPENING.on)||(window.__CINE&&window.__CINE.f))return true;
@@ -29575,7 +29587,7 @@ const duck=()=>{try{const a=window.__SPEECH&&window.__SPEECH.amb;return a==null?
 function evict(){let tot=0;for(const v of BUF.values())tot+=v.by;if(tot<=CAP)return;
   const l=[...BUF.entries()].filter(e=>!PIN.get(e[0])).sort((a,b)=>a[1].t-b[1].t);
   for(const [k,v] of l){if(tot<=CAP)break;BUF.delete(k);tot-=v.by;}}
-function load(id){const c=BUF.get(id);if(c){c.t=performance.now();return Promise.resolve(c.b);}
+function load(id){const c=BUF.get(id);if(!id)return Promise.resolve(null);/*sfxguard*/if(c){c.t=performance.now();return Promise.resolve(c.b);}
   if(PEND.has(id))return PEND.get(id);const bad=BAD.get(id);if(bad&&performance.now()-bad<60000)return Promise.resolve(null);
   if(busy()||typeof ac==='undefined'||!ac)return Promise.resolve(null);
   const p=fetch('sfx/'+id+'.m4a').then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer();})
@@ -40408,6 +40420,14 @@ const TR={
   ritual:{u:'music-real/witch/black_ritual.m4a',trim:1.0,who:'The Black Ritual (source/licence to confirm with Marius)'},
   dark:{u:D1+'W1_gathering_darkness.m4a',trim:1.0,who:'W1 Gathering Darkness (Kevin MacLeod, incompetech.com, CC BY 4.0)'},
   ritual:{u:'music-real/witch/black_ritual.m4a',trim:1.0,who:'The Black Ritual (source/licence to confirm with Marius)'},
+  dark:{u:D1+'W1_gathering_darkness.m4a',trim:1.0,who:'W1 Gathering Darkness (Kevin MacLeod, incompetech.com, CC BY 4.0)'},
+  ritual:{u:'music-real/witch/black_ritual.m4a',trim:1.0,who:'The Black Ritual (source/licence to confirm with Marius)'},
+  dark:{u:D1+'W1_gathering_darkness.m4a',trim:1.0,who:'W1 Gathering Darkness (Kevin MacLeod, incompetech.com, CC BY 4.0)'},
+  ritual:{u:'music-real/witch/black_ritual.m4a',trim:1.0,who:'The Black Ritual (source/licence to confirm with Marius)'},
+  dark:{u:D1+'W1_gathering_darkness.m4a',trim:1.0,who:'W1 Gathering Darkness (Kevin MacLeod, incompetech.com, CC BY 4.0)'},
+  ritual:{u:'music-real/witch/black_ritual.m4a',trim:1.0,who:'The Black Ritual (source/licence to confirm with Marius)'},
+  dark:{u:D1+'W1_gathering_darkness.m4a',trim:1.0,who:'W1 Gathering Darkness (Kevin MacLeod, incompetech.com, CC BY 4.0)'},
+  ritual:{u:'music-real/witch/black_ritual.m4a',trim:1.0,who:'The Black Ritual (source/licence to confirm with Marius)'},
   mountain:{u:D1+'M1_inside_mountain.m4a',trim:1.6,who:'M1 Inside the Mountain (tcarisland, CC BY 4.0)'},
   ship:{u:D1+'N1_dead_ship.m4a',trim:1.8,who:'N1 Dead Ship (yd, CC0)'},
   nred:{u:'sfx/nissemusic/n02.m4a',trim:1.0,who:'Nissedans, Valdres (SMV, public domain)'},
@@ -40425,7 +40445,7 @@ const ST={
   wdeep:{trk:'dark',lv:.9,fade:2.5,inn:.4,out:1.2},
   wdeepwarm:{trk:'gert_rev',lv:.6,fade:2,inn:.1,out:1.5},/*wdwarm*/
   wdeepwarm2:{trk:'gert_main',lv:.6,fade:2,inn:.1,out:1.5},
-  gflat:{trk:'gert_flat',lv:.6,fade:2,inn:.6,out:2},
+  gflat:{trk:'gert_flat',lv:.6,fade:.6,inn:.6,out:.6},
   wdeepboss:{trk:'ritual',lv:.9,fade:2.5,inn:.4,out:1.2},/*witchmusic-room*/
   off:{},muted:{},radio:{},threshold:{},carol:{},witch:{},dungeon:{},flight:{},day:{},
   chase:{trk:'waltz',lv:.9,fade:2,inn:.5,out:6},
@@ -40477,7 +40497,7 @@ function decide(){
   try{const T=window.__THRESH;if(T&&T.on)return 'threshold';}catch(_){}
   const C=window.__CAROLS;if(!MD.skip.carol&&C&&C._duck>0&&C._duck<.5)return 'carol';
   if(window.__WD_IN&&window.__WD_WARM)return window.__WD_WARM===2?'wdeepwarm2':'wdeepwarm';/*wdwarm*/
-  try{const F_=window.__WFIN;if(!window.__WD_IN&&F_&&F_.state){const q=F_.state();if(q&&q.here&&!q.gone&&!q.sceneOn)return 'gflat';}}catch(_){}/*wdgert*/
+  try{const F_=window.__WFIN;if(!window.__WD_IN&&F_&&F_.state){const q=F_.state();if(q&&q.here&&!q.sceneOn&&window.__GFLATIN&&window.__GFLATIN())return 'gflat';}}catch(_){}/*wdgert*/
   if(window.__WD_IN&&window.__WD_QUIET&&performance.now()<window.__WD_QUIET)return 'off';/*wdquiet*/
   if(window.__WD_IN&&window.__WDEEP){try{return window.__WDEEP.state().room===4&&window.__WD_BOSSMUS?'wdeepboss':'wdeep';}catch(_){return 'wdeep';}}/*witchmusic*/
   if(window.__WD_IN&&window.__WDEEP){try{return window.__WDEEP.state().room===4?'wdeepboss':'wdeep';}catch(_){return 'wdeep';}}/*witchmusic*/
@@ -45708,7 +45728,7 @@ const ZMINE=()=>{const who=String(W.__PLAYER||'').toLowerCase(),l=((WNAMES[who]|
 const ZLINES=()=>{const l=LINES.filter(x=>/smil|warm|cold|happ|cheer|joy|glad|grin|face/i.test(x[1]));return l.length?l:LINES;};
 let Z=null,zNext=0,zMine=0,bolt=null,zLast=0;WD.zaps={town:0,you:0};
 /* 8 Dec, Marius: the sap from his Tormod video (sfx/warden_sap.m4a); his own pick for the Warden photo (sfx/warden_photo.m4a, Mixkit) */
-function wsfx(n,vol){try{if(vol<=0)return;const S=W.__SETTINGS;if(S&&S.get&&S.get('masterOn')===false)return;const a=new Audio('sfx/'+n+'.m4a');a.volume=Math.min(1,vol);a.play().catch(()=>{});WD.sfx=n;}catch(_){}}
+function wsfx(n,vol){try{if(vol<=0)return;if(!n)return;/*sfxguard*/const S=W.__SETTINGS;if(S&&S.get&&S.get('masterOn')===false)return;const a=new Audio('sfx/'+n+'.m4a');a.volume=Math.min(1,vol);a.play().catch(()=>{});WD.sfx=n;}catch(_){}}
 function zapSound(vol){wsfx('warden_sap',vol);}
 function snap(){wsfx('warden_photo',.8);WD.photos=(WD.photos||0)+1;const f=D.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;opacity:.9;z-index:30;pointer-events:none;transition:opacity .7s';D.body.appendChild(f);setTimeout(()=>{f.style.opacity='0';},90);setTimeout(()=>f.remove(),900);
   try{toast('The Warden took your picture');clearTimeout(toastT);toastT=setTimeout(()=>{document.getElementById('toast').hidden=true;},2600);}catch(_){}}
@@ -64333,6 +64353,7 @@ const CH={lively:.5,snow:.55,aud:.55};
 const extAll=(ref,ms)=>{try{for(const f of (window.__SAYEXT||[]))try{f(ref,ms);}catch(_){}}catch(_){}};
 /* who: {x,y,z}; o: {ref (identity), ext (what the bubble system knows it by), kid, delay (ms)} */
 function speak(who,text,kind,sx,o){
+  if(window.__WGTXT&&__WGTXT(text))return false;/*witchgone*/
   o=o||{};
   if(!NV.on||!who||!text)return false;
   if(SPK.err)return kind!=='auto'?bark(who,text,kind==='kid'?'villager':kind,sx):false;
@@ -66178,6 +66199,18 @@ try{window.__BUSY&&window.__BUSY.add&&window.__BUSY.add('daycard','scene',()=>!!
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('#lgDoors .dr');if(b&&b.dataset.d){S.cardDay=+b.dataset.d;S.cardDayT=performance.now();}}catch(_){}},true);
 })();}catch(e){window.__STORY_ERR=String(e&&e.stack||e);console.warn('storyspine',e);}
 /* /storyspine */
+/* gflatzone */
+try{(()=>{const B=()=>(typeof LOT!=='undefined'&&LOT&&LOT.base)||0;
+window.__GFLATIN=()=>{try{if(P.driving)return false;const b=B();return P.x>522&&P.x<539&&P.z>-725&&P.z<-715&&P.y>b-.6&&P.y<b+2.4;}catch(_){return false;}};
+})();}catch(e){console.warn('gflatzone',e);}
+/* /gflatzone */
+/* witchgone */
+try{(()=>{
+setInterval(()=>{try{const WI=window.__WITCH;if(!WI||!WI.g)return;const g=WI.g,on=window.__WGX&&window.__WGX();
+  if(on&&!g.__wgx){g.visible=false;g.__wgx=1;Object.defineProperty(g,'visible',{get(){return false;},set(v){},configurable:true});}
+  else if(!on&&g.__wgx){delete g.visible;g.visible=false;g.__wgx=0;}}catch(_){}},500);
+})();}catch(e){console.warn('witchgone',e);}
+/* /witchgone */
 /* dragonfinale */
 /* ===== THE LILAND DRAGON AND THE THREE ENDINGS (job dragonfinale, 9 Nov 2026). 24 December. window.__DRAGON.
    WHAT HAPPENS (day 24): morning = the tree and door 24 as before, plus Lykta's timed lines (data/lantern_days.json day 24 `later`: afternoon, dusk, night).
@@ -82058,7 +82091,7 @@ function mkDom(){
 let DOM=null;
 /* ------------------------------------------------------------------ sound: real recordings from sfx/guns, a valley echo bus, ear ring */
 const SBUF={};let AUD=null;
-function sbuf(n){const b=SBUF[n];if(b!==undefined)return b;SBUF[n]=null;try{fetch('sfx/'+n+'.m4a').then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).then(d=>{SBUF[n]=d;}).catch(()=>{SBUF[n]=false;});}catch(_){SBUF[n]=false;}return null;}
+function sbuf(n){const b=SBUF[n];if(!n)return null;/*sfxguard*/if(b!==undefined)return b;SBUF[n]=null;try{fetch('sfx/'+n+'.m4a').then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).then(d=>{SBUF[n]=d;}).catch(()=>{SBUF[n]=false;});}catch(_){SBUF[n]=false;}return null;}
 function aud(){if(AUD)return AUD;if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return null;
   const inp=ac.createGain(),d=ac.createDelay(1.6),fb=ac.createGain(),lp=ac.createBiquadFilter(),out=ac.createGain();lp.type='lowpass';lp.frequency.value=1500;d.delayTime.value=.62;fb.gain.value=.5;out.gain.value=.55;
   inp.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(out);out.connect(master);return AUD={inp,d,fb,lp,out};}
@@ -83386,7 +83419,7 @@ function build(){if(built)return;built=true;AS.built=true;
   const gm=new THREE.Mesh(gl.geo(),glowMat());gm.userData.noTH=1;ROOT.add(gm);
   scene.add(ROOT);lg('built','cover '+COL.length);}
 /* ------------------------------------------------------------------ sounds: synthesized + the existing sfx/guns recordings */
-const SB={};function sbuf(n){const b=SB[n];if(b!==undefined)return b;SB[n]=null;try{fetch('sfx/'+n+'.m4a').then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).then(d=>{SB[n]=d;}).catch(()=>{SB[n]=false;});}catch(_){SB[n]=false;}return null;}
+const SB={};function sbuf(n){const b=SB[n];if(!n)return null;/*sfxguard*/if(b!==undefined)return b;SB[n]=null;try{fetch('sfx/'+n+'.m4a').then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).then(d=>{SB[n]=d;}).catch(()=>{SB[n]=false;});}catch(_){SB[n]=false;}return null;}
 function play(n,vol,rate,delay){try{if(typeof ac==='undefined'||!ac||!master)return;const b=sbuf(n);if(!b)return;const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const g=ac.createGain();g.gain.value=vol==null?1:vol;s.connect(g);g.connect(master);s.start(ac.currentTime+(delay||0));}catch(_){}}
 let NB=null,tok=0,tokT=0;
 function noise(){if(NB)return NB;const n=ac.sampleRate*.6|0;NB=ac.createBuffer(1,n,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NB;}
@@ -93137,7 +93170,7 @@ function tone(f,len,vol,f1,wave){try{const a=au();if(!a||vol<=0)return;const t=a
 const twang=d=>{tone(150+90*d,.2,.12*d+.04,90);noise(.1,'highpass',2600,1200,.09);};
 const thud=v=>noise(.28*v,'bandpass',700,250,.08);
 const RB={};
-function rec(n){if(RB[n]!==undefined)return RB[n];RB[n]=null;try{const a=au();if(!a)return RB[n]=undefined,null;fetch('sfx/'+n+'.m4a').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(d=>{RB[n]=d;}).catch(()=>{RB[n]=false;});}catch(_){RB[n]=false;}return null;}
+function rec(n){if(RB[n]!==undefined)return RB[n];if(!n)return null;/*sfxguard*/RB[n]=null;try{const a=au();if(!a)return RB[n]=undefined,null;fetch('sfx/'+n+'.m4a').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(d=>{RB[n]=d;}).catch(()=>{RB[n]=false;});}catch(_){RB[n]=false;}return null;}
 /* real downloaded explosions (CC0, sfx/credits.json), a different one each blast */
 const BOOMS=['boom_1','boom_2','boom_3','boom_4','boom_5'];
 let lastBoom=-1;
@@ -94693,7 +94726,7 @@ const sRumble=()=>{noise(1.6,'lowpass',260,50,.45);tone(46,1.4,.4,28,'sine');};
 const sSlam=()=>{noise(.8,'lowpass',900,60,.5);tone(70,.45,.5,34,'sine');};
 const sClear=()=>{[392,494,587,784,740,988].forEach((f,i)=>tone(f,i===5?.8:.18,.09,0,'square',i*.11));};
 /* physical sounds only (no synth rises): recorded samples, played at any rate */
-const SFXB={};function sfx(u,rate,vol,off,dur){try{const a=au();if(!a)return;const go=b=>{const sr=a.createBufferSource(),g=a.createGain();sr.buffer=b;sr.playbackRate.value=rate||1;g.gain.value=vol==null?1:vol;sr.connect(g);g.connect(master);if(off!==undefined)sr.start(0,off,dur||b.duration);else sr.start();};
+const SFXB={};function sfx(u,rate,vol,off,dur){try{const a=au();if(!a||!u)return;const go=b=>{const sr=a.createBufferSource(),g=a.createGain();sr.buffer=b;sr.playbackRate.value=rate||1;g.gain.value=vol==null?1:vol;sr.connect(g);g.connect(master);if(off!==undefined)sr.start(0,off,dur||b.duration);else sr.start();};
   if(SFXB[u])go(SFXB[u]);else fetch(u).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(b=>{SFXB[u]=b;go(b);}).catch(()=>{});}catch(_){}}
 const sPre=()=>{for(const u of['sfx/boom_3.m4a','sfx/boom_1.m4a','sfx/wreck/glass_break.m4a','sfx/ice_crack_2.m4a','sfx/door_creak_spooky.m4a','sfx/wreck/wood_crack.m4a','sfx/witch/marius/cookie_eat.m4a']){if(!SFXB[u]){SFXB[u]=null;try{const a=au();fetch(u).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(b=>{SFXB[u]=b;}).catch(()=>{delete SFXB[u];});}catch(_){}}}};
 const sBoom=()=>{sfx('sfx/boom_3.m4a',.8,1);sfx('sfx/boom_1.m4a',.6,.7);sfx('sfx/wreck/glass_break.m4a',.9,.6);noise(.7,'lowpass',500,40,.9);tone(40,.9,.5,24,'sine');};
@@ -95303,12 +95336,12 @@ function bottleStep(dt){if(!BOSS.intro&&!BOSS.cine)witchGround();try{qteStep(dt)
     if(hitP||cellSolid(Math.floor(q.x),Math.floor(q.y),Math.floor(q.z))){q.on=false;q.m.visible=false;crumbBurst(q.x,Math.max(.2,q.y),q.z,hitP?14:9);noise(.3,'lowpass',900,200,.3);if(hitP||hyp(q.x-lx,q.z-lz)<1.7&&Math.abs(q.y-ly)<1.5){hurt('Her cookie!');}else if(hyp(q.x-lx,q.z-lz)>1.7)flySay('missed');}}}
 /* ---------------- Lykta cue lines (build/lykta_dungeon_lines.json: [{cue,id,text,file,dur}], alternates share a cue: weak_now, weak_now_2..) ---------------- */
 const LYC={by:null,last:{},try:0};
-function lyLoad(){if(LYC.by||LYC.try)return;LYC.try=1;fetch('build/lykta_dungeon_lines.json').then(r=>r.json()).then(j=>{const by={};for(const e of j){const k=String(e.cue).replace(/_\d+$/,'');(by[k]=by[k]||[]).push(e);}LYC.by=by;}).catch(()=>{LYC.try=0;LYC.by=null;setTimeout(()=>{LYC.try=0;},20000);});}
+function lyLoad(){if(LYC.by||LYC.try)return;LYC.try=1;fetch('data/lykta_dungeon_lines.json').then(r=>r.json()).then(j=>{const by={};for(const e of j){const k=String(e.cue).replace(/_\d+$/,'');(by[k]=by[k]||[]).push(e);}LYC.by=by;}).catch(()=>{LYC.try=0;LYC.by=null;setTimeout(()=>{LYC.try=0;},20000);});}
 function lyCue(cue,fb,pt,secs,n){try{lyLoad();if(!LYC.by&&(n|0)<8){setTimeout(()=>lyCue(cue,fb,pt,secs,(n|0)+1),350);return;}const arr=LYC.by&&LYC.by[cue];let e=null;if(arr&&arr.length){let k;do{k=(rnd()*arr.length)|0;}while(arr.length>1&&LYC.last[cue]===k);LYC.last[cue]=k;e=arr[k];}
   const txt=e?e.text:fb;if(!txt)return;if(pt)lyPoint(pt.x,pt.y,pt.z,null,secs||4);lySay(txt,e&&e.dur?e.dur+.6:3,e?e.file:null);/* no guessed clip paths: those 404ed (room1_enter) when the table had not loaded yet; now the cue waits for the table */}catch(_){}}
 /* ---------------- Lykta's fight commentary (build/lykta_hype_lines.json; clips sfx/lykta/hype/<id>[_name].m4a). Each line is wired to its exact trigger; random only among lines that fit the same moment; never the same id twice; global cooldown ~6 s; urgent cues may cut hit_praise; quiet in cutscenes and while the witch speaks; subtitle always, clip when the file exists. ---------------- */
 const HY={by:null,tryT:0,last:'',lastT:0,lastUrgent:false,hits:0,src:null,log:[],lastStage:-1};
-function hyLoad(){if(HY.by||now_()<HY.tryT)return;HY.tryT=now_()+15000;fetch('build/lykta_hype_lines.json').then(r=>r.json()).then(j=>{const by={};for(const e of j){(by[e.id]=by[e.id]||{cue:e.cue,v:[]}).v.push(e);}HY.by=by;}).catch(()=>{});}
+function hyLoad(){if(HY.by||now_()<HY.tryT)return;HY.tryT=now_()+15000;fetch('data/lykta_hype_lines.json').then(r=>r.json()).then(j=>{const by={};for(const e of j){(by[e.id]=by[e.id]||{cue:e.cue,v:[]}).v.push(e);}HY.by=by;}).catch(()=>{});}
 function hyEntry(id){const g=HY.by&&HY.by[id];if(!g)return null;const pl=String(W.__PLAYER||'marius').toLowerCase();return g.v.find(e=>e.name&&String(e.name).toLowerCase()===pl)||g.v.find(e=>!e.name)||null;}
 function hy(cue,o){try{o=o||{};if(lyQuiet()){LYLOG.push([+(now_()/1000).toFixed(1),'BLOCKED hy',cue]);return false;}hyLoad();if(!HY.by||!inside||BOSS.intro||BOSS.cine||PV.on||BOSS.pre)return false;const a=au(),n=now_();if(a&&a.currentTime<WV.until)return false;
   const urgent=!!o.urgent,since=n-HY.lastT;if(since<(urgent?(HY.lastUrgent&&since<2500?1e9:700):6000))return false;
@@ -96192,7 +96225,7 @@ const LKLOOKS=[{n:'Original'},
  {n:'Pastel storybook',d:'soft, airy, candy colours',g:[1.03,1,1.03],lift:.1,gm:.86,con:.84,pv:.5,sat:1.05,sh:[.05,.012,.04],hi:[.02,.02,-.01]},
  {n:'Black and white noir',d:'hard monochrome',mono:1,g:[1,1,1],crush:.05,gm:1.12,con:1.5,pv:.5,sh:[0,0,.01],hi:[.01,.01,0]}];
 /* Marius's tuned look, 12 Dec (also in witch_look.json, which wins when it loads); every key not listed here has a neutral default */
-const LKMAR={"fovAdd":-11,"lut":59,"grain":56,"vig":45,"ca":4,"soft":100,"box":1,"bloom":13,"bloomT":0,"dirt":100,"pcon":12,"psat":7,"shA":9,"shC":"#808080","hiA":14,"hiC":"#808080","sharp":0,"fogNear":2,"fogFar":26.5,"cavFog":0.8,"fogK":0.68,"fogR":0.01,"fogG":0.01,"fogB":0,"res":50,"amb":0,"dark":1.18,"gain":1,"contrast":0.99,"warm":0,"ceil":0.82,"eye":2.32,"lanK":3.95,"lanR":6.5,"lanN":2.8,"bowEx":2.5,"room0":0.42,"room1":1,"room2":1,"room3":1,"room4":0.92,"dust":2.9,"ui":1,"mus0":0.47,"mus1":0.45,"mus2":0.45,"mus3":0.45,"mus4":0.45,"look":4};
+const LKMAR={"fovAdd":-11,"lut":59,"grain":56,"vig":33,"ca":4,"soft":100,"box":1,"bloom":13,"bloomT":0,"dirt":100,"pcon":12,"psat":7,"shA":9,"shC":"#808080","hiA":14,"hiC":"#808080","sharp":0,"fogNear":2,"fogFar":26.5,"cavFog":0.8,"fogK":0.68,"fogR":0.01,"fogG":0.01,"fogB":0,"res":50,"amb":0,"dark":1.54,"gain":1,"contrast":0.99,"warm":0,"ceil":0.82,"eye":2.32,"lanK":3.95,"lanR":6.5,"lanN":2.8,"bowEx":2.5,"room0":0.6,"room1":1,"room2":1,"room3":2.44,"room4":3,"dust":2.9,"ui":1,"mus0":0.47,"mus1":0.45,"mus2":0.45,"mus3":0.45,"mus4":0.45,"look":4,"dof":0,"focus":8,"dauto":1,"dalways":1,"sfx":1,"ptype":0,"dustN":5,"dustS":3,"dustV":2.55};
 const LKO={},LKD={},LKV={};
 for(const k in LKR){const r=LKR[k];LKO[k]=r[5];LKD[k]=k in LKMAR?LKMAR[k]:r[5];LKV[k]=LKD[k];}
 LKO.look=0;LKD.look=0;LKV.look=0;if(typeof LKMAR.look==='number'){LKD.look=LKMAR.look;LKV.look=LKMAR.look;}
@@ -96290,10 +96323,19 @@ function fxApply(){const v=LKV,H=!!W.__WD_HARNESS_ON;if(!H)fxInstall();const u=H
   if(H&&W.__WD_HARNESS&&W.__WD_HARNESS.setRes)W.__WD_HARNESS.setRes(v.res/100);}
 W.__WD_FX={vs:FXVS,fs:FXFS,u:FX.u,state:FX,active:()=>FX.on,looks:LKLOOKS.map(l=>l.n)};
 function lookApply(){const v=LKV,rm=inside?cur:0,cv=rm===4?v.cavFog:1;
-  DU.fog.value.set(v.fogNear*cv,Math.max(v.fogNear*cv+1,v.fogFar*cv));DU.fogK.value=v.fogK;DU.fogCol.value.setRGB(v.fogR,v.fogG,v.fogB);DU.amb.value=v.amb;DU.dark.value=v.dark;DU.gain.value=v.gain;DU.contrast.value=v.contrast;DU.warm.value=v.warm;DU.ceil.value=v.ceil;DU.eye.value=v.eye;
-  DU.k.value=v.lanK;DU.lr.value=v.lanR;DU.ln.value=v.lanN;DU.bow.value=v.bowEx;DU.roomK.value=v['room'+rm]*(W.__WD_REVK===undefined?1:W.__WD_REVK);DU.dust.value=v.dust;DU.orgY.value=ORG?ORG.y:520;
+  {const fk=1+(BRI.k-1)*BRI_FOG;DU.fog.value.set(v.fogNear*cv*fk,Math.max(v.fogNear*cv*fk+1,v.fogFar*cv*fk));}if(inside&&!lookApply.wi){lookApply.wi=1;setTimeout(briLabel,1800);}else if(!inside)lookApply.wi=0;DU.fogK.value=v.fogK;DU.fogCol.value.setRGB(v.fogR,v.fogG,v.fogB);DU.amb.value=v.amb+Math.max(0,BRI.k-1)*BRI_AMB;DU.dark.value=v.dark;DU.gain.value=v.gain*Math.pow(BRI.k,BRI_GAIN);DU.contrast.value=v.contrast;DU.warm.value=v.warm;DU.ceil.value=v.ceil;DU.eye.value=v.eye;
+  DU.k.value=v.lanK;DU.lr.value=v.lanR;DU.ln.value=v.lanN;DU.bow.value=v.bowEx;DU.roomK.value=v['room'+rm]*(W.__WD_REVK===undefined?1:W.__WD_REVK)*Math.pow(BRI.k,BRI_ROOM);DU.dust.value=v.dust;DU.orgY.value=ORG?ORG.y:520;
   if(v.ui!==lookApply.ui){lookApply.ui=v.ui;D.documentElement.style.setProperty('--wdui',String(v.ui));}
   try{fxApply();}catch(e){er(e);}try{airStep(v);}catch(e){er(e);}}
+/* wdbright: player-facing dungeon brightness ( [ and ] or numpad +/- , 0.5x..4x, step .15, default 1.6x, remembered in kv-wd-bright, ?wdbright=3 ) */
+const BRI={k:1.6,el:null,t:0},BRI_AMB=.06,BRI_GAIN=.9,BRI_ROOM=.9,BRI_FOG=.25;
+try{const q=new URLSearchParams(window.__QS_STRIPPED!==undefined?window.__QS_STRIPPED:location.search).get('wdbright');let v=q!==null&&q!==''?parseFloat(q):NaN;if(!isFinite(v)){try{v=parseFloat(localStorage.getItem('kv-wd-bright'));}catch(_){}}if(isFinite(v))BRI.k=Math.max(.5,Math.min(4,Math.round(v/.05)*.05));if(q!==null&&isFinite(parseFloat(q))){try{localStorage.setItem('kv-wd-bright',String(BRI.k));}catch(_){}}}catch(_){}
+function briLabel(){try{if(!BRI.el){const e=D.createElement('div');e.id='wdBright';e.style.cssText='position:fixed;left:50%;bottom:11%;transform:translateX(-50%);z-index:9000;pointer-events:none;font:700 15px/1.2 system-ui,sans-serif;letter-spacing:.06em;color:#ffe9b0;background:rgba(0,0,0,.55);border:1px solid rgba(255,220,140,.35);border-radius:6px;padding:7px 14px;opacity:0;transition:opacity .25s';D.body.appendChild(e);BRI.el=e;}
+  BRI.el.textContent='Brightness '+BRI.k.toFixed(2).replace(/0$/,'')+'x   ([ ] to change)';BRI.el.style.opacity='1';clearTimeout(BRI.t);BRI.t=setTimeout(()=>{BRI.el.style.opacity='0';},2000);}catch(_){}}
+function briSet(k,show){BRI.k=Math.max(.5,Math.min(4,Math.round(k/.05)*.05));try{localStorage.setItem('kv-wd-bright',String(BRI.k));}catch(_){}try{lookApply();}catch(_){}if(show!==false)briLabel();}
+W.__WD_BRIGHT=briSet;
+addEventListener('keydown',e=>{try{if(!inside||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(/INPUT|TEXTAREA/.test((D.activeElement&&D.activeElement.tagName)||''))return;
+  const up=e.code==='BracketRight'||e.code==='NumpadAdd',dn=e.code==='BracketLeft'||e.code==='NumpadSubtract';if(!up&&!dn)return;e.stopImmediatePropagation();e.preventDefault();briSet(BRI.k+(up?.15:-.15));}catch(_){}},true);
 let lkEl=null,lkSync=()=>{};
 const lkLocal=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&(!!W.__WD_HARNESS_ON||/[?&](look=1|wdtest=)/.test(location.search));
 const LKCSS='#wdLook .st{border:2px solid #000;background:rgba(0,0,0,.28);margin-top:5px}#wdLook .sth{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 7px;font:11px Silkscreen,monospace;color:#ffd78c;background:#2a2a2a;box-shadow:inset 2px 2px 0 #555,inset -2px -2px 0 #111;cursor:pointer;user-select:none}'
