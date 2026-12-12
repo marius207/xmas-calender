@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='12 Dec 2026 21:27';
+const VRAW='12 Dec 2026 21:47';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -95211,8 +95211,26 @@ const au=()=>{try{
   if(!OWN.ctx){try{OWN.ctx=new (W.AudioContext||W.webkitAudioContext)();OWN.m=OWN.ctx.createGain();OWN.m.gain.value=.7;OWN.m.connect(OWN.ctx.destination);console.warn('WD audio: the game audio is not ready, using the dungeon own AudioContext');}catch(e){afail('ownctx')(e);return null;}}
   OWN.mode='own';if(OWN.ctx.state!=='running'){try{OWN.ctx.resume().catch(()=>{});}catch(_){}}return OWN.ctx;
  }catch(e){afail('au')(e);return null;}};
-const OUTM=()=>(OWN.mode==='own'&&OWN.m)?OWN.m:master;
-W.__WDAUDIO={state:()=>W.__WD_AUD(),mode:()=>OWN.mode,ctx:()=>(OWN.mode==='own'?OWN.ctx:(typeof ac!=='undefined'?ac:null)),fails:()=>AUDF.slice(),own:OWN};
+const OUTG=()=>{const a=au();if(!a)return null;if(!OWN.g||OWN.gc!==a){try{OWN.g=a.createGain();OWN.g.gain.value=.7;OWN.g.connect(a.destination);OWN.an=a.createAnalyser();OWN.an.fftSize=1024;OWN.g.connect(OWN.an);OWN.gc=a;OWN.buf=new Float32Array(1024);}catch(e){afail('outg')(e);return null;}}return OWN.g;};
+const OUTM=()=>OUTG()||(typeof master!=='undefined'?master:null);/* ONE dungeon-owned gain straight into ac.destination: the game's master (muted by cutscenes/dread) cannot silence it */
+const RMSNOW=()=>{try{if(!OWN.an)return 0;OWN.an.getFloatTimeDomainData(OWN.buf);let q=0;for(const x of OWN.buf)q+=x*x;return Math.sqrt(q/OWN.buf.length);}catch(_){return 0;}};
+const WDG={culprit:'none',fixes:0,rmsMax:0,last:0};
+function wdWatch(){try{const a=au();if(!a)return;const S=W.__SETTINGS;let on=true;try{if(S&&S.get&&S.get('masterOn')===false)on=false;}catch(_){}const g=OUTG();if(g)g.gain.value=on?.7:0;
+  if(!inside||!on||OWN.mode!=='game')return;const t=a.currentTime;const cul=[];
+  if(W.__CINE_MUTE){cul.push('CINE_MUTE');W.__CINE_MUTE=false;}
+  const DR=W.__DREAD;if(DR&&DR.on){cul.push('DREAD');try{DR.stop();}catch(_){DR.on=false;clearInterval(DR.iv);try{for(const q of DR.a)q.pause();}catch(_){}}}
+  if(W.__INTRO_ON){cul.push('INTRO_ON?');}
+  if(master.gain.value<.05){cul.push(cul.length?'master=0':'master=0 (unknown)');master.gain.cancelScheduledValues(t);master.gain.value=(typeof W.__MASTER_V==='number'&&W.__MASTER_V>.05)?W.__MASTER_V:.7;}
+  const M=W.__MUS;if(M&&M.vol&&M.on&&M.vol.gain.value<.05&&W.__MUSDIR&&/^wdeep|^gflat/.test(W.__MUSDIR.state||'')){cul.push('music bus=0');M.vol.gain.cancelScheduledValues(t);M.vol.gain.value=.55;}
+  if(cul.length){WDG.culprit=cul.join('+');WDG.fixes++;console.warn('WD audio: restored master, culprit='+WDG.culprit);}}catch(e){afail('watch')(e);}}
+setInterval(wdWatch,250);
+(()=>{let el=null,until=0;const show=ms=>{until=Math.max(until,performance.now()+ms);};W.__WD_AUDSHOW=show;
+ setInterval(()=>{try{const r=RMSNOW();WDG.rmsMax=Math.max(WDG.rmsMax*.97,r);if(!D.body)return;if(!el){el=D.createElement('div');el.id='wdAud';el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9000;font:700 11px monospace;color:#9fffa8;background:rgba(0,0,0,.72);padding:4px 8px;border:1px solid #3a6;pointer-events:none;display:none;white-space:pre';D.body.appendChild(el);}
+  const vis=inside&&performance.now()<until;if(!vis){if(el.style.display!=='none')el.style.display='none';return;}
+  const a=au(),M=W.__MUSDIR;const o=(typeof ac!=='undefined'&&ac)?ac.state:'-';
+  el.style.display='block';el.textContent='AUDIO ctx='+(a?a.state:'none')+' mode='+OWN.mode+' game master='+((typeof master!=='undefined'&&master)?master.gain.value.toFixed(2):'-')+' OUTM='+(OWN.g?OWN.g.gain.value.toFixed(2):'-')+' level='+RMSNOW().toFixed(3)+' music='+(M&&M.state)+' last error='+(AUDF.length?AUDF[AUDF.length-1]:'none')+' culprit='+WDG.culprit;}catch(_){}},250);
+ addEventListener('keydown',e=>{try{if(e.key==='F9'&&!e.shiftKey&&inside){show(6000);}}catch(_){}},true);W.__WD_AUDDIAG=show;})();
+W.__WDAUDIO={state:()=>W.__WD_AUD(),rms:()=>RMSNOW(),wdg:WDG,mode:()=>OWN.mode,ctx:()=>(OWN.mode==='own'?OWN.ctx:(typeof ac!=='undefined'?ac:null)),fails:()=>AUDF.slice(),own:OWN};
 W.__WD_AUD=()=>{try{const M=W.__MUSDIR;return {ac:(typeof ac!=='undefined'&&ac)?ac.state:null,master:(typeof master!=='undefined'&&master)?master.gain.value:null,wdin:!!W.__WD_IN,musState:M&&M.state,musCur:M&&M.cur&&M.cur.name,musOn:!!(W.__MUS&&W.__MUS.on),thresh:!!(W.__THRESH&&W.__THRESH.on),radio:!!(W.__RADIO&&W.__RADIO.audible&&W.__RADIO.cur>0),force:M&&M.force||null,cineMute:!!W.__CINE_MUTE,res:performance.getEntriesByType('resource').map(r=>r.name).filter(n=>/\.(m4a|mp3)/.test(n)).length};}catch(e){return String(e);}};
 const WV={until:0,src:null,g:null,prio:0,real:0,int:0,log:[],t0:Date.now(),over:0,url:{}};let NOI=0,BL=null;
 function noise(vol,type,f0,f1,len,delay){try{const a=au();if(!a||vol<=0)return;if(a.currentTime+(delay||0)<WV.until)return;/* no synth hiss on top of her voice */if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;}
@@ -95521,7 +95539,7 @@ function trollRig(){if(!TRG){shared();TRG=W.__FROSTTROLL.build(THREE,{cave:true,
 /* troll sounds: the approved real set (sfx/witchtroll/*.m4a). Quiet beyond ~25 m, silent past it; volume follows the look panel 'Creature sounds' slider and the game's sfx bus. */
 const TRN=['troll_wake_roar','troll_growl','troll_grunt','troll_hurt','troll_sleep_breath','troll_club_hit','troll_step_1','troll_step_2','troll_step_3'];
 const TRS={buf:{},loading:false,played:{},last:'',loop:null,dist:25};
-function trBus(){try{const B=W.SMIX&&W.SMIX.bus&&W.SMIX.bus('sfx');if(B&&OWN.mode==='game')return B;}catch(_){}return OUTM();}
+function trBus(){try{const B=W.SMIX&&W.SMIX.bus&&W.SMIX.bus('sfx');}catch(_){}return OUTM();}
 function trLoad(){if(TRS.loading)return;const a=au();if(!a)return;TRS.loading=true;for(const n of TRN){fetch('sfx/witchtroll/'+n+'.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>a.decodeAudioData(b)).then(b=>{TRS.buf[n]=b;}).catch(()=>{});}}
 function trGain(d){return d>=TRS.dist?0:Math.pow(1-d/TRS.dist,1.3);}
 function trPan(b){const dx=b.x-(P.x-ORG.x),dz=b.z-(P.z-ORG.z),d=hyp(dx,dz)||1;return cl((dx*Math.cos(P.yaw)-dz*Math.sin(P.yaw))/d,-1,1);}
@@ -96946,7 +96964,7 @@ const startRoom=()=>{for(let i=0;i<4;i++)if(!done(i))return i;return SV.key?4:1;
 function enter(){if(inside||!load()||gone()||W.__SIS_IN||W.__WJ_IN||W.__FAV_IN||W.__ARS_IN||TCSOLID!==null)return false;
   if(missing().length)return false;
   const B=W.__BOSS;if(B&&B.on)return false;
-  ORG={x:530,y:Y0,z:-720};SLAM=-1;if(I)dispose();cur=startRoom();BP=BLOCKS.map(b=>[b.x0,b.z0]);ST.rope=[done(1),done(1)];ST.pots=[done(3),done(3),done(3)];build();preAll();try{clearInterval(W.__WD_PREIV);let n_=0;W.__WD_PREIV=setInterval(()=>{if(!inside||++n_>30){clearInterval(W.__WD_PREIV);return;}preAll();},1000);setTimeout(()=>{try{if(!inside)return;const a=au();if(!a||a.state!=='running')cueBan('Dungeon sound did not start<small>PRESS ANY KEY</small>','hit',4,9);}catch(_){}},4500);}catch(_){}/*wdaudio: fetch the dungeon sounds as soon as you are in, retry for 30 s, say so if it cannot start*/
+  ORG={x:530,y:Y0,z:-720};SLAM=-1;if(I)dispose();cur=startRoom();BP=BLOCKS.map(b=>[b.x0,b.z0]);ST.rope=[done(1),done(1)];ST.pots=[done(3),done(3),done(3)];build();try{W.__WD_AUDSHOW&&W.__WD_AUDSHOW(6000);}catch(_){}preAll();try{clearInterval(W.__WD_PREIV);let n_=0;W.__WD_PREIV=setInterval(()=>{if(!inside||++n_>30){clearInterval(W.__WD_PREIV);return;}preAll();},1000);setTimeout(()=>{try{if(!inside)return;const a=au();if(!a||a.state!=='running')cueBan('Dungeon sound did not start<small>PRESS ANY KEY</small>','hit',4,9);}catch(_){}},4500);}catch(_){}/*wdaudio: fetch the dungeon sounds as soon as you are in, retry for 30 s, say so if it cannot start*/
   hooks();ui();scene.add(I.g);cam.add(I.bow);TCSOLID=solid;inside=true;D.body.classList.add('wdIn');SV.in=1;save();W.__WD_IN=true;prompt_('');
   BOW.cool=0;BOSS.won=0;try{W.__WD_ARR=SV.arr>0?SV.arr:30;PKG=null;pkReset();W.__WD_ARR=SV.arr>0?SV.arr:30;}catch(e){er(e);}staged=-1;setupRoom(cur);toStart(cur);
   scene.traverse(o=>{if(o.isLight)o.layers.enable(LAYER);});cam.layers.set(LAYER);
