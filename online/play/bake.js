@@ -36,7 +36,7 @@ export default function init(N, ONL) {
     NET.recipes[i] = { id: r.id, t: o.ing.map((g) => g.t), quirk: ov[0], twist: o.twist };
     return o;
   }
-  function hook() { const b = B(); if (!b || b.netR === twisted) return; b.netR = twisted; b.netBtn = netBtn; b.netGo = netGo; }
+  function hook() { const b = B(); if (!b || b.netR === twisted) return; b.netR = twisted; b.netBtn = netBtn; b.netGo = netGo; b.netSeed = () => (NET ? NET.seed : null); b.netRng = () => (NET ? NET.rng : null); /* race1 12 Dec: the game block looked for B.net, which nothing set: the shuffle was never shared */ }
 
   /* ---------- screen: sidebar, countdown, results ---------- */
   const css = document.createElement('style');
@@ -80,10 +80,11 @@ export default function init(N, ONL) {
       if (!B() || !B().netR) return ses.quit('The Bake Off needs the newest game. Reload the page.');
       if ((W.__WISHGATE && W.__WISHGATE.on.bakeoff === false)) return ses.quit('The Bake Off is not open for you yet.');   /* wishgate (11 Dec) */
       if (S.host !== ME && (P.driving || P.glide || elsewhere())) return ses.quit('You cannot join the bake from here.');
+      try { const bS = B()._S && B()._S(); if (bS && bS.r && S.host !== ME && ['weigh', 'order', 'mix', 'shape', 'oven', 'bake', 'wait'].includes(bS.mode) && !bS.net) return ses.quit('You are in the middle of a bake. Finish it first, then join.'); } catch (e) { console.warn(e); }
       lastDone = null; G = { S, ri: x.ri | 0, final: !!x.final, seed: x.seed >>> 0, phase: 'sync', at: 0, startedAt: 0, prog: {}, res: {}, mine: null, pings: {}, off: {}, ended: false };
       hudOff();
       const order = S.players.slice().sort((a, b) => (a === S.host ? -1 : b === S.host ? 1 : a < b ? -1 : 1)), slot = order.indexOf(ME);
-      const benches = [3, 2, 5, 4, 1, 0];
+      const benches = [3, 5, 1, 2, 4, 0];   /* the right-hand column first: three benches in a row, front to back */
       try { const isl = B().state().pos; if (slot > 0 || !isl || Math.abs(isl.lx) > 14 || isl.lz < -9 || isl.lz > 22 || Math.abs(isl.ly) > 4) B().goBench(benches[slot] == null ? 2 : benches[slot]); } catch (e) { console.warn('bake bench', e); }
       wait('Get ready! ' + (S.host === ME ? 'You' : nice(S.host)) + ' picked ' + pickName(G) + '.', 'Same recipe and the same start for ' + S.players.map(who).join(' and ') + '.');
       if (S.host === ME) sync();
@@ -92,7 +93,7 @@ export default function init(N, ONL) {
     onLate(S, name) { if (G && G.phase !== 'sync' && G.phase !== 'count') N.send('bo_cd', { id: S.id, late: 1 }, name); },
     onDrop(S, name) { if (!G) return; delete G.prog[name]; bye(name); checkDone(); },
     onEnd(why, was) {
-      if (!G) return; const g = G; G = null; cd.hidden = true;
+      if (!G) return; const g = G; G = null; cd.hidden = true; if (g.ended === false && !lastDone) { try { B().signs && B().signs(null); } catch (_) {} }
       if (!g.ended) {
         const b = B(), S = b && b._S && b._S();
         if (g.phase === 'count' || g.phase === 'sync') { NET = null; if (S && S.mode === 'netwait') b.menu(); }
@@ -137,7 +138,7 @@ export default function init(N, ONL) {
   /* ---------- clock: ping/pong, then one start time per friend in THEIR clock ---------- */
   function sync() {
     const g = G, S = g.S, fr = S.players.filter((n) => n !== ME); let k = 0;
-    const ping = () => { if (G !== g) return; for (const n of fr) N.send('bo_ping', { id: S.id, t0: Date.now() }, n); if (++k < 3) setTimeout(ping, 220); };
+    const ping = () => { if (G !== g) return; for (const n of fr) N.send('bo_ping', { id: S.id, t0: Date.now() }, n); if (++k < 5) setTimeout(ping, 180); };
     ping();
     const t0 = performance.now();
     const go = () => {
@@ -145,7 +146,7 @@ export default function init(N, ONL) {
       const done = fr.every((n) => g.off[n]);
       if (!done && performance.now() - t0 < cfg.maxWait) return void setTimeout(go, 100);
       const at = Date.now() + cfg.lead;
-      for (const n of fr) { const o = g.off[n]; N.send('bo_cd', { id: S.id, at: Math.round(at + (o ? o.off : 0)), rtt: o ? Math.round(o.rtt) : -1 }, n); }
+      for (const n of fr) { const o = g.off[n]; N.send('bo_cd', { id: S.id, at: Math.round(at + (o && o.rtt <= 500 ? o.off : 0)), rtt: o ? Math.round(o.rtt) : -1 }, n);   /* race1 12 Dec: a clock estimate from a slow round trip (> 500 ms) is off by up to half of it: worse than trusting the PC clocks */ }
       count(at);
     };
     setTimeout(go, 400);
@@ -206,8 +207,8 @@ export default function init(N, ONL) {
       if (m) {
         G.prog[ME] = m;
         const k = m.st + '|' + m.acc, t = performance.now();
-        if (k !== lastPr && t - lastPrT > 600) { lastPr = k; lastPrT = t; N.send('bo_pr', { id: G.S.id, st: m.st, n: m.n, acc: m.acc, fi: m.fi }); compare(); }
-        else if (t - lastPrT > 4000) { lastPrT = t; N.send('bo_pr', { id: G.S.id, st: m.st, n: m.n, acc: m.acc, fi: m.fi }); }
+        if (k !== lastPr && t - lastPrT > 600) { lastPr = k; lastPrT = t; N.send('bo_pr', { id: G.S.id, st: m.st, n: m.n, acc: m.acc, fi: m.fi, lab: lab(), bi: myBi() }); compare(); }
+        else if (t - lastPrT > 1200) { lastPrT = t; N.send('bo_pr', { id: G.S.id, st: m.st, n: m.n, acc: m.acc, fi: m.fi, lab: lab(), bi: myBi() }); }
       }
       /* my result: when the (last) bake is judged */
       if (!G.mine && S && S.mode === 'judge' && b.lastResult && b.lastResult !== G.lr0 && (!G.final || S.fi >= 2)) {
@@ -222,7 +223,7 @@ export default function init(N, ONL) {
       drawSide();
     } catch (e) { console.warn('bake tick', e); }
   }
-  N.on('bo_pr', (d, from) => { if (!G || !ses.mine(d, from)) return; G.prog[from] = { st: d.st | 0, n: d.n | 0, acc: d.acc == null ? null : +d.acc, fi: d.fi | 0 }; drawSide(); });
+  N.on('bo_pr', (d, from) => { if (!G || !ses.mine(d, from)) return; G.prog[from] = { st: d.st | 0, n: d.n | 0, acc: d.acc == null ? null : +d.acc, fi: d.fi | 0, lab: String(d.lab || '').slice(0, 60), bi: d.bi == null ? null : d.bi | 0 }; drawSide(); signs(); });
   N.on('bo_res', (d, from) => {
     if (!G || !ses.mine(d, from)) return;
     G.res[from] = { ov: +d.ov || 0, verdict: String(d.verdict || '').slice(0, 60), bake: String(d.bake || ''), sc: d.sc && typeof d.sc === 'object' ? d.sc : {}, recipe: d.recipe };
@@ -255,9 +256,20 @@ export default function init(N, ONL) {
     if (!uiOpen()) endScreen(tie ? 'IT IS A DRAW' : g.winner === ME ? 'YOU WIN THE BAKE OFF' : nice(g.winner).toUpperCase() + ' WINS THE BAKE OFF', rows.map((n) => who(n) + '  ' + g.res[n].ov + ' / 10  ' + g.res[n].verdict.replace(/★/g, '').trim()));
     lastDone = g;
     ses.end('', true);   /* G becomes null; the results stay on screen through lastDone */
-    clearTimeout(sideT); sideT = setTimeout(() => { if (!G && !ses.s) { side.hidden = true; layout(false); } }, 45000);
+    clearTimeout(sideT); sideT = setTimeout(() => { if (!G && !ses.s) { side.hidden = true; layout(false); lastDone = null; try { B().signs && B().signs(null); } catch (_) {} } }, 45000);
   }
   let lastDone = null;
+  const lab = () => { try { const b = B(); return (b && b.handsLabel && b.handsLabel()) || ''; } catch (_) { return ''; } };
+  const myBi = () => { try { const b = B(); return b && b.benchNow ? b.benchNow() : null; } catch (_) { return null; } };
+  /* name signs + what each baker is doing, over their bench */
+  function signs() {
+    try {
+      const b = B(); if (!b || !b.signs) return; const g = G || lastDone; if (!g) return b.signs(null);
+      const m = {}; for (const n of g.S.players) { const p = n === ME ? Object.assign({}, g.prog[n] || {}, { bi: myBi(), lab: lab() }) : g.prog[n]; if (p && p.bi != null) m[p.bi] = { n: who(n), t: g.res[n] ? 'DONE ' + g.res[n].ov + ' / 10' : (p.lab || (g.phase === 'bake' ? 'baking' : 'getting ready')) }; }
+      b.signs(m);
+    } catch (e) { console.warn('bake signs', e); }
+  }
+  setInterval(() => { if (G || lastDone) signs(); }, 500);
   function bye(name) { if (G && G.S.players.length >= 2) N.toast(nice(name) + ' left the bake.'); }
   function say(cat, pri, prob) { try { const b = B(); if (!b || !b.say) return; if (prob != null && Math.random() > prob) return; b.say(cat, pri); } catch (_) {} }
   /* ---------- drawing ---------- */
