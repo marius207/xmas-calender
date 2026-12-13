@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='13 Dec 2026 11:32';
+const VRAW='13 Dec 2026 11:48';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -5318,7 +5318,7 @@ const BLOCKNAME={[TILE.snow]:'Snow',[TILE.stone]:'Cobblestone',[TILE.plank]:'Pla
 const itemName=id=>isBlk(id)?(BLOCKNAME[blkTile(id)]||'Block'):(IT[id]?IT[id].n:id);
 // icons
 const ICON=new Map();function iconCanvas(id){if(ICON.has(id))return ICON.get(id);const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');const P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1);};const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
-  if(isBlk(id)){const t=blkTile(id);g.drawImage(atlasCv,(t%8)*16,Math.floor(t/8)*16,16,16,0,0,16,16);}else{const it=IT[id]||{ic:'lump',c:'#f0f'};const c0=it.c,dk=shade(c0,-.25),lt=shade(c0,.2);
+  if(isBlk(id)){const t=blkTile(id);g.drawImage(atlasCv,(t%8)*16,Math.floor(t/8)*16,16,16,0,0,16,16);}else{let it=IT[id];if(!it){try{(window.__NOICON=window.__NOICON||[]).indexOf(id)<0&&window.__NOICON.push(id);}catch(_){}let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))%360;it={ic:'lump',c:'hsl('+h+',30%,45%)'};}/*wdnoicon20*/const c0=it.c,dk=shade(c0,-.25),lt=shade(c0,.2);
    switch(it.ic){case 'stick':for(let i=0;i<10;i++){P(4+i,13-i,c0);P(5+i,13-i,dk);}break;case 'lump':R(4,5,8,7,c0);R(5,4,6,9,c0);P(6,6,lt);P(9,9,dk);P(7,10,dk);break;
     case 'ingot':R(2,7,12,5,c0);R(3,6,10,1,lt);R(2,11,12,1,dk);break;case 'gem':R(5,3,6,2,lt);R(3,5,10,3,c0);R(4,8,8,2,c0);R(6,10,4,2,dk);R(7,12,2,1,dk);break;
     case 'string':for(let i=0;i<12;i++)P(2+i,8+Math.round(Math.sin(i*.9)*2),c0);break;case 'hide':R(3,3,10,10,c0);R(2,5,1,6,c0);R(13,5,1,6,c0);P(5,5,dk);P(10,10,dk);break;
@@ -68564,7 +68564,7 @@ function rewardSpell(){try{if(!once('spellBroken'))return;
 async function gunScene(){if(SC.on||!WF.ready)return false;ensureG();
  const arr=steps(['g1','g2','g3','g4','g5','g5b','g6'],null,{g1:{look:gLook,fx:()=>{try{const k=kitchenSpot();if(G){G.visible=true;G.position.set(k.x+1.0,k.y,k.z-.6);G.rotation.y=Math.atan2(P.x-G.position.x,P.z-G.position.z);}}catch(_){}}},g3:{commit:()=>{handGun();}},g6:{len:4.6}});
  await run(arr,{fadeOut:false});try{const f=flat();if(G){G.position.set(f.x+1.2,f.y,f.z+.4);G.rotation.y=Math.PI*.9;}}catch(_){}/*wdgunbeam17: she goes home*/return true;}
-function handGun(){if(!once('gertrudGun:gun_pistol'))return;try{giveGun('gun_pistol');give('ammo_38',12);const s=INV.slots.find(q=>q&&q.id==='gun_pistol');if(s){const G_=W.__GUNS;const d=G_&&G_.def&&G_.def.gun_pistol;s.mag=d?d.cap:6;}
+function handGun(){try{localStorage.setItem('kv-gert-revolver-'+(W.__PLAYER||''),'1');}catch(_){}if(!once('gertrudGun:gun_pistol'))return;try{giveGun('gun_pistol');give('ammo_38',12);const s=INV.slots.find(q=>q&&q.id==='gun_pistol');if(s){const G_=W.__GUNS;const d=G_&&G_.def&&G_.def.gun_pistol;s.mag=d?d.cap:6;}
   renderHotbar();saveInv();}catch(e){e_('handGun',e);}
  try{const SP=W.__SPIRIT;if(SP&&SP.add)SP.add(2,'Gertrud trusts you','people');}catch(_){}}
 async function talk(){if(SC.on||!WF.ready||!here())return false;ensureG();const d=dayN();
@@ -82617,7 +82617,7 @@ function rayCands(ox,oy,oz,dx,dy,dz,tmax){HIT.c=null;HIT.t=tmax;const L2=dx*dx+d
 const S={held:null,id:null,eq:1,nextShot:0,emptyAt:-1e9,rel:null,aim:false,aimK:0,fl:0,flMax:.001,flCol:0,pl:0,flashV:0,shakeV:0,hitV:0,K:{p:0,pv:0,y:0,yv:0,r:0,rv:0},A:{z:0,zv:0,rx:0,rxv:0},bolt:0,boltPend:-1,nerv:0,nervT:0,alarmT:0,gfT:0,shot:0,dark:false,tintT:0,ringT:0,hudKey:'',hudT:0};
 let PL_=null;function findPL(){if(PL_)return PL_;try{const L=[];scene.traverse(o=>{if(o.isPointLight)L.push(o);});G.pls=L.map(o=>[o.distance,o.decay,o.intensity]);PL_=L.find(o=>Math.abs(o.decay-1.4)<.001&&o.intensity===0&&o.distance>=8&&o.distance<=18&&!o.castShadow)||null;G.plFound=!!PL_;}catch(_){}if(!PL_){PL_=new THREE.PointLight(0xffb060,0,24,1.4);scene.add(PL_);lg('light','own');}return PL_;}
 const heldSlot=()=>{try{const s=INV.slots[slot];return s&&DEF[s.id]?s:null;}catch(_){return null;}};
-const reserve=id=>{try{return G.inf?999:countOf(id);}catch(_){return 0;}};
+const gertInf=()=>{try{return localStorage.getItem('kv-gert-revolver-'+(window.__PLAYER||''))==='1'&&!!INV.slots.find(q=>q&&q.id==='gun_pistol');}catch(_){return false;}};/*wdinfammo21*/ const reserve=id=>{try{return (G.inf||(id==='ammo_38'&&gertInf()))?999:countOf(id);}catch(_){return 0;}};
 const inInv=()=>{try{const e=$g('inv');return !!(e&&!e.hidden);}catch(_){return false;}};
 function busy(){try{if(typeof started==='undefined'||!started)return true;if(window.__INTRO_ON||window.__BOSS_ON)return true;const O=window.__OPENING;if(O&&O.on)return true;if(P.driving)return true;if(inInv())return true;if(typeof thirdPerson!=='undefined'&&thirdPerson&&0)return true;}catch(_){}return false;}
 const indoors=()=>{try{return !!buildingAt(P.x,P.z);}catch(_){return false;}};
@@ -82738,7 +82738,7 @@ function startReload(s,d){if(S.rel)return false;d=d||DEF[s.id];s=s||heldSlot();i
   else{sch('guns/gun_rack',{vol:.8,rate:.9},.1*k);for(let i=0;i<S.rel.n;i++)sch('guns/shell_in',{vol:.4,rate:.9+i*.04+rnd()*.05},(.65+i*.32)*k);sch('guns/gun_rack',{vol:.9,rate:1},(dur-.5));}
   if(dark){play('guns/shell_drop',{vol:.7,rate:1.1,delay:.9*k});toastS('You fumble the cartridges in the dark...');}
   lg('reload',d.key+(dark?' dark':''));return true;}
-function finishReload(){const r=S.rel;S.rel=null;if(!r)return;const s=r.s;if(!s||!INV.slots.includes(s))return;const d=r.d;const need=d.cap-(s.mag||0);const have=reserve(d.ammo);const n=Math.min(need,have);if(n>0){if(!G.inf)take(d.ammo,n);s.mag=(s.mag||0)+n;try{saveInv();}catch(_){}}hudNow();}
+function finishReload(){const r=S.rel;S.rel=null;if(!r)return;const s=r.s;if(!s||!INV.slots.includes(s))return;const d=r.d;const need=d.cap-(s.mag||0);const have=reserve(d.ammo);const n=Math.min(need,have);if(n>0){if(!G.inf&&!(d.ammo==='ammo_38'&&gertInf()))take(d.ammo,n);s.mag=(s.mag||0)+n;try{saveInv();}catch(_){}}hudNow();}
 function cancelReload(){if(S.rel){S.rel=null;lg('reload','cancel');}}
 /* ------------------------------------------------------------------ input */
 {const _bb=breakBlock;breakBlock=function(){try{if(G.on&&heldSlot()){fire();return;}}catch(er){e_(er,'fire ');}return _bb.apply(this,arguments);};}
