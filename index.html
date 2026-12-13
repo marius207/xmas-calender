@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='13 Dec 2026 10:01';
+const VRAW='13 Dec 2026 10:41';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -78264,8 +78264,8 @@ function roadAt(x,z,ref,margin){const l=HASH.get(hk(Math.floor(x/CELL),Math.floo
   return best;}
 function floorHook(x,z){if(!SW.live)return undefined;if(Math.abs(x-P.x)>16||Math.abs(z-P.z)>16)return undefined;const ref=P.y;if(ref<MINY-10||ref>MAXY+12)return undefined;
   if(SW.mode==='script'||SW.mode==='fall'){/* hold the car where the ride put it, so drive() (which runs before the camera) does not drag it towards the ground */const c=SW.car;if(c&&Math.abs(x-c.x)<7&&Math.abs(z-c.z)<7&&SW.holdY!=null)return SW.holdY;return undefined;}const r=roadAt(x,z,ref);if(!r||Math.abs(r.y-ref)>6)return undefined;return r.y;}
-let FBASE=null;const FWRAP=function(x,z){const r=floorHook(x,z);if(r!==undefined)return r;return FBASE?FBASE(x,z):undefined;};FWRAP.__has=(f,d)=>f===FWRAP||((d|0)<8&&!!(FBASE&&FBASE.__has&&FBASE.__has(f,(d|0)+1)));/*skyfloor loop fix (wishgate 11 Dec)*/
-function hookFloor(){try{const cur_=W.__SKYFLOOR;if(cur_!==FWRAP&&!(cur_&&cur_.__has&&cur_.__has(FWRAP))){FBASE=(typeof W.__SKYFLOOR==='function'&&W.__SKYFLOOR!==FWRAP)?W.__SKYFLOOR:null;W.__SKYFLOOR=FWRAP;}}catch(e){ERR('hook',e);}}
+let FBASE=null;const FWRAP=function(x,z){if(FWRAP._r)return undefined;/*wdsky16c: re-entry guard, a chain that loops back answers 'no road' instead of overflowing the stack*/FWRAP._r=1;try{const r=floorHook(x,z);if(r!==undefined)return r;return FBASE?FBASE(x,z):undefined;}finally{FWRAP._r=0;}};FWRAP.__has=(f,d)=>f===FWRAP||((d|0)<8&&!!(FBASE&&FBASE.__has&&FBASE.__has(f,(d|0)+1)));/*skyfloor loop fix (wishgate 11 Dec)*/
+function hookFloor(){try{const cur_=W.__SKYFLOOR;if(cur_!==FWRAP){if(!(cur_&&cur_.__has&&cur_.__has(FWRAP)))FBASE=(typeof cur_==='function')?cur_:null;/*wdsky16b: pin the hook: anything the sky temple (or another race) assigns later lands under the Skyway hook instead of replacing it*/Object.defineProperty(W,'__SKYFLOOR',{configurable:true,enumerable:true,get(){return FWRAP;},set(v){if(v!==FWRAP)FBASE=(typeof v==='function')?v:null;}});}}catch(e){ERR('hook',e);}}
 SW.floor=(x,z,ref)=>{const r=roadAt(x,z,ref==null?P.y:ref);return r?+r.y.toFixed(3):null;};
 /* progress along the whole frame list (3D nearest within a window): {i,t,s,lat,d} */
 function proj(x,y,z,hint,win,roadOnly){let best=null,bd=1e18;const i0=Math.max(0,hint-win),i1=Math.min(NF-2,hint+win);
@@ -78564,7 +78564,7 @@ SW.restart=function(){const c=SW.car||P.driving;SW.leave('');if(c&&okCar(c)&&P.d
 let hudT=0;
 function frame(dt,t){if(!SW.ready||!started)return;
   if(VW.g)decoFrame(dt);
-  if(SW.st==='idle')return;const c=SW.car;SW.live=true;
+  if(SW.st==='idle')return;const c=SW.car;SW.live=true;hookFloor();/*wdsky16: the sky temple overwrote __SKYFLOOR, so the car lost the road and fell; re-hook every frame*/
   if(SW.st==='fin'){if(SW.mode==='script'&&c){if(P.driving===c)scriptFrame(Math.min(dt||.016,.1),c);else{parkCar(c,true);SW.mode='';SW.scr=null;skyRules(false);if(P.y-Hm(P.x,P.z)>12){P.x=PARK.x+PR.x*3;P.z=PARK.z+PR.z*3;try{P.y=spawnY(P.x,P.z);}catch(e){}P.vx=P.vy=P.vz=0;}}}return;}
   if(!c||P.driving!==c){SW.leave('You left the car - the run is over');return;}
   dt=Math.min(dt||.016,.1);
@@ -79141,7 +79141,7 @@ function caughtNow(c,pr){AV.caught++;AV.log.push('caught s'+Math.round(AV.s));sf
 /* ---------------- per frame (runs after drive()) ---------------- */
 let hudT=0;
 function frame(dt,t){if(!AV.ready||!started)return;
-  if(AV.st==='idle'){if(AVG.g)disposeAval();return;}const c=AV.car;AV.live=true;dt=Math.min(dt||.016,.1);
+  if(AV.st==='idle'){if(AVG.g)disposeAval();return;}const c=AV.car;AV.live=true;hookFloor();/*wdsky16*/dt=Math.min(dt||.016,.1);
   if(AV.st==='fin'){AV.finT+=dt;/* the avalanche runs out before the finish, settles and fades */if(AVG.g){AV.avV=Math.max(0,AV.avV-dt*6);AV.avS=Math.min(AV.avS+AV.avV*dt,F[T.FIN].s-60);AVG.fade=Math.max(0,1-AV.finT/4);avalDraw(dt,AV.avS);rumbleSet(AVG.fade*.3);if(AVG.fade<=0){disposeAval();rumbleOn(false);}}
     if(c&&P.driving===c&&AV.finT<3)c.v*=Math.exp(-dt*1.6);return;}
   if(!c||P.driving!==c){AV.leave('You left the car - the run is over');return;}
