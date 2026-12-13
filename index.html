@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='13 Dec 2026 13:31';
+const VRAW='13 Dec 2026 13:59';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -58075,6 +58075,13 @@ TD.reset=()=>{try{localStorage.removeItem(KEY());}catch(_){}looks();return true;
 TD.shot=i=>{if(!TD.inside||!H)return false;const sp=[[H.exit.x+.5,DD-1.8,0],[H.bookX,H.bookZ+2.6,0],[WW/2,DD/2,Math.PI]][i|0]||[WW/2,DD-2,0];P.x=OX+sp[0];P.z=OZ+sp[1];P.yaw=sp[2];P.pitch=.08;return true;};
 })();}catch(e){console.warn('tardis',e);try{window.__TARDIS_ERR=String(e&&e.stack||e);}catch(_){}}
 /* /tardis */
+/* narr */
+/* ANDREW NARRATES THE PRESENTS (13 Dec 2026, Marius: "use Andrew for all of them"). Microsoft Andrew voice, rendered ahead of time into sfx/narr/aNN.m4a (never live TTS);
+   one file per subtitle line of the present cutscenes (Bake Off, Ninja Warrior, Grinch, reindeer). Plays when the line appears; stops when the cutscene ends. */
+try{(()=>{const W=window;if(W.__NARR)return;const MAP={"Chris wished for a bake off. A pink arch has appeared by the town tree...": "a00", "...and it takes you up to a tent in the sky.": "a01", "Weigh, mix, bake. Brock and Tank are watching. Your bench has the gold star.": "a02", "Something green and grumpy has moved into town.": "a03", "He wants the presents under the town tree. Catch him, and he drops his disguise.": "a04", "Skøytebanen: a real ice rink, north of the church.": "a05", "Rent skates at the red hut. Jump, spin, and let the judges hold up their cards.": "a06", "Reinsdyrstallen. All nine reindeer, and Rudolph in front.": "a07", "Press G by the sleigh, take the reins and fly presents down the chimneys.": "a08", "Martin wished for a racetrack. Not a normal one.": "a09", "Drive onto the launch pad, and it lifts you up to the sky...": "a10", "...onto a road made of northern lights. Jumps, a loop, a corkscrew.": "a11", "And a second one: Skredet, the Avalanche Run.": "a12", "Take the lift up with your car, then race down the mountain with an avalanche right behind you.": "a13", "Out on the frozen lake, a Ninja Warrior course has been built.": "a14", "Run it against the clock. Brock and Tank are watching.": "a15", "Chris. Somebody left you something.": "a16", "Next to the stable. It is quite large.": "a17", "It has a bow the size of a sofa.": "a18", "The tag says: FOR CHRIS.": "a19", "Nisse: Pull the ribbon, Chris!": "a20", "Nisse: Go on. It will not bite.": "a21", "Oh. Something is breathing in there.": "a22", "Hoofsteps. Jingly ones.": "a23", "Meet your very own reindeer.": "a24", "Saddled. Belled. Slightly smug.": "a25", "The tag says CHRIS. It checks out.": "a26", "Warm nose. Cold snow. Good snuffle.": "a27", "It trusts you already.": "a28", "Press G to ride. Saddle included.": "a29", "Merry Christmas, Chris.": "a30", "(Do not feed it the bow.)": "a31"};let cur=null;
+const N=W.__NARR={n:0,err:0,last:'',map:MAP,say(t){try{const f=MAP[t];if(!f)return false;this.stop();const a=new Audio('sfx/narr/'+f+'.m4a');a.volume=.95;cur=a;this.n++;this.last=t;const p=a.play();if(p&&p.catch)p.catch(()=>{this.err++;});return true;}catch(e){this.err++;return false;}},stop(){try{if(cur){cur.pause();cur=null;}}catch(_){}}};})();}catch(e){}
+/* /narr */
+
 /* wishgate */
 /* WISH GATE + THE WISHES-CAME-TRUE ROOM (11 Dec 2026, Marius: "chris and martin ... dont see them until they open the wishroom - the others see the others wishes only after
    they have been opened by the wisher" + "make cutscenes for the player when they click to see their wishes in the wishroom").
@@ -58316,7 +58323,7 @@ function cutFrame(now){const C=G.cut;if(!C)return;cutRaf=requestAnimationFrame(c
     if(C.st==='prep'){const s=C.stops[C.si],el=now-C.t0;if(now-(C.chk||0)<300)return;C.chk=now;const cr=chunksReady(s.px,s.pz),fr=!s.ready||!!s.ready();C.why={chunks:cr,feat:fr};const ok=el>1500&&cr&&fr;if(ok||el>12000){C.log.push(C.si+':'+(ok?'ready':'timeout')+':'+Math.round(el));
         for(const sh of s.shots)lift(sh);C.lifts=s.shots.map(q=>q.lift);C.st='play';C.t=0;UI.bk.style.opacity='0';UI.ld.style.opacity='0';UI.bars.forEach(b=>b.style.display='block');UI.sk.style.display='block';if(C.si===0)title(C);}return;}
     if(C.st!=='play')return;const s=C.stops[C.si],sh=s.shots[C.shot];const fast=!!keysD['arrowright']||pb(15)||pb(5);C.t+=dt*(fast?4:1);
-    const key=C.si+'|'+C.shot;if(sh.line&&!C.said[key]&&C.t>.5){C.said[key]=1;UI.sub.textContent=sh.line;}
+    const key=C.si+'|'+C.shot;if(sh.line&&!C.said[key]&&C.t>.5){C.said[key]=1;UI.sub.textContent=sh.line;if(C.out)try{W.__NARR&&W.__NARR.say(sh.line);}catch(_){}}
     if(C.t>=sh.len)nextShot(C);}catch(e){er(e);abort(C);}}
 function cutKey(e){const C=G.cut;if(!C)return;const k=String(e.key||'').toLowerCase();e.stopImmediatePropagation();e.preventDefault();
   if(e.type==='keyup'){keysD[k]=false;return;}keysD[k]=true;if(e.repeat)return;const n=nowP();
@@ -58326,7 +58333,7 @@ function cutKey(e){const C=G.cut;if(!C)return;const k=String(e.key||'').toLowerC
 function finish(C){if(!C||C.st==='end')return;const was=C.st;C.st='end';C.skipped=was!=='play'||C.si<C.stops.length-1||C.shot<(C.stops[C.si]?C.stops[C.si].shots.length:0);ui();UI.cut.hidden=false;UI.bk.style.opacity='1';UI.tc.style.opacity='0';UI.sub.textContent='';
   if(was==='pop'){/* skipped before we left the room: still unwrap it */try{markOpened(C.f);}catch(e){er(e);}setTimeout(()=>back(C,true),300);return;}
   setTimeout(()=>back(C,false),480);}
-function back(C,stillInside){try{const CI=W.__CINE;if(CI)CI.f=null;D.body.classList.remove('film');UI.bars.forEach(b=>b.style.display='none');UI.sk.style.display='none';UI.ld.style.opacity='0';
+function back(C,stillInside){try{W.__NARR&&W.__NARR.stop();}catch(_){}try{const CI=W.__CINE;if(CI)CI.f=null;D.body.classList.remove('film');UI.bars.forEach(b=>b.style.display='none');UI.sk.style.display='none';UI.ld.style.opacity='0';
     if(C.bed)C.bed.stop();W.removeEventListener('keydown',cutKey,true);W.removeEventListener('keyup',cutKey,true);for(const k in keysD)keysD[k]=false;
     try{if(C.fov0){cam.fov=C.fov0;cam.updateProjectionMatrix();}}catch(_){}
     C.on=false;if(C.out){try{const r=C.ret;if(r){P.x=r.x;P.y=r.y+.02;P.z=r.z;P.vx=P.vy=P.vz=0;P.yaw=r.yaw;P.pitch=r.pitch||0;try{streamChunks(P.x,P.z,200);}catch(_){}}}catch(e){er(e);}duck(false);G.lastCut={f:C.f,skipped:!!C.skipped,log:C.log.slice(),back:'return'};G.cut=null;try{if(C.cb)C.cb(C);}catch(e){er(e);}setTimeout(()=>{UI.bk.style.opacity='0';setTimeout(()=>{if(!G.cut)UI.cut.hidden=true;},500);try{card(INFO[C.f].t+' IS OPEN',C.f==='ninja'?'Find it out on the frozen lake.':'The pink arch by the town tree takes you to the tent.',6);}catch(e){er(e);}},250);return;}const T=TD();let inside=stillInside||!!(T&&T.inside);
@@ -58395,7 +58402,7 @@ const key=()=>FORCE?'force':who();
 const done=f=>{const o=ld()[key()];return !!(o&&o[f]);};
 const mark=f=>{const a=ld();a[key()]=Object.assign({},a[key()],{[f]:Date.now()});sv(a);};
 const reinDone=()=>{if(FORCE)return true;try{const j=JSON.parse(localStorage.getItem('kv-reindeergift-chris')||'{}');return !!(j&&j.done);}catch(_){return false;}};
-const ORDER=[{f:'bakeoff',k:'bake',t:'THE BAKE OFF',s:'A tent in the sky'},{f:'ninja',k:'ninja',t:'THE NINJA WARRIOR COURSE',s:'On the frozen lake'},{f:'grinch',k:'grinch',t:'THE GRINCH',s:'Green and grumpy'}];/*wdgrinchpres25*/
+const ORDER=[{f:'bakeoff',k:'bake',t:'THE BAKE OFF',s:'A tent in the sky'},{f:'ninja',k:'ninja',t:'THE NINJA WARRIOR COURSE',s:'On the frozen lake'},{f:'grinch',k:'grinch',t:'THE GRINCH',s:'Green and grumpy'}];/*wdgrinchpres25*//*wdnarr26*/
 const S=W.__PRESENTCHAIN={err:0,lastErr:'',shown:0,opened:0,cur:null,later:0,log:[]};
 const ER=(w,e)=>{S.err++;S.lastErr=w+': '+String(e&&e.stack||e).slice(0,300);try{console.warn('presentchain',w,e);}catch(_){}};
 let el=null,tLater=0;
@@ -58876,7 +58883,7 @@ function applyT(S,T){S.T=T;const g0=S.sp.y,G=(x,z)=>gy(S.sp.x+x,S.sp.z+z)-g0;
   else cam=[15,10,25,1,1.3,5.5,50];
   /* camera in world space; never under the ground */
   const wx=S.sp.x+cam[0]+sh,wz=S.sp.z+cam[2],wy=Math.max(S.sp.y+cam[1]+sh2,gy(wx,wz)+.6);S.cam={p:[wx,wy,wz],l:[S.sp.x+cam[3],S.sp.y+cam[4],S.sp.z+cam[5]],fov:cam[6]};
-  const sb=SUBS.find(s=>T>=s[0]&&T<s[1]);const el=UI.sub;const tt=sb?sb[2]:'';if(el.textContent!==tt)el.textContent=tt;
+  const sb=SUBS.find(s=>T>=s[0]&&T<s[1]);const el=UI.sub;const tt=sb?sb[2]:'';if(el.textContent!==tt){el.textContent=tt;if(tt)try{W.__NARR&&W.__NARR.say(tt);}catch(_){}}
   UI.bk.style.opacity=T<.7?String(1-T/.7):(T>END-1.3?String(cl((T-(END-1.3))/1.3)):'0');
   UI.fl.style.opacity=String((T>=16&&T<16.7?1-(T-16)/.7:0)*.75);
   UI.tc.style.opacity=T>=34.3&&T<END-.5?'1':'0';}
@@ -58913,7 +58920,7 @@ function cutFrame(now){const C=RG.cut;if(!C)return;raf=requestAnimationFrame(cut
 function cutKey(e){const C=RG.cut;if(!C)return;const k=String(e.key||'').toLowerCase();e.stopImmediatePropagation();e.preventDefault();if(e.type==='keyup'){keysD[k]=false;if(k==='arrowright')holdR=0;return;}keysD[k]=true;if(e.repeat)return;const n=nowP();
   if(k==='escape'){finish(C);return;}if(k==='arrowright'){holdR=n;if(n-tapR<350)nextShot(C);tapR=n;}if(k===' '){if(n-tapJ<350)nextShot(C);tapJ=n;}}
 function finish(C){if(!C||C.st==='end')return;C.skipped=C.st!=='play'||C.T<END-.5;C.st='end';UI.bk.style.transition='opacity .45s';UI.bk.style.opacity='1';UI.tc.style.opacity='0';UI.sub.textContent='';setTimeout(()=>back(C),480);}
-function back(C){if(C.done)return;C.done=1;try{const CI=W.__CINE;if(CI)CI.f=null;D.body.classList.remove('film');UI.bars.forEach(b=>b.style.display='none');UI.sk.style.display='none';UI.ld.style.opacity='0';UI.fl.style.opacity='0';UI.tc.style.opacity='0';
+function back(C){if(C.done)return;C.done=1;try{W.__NARR&&W.__NARR.stop();}catch(_){}try{const CI=W.__CINE;if(CI)CI.f=null;D.body.classList.remove('film');UI.bars.forEach(b=>b.style.display='none');UI.sk.style.display='none';UI.ld.style.opacity='0';UI.fl.style.opacity='0';UI.tc.style.opacity='0';
     cancelAnimationFrame(raf);W.removeEventListener('keydown',cutKey,true);W.removeEventListener('keyup',cutKey,true);for(const k in keysD)keysD[k]=false;try{if(C.fov0){cam.fov=C.fov0;cam.updateProjectionMatrix();}}catch(_){}dropStage();
     const b=C.back;try{W.__go(b.x,b.z,b.yaw,b.pitch||0,0);}catch(_){}P.x=b.x;P.y=b.y;P.z=b.z;P.vx=P.vy=P.vz=0;try{streamChunks(P.x,P.z,200);}catch(_){}
     RG.lastCut={skipped:!!C.skipped,log:C.log.slice(),why:C.why||null};RG.cut=null;RG.wantNear=true;spT=0;
