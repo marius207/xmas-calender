@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='13 Dec 2026 11:05';
+const VRAW='13 Dec 2026 11:32';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -68488,7 +68488,7 @@ function makeGertrud(){const g=new THREE.Group();const M=c=>new THREE.MeshLamber
  for(const sx of[-1,1]){mk(.085,.065,.012,dark,sx*.07,.02,.13,head);mk(.07,.05,.01,M(0xe8f2ff),sx*.07,.02,.135,head);mk(.02,.02,.01,dark,sx*.07,.02,.14,head);mk(.045,.025,.01,M(0xe69a9a),sx*.09,-.06,.13,head);}
  mk(.04,.012,.012,dark,0,.025,.13,head);mk(.07,.015,.012,M(0xa05050),0,-.08,.13,head);mk(.04,.05,.04,skin,0,-.02,.14,head);
  g.userData={head,armL,armR};g.scale.setScalar(.95);return g;}
-function ensureG(){if(G)return G;try{if(typeof THREE==='undefined'||typeof scene==='undefined')return null;G=makeGertrud();const f=flat();G.position.set(f.x+1.2,f.y,f.z+.4);G.rotation.y=Math.PI*.9;G.visible=false;scene.add(G);lg('gertrud built');}catch(e){e_('build G',e);}return G;}
+function ensureG(){try{const N=W.__GERT_GLB&&W.__GERT_GLB.group;if(N&&G!==N){const o=G;G=N;if(o){o.visible=false;}const f=flat();G.position.set(o?o.position.x:f.x+1.2,o?o.position.y:f.y,o?o.position.z:f.z+.4);G.rotation.y=o?o.rotation.y:Math.PI*.9;G.visible=false;lg('gertrud: new model');return G;}if(!N&&W.__GERT_LOAD)W.__GERT_LOAD();}catch(e){e_('new G',e);}if(G)return G;try{if(typeof THREE==='undefined'||typeof scene==='undefined')return null;G=makeGertrud();const f=flat();G.position.set(f.x+1.2,f.y,f.z+.4);G.rotation.y=Math.PI*.9;G.visible=false;scene.add(G);lg('gertrud built');}catch(e){e_('build G',e);}return G;}
 /* ---------------------------------------------------------------- the basket at the front door */
 let BK=null;
 function makeBasket(){const g=new THREE.Group();const M=c=>new THREE.MeshLambertMaterial({color:c});
@@ -68604,7 +68604,7 @@ function poll(){try{if(typeof started==='undefined'||!started)return;
  else if(g&&!prevGone){prevGone=true;spellPend=W.__WD_SPELLDONE?0:1;setTimeout(()=>{if(spellPend){spellPend=0;try{const b=$('bossBanner');if(b)b.style.display='none';}catch(_){}spellScene();}},2200);}
  else if(!g&&prevGone){prevGone=false;W.__WD_SPELLDONE=0;if(G)G.visible=false;setBasket(false);}
  syncBoss();
- const h=here();if(h&&!G&&Math.hypot(P.x-flat().x,P.z-flat().z)<90)ensureG();
+ const h=here();if(h&&(!G||(W.__GERT_GLB&&W.__GERT_GLB.group&&G!==W.__GERT_GLB.group))&&Math.hypot(P.x-flat().x,P.z-flat().z)<90)ensureG();
  if(G)G.visible=h||!!W.__WD_G;
  /* the basket: today's, unclaimed */
  const k=dkey();const want=!!(h&&k&&ST()&&ST().ready&&!seen('gertrudGift:'+k)&&giftFor(k)&&(dayN()>=13||FORCE));
@@ -82691,8 +82691,8 @@ function shotSound(d,ind,night){
   const A=aud();if(!A)return;preload();const t=ac.currentTime;
   A.d.delayTime.setValueAtTime(ind?.11:(night?.82:.64),t);A.fb.gain.setValueAtTime(ind?.52:(night?.58:.48),t);A.lp.frequency.setValueAtTime(ind?2600:1400,t);A.out.gain.setValueAtTime(ind?.45:.62,t);
   const vol=d.vol*(ind?1.22:1);
-  play(d.snd,{vol:vol*.85,echo:ind?.35:.5});
-  play(d.far,{vol:vol*.55,delay:ind?.05:.3,lp:ind?4000:2400,echo:ind?.3:.7});
+  play(d.snd.indexOf('/')<0?'guns/'+d.snd:d.snd,{vol:vol*.85,echo:ind?.35:.5});/*wdshotpath19*/
+  play(d.far.indexOf('/')<0?'guns/'+d.far:d.far,{vol:vol*.55,delay:ind?.05:.3,lp:ind?4000:2400,echo:ind?.3:.7});
   if(d.tinn)deafen(ind?.14:.3,ind?3.4:2.4,ind?.018:.011);else if(ind)deafen(.55,1.2,0);
 }
 /* the world answers: animals flee, town reacts, the woods wake */
@@ -95304,7 +95304,7 @@ function gertLoad(){if(GGL.group||GGL.loading||GGL.fail)return;GGL.loading=true;
   /* shims for the game's finale scene, which nods her head and arms */out.userData.head=new THREE.Object3D();out.userData.armL=new THREE.Object3D();out.userData.armR=new THREE.Object3D();out.visible=false;
   GGL.mixer=new THREE.AnimationMixer(inner);for(const c of g.animations)GGL.acts[c.name]=GGL.mixer.clipAction(c);GGL.group=out;scene.add(out);W.__GERT_GLB=GGL;gertPlay('idle');
   try{const F=W.__WFIN;if(F&&!F.dev){F.G=()=>GGL.group;}}catch(_){}}).catch(e=>{GGL.fail=true;GGL.loading=false;});}catch(e){GGL.fail=true;}}
-function gertPlay(name,once){try{const a=GGL.acts[name];if(!a||GGL.cur===name)return;const o=GGL.acts[GGL.cur];a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=false;a.enabled=true;if(o)o.crossFadeTo(a,.35,false);a.play();GGL.cur=name;}catch(_){}}
+W.__GERT_LOAD=gertLoad;/*wdgertnew18*/ function gertPlay(name,once){try{const a=GGL.acts[name];if(!a||GGL.cur===name)return;const o=GGL.acts[GGL.cur];a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=false;a.enabled=true;if(o)o.crossFadeTo(a,.35,false);a.play();GGL.cur=name;}catch(_){}}
 function gertStep(dt){try{if(GGL.mixer&&GGL.group&&GGL.group.visible){if(W.__WFIN_ON&&GGL.cur!=='talk')gertPlay('talk');GGL.mixer.update(dt);}}catch(_){}}
 function witchSay(id,vol,cb){try{if(BOSS.cine&&BOSS.cine.gOn)return;const a=au();if(!a||!wvOk(id))return;if(BOSS.intro&&!cb)return;/* nothing but the entrance speech may speak during the intro */const go=b=>{/* one witch line at a time: the old one fades out fast, never two on top of each other */try{if(WV.src&&WV.g&&a.currentTime<WV.until){WV.g.gain.setTargetAtTime(0,a.currentTime,.05);if(a.currentTime<WV.real-.2)WV.int++;WV.real=0;const o=WV.src;setTimeout(()=>{try{o.stop();}catch(_){}},300);}}catch(_){}
     const s=a.createBufferSource(),g=a.createGain();const lg=false,rt=1;s.buffer=b;s.playbackRate.value=rt;g.gain.value=Math.min(.85,vol||.9);if(lg){/* the real laughs, darkened at play time: slower and low-passed */const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3500;s.connect(lp);lp.connect(g);}else s.connect(g);g.connect(OUTM());if(a.currentTime<WV.real-.2)WV.over++;WV.real=a.currentTime+b.duration/rt+.15;s.onended=()=>{try{if(cb)cb();}catch(_){}};s.start();WV.src=s;WV.g=g;WV.k=envKey(id);WV.s0=a.currentTime;WV.dur=b.duration/rt;WV.until=a.currentTime+b.duration/rt+.15;WV.log.push({t:+((Date.now()-WV.t0)/1000).toFixed(1),id:id,file:WV.url[id]||witchUrl(id),dur:+b.duration.toFixed(2)});};
