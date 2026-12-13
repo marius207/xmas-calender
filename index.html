@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='13 Dec 2026 14:40';
+const VRAW='13 Dec 2026 15:13';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -5390,7 +5390,7 @@ function iconCanvas(id){if(ICON.has(id))return ICON.get(id);const c=document.cre
   ICON.set(id,c);return c;}
 // inventory model: 36 slots (0..8 = hotbar) + armour
 const INV={slots:Array(36).fill(null),armor:{head:null,chest:null,legs:null,feet:null},mode:'survival'};
-try{const sv=JSON.parse(localStorage.getItem('kvinesdal-inv')||'null');if(sv&&sv.slots)Object.assign(INV,sv);}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('kvinesdal-inv')||'null');if(sv&&sv.slots)Object.assign(INV,sv);}catch(e){}/*wdinv72_29: size is owned by items5 resize(): base 54 + bags 18/36/54 = twice the old 27 + 9/18/27*/
 if(!INV.slots.some(Boolean)){if(window.__PUBLIC_HOST){INV.slots[0]={id:'th_axe',n:1};}else{INV.slots[0]={id:BLK(TILE.plank),n:32};INV.slots[1]={id:BLK(TILE.snow),n:64};INV.slots[2]={id:'th_axe',n:1};INV.slots[3]={id:'rocket',n:5};}}/*playerbuild: a real player starts light*/
 let OWNER=false;try{OWNER=localStorage.getItem('kvinesdal-owner')==='1'&&!window.__PUBLIC_HOST;}catch(e){}/*playerbuild*/
 function applyOwner(){if(!OWNER)return;if((!INV.armor.chest||INV.armor.chest.id!=='elytra')&&!(INV.armor.back&&INV.armor.back.id==='jetpack')&&!(INV.armor.chest&&INV.armor.chest.id==='jetpack')){if(INV.armor.chest){const i=INV.slots.findIndex(x=>!x);if(i>=0)INV.slots[i]=INV.armor.chest;}INV.armor.chest={id:'elytra',n:1};}INV.unlimitedRockets=true;}
@@ -47695,15 +47695,15 @@ G.helpers=()=>cur?cur.h.map(h=>h.g):[];
 /* /giftbasket */
 /* items5 */
 /* ITEMS stage 5 (job items-logic): backpacks.
-   The inventory starts with 27 places (9 hotbar + 18). The BAG slot takes a backpack: Skolesekk +9 (249 kr), Tursekk +18 (599 kr), Fjellsekk +27 (1 199 kr), so 36 / 45 / 54.
+   The inventory starts with 54 places (9 hotbar + 45; doubled 13 Dec). The BAG slot takes a backpack: Skolesekk +9 (249 kr), Tursekk +18 (599 kr), Fjellsekk +27 (1 199 kr), so 36 / 45 / 54.
    You can wear the elytra and a backpack together (BACK and BAG are separate). The pack is drawn on your back in third person and shown to friends online (stage 4 message).
    INV.slots is exactly as long as the places you have: every loop in the game reads INV.slots.length. When a bag comes off (or a smaller one replaces it), whatever sat in the
    places that go away moves to free places; what does not fit is left as a small bag at your feet (stage 2) so nothing is ever lost.
    Sold: clothes/outdoor shop (all three), Nico Mat (Skolesekk), hardware shop (Tursekk, Fjellsekk). Dev: window.__I5. */
 (()=>{
 if(window.__I5||!window.__I3)return;
-const BASE=27;
-const BD=[{"id": "skolesekk", "n": "Skolesekk", "slot": "bag", "k": "bag_school", "c": "#2f5fa0", "c2": "#e0b020", "warm": 0, "p": 249, "extra": 9}, {"id": "tursekk", "n": "Tursekk", "slot": "bag", "k": "bag_hike", "c": "#3a7a3a", "c2": "#8a5a34", "warm": 0, "p": 599, "extra": 18}, {"id": "fjellsekk", "n": "Fjellsekk", "slot": "bag", "k": "bag_mountain", "c": "#c8501e", "c2": "#7d8087", "warm": 0, "p": 1199, "extra": 27}];
+const BASE=54;
+const BD=[{"id": "skolesekk", "n": "Skolesekk", "slot": "bag", "k": "bag_school", "c": "#2f5fa0", "c2": "#e0b020", "warm": 0, "p": 249, "extra": 18}, {"id": "tursekk", "n": "Tursekk", "slot": "bag", "k": "bag_hike", "c": "#3a7a3a", "c2": "#8a5a34", "warm": 0, "p": 599, "extra": 36}, {"id": "fjellsekk", "n": "Fjellsekk", "slot": "bag", "k": "bag_mountain", "c": "#c8501e", "c2": "#7d8087", "warm": 0, "p": 1199, "extra": 54}];
 const SOLD={"clothes": ["skolesekk", "tursekk", "fjellsekk"], "grocery": ["skolesekk"], "shop": ["tursekk", "fjellsekk"]};
 const I3=window.__I3,I5=window.__I5={ver:5,err:null,base:BASE,moved:0,spilled:0,loot:{bags:BD.map(d=>d.id)}};
 const e5=e=>{I5.err=String(e&&e.stack||e);};
@@ -58402,7 +58402,7 @@ const key=()=>FORCE?'force':who();
 const done=f=>{const o=ld()[key()];return !!(o&&o[f]);};
 const mark=f=>{const a=ld();a[key()]=Object.assign({},a[key()],{[f]:Date.now()});sv(a);};
 const reinDone=()=>{if(FORCE)return true;try{const j=JSON.parse(localStorage.getItem('kv-reindeergift-chris')||'{}');return !!(j&&j.done);}catch(_){return false;}};
-const ORDER=[{f:'bakeoff',k:'bake',t:'THE BAKE OFF',s:'A tent in the sky'},{f:'ninja',k:'ninja',t:'THE NINJA WARRIOR COURSE',s:'On the frozen lake'},{f:'grinch',k:'grinch',t:'THE GRINCH',s:'Green and grumpy'}];/*wdgrinchpres25*//*wdnarr26*//*wdreinname27*//*wdnocache28*/
+const ORDER=[{f:'bakeoff',k:'bake',t:'THE BAKE OFF',s:'A tent in the sky'},{f:'ninja',k:'ninja',t:'THE NINJA WARRIOR COURSE',s:'On the frozen lake'},{f:'grinch',k:'grinch',t:'THE GRINCH',s:'Green and grumpy'}];/*wdgrinchpres25*//*wdnarr26*//*wdreinname27*//*wdnocache28*//*wdinv29*/
 const S=W.__PRESENTCHAIN={err:0,lastErr:'',shown:0,opened:0,cur:null,later:0,log:[]};
 const ER=(w,e)=>{S.err++;S.lastErr=w+': '+String(e&&e.stack||e).slice(0,300);try{console.warn('presentchain',w,e);}catch(_){}};
 let el=null,tLater=0;
