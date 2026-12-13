@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='13 Dec 2026 00:13';
+const VRAW='13 Dec 2026 00:59';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -40625,7 +40625,7 @@ function update(){
   {const bt=((window.__PHONEMUS&&window.__PHONEMUS.duck)||(T&&T.playing&&!T.dead&&(ST[MD.state]||{}).trk===T.name))?0:1;/*gamefeel_07: a file track is wanted but still loading: keep the previous base level (no pump), for at most 6 s*/const loading=!!(ST[MD.state]||{}).trk&&!(T&&T.playing&&!T.dead)&&tms-MD.since<6000&&!(window.__PHONEMUS&&window.__PHONEMUS.duck);MD.baseT=loading?MD.baseT:bt;}/*phonemusic*/
   const fade=(ST[MD.state]||{}).fade||3,step=.25/fade;
   MD.baseK=MD.baseT>MD.baseK?Math.min(MD.baseT,MD.baseK+step):Math.max(MD.baseT,MD.baseK-step);
-  try{const w=window.__WD_MUSMIX,c=MD.cur;if(w&&MD.state==='wdeepboss'&&c&&c.g&&c.playing&&tms-MD.since>((ST.wdeepboss.fade||2.5)*1000+400)){const tv=(TR[c.name].trim||1)*(ST.wdeepboss.lv||1)*w.k;if(Math.abs((c.mixk||-1)-tv)>.004){c.mixk=tv;c.g.gain.cancelScheduledValues(ac.currentTime);c.g.gain.setTargetAtTime(tv,ac.currentTime,.12);}}}catch(_){}/*wdmix*/
+  try{const w=window.__WD_MUSMIX,c=MD.cur,SS=ST[MD.state];if(w&&(MD.state==='wdeepboss'||MD.state==='wdeep')&&SS&&c&&c.g&&c.playing&&tms-MD.since>((SS.fade||2.5)*1000+400)){/*wdduck12: the witch is louder than the music in the whole dungeon*/const tv=(TR[c.name].trim||1)*(SS.lv||1)*w.k;if(Math.abs((c.mixk||-1)-tv)>.004){c.mixk=tv;c.g.gain.cancelScheduledValues(ac.currentTime);c.g.gain.setTargetAtTime(tv,ac.currentTime,.12);}}}catch(_){}/*wdmix*/
   /* a blocked autoplay is retried on the next tick (a tap has happened by then) */
   if(T&&T.blocked&&!T.playing&&!T.dead){T.blocked=false;try{const pr=T.el.play();if(pr&&pr.catch)pr.catch(()=>{T.blocked=true;});}catch(_){}}
   const live=(MD.cur?1:0)+MD.old.length;if(live>MD.stats.peakLive)MD.stats.peakLive=live;
@@ -95237,6 +95237,7 @@ setInterval(wdWatch,250);
 W.__WD_UNDER=()=>{try{return P.y<LOT.base-4&&hyp(P.x-531,P.z+706)<22;}catch(_){return false;}};
 /* wdvoice: a spoken clip through the dungeon's own gain (decoded), same path as the dungeon sounds */
 {const VB=new Map();
+W.__WD_VOICEPRE=urls=>{try{const a=au();if(!a)return;for(const url of urls){if(VB.get(url))continue;VB.set(url,{pre:1});fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>a.decodeAudioData(b)).then(b=>{VB.set(url,{buf:b});}).catch(()=>{VB.delete(url);});}}catch(_){}};/*wdgertpre12: Gertrud's lines are loaded before the defeat scene*/
 W.__WD_VOICE=(url,vol)=>{try{const a=au();if(!a)return null;const g=OUTG();if(!g)return null;let stopped=false,src=null;const h={stop(){stopped=true;try{src&&src.stop();}catch(_){}},url,started:0,fail:''};
   const go=b=>{if(stopped)return;const s=a.createBufferSource();s.buffer=b;const gg=a.createGain();gg.gain.value=Math.max(0,Math.min(1.2,vol===undefined?.95:vol));s.connect(gg);gg.connect(g);s.start();src=s;h.started=1;W.__WD_VOICELOG=(W.__WD_VOICELOG||[]);W.__WD_VOICELOG.push(url);};
   const have=VB.get(url);if(have&&have.buf)go(have.buf);else fetch(url).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer();}).then(b=>a.decodeAudioData(b)).then(b=>{VB.set(url,{buf:b});go(b);}).catch(e=>{h.fail=String(e);afail('voice '+url)(e);try{const o=new Audio(url);o.volume=.95;o.play().catch(()=>{});}catch(_){}});
@@ -95649,7 +95650,7 @@ function setupRoom(i){staged=i;try{lyLoad();}catch(_){}if(i===2&&!W.__WD_CREEPHI
   if(i===1){ST.rope=[done(1),done(1)];if(!SV.key)resetBlock(0);}
   if(i===2){if(done(2)){BP[1]=[PLATE[0],PLATE[1]];I.blocks[1].position.set(PLATE[0]+.5,0,PLATE[1]+.5);}else resetBlock(1);}
   if(i===3)ST.pots=[done(3),done(3),done(3)];
-  if(i===4){envLoad();ritPre();try{if(BOSS.intro)introEnd();}catch(_){}bossSet(SV.stage);BOSS.pre=SV.stage===0&&!BOSS.introDone&&!W.__WD_NOINTRO&&!NOI;/* PRE-FIGHT: no big witch, no boss bar, no fight music, no flying until the intro has run */W.__WD_REVK=BOSS.pre?.3:1;if(BOSS.pre){I.witch.visible=false;W.__WD_BOSSMUS=false;}try{BOSS.talk=6;BOSS.cack=14;if(BL)bossPre();else fetch('voice/witch_boss_lines.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{BL=j;bossPre();}).catch(()=>{});}catch(_){}}
+  if(i===4){envLoad();ritPre();try{W.__WD_VOICEPRE&&W.__WD_VOICEPRE(["voice/gertrud/b1.m4a", "voice/gertrud/b2_no.m4a", "voice/gertrud/b2_tin.m4a", "voice/gertrud/b3.m4a", "voice/gertrud/g1.m4a", "voice/gertrud/g2.m4a", "voice/gertrud/g3.m4a", "voice/gertrud/g4.m4a", "voice/gertrud/g5.m4a", "voice/gertrud/g5b.m4a", "voice/gertrud/g6.m4a", "voice/gertrud/pre.m4a", "voice/gertrud/sp1.m4a", "voice/gertrud/sp2.m4a", "voice/gertrud/sp3.m4a", "voice/gertrud/sp4_no.m4a", "voice/gertrud/sp4_tin.m4a", "voice/gertrud/sp5.m4a", "voice/gertrud/sp6.m4a", "voice/gertrud/sp7.m4a", "voice/gertrud/t0.m4a", "voice/gertrud/t1.m4a", "voice/gertrud/t2.m4a", "voice/gertrud/t3.m4a", "voice/gertrud/t4.m4a", "voice/gertrud/t5.m4a", "voice/gertrud/t6.m4a", "voice/gertrud/tk.m4a", "voice/gertrud/tk2.m4a"]);}catch(_){}try{if(BOSS.intro)introEnd();}catch(_){}bossSet(SV.stage);BOSS.pre=SV.stage===0&&!BOSS.introDone&&!W.__WD_NOINTRO&&!NOI;/* PRE-FIGHT: no big witch, no boss bar, no fight music, no flying until the intro has run */W.__WD_REVK=BOSS.pre?.3:1;if(BOSS.pre){I.witch.visible=false;W.__WD_BOSSMUS=false;}try{BOSS.talk=6;BOSS.cack=14;if(BL)bossPre();else fetch('voice/witch_boss_lines.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{BL=j;bossPre();}).catch(()=>{});}catch(_){}}
   bridgeCells();looks();}
 function looks(){if(!I)return;for(let k=0;k<2;k++){I.ropes[k].rp.visible=I.ropes[k].kn.visible=!ST.rope[k];}
   for(let k=0;k<3;k++){const p=I.pots[k];p.br.visible=p.la.visible=!ST.pots[k];p.pu.visible=ST.pots[k];p.b.rotation.x=ST.pots[k]?1.25:0;p.b.position.y=ST.pots[k]?.6:0;}
@@ -96677,7 +96678,7 @@ function propRooms(){const o=I,L=[[1,o.hinge],[1,o.chest],[1,o.lid],[2,o.plate]]
 function propVis(){if(!I.PL)I.PL=propRooms();for(const [r,m] of I.PL){if(!m)continue;const here=r===cur||(r===cur+1&&I.rooms[r].visible);if(!here){if(m.visible){m.userData.hid=1;m.visible=false;}}else if(m.userData.hid){m.userData.hid=0;m.visible=true;}}}
 function world(dt,now){
   /* battle music: 'The Black Ritual' from the transformation until she is beaten; ducked ~35% under her lines and hits; level = look panel mus4 */
-  try{const a=au(),M=W.__WD_MUSMIX||(W.__WD_MUSMIX={duck:1,k:1});const sp=((a&&WV.until>a.currentTime)||DK>now_())&&!(BOSS.intro&&BOSS.intro.t>=IT.rise-.7&&BOSS.intro.mus);M.duck+=((sp?.65:1)-M.duck)*Math.min(1,dt*6);M.k=M.duck*((LKV.mus4==null?.45:LKV.mus4)/.45);}catch(_){}
+  try{const a=au(),M=W.__WD_MUSMIX||(W.__WD_MUSMIX={duck:1,k:1});const sp=((a&&WV.until>a.currentTime)||DK>now_())&&!(BOSS.intro&&BOSS.intro.t>=IT.rise-.7&&BOSS.intro.mus);M.duck+=((sp?((BOSS.cine||BOSS.intro)?.45:.7):1)-M.duck)*Math.min(1,dt*6);M.k=M.duck*((LKV.mus4==null?.45:LKV.mus4)/.45);}catch(_){}
   for(let r=0;r<N;r++)I.rooms[r].visible=r===cur||(r===cur+1&&doorOpen(cur)&&(P.z-ORG.z)<ZB[cur]+14);
   try{propVis();}catch(e){er(e);}
   for(const b of I.bots)b.m.visible=(!b.dead||b.fall>0||!!b.die)&&(b.room===cur||(b.room===cur+1&&I.rooms[b.room].visible));
