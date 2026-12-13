@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='13 Dec 2026 15:13';
+const VRAW='13 Dec 2026 15:49';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -88822,7 +88822,57 @@ setInterval(tick,1000);
 SF.state=()=>({ver:1,err:SF.err,day:day(),cordon:{built:CD.built,visible:CD.g?CD.g.visible:null,pos:CD.pos,lights:CD.sl.length,lightsInPool:CD.slOn,stats:CD.stats,children:CD.g?CD.g.children.map(o=>o.name||o.type):[]},m33:{seen:!!M33.seen},said:Object.assign({},SF.said),log:SF.log.slice(-8)});
 })();}catch(e){window.__STORYFIX_ERR=String(e&&e.stack||e);console.warn('storyfix',e);}
 /* /storyfix */
-/* wintersport */
+/* skiarena */ /* CHRISTMAS SKI ARENA (13 Dec 2026): the cross-country race "Mayor-Approved Recreational Suffering (Skis Provided)" on the existing lit ski trail (window.__WS).
+   Start gate + banner at the trail's south end, 3 checkpoint arches, finish banner at the north end. Open from day 14 (before that the banner says OPENS 14 DEC).
+   Ride in with the ski set (kind 'ski'): crossing the start gate starts the clock. Gates in order, then the finish. Reward through WS.award('skirace') = small, diminishing, daily cap. Dev: window.__SKIRACE. ?skiarena=0 turns it off. */
+try{(()=>{ if(window.__SKIRACE)return; const QS=new URLSearchParams(location.search);
+const SR=window.__SKIRACE={ver:1,err:null,on:QS.get('skiarena')!=='0',built:false,run:null,best:+(function(){try{return localStorage.getItem('kv-skirace-best')||0;}catch(e){return 0;}})()||0,gates:[],pts:null,L:0,log:[]};
+const er=e=>{SR.err=String(e&&e.stack||e);try{console.warn('skiarena',e);}catch(_){}};
+const NAME='Mayor-Approved Recreational Suffering (Skis Provided)';
+const open=()=>QS.get('skiarena')==='open'||((window.__DAY|0)>=14);
+let grp=null,hud=null,hudT='';
+function pts(){const W=window.__WS;if(!W||!W.trail||W.trail.length<2)return null;if(SR.pts)return SR.pts;SR.pts=W.trail;let L=0;SR.cum=[0];for(let i=1;i<SR.pts.length;i++){L+=Math.hypot(SR.pts[i][0]-SR.pts[i-1][0],SR.pts[i][1]-SR.pts[i-1][1]);SR.cum.push(L);}SR.L=L;
+  const at=f=>{const t=L*f;let i=1;while(i<SR.cum.length-1&&SR.cum[i]<t)i++;const u=(t-SR.cum[i-1])/((SR.cum[i]-SR.cum[i-1])||1);return [SR.pts[i-1][0]+(SR.pts[i][0]-SR.pts[i-1][0])*u,SR.pts[i-1][1]+(SR.pts[i][1]-SR.pts[i-1][1])*u];};
+  SR.start=SR.pts[0];SR.end=SR.pts[SR.pts.length-1];SR.cps=[at(.25),at(.5),at(.75)];return SR.pts;}
+function tex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
+function arch(x,z,yaw,w,col,banner){const g=new THREE.Group();const y=groundTop(x,z,Hm(x,z));g.position.set(x,y,z);g.rotation.y=yaw;
+  const M=new THREE.MeshLambertMaterial({color:col});for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.5,4.6,.5),M);p.position.set(s*w/2,2.3,0);g.add(p);}
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w+.6,.5,.5),M);b.position.set(0,4.6,0);g.add(b);
+  if(banner){const t=tex(1024,256,banner);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.25),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,toneMapped:false}));m.position.set(0,5.5,0);g.add(m);}
+  grp.add(g);return g;}
+function build(){try{if(SR.built||!SR.on||!pts())return;SR.built=true;grp=new THREE.Group();scene.add(grp);
+  const P0=SR.start,P1=SR.pts[1],yaw0=Math.atan2(P1[0]-P0[0],P1[1]-P0[1]);
+  const bannerStart=(g,w,h)=>{g.fillStyle='#7a1418';g.fillRect(0,0,w,h);g.fillStyle='#f4f0e0';g.fillRect(0,0,w,14);g.fillRect(0,h-14,w,14);g.textAlign='center';g.fillStyle='#fff';g.font='bold 74px sans-serif';g.fillText('CHRISTMAS SKI ARENA',w/2,100);
+    g.font='bold 34px sans-serif';g.fillStyle='#ffd75e';g.fillText(open()?'MAYOR-APPROVED RECREATIONAL SUFFERING':'OPENS 14 DEC',w/2,160);g.font='28px sans-serif';g.fillStyle='#f4f0e0';g.fillText(open()?'(SKIS PROVIDED)  ·  START':'MAYOR-APPROVED RECREATIONAL SUFFERING (SKIS PROVIDED)',w/2,208);};
+  arch(P0[0],P0[1],yaw0,12,0xb8242c,bannerStart);
+  SR.cps.forEach((c,i)=>{const a=SR.pts[Math.min(SR.pts.length-1,Math.round((i+1)*SR.pts.length/4))],b=SR.pts[Math.min(SR.pts.length-1,Math.round((i+1)*SR.pts.length/4)+1)]||a;
+    arch(c[0],c[1],Math.atan2(b[0]-a[0],b[1]-a[1]),10,0x2a6aaa,(g,w,h)=>{g.fillStyle='#17304f';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.font='bold 120px sans-serif';g.fillText('GATE '+(i+1),w/2,160);});});
+  const E=SR.end,Q=SR.pts[SR.pts.length-2];arch(E[0],E[1],Math.atan2(E[0]-Q[0],E[1]-Q[1]),12,0x1f7a3a,(g,w,h)=>{g.fillStyle='#1f7a3a';g.fillRect(0,0,w,h);for(let i=0;i<16;i++){g.fillStyle=i%2?'#fff':'#111';for(let j=0;j<4;j++)if((i+j)%2===0)g.fillRect(i*64,j*20+90,64,20);}g.fillStyle='#fff';g.textAlign='center';g.font='bold 80px sans-serif';g.fillText('FINISH',w/2,80);g.font='bold 40px sans-serif';g.fillText('Well done. You may stop suffering.',w/2,230);});
+  try{const PL=window.__PLACES;if(PL&&PL.put)PL.put('ws:arena',{name:'Christmas Ski Arena · Ski race',aliases:['Christmas Ski Arena','Ski arena','Ski race',NAME],kind:NAME+' · cross-country race on the lit ski trail. Start gate here, skis from MX sport. Opens 14 Dec',cat:'fun',gl:'S',x:P0[0],z:P0[1],short:'Ski Arena',major:true});}catch(e){}
+}catch(e){er(e);}}
+function hudSet(t,on){if(!hud&&on){hud=document.createElement('div');hud.id='skiRaceHud';hud.style.cssText='position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:4;pointer-events:none;display:none;text-align:center;font:700 15px var(--label,sans-serif);color:#fff;text-shadow:0 1px 3px #000;background:rgba(122,20,24,.7);padding:6px 16px;border:2px solid #ffd75e;max-width:92vw;';document.body.appendChild(hud);try{const H=window.__HUDLAYOUT;if(H&&H.register)H.register(hud,{priority:48,anchor:'top'});}catch(e){}}
+  if(!hud)return;hud.style.display=on?'block':'none';if(on&&t!==hudT){hudT=t;hud.innerHTML=t;}}
+let last=0,openToast=0;
+function tick(c,dt){const R=SR.run;
+  if(!c||c.ws!=='ski'){if(R){R.off=(R.off||0)+dt;if(R.off>4){SR.run=null;hudSet('',false);toast('Race over: you took the skis off');}}return;}
+  if(R)R.off=0; const d0=Math.hypot(c.x-SR.start[0],c.z-SR.start[1]);
+  if(!R){hudSet('',false);if(d0<8){if(!open()){if(performance.now()-openToast>20000){openToast=performance.now();toast('Christmas Ski Arena: opens 14 Dec');}return;}
+      const sp=Math.hypot(c.vx||0,c.vz||0);if(sp>.8){const n=SR.pts[1];const fwd=(c.vx||0)*(n[0]-SR.start[0])+(c.vz||0)*(n[1]-SR.start[1]);if(fwd>0){SR.run={t:0,cp:0,off:0};toast('GO!  '+NAME);}}}return;}
+  R.t+=dt;const nx=R.cp<3?SR.cps[R.cp]:SR.end;const dn=Math.hypot(c.x-nx[0],c.z-nx[1]);
+  if(dn<(R.cp<3?9:11)){if(R.cp<3){R.cp++;toast('Gate '+R.cp+' ✓  '+R.t.toFixed(1)+' s');}else{finish(R);return;}}
+  if(R.t>1500){SR.run=null;hudSet('',false);toast('Race timed out');return;}
+  hudSet('<b>CHRISTMAS SKI ARENA</b> · '+R.t.toFixed(1)+' s · next: '+(R.cp<3?'Gate '+(R.cp+1):'FINISH')+' · '+Math.round(dn)+' m'+(SR.best?' · best '+SR.best.toFixed(1):''),true);}
+function finish(R){const T=R.t;const nb=!SR.best||T<SR.best;if(nb){SR.best=T;try{localStorage.setItem('kv-skirace-best',T.toFixed(2));}catch(e){}}
+  let a={kr:0};try{a=window.__WS.award('skirace',70,'Christmas Ski Arena')||a;}catch(e){}
+  SR.run=null;SR.last={t:T,nb:nb,kr:a.kr};hudSet('',false);toast('FINISH! '+T.toFixed(1)+' s'+(nb?' · NEW BEST':' · best '+SR.best.toFixed(1))+(a.kr?' · +'+a.kr+' kr':'')+' · Mayor-approved suffering complete');}
+SR.tick=tick;SR.state=()=>({on:SR.on,err:SR.err,built:SR.built,open:open(),run:SR.run&&{t:+SR.run.t.toFixed(1),cp:SR.run.cp},best:SR.best,last:SR.last,start:SR.start,end:SR.end,cps:SR.cps});
+setInterval(()=>{try{if(!SR.on||typeof started==='undefined'||!started||window.__INTRO_ON||(window.__OPENING&&window.__OPENING.on))return;const W=window.__WS;if(!W||!W.on||!pts())return;
+  if(!SR.built&&Math.hypot(P.x-SR.start[0],P.z-SR.start[1])<340)build();
+  if(grp)grp.visible=Math.hypot(P.x-SR.start[0],P.z-SR.start[1])<600||!!SR.run;
+  tick(W.c,.1);}catch(e){er(e);}},100);
+})();}catch(e){try{console.warn('skiarena',e);}catch(_){}} /* /skiarena */
+
+/*wdski30*/ /* wintersport */
 /* ===== WINTER SPORTS (job wintersport, 17 Nov 2026): sledding, cross-country skiing and ice skating for the player. window.__WS.
    ONE glide mode: the gear (akebrett / ski set / skates, bought at MX sport (Nesgata 20), used from the hotbar with a click) makes you a "pseudo-vehicle" (P.driving with sled:true, kind 'wsride'), so every system that already
    ignores the kick-sled (police, cars, guns, drive feel) ignores this too and the sled haptics + third-person camera come for free. window.__SLEDDRV is wrapped: our gear goes to step(), the old kick-sled race keeps its own code.
