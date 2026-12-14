@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='13 Dec 2026 16:15';
+const VRAW='14 Dec 2026 12:31';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -59307,13 +59307,48 @@ N.name=get;N.ask=ask;N.set=v=>{const c=clean(v);if(c)put(c);return c;};N.tag=()=
           z.barkT-=dt;if(z.barkT<=0){z.barkT=rnd(16,28);if(d<10&&d>3.3&&!conv&&!isDone(s.key)&&usable())say(np,pick(w.barks));}
           if(z.ic&&z.ic.visible)z.ic.position.y=gyAt(s.x,s.z)+2.6+Math.sin(t*2)*.06;}});
       sites.push(s);});return sites;}
-  async function startConv(s,z){conv={s,t:0,i:0,ok:true};const w=s.w;lg('lonely start '+w.id);
-    for(let i=0;i<w.conv.length&&conv&&conv.ok;i++){conv.i=i;if(dPl(s.x,s.z)>6.5){conv.ok=false;break;}
-      const t0=performance.now();await say(z.np,w.conv[i]);if(!conv)return;conv.t=Math.min(conv.t+(performance.now()-t0)/1000,40);if(dPl(s.x,s.z)>6.5){conv.ok=false;}}
-    const ok=conv&&conv.ok&&conv.t>=14;conv=null;
-    if(ok){setDone(s.key);if(z.ic)z.ic.visible=false;chime();popFx(s.x,gyAt(s.x,s.z)+2.4,s.z,'♥','#ff6a9a',4);award('visited',{r:'Sat with '+w.name+' and listened for a while'});lg('lonely done '+w.id);}
+  /*wdlonely32: short, loose follow-up lines (Marius ad-libs his own recordings, so these are only a sketch) + the black coffee scene*/ const LCH={olav:[
+["Du kom igjen. Det gjør ingen andre enn duene.","Jeg har begynt å gi dem navn. Den store heter Harald.","Han tar aldri imot kritikk."],
+["Jeg gikk forbi Stjerneporten i natt. Den humret.","Ikke si det videre.","Stjerner skal ikke humre."],
+["Jeg fant en av kakene til kona mi i frakkelomma.","Den er fra 1998. Tror jeg.","Jeg tør verken å smake eller kaste den."],
+["Nissen tok grøten i går. Og skåla.","Jeg tar det som ros."]],
+ragnhild:[
+["Å, du igjen! Katten min har snakket om deg.","Ikke til meg. Til veggen.","Jeg hører alt, vet du."],
+["Jeg strikket ferdig lua til nissen. Den ble litt stor.","Jeg la den på trappa. Den var borte om morgenen.","Så var den tilbake. Med et lite hull."],
+["Katten vil ikke ut i dag. Han stirrer på døra.","Jeg tror det står noe utenfor.","Bli litt."],
+["I dag har jeg bakt lefse. Ingen ba meg om det.","Ta en. Eller to. Jeg teller ikke.","Katten teller."]],
+anders:[
+["Har du hørt isen på elva? Den synger om natta.","Nesten i takt med klokka.","Så stoppet klokka."],
+["Jeg har fortalt benken alt jeg vet.","Den sa ingenting tilbake.","Best samtalepartner jeg har hatt på årevis."],
+["En mann spurte om veien til torget i går.","Jeg sa rett fram og så til venstre.","Han kom aldri fram."]]};
+const COFFEE=[{t:"Der er du! Kaffen er ferdig. Svart. Veldig svart."},{t:"Sett deg. Ta koppen."},
+{sip:"Slurp. Det er varmt. Og mørkt.",r:"Fin, ikke sant?"},
+{sip:"Du kjenner tennene dine trekke seg tilbake."},
+{sip:"Øynene dine åpner seg av seg selv.",r:"Ikke gi opp nå."},
+{sip:"Du ser lyden av fargen svart.",r:"Nå må du si noe pent om kaffen. Det er skikken."},
+{me:"Du sier: «Dette er den beste kaffen jeg noen gang har overlevd.»"},{t:"Hører du det, kona mi? Noen likte den."}];
+const sleep_=ms=>new Promise(r=>setTimeout(r,ms));
+function loseHeart(s,k){try{const H=window.__HEALTH;let lost=false;if(H&&!H.dead&&H.hp>2){H.hp=Math.max(2,H.hp-2);lost=true;}
+  const f=[520,430,350,270][k%4];GD.sfx.beep(f,.16,'square',.06,f*.45);setTimeout(()=>GD.sfx.beep(f*.7,.22,'sawtooth',.05,f*.3),130);
+  popFx(s.x,gyAt(s.x,s.z)+2.2,s.z,'♥','#7a0a14',4);if(lost)toast('♥ -1');return lost;}catch(e){return false;}}
+async function startConv(s,z){conv={s,t:0,i:0,ok:true};const w=s.w;lg('lonely start '+w.id);
+  SV.vis=SV.vis||{};const vis=SV.vis[w.id]|0;let steps;
+  if(vis===0)steps=w.conv.map(id=>({id}));
+  else if(vis===1&&w.id!=='ragnhild')steps=COFFEE;
+  else{const L=LCH[w.id]||LCH.olav,k=(vis-(w.id==='ragnhild'?1:2))%L.length;steps=L[k].map(t=>({t}));}
+  const need=vis===0?14:8;
+  for(let i=0;i<steps.length&&conv&&conv.ok;i++){conv.i=i;if(dPl(s.x,s.z)>6.5){conv.ok=false;break;}
+    const t0=performance.now();const st=steps[i];
+    if(st.id)await say(z.np,st.id);
+    else if(st.sip){toast(st.sip);loseHeart(s,i);await sleep_(1800);if(conv&&st.r)await say(z.np,'fu',{text:st.r,mute:1});}
+    else if(st.me){toast(st.me);await sleep_(3200);}
+    else await say(z.np,'fu',{text:st.t,mute:1});
+    if(!conv)return;conv.t=Math.min(conv.t+(performance.now()-t0)/1000,60);if(dPl(s.x,s.z)>6.5){conv.ok=false;}}
+  const ok=conv&&conv.ok&&conv.t>=need;conv=null;
+  if(ok){SV.vis[w.id]=vis+1;setDone(s.key);if(z.ic)z.ic.visible=false;chime();popFx(s.x,gyAt(s.x,s.z)+2.4,s.z,'♥','#ff6a9a',4);award('visited',{r:'Sat with '+w.name+' and listened for a while'});lg('lonely done '+w.id);}
     else{toast(w.name+' looks a bit sad that you left.');lg('lonely aborted');}}
   A.state=()=>({sites:(sites||[]).map(s=>({id:s.w.id,done:isDone(s.key),x:+s.x.toFixed(1),z:+s.z.toFixed(1),built:s.zone.on})),conv:conv?{who:conv.s.w.id,t:+conv.t.toFixed(1),i:conv.i}:null});
+  window.__LONELY={start:(i)=>{mk();const s=sites[i|0]||sites[0];return startConv(s,s.zone);},sites:()=>sites,vis:()=>SV.vis,setVis:(id,n)=>{SV.vis=SV.vis||{};SV.vis[id]=n;persist();}};/*wdlonely32*/
   A.start=()=>{mk();const s=sites.find(q=>!isDone(q.key))||sites[0];if(!s)return false;delete SV.done[s.key];persist();conv=null;if(s.zone.on)zoneDrop(s.zone);tp(s.x,s.z,s.x,s.z,2.7,{pitch:-.2});zoneBuild(s.zone);return {id:s.w.id,x:s.x,z:s.z};};
   setTimeout(mk,10000);
 }
