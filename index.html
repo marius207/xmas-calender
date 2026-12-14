@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='14 Dec 2026 12:31';
+const VRAW='14 Dec 2026 20:23';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -58119,7 +58119,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(LK)||'null');}c
 let K=load();
 function save(){try{localStorage.setItem(LK,JSON.stringify(K));}catch(_){}}
 function learn(owner,f,ts,src){if(OWNER[f]!==owner)return false;const t=+ts||nowMs(),had=K[owner][f];if(had&&had<=t)return false;K[owner][f]=t;if(!had){G.learned.push(owner+':'+f+':'+src);return true;}return false;}
-const opened=f=>!!(OWNER[f]&&K[OWNER[f]][f]);
+const opened=f=>f==='sleigh'/*wdsleigh35: Santa's sleigh is simply there for Chris*/||!!(OWNER[f]&&K[OWNER[f]][f]);
 function godOn(){try{const g=W.__GODMODE;return !!(g&&g.state&&g.state().on);}catch(_){return false;}}
 const bypass=()=>BYP||!!W.__WISHGATE_OFF||who()==='marius'||godOn();
 G.open=f=>!(f in OWNER)||bypass()||opened(f);G.opened=opened;
@@ -58754,7 +58754,7 @@ function spawnOwned(x,z,face){try{const T=W.__TL,I=TLI(),W2=T&&T.W2;if(!I||!W2||
 function nearPlayerSpot(){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);const c=[[1.6,2.4],[1.6,-2.4],[3.2,2.4],[3.2,-2.4],[0,2.6]];
   for(const [f,s] of c){const x=P.x+fx*f+rx*s,z=P.z+fz*f+rz*s;try{if(buildingAt(x,z))continue;const t=typeAt(x,z);if(t===3||t===4)continue;}catch(_){}return {x,z};}return {x:P.x+fx*3,z:P.z+fz*3};}
 let spT=0;
-function keepTick(){try{const o=sv();if(!o.done||(who()!=='chris'&&who()!=='marius'))return;
+function keepTick(){try{const o=sv();/*wdreindeer35: Chris simply has his reindeer, saddle and marker from the moment he is in the game*/if(!o.done&&who()==='chris'&&typeof started!=='undefined'&&started&&!RG.cut&&GS!=='opening'){o.done=Date.now();put(o);try{hideGift(false);}catch(_){}LOG('auto-own');}if(!o.done||(who()!=='chris'&&who()!=='marius'))return;
   if(!o.saddle&&!RG.cut&&GS!=='opening')giveSaddle();placeMarker();
   const a=liveOwned();
   if(a){a.trust=Math.max(a.trust||0,OWN_TRUST);a.rage=0;if(a.st==='sleep'||a.st==='wake'){a.st='idle';a.t=4;}return;}
@@ -59348,7 +59348,7 @@ async function startConv(s,z){conv={s,t:0,i:0,ok:true};const w=s.w;lg('lonely st
   if(ok){SV.vis[w.id]=vis+1;setDone(s.key);if(z.ic)z.ic.visible=false;chime();popFx(s.x,gyAt(s.x,s.z)+2.4,s.z,'♥','#ff6a9a',4);award('visited',{r:'Sat with '+w.name+' and listened for a while'});lg('lonely done '+w.id);}
     else{toast(w.name+' looks a bit sad that you left.');lg('lonely aborted');}}
   A.state=()=>({sites:(sites||[]).map(s=>({id:s.w.id,done:isDone(s.key),x:+s.x.toFixed(1),z:+s.z.toFixed(1),built:s.zone.on})),conv:conv?{who:conv.s.w.id,t:+conv.t.toFixed(1),i:conv.i}:null});
-  window.__LONELY={start:(i)=>{mk();const s=sites[i|0]||sites[0];return startConv(s,s.zone);},sites:()=>sites,vis:()=>SV.vis,setVis:(id,n)=>{SV.vis=SV.vis||{};SV.vis[id]=n;persist();}};/*wdlonely32*/
+  window.__LONELY={go:(i)=>{mk();const s=sites[i|0]||sites[0];if(!s)return false;delete SV.done[s.key];persist();conv=null;if(s.zone.on)zoneDrop(s.zone);const go1=()=>{try{if(s.zone.on)zoneDrop(s.zone);tp(s.x,s.z,s.x,s.z,2.7,{pitch:-.2});zoneBuild(s.zone);}catch(e){}};go1();setTimeout(go1,3000);setTimeout(go1,8000);return true;},dist:(i)=>{const s=sites[i|0]||sites[0];return s?+Math.hypot(P.x-s.x,P.z-s.z).toFixed(1):-1;},start:(i)=>{mk();const s=sites[i|0]||sites[0];return startConv(s,s.zone);},sites:()=>sites,vis:()=>SV.vis,setVis:(id,n)=>{SV.vis=SV.vis||{};SV.vis[id]=n;persist();}};/*wdlonely32*/
   A.start=()=>{mk();const s=sites.find(q=>!isDone(q.key))||sites[0];if(!s)return false;delete SV.done[s.key];persist();conv=null;if(s.zone.on)zoneDrop(s.zone);tp(s.x,s.z,s.x,s.z,2.7,{pitch:-.2});zoneBuild(s.zone);return {id:s.w.id,x:s.x,z:s.z};};
   setTimeout(mk,10000);
 }
