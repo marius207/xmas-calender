@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='14 Dec 2026 20:23';
+const VRAW='14 Dec 2026 21:24';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -8197,7 +8197,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
   if(window.__torchFlicker)window.__torchFlicker(t);
   {const dl=$('roseDial');if(dl){const dv=new THREE.Vector3();cam.getWorldDirection(dv);const hd=Math.atan2(dv.x,-dv.z);dl.style.transform='rotate('+(-hd*180/Math.PI)+'deg)';}}
   if(window.__RACEF)window.__RACEF(dt,t);if(window.__FILM)window.__FILM(t);
-  if(window.__THF)window.__THF(dt,t);/* threshold world */if(window.__ONF)window.__ONF(dt,t);/* online play */if(window.__TOWERS_F)window.__TOWERS_F();/*startowers-frame*/if(window.__SIS_F)window.__SIS_F(dt);/*sisters-frame*/if(window.__WJ_F)window.__WJ_F(dt);/*wolfsjaw-frame*/if(window.__FAV_F)window.__FAV_F(dt);/*favdna-frame*/if(window.__ARS_F)window.__ARS_F(dt);/*arsenal-frame*/if(window.__WD_F)window.__WD_F(dt);/*wd-frame*/if(window.__TBOOKS_F)window.__TBOOKS_F();/*towerbooks-frame*/if(window.__WEV_F)window.__WEV_F();/*woodevents-frame*/
+  if(window.__THF)window.__THF(dt,t);/* threshold world */if(window.__ONF)window.__ONF(dt,t);/* online play */if(window.__TOWERS_F)window.__TOWERS_F();/*startowers-frame*/if(window.__SIS_F)window.__SIS_F(dt);/*sisters-frame*/if(window.__WJ_F)window.__WJ_F(dt);/*wolfsjaw-frame*/if(window.__NORN_F)window.__NORN_F(dt);/*norn-frame*/if(window.__FAV_F)window.__FAV_F(dt);/*favdna-frame*/if(window.__ARS_F)window.__ARS_F(dt);/*arsenal-frame*/if(window.__WD_F)window.__WD_F(dt);/*wd-frame*/if(window.__TBOOKS_F)window.__TBOOKS_F();/*towerbooks-frame*/if(window.__WEV_F)window.__WEV_F();/*woodevents-frame*/
   try{window.__BOWLLIGHT&&window.__BOWLLIGHT(dt);}catch(_){}/*bowllight hook*/try{window.__BALLOON&&__BALLOON.tick(dt,fwd,str);}catch(_){}/*balloons*/try{window.__SHELTER&&__SHELTER.tick(dt);}catch(_){}/*shelter1*/try{window.__IWX_FN&&window.__IWX_FN(dt);}catch(_){}/*indoorweather hook*/try{window.__DARKFN&&window.__DARKFN(dt);}catch(_){}/*jumpscares hook*/try{window.__POPFN&&window.__POPFN(dt);}catch(_){}/*creaturedensity hook*/try{if(window.__DIRF)window.__DIRF(dt,t);}catch(_){}/*director*/try{if(window.__PHOTOF)window.__PHOTOF(dt,t);}catch(_){}/*photomode*/try{if(window.__BRCAM)window.__BRCAM(dt);}catch(_){}/*mapthings_05*/if(!(window.__LOOK&&window.__LOOK.n>1&&window.__LOOK.render&&window.__LOOK.render(dt,t))){composer?composer.render():r.render(scene,cam);}try{if(window.__PHOTOPOST)window.__PHOTOPOST();}catch(_){}/*photomode*/}
 
 // ================= the witch downstairs (Chris's ground floor): never comes out, screams, hates noise, leaves notes =================
@@ -97507,6 +97507,391 @@ WD.skipPreview=()=>{NOI=1;pvEnd();BOSS.pre=false;W.__WD_REVK=1;SV.seen=31;save()
 WD.reset=()=>{if(!load())return false;SV=blank();save();return true;};
 })();}catch(e){console.warn('witchdeep',e);try{window.__WDEEP_ERR=String(e&&e.stack||e);}catch(_){}}
 /* /witchdeep */
+/* norn */
+/* FRIGG'S DISTAFF, star tower 4 (the Norn tower), STAGES 1-4 (14 Dec 2026): the entrance room "The Threshold of Threads" + the Norn Shears (stage 1), then the three Norn rooms: URD (ghost stones), VERDANDI (the loom order), SKULD (lantern-lit ice route), each ends in a star (items nornstar1..3). The rooms re-carve the same grid per room (RM 0 hall, 1-3). The Spindle Hall (stage 5) is NOT built: Skuld's way on is sealed.
+   Same pattern as the Wolf's Jaw: the outside tower already exists (data/towers.json id 4); the inside is one voxel grid (collision AND picture) built far above the world, entered at the tower door with
+   the interact key, only when the tower is open for the player (window.__TOWERS.marks has 'tw4' = Marius's god mode; Chris and Martin stay locked). Camera layer 1 inside.
+   Lazy: the interior is built when you are within ~420 m of the door and disposed beyond ~800 m. Shared geometry/materials. Falling into the pit restarts the room only (you land at the door again, progress kept).
+   Cut the amber knots with the Norn Shears (interact key); the silver column thread is refused. Frame hook window.__NORN_F. Save kv-norn-<player>. Switch ?norn=0. Debug window.__NORN {state(), tp(), spots(), cut(i), take(), reset()}
+   ALL Norn lines are DRAFT placeholders (subtitles only, no computer voices: Marius records them himself). */
+try{(()=>{const W=window,D=document,QS=new URLSearchParams(location.search);if(W.__NORN||!W.__TOWERS||QS.get('norn')==='0')return;
+const TID=4,Y0=520,SHEARS='nornshears';
+const WN=W.__NORN={err:null,builds:0,cuts:0,refused:0,falls:0,takes:0,moves:0,stars:0,lines:[]};
+let errs=0;const er=e=>{WN.err=String(e&&e.stack||e);if(errs++<5)console.warn('norn',e);};
+const hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,K=()=>W.__KEYS,cap=(id,d)=>{try{return K().say(id)||d;}catch(_){return d;}};
+const LOCALHOST=/^(localhost|127\.0\.0\.1|\[::1\]|game\.test)$/.test(location.hostname);
+/* ---------------- save ---------------- */
+let who='',SV=null;
+const blank=()=>({shears:0,cut1:0,cut2:0,open:0,seen:0,told:0,s1:0,s2:0,s3:0});
+const key=()=>'kv-norn-'+who;
+function load(){const p=String(W.__PLAYER||'').toLowerCase();if(!p)return false;if(p!==who){who=p;let o=null;try{if(!W.__TOWERGM)o=JSON.parse(localStorage.getItem(key())||'null');}catch(_){}
+  SV=blank();if(o){SV.shears=o.shears?1:0;SV.cut1=o.cut1?1:0;SV.cut2=o.cut2?1:0;SV.open=o.open?1:0;SV.seen=o.seen|0;SV.told=o.told?1:0;SV.s1=o.s1?1:0;SV.s2=o.s2?1:0;SV.s3=o.s3?1:0;}}return true;}
+const save=()=>{try{if(who&&SV&&!W.__TOWERGM)localStorage.setItem(key(),JSON.stringify(SV));}catch(_){}};
+/* ---------------- the grid: x -18..18, y -12..49, z -24..18. Hall: round, radius 15, floor surface y=0, ceiling y=17, shaft up to y=48 ---------------- */
+const X0=-18,NX=37,Z0=-24,NZ=43,GY0=-12,NY=62;
+let G=null,ORG=null;
+const gi=(x,y,z)=>((y-GY0)*NZ+(z-Z0))*NX+(x-X0);
+const inG=(x,y,z)=>x>=X0&&x<X0+NX&&y>=GY0&&y<GY0+NY&&z>=Z0&&z<Z0+NZ;
+const fill=(x0,x1,y0,y1,z0,z1,v)=>{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(inG(x,y,z))G[gi(x,y,z)]=v;};
+const solid=(ix,iy,iz)=>{const x=ix-ORG.x,y=iy-ORG.y,z=iz-ORG.z;return inG(x,y,z)&&G[gi(x,y,z)]!==0;};
+/* 1 wall, 2 floor, 3 pit floor, 4 plank, 5 rope step, 6 sealed door, 7 lamp, 8 pedestal, 9 way-out stone, 10 Urd door, 11 shaft, 12 ledge, 14 cap */
+const COL=[null,0x4a4658,0x5c586c,0x2c1e30,0x8f6c40,0xbf9c5c,0x9a7430,0xffb858,0x7e788e,0x58e0ff,0x3d3262,0x3c384e,0x6a647c,null,0xdfe8ff,0x86b8dc,0xb8a0ff,0xe0a040,0xc04a22,0x28a060,0x3a78d8,0xff7a48,0x58f0a0,0x70b0ff];
+const GLOW={7:1,9:.95,14:.9,10:.5,6:.35,16:.75,17:.55,21:.9,22:.9,23:.9};
+const LAMPS=[];
+const PIT=5,BX0=-7,BX1=-5,LAD=6,LX0=6;     /* pit half-width in z, bridge columns, ladder steps */
+const C={b:0,l:0,door:0};                  /* how far the bridge / ladder are lowered, door open */
+const TH=[{x:-4.5,z:6.5,key:'cut1',id:'t1'},{x:3.5,z:-7.5,key:'cut2',id:'t2'}];
+const PED=[0,9],OUTS=[-5,12],LAND=[.5,.02,12.5],DOOR2Z=-23;
+function carve(){G=new Uint8Array(NX*NY*NZ);LAMPS.length=0;if(RM>0){carveRoom();return;}CF.amb=.34;CF.gain=1.3;
+  for(let z=Z0;z<Z0+NZ;z++)for(let x=X0;x<X0+NX;x++){const r=hyp(x,z);
+    if(r>=15){fill(x,x,GY0,18,z,z,1);continue;}
+    const pit=Math.abs(z)<=PIT;
+    if(pit)fill(x,x,GY0,-10,z,z,3);else fill(x,x,GY0,-1,z,z,2);
+    if(r>=2.5)fill(x,x,17,r<4.5?48:18,z,z,r<4.5?11:1);
+    if(r<4.5)fill(x,x,49,49,z,z,14);}
+  fill(-2,2,GY0,-1,-2,2,2);                                              /* the island under the column */
+  for(let k=0;k<Math.floor(C.b);k++)fill(BX0,BX1,-1,-1,PIT-k,PIT-k,4);/* the plank bridge, lowered from the south end (you stand south) */
+  for(let k=1;k<=Math.floor(C.l);k++)fill(LX0,LX0+1,k-1,k-1,-5-k,-5-k,5);/* the rope ladder, step by step */
+  fill(-6,7,5,6,-14,-12,12);                                             /* the ledge before the door */
+  for(let z=-14;z<=-12;z++)for(let x=-6;x<=7;x++)if(hyp(x,z)>=15)fill(x,x,5,6,z,z,1);
+  fill(-1,1,7,10,-23,-15,0);                                             /* the way on: a short passage into the wall */
+  fill(-1,1,6,6,-23,-15,12);
+  if(!C.door)fill(-1,1,7,10,-16,-15,6);                                  /* sealed until both knots are cut */
+  fill(-1,1,7,10,DOOR2Z,DOOR2Z,10);                                      /* Urd: not yet woven */
+  fill(PED[0],PED[0],0,0,PED[1],PED[1],8);
+  fill(OUTS[0],OUTS[0],-1,-1,OUTS[1],OUTS[1]+1,9);
+  for(let k=0;k<12;k++){const a=k/12*6.2832+.26,ix=Math.round(15.3*Math.cos(a)),iz=Math.round(15.3*Math.sin(a));if(inG(ix,6,iz)&&G[gi(ix,6,iz)]===1){G[gi(ix,6,iz)]=7;LAMPS.push([ix*.9+.5,6.5,iz*.9+.5]);}}
+  for(const [x,y,z] of [[-2,9,-17],[2,9,-17],[-2,9,-21],[2,9,-21]]){G[gi(x,y,z)]=7;LAMPS.push([x*.3+.5,9.5,z+.5]);}
+  G[gi(-6,9,-14)]=7;LAMPS.push([-5.2,9.5,-13.5]);G[gi(7,9,-13)]=7;LAMPS.push([6.5,9.5,-12.5]);
+  LAMPS.push([.5,3,.5],[.5,9,.5],[.5,15,.5],[.5,2.6,9.5],[-4.5,2.4,6.5],[3.5,2.4,-7.5],[-4.5,1.5,12.5]);}
+/* ---------------- geometry ---------------- */
+let C_=null;const rgb=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b];};
+const FACE=[[1,0,0,.74],[-1,0,0,.74],[0,1,0,1],[0,-1,0,.55],[0,0,1,.86],[0,0,-1,.86]];
+const CORN=[[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]];
+const CF=WN.cfg={amb:.34,gain:1.3,rad:14};
+function light(x,y,z){let L=0;for(const l of LAMPS){const d=hyp(x-l[0],(y-l[1])*1.1,z-l[2]),rr=l[3]||CF.rad;if(d<rr)L+=Math.pow(1-d/rr,1.5);}return Math.min(1.2,L);}
+function roomGeo(){const pos=[],col=[],idx=[];
+  for(let y=GY0;y<GY0+NY;y++)for(let z=Z0;z<Z0+NZ;z++)for(let x=X0;x<X0+NX;x++){const v=G[gi(x,y,z)];if(!v)continue;const base=C_[v],noise=.9+((x*73856093^y*19349663^z*83492791)>>>0)%100/500,g=GLOW[v];
+    for(let f=0;f<6;f++){const F=FACE[f],ax=x+F[0],ay=y+F[1],az=z+F[2];if(!inG(ax,ay,az)||G[gi(ax,ay,az)])continue;const o=pos.length/3;
+      for(const c of CORN[f]){const px=x+c[0],py=y+c[1],pz=z+c[2];pos.push(px,py,pz);
+        if(g){const k=g*(.8+.2*F[3]);col.push(base[0]*k,base[1]*k,base[2]*k);}
+        else{const L=light(px+F[0]*.5,py+F[1]*.5,pz+F[2]*.5),s=F[3]*noise;col.push(base[0]*s*(CF.amb+L*CF.gain),base[1]*s*(CF.amb+.02+L*CF.gain*.9),base[2]*s*(CF.amb+.14+L*CF.gain*.65));}}
+      idx.push(o,o+1,o+2,o,o+2,o+3);}}
+  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('color',new THREE.Float32BufferAttribute(col,3));q.setIndex(idx);q.computeBoundingSphere();return q;}
+function boxes(list){const pos=[],col=[],idx=[];for(const b of list){const c=rgb(b[6]);for(let f=0;f<6;f++){const o=pos.length/3,s=FACE[f][3];for(const v of CORN[f]){pos.push(b[3]+(v[0]-.5)*b[0],b[4]+(v[1]-.5)*b[1],b[5]+(v[2]-.5)*b[2]);col.push(c[0]*s,c[1]*s,c[2]*s);}idx.push(o,o+1,o+2,o,o+2,o+3);}}
+  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('color',new THREE.Float32BufferAttribute(col,3));q.setIndex(idx);q.computeBoundingSphere();return q;}
+let MAT=null,GEO=null;
+function shared(){if(GEO)return GEO;MAT=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});
+  const M=(c)=>new THREE.MeshBasicMaterial({color:c,fog:false});
+  GEO={unit:new THREE.BoxGeometry(1,1,1),
+    shears:boxes([[.07,.95,.03,-.08,.12,0,0xdde4ee],[.07,.95,.03,.08,.12,0,0xc8d0de],[.16,.16,.05,-.17,-.5,0,0xe0b040],[.16,.16,.05,.17,-.5,0,0xe0b040],[.07,.07,.07,0,-.1,0,0x7a5a1a]]),
+    ring:boxes([[.9,.12,.9,0,0,0,0xaab4d8]]),cone:new THREE.ConeGeometry(.4,.9,4)};
+  GEO.mThread=M(0xe4ecff);GEO.mKnot=M(0xffb02e);GEO.mHalo=M(0xffe08a);GEO.mCol=M(0xdfe8ff);GEO.mDead=M(0x9aa6c8);return GEO;}
+/* ---------------- the built interior ---------------- */
+let I=null,builtFor=null;
+const mk=(g,geo,x,y,z,m)=>{const o=new THREE.Mesh(geo,m||MAT);o.position.set(x,y,z);o.userData.noHide=1;o.userData.skyKeep=1;g.add(o);return o;};
+function signTex(a,b){a=a||'URD';b=b||'NOT YET WOVEN';const c=D.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#241a44';g.fillRect(0,0,256,128);g.strokeStyle='#8a78d8';g.lineWidth=5;g.strokeRect(6,6,244,116);
+  g.fillStyle='#e8dcff';g.textAlign='center';g.font='bold '+(a.length>8?24:30)+'px monospace';g.fillText(a,128,46);g.font='bold 18px monospace';g.fillText(b,128,80);g.strokeStyle='#b8a8f0';g.lineWidth=2;g.beginPath();g.moveTo(40,98);g.lineTo(216,98);g.stroke();g.beginPath();g.moveTo(60,106);g.lineTo(196,106);g.stroke();
+  const t=new THREE.CanvasTexture(c);return t;}
+function build(){shared();C_=COL.map(c=>c===null||c===0?null:rgb(c));carve();WN.builds++;
+  const g=new THREE.Group();g.name='nornInside';g.userData.noHide=1;g.userData.skyKeep=1;g.position.set(ORG.x,ORG.y,ORG.z);
+  const o={g,mesh:mk(g,roomGeo(),0,0,0),threads:[],dead:[],rings:[]};
+  o.col=mk(g,GEO.unit,.5,24.5,.5,GEO.mCol.clone());o.col.scale.set(.5,49,.5);o.col.material.color.set(0xdfe8ff);
+  for(let y=3;y<48;y+=6)o.rings.push(mk(g,GEO.ring,.5,y,.5,GEO.mCol));
+  for(const t of TH){const gr=new THREE.Group();gr.position.set(t.x,0,t.z);gr.userData.noHide=1;g.add(gr);
+    const top=17,knotY=2.1,len=top-knotY-.2;
+    t.thread=mk(gr,GEO.unit,0,knotY+.2+len/2,0,GEO.mThread);t.thread.scale.set(.07,len,.07);
+    t.tail=mk(gr,GEO.unit,0,1.4,0,GEO.mThread);t.tail.scale.set(.05,1.5,.05);
+    t.knot=mk(gr,GEO.unit,0,knotY,0,GEO.mKnot);t.knot.scale.set(.36,.36,.36);
+    t.halo=mk(gr,GEO.unit,0,knotY,0,GEO.mHalo);t.halo.scale.set(.2,.2,.2);t.g=gr;o.threads.push(t);}
+  /* hanging threads that are only for looks: plain, high, no knot */
+  for(let k=0;k<18;k++){const a=k*2.399,rr=4.5+(k*37%100)/100*8.5,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(Math.abs(z)<=PIT+1||hyp(x,z)>14)continue;const y1=7+(k*13%7),m=mk(g,GEO.unit,x+.5,(17+y1)/2,z+.5,GEO.mDead);m.scale.set(.05,17-y1,.05);o.dead.push(m);}
+  o.shears=mk(g,GEO.shears,PED[0]+.5,2.2,PED[1]+.5);o.shears.rotation.z=.5;
+  const sg=new THREE.PlaneGeometry(3,1.5),sm=new THREE.MeshBasicMaterial({map:signTex('URD','THE PAST'),fog:false});o.sign=new THREE.Mesh(sg,sm);o.sign.position.set(.5,8.7,DOOR2Z+1.04);o.sign.userData.noHide=1;g.add(o.sign);
+  o.hall=[o.col,...o.rings,...o.dead,o.shears,o.sign,...o.threads.map(t=>t.g)];g.traverse(q=>q.layers.set(1));g.updateMatrixWorld(true);return I=o;}
+function remesh(){if(!I)return;carve();I.mesh.geometry.dispose();I.mesh.geometry=roomGeo();}
+function dispose(){if(!I)return;clearRoom();RM=0;try{scene.remove(I.g);}catch(_){}for(const k in MCc){try{MCc[k].dispose();}catch(_){}delete MCc[k];}I.mesh.geometry.dispose();I.col.material.dispose();I.sign.geometry.dispose();I.sign.material.map.dispose();I.sign.material.dispose();I=null;}
+/* ---------------- words on the screen ---------------- */
+let UI=null;
+function ui(){if(UI)return UI;const st=D.createElement('style');st.textContent='.nrBox{position:fixed;left:50%;transform:translateX(-50%);z-index:30;box-sizing:border-box;max-width:min(640px,88vw);background:rgba(14,10,30,.92);border:3px solid #000;box-shadow:inset 0 0 0 2px #8a78d8;color:#eef3ff;font:13px/1.6 Silkscreen,monospace;text-align:center;padding:7px 14px;pointer-events:none;width:max-content}.nrBox[hidden]{display:none!important}#nrLine{top:15%}#nrLine b{display:block;font-size:10px;letter-spacing:.2em}#nrPrompt{bottom:22%}#nrHint{bottom:30%;font-size:11px;color:#cfd8f8}#nrCard{top:30%;width:min(520px,86vw);box-shadow:inset 0 0 0 2px #ffd23f}#nrCard b{display:block;color:#ffd23f;letter-spacing:.2em;font-size:11px}#nrCard i{display:block;font-style:normal;font-size:19px;margin:4px 0}#nrFade{position:fixed;inset:0;background:#05040c;opacity:0;pointer-events:none;z-index:55;transition:opacity .25s}#nrRed{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,40,30,0) 40%,rgba(255,40,30,.5) 100%);opacity:0;pointer-events:none;z-index:29;transition:opacity .15s}body.cineOn .nrBox,body.film .nrBox{display:none!important}';D.head.appendChild(st);
+  const mkd=(id,cls)=>{const d=D.createElement('div');d.id=id;if(cls)d.className=cls;d.hidden=true;D.body.appendChild(d);return d;};
+  UI={line:mkd('nrLine','nrBox'),prompt:mkd('nrPrompt','nrBox'),hint:mkd('nrHint','nrBox'),card:mkd('nrCard','nrBox'),fade:mkd('nrFade'),red:mkd('nrRed'),lineT:0,cardT:0};UI.fade.hidden=false;UI.red.hidden=false;
+  for(const k of ['line','prompt','hint','card','fade','red'])UI[k].setAttribute('data-hud','off');
+  try{const L=W.__HUDLAYOUT;if(L&&L.register){L.register(UI.line,{priority:58,anchor:'top'});L.register(UI.prompt,{priority:64,anchor:'bottom'});L.register(UI.hint,{priority:40,anchor:'bottom'});L.register(UI.card,{priority:61,anchor:'top'});}}catch(_){}
+  return UI;}
+/* the three Norns speak as subtitles, one after the other (DRAFT lines) */
+const WHO={URD:'#b8a0ff',VERDANDI:'#ffc860',SKULD:'#9fe0ff'};let Q=[],QT=0;
+function say(who_,text,s){Q.push([who_,text,s||4.6]);WN.lines.push(who_+': '+text);if(WN.lines.length>40)WN.lines.shift();}
+function sayNow(who_,text,s){Q.length=0;QT=0;say(who_,text,s);}
+function pump(now){const u=UI;if(!u)return;if(now>=QT&&Q.length){const [w,t,s]=Q.shift();u.line.innerHTML='<b></b><span></span>';const b=u.line.querySelector('b');b.textContent=w;b.style.color=WHO[w]||'#ffe9a0';u.line.querySelector('span').textContent=t;u.line.hidden=false;QT=now+s*1000;u.lineT=QT;}
+  else if(!Q.length&&now>u.lineT)u.line.hidden=true;}
+function card(big,small,ttl){const u=ui();u.card.innerHTML='<b>'+(ttl||'A TOOL FROM THE NORNS')+'</b><i></i><span></span>';u.card.querySelector('i').textContent=big;u.card.querySelector('span').textContent=small;u.card.hidden=false;u.cardT=performance.now()+8000;}
+let prT='';function prompt_(t){if(t===prT)return;prT=t;const u=ui();u.prompt.hidden=!t;if(t)u.prompt.textContent=t;}
+let hiT='';function hint_(t){if(t===hiT)return;hiT=t;const u=ui();u.hint.hidden=!t;if(t)u.hint.textContent=t;}
+const chime=(n,g,v)=>{try{W.__SKYAUDIO&&W.__SKYAUDIO.chime(n,g,v);}catch(_){}};
+const toast_=t=>{try{toast(t);}catch(_){}};
+let busyUntil=0;
+function fadeDo(fn){const u=ui();busyUntil=performance.now()+700;u.fade.style.opacity='1';setTimeout(()=>{try{fn();}catch(e){er(e);}setTimeout(()=>{u.fade.style.opacity='0';},120);},280);}
+/* ---------------- the item: Norn Shears (Nornesaksen) ---------------- */
+function shearsIcon(){const c=D.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+  for(let i=0;i<9;i++){R(7+(i>>1),1+i,1,1,'#dde4ee');R(8-(i>>1)+1,1+i,1,1,'#b8c2d4');}
+  R(7,1,2,1,'#ffffff');R(6,7,4,2,'#7a5a1a');R(3,10,4,4,'#e0b040');R(4,11,2,2,'#241a44');R(9,10,4,4,'#e0b040');R(10,11,2,2,'#241a44');R(5,13,1,1,'#a07820');R(10,13,1,1,'#a07820');return c;}
+function regItem(){regStars();try{if(typeof IT==='undefined')return;if(!IT[SHEARS])IT[SHEARS]={n:'Norn Shears',ic:SHEARS,c:'#e0b040',stack:1,desc:'Nornesaksen. Aim at an amber knot and press '+cap('interact','G')+' to cut it. The silver thread of Fate cannot be cut.'};
+  if(!ICON.has(SHEARS))ICON.set(SHEARS,shearsIcon());}catch(e){er(e);}}
+const RINFO=[null,
+ {n:'URD',sub:'THE PAST',star:'nornstar1',sname:'Violet Star',sdesc:'The star of the past.',col:0xb890ff,hex:'#b890ff',sz:-18},
+ {n:'VERDANDI',sub:'THE PRESENT',star:'nornstar2',sname:'Amber Star',sdesc:'The star of the present.',col:0xffc050,hex:'#ffc050',sz:-18},
+ {n:'SKULD',sub:'THE FUTURE',star:'nornstar3',sname:'Cyan Star',sdesc:'The star of the future.',col:0x80e8ff,hex:'#80e8ff',sz:-20}];
+function starIcon(h){const c=D.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.fillStyle=h;for(const [x,y,w,hh] of [[7,1,2,14],[1,7,14,2],[5,5,6,6],[3,3,2,2],[11,3,2,2],[3,11,2,2],[11,11,2,2]])g.fillRect(x,y,w,hh);g.fillStyle='#fff';g.fillRect(7,7,2,2);return c;}
+function regStars(){try{if(typeof IT==='undefined')return;for(let n=1;n<=3;n++){const r=RINFO[n];if(!IT[r.star])IT[r.star]={n:r.sname,ic:r.star,c:r.hex,stack:1,desc:r.sdesc+' A star of the Norns. Carried to the Spindle Hall.'};if(!ICON.has(r.star))ICON.set(r.star,starIcon(r.hex));}}catch(e){er(e);}}
+regItem();regStars();try{renderHotbar();}catch(_){}
+const hasShears=()=>{try{return countOf(SHEARS)>0;}catch(_){return false;}};
+/* ---------------- state ---------------- */
+let cur=0,inside=false,prevJet=null,prevEye=null,doorAt=null,hooked=false,enterT=0,lastProg=0,sealedT=0,redT=0,hintGiven=0,tNow=0;
+function toLanding(){P.x=ORG.x+LAND[0];P.y=ORG.y+LAND[1];P.z=ORG.z+LAND[2];P.vx=P.vy=P.vz=0;P.onGround=true;P.yaw=0;P.pitch=.05;}
+/* ---------------- what the player points at ---------------- */
+function aimRay(){const eye=P.y+1.62-ORG.y,dx=-Math.sin(P.yaw)*Math.cos(P.pitch),dy=Math.sin(P.pitch),dz=-Math.cos(P.yaw)*Math.cos(P.pitch);return {x:P.x-ORG.x,y:eye,z:P.z-ORG.z,dx,dy,dz};}
+function aimKnot(){const a=aimRay();let best=-1,bd=9;
+  TH.forEach((t,i)=>{if(SV[t.key])return;const px=t.x-a.x,py=2.1-a.y,pz=t.z-a.z,s=px*a.dx+py*a.dy+pz*a.dz;if(s<.3||s>8)return;const qx=px-a.dx*s,qy=py-a.dy*s,qz=pz-a.dz*s,d=hyp(qx,qy,qz);if(d<1.15&&s<bd){bd=s;best=i;}});return best;}
+function aimColumn(){const a=aimRay();for(let s=.5;s<22;s+=.5){const x=a.x+a.dx*s,y=a.y+a.dy*s,z=a.z+a.dz*s;if(y<-1||y>49)continue;if(solid(Math.floor(x+ORG.x),Math.floor(y+ORG.y),Math.floor(z+ORG.z))&&hyp(x-.5,z-.5)>1.4)return false;if(hyp(x-.5,z-.5)<1.1&&y>0)return true;}return false;}
+const near=(x,z,r)=>hyp(P.x-ORG.x-x,P.z-ORG.z-z)<r&&Math.abs(P.y-ORG.y)<2.5;
+function action(){
+  if(RM>0)return rAction();
+  if(near(OUTS[0]+.5,OUTS[1]+1,1.8))return {t:'go back down and outside',f:()=>fadeDo(()=>leave())};
+  if(near(PED[0]+.5,PED[1]+.5,2.3)&&!hasShears())return {t:'take the Norn Shears',f:()=>take()};
+  if(hasShears()){const k=aimKnot();if(k>=0)return {t:'cut the amber knot',f:()=>cut(k)};
+    if(aimColumn())return {t:'try the shears on the silver thread',f:()=>refuse()};}
+  else if(aimKnot()>=0)return {t:'(a knot hangs here: take the Shears first)',f:()=>{}};
+  return null;}
+function take(){if(hasShears())return;regItem();give(SHEARS,1);SV.shears=1;save();WN.takes++;chime([523,659,784,1047],110,.08);card('Norn Shears','Nornesaksen. Aim at an amber knot and press '+cap('interact','G')+' to cut it.');
+  say('URD','Nornesaksen. They cut knots, never fate.');say('VERDANDI','Amber is a knot. Amber may be cut.');say('SKULD','Silver is the world. Leave the silver.');lastProg=performance.now();}
+function cut(i){const t=TH[i];if(!t||SV[t.key])return;SV[t.key]=1;WN.cuts++;save();chime([880,1320],40,.07);t.cutT=performance.now();lastProg=t.cutT;
+  if(t.key==='cut1'){say('VERDANDI','A thread let go becomes a road.');}else{say('SKULD','A thread let go becomes a way up.');}
+  if(SV.cut1&&SV.cut2&&!SV.open){SV.open=1;save();setTimeout(()=>{if(!inside)return;C.door=1;remesh();chime([392,523,659,784,1047],120,.08);say('URD','Two knots undone. The door remembers its hinges.');say('URD','Climb.',3);},1600);}}
+function refuse(){WN.refused++;redT=performance.now()+1500;chime([110,98],220,.12);sayNow('URD','That one holds everything up. Not even we may cut it.',5);}
+/* ---------------- in and out ---------------- */
+function hooks(){const S=W.__SKYTEMPLE;if(S&&S.silent&&!S.silent.__nr){const o=S.silent;const f=function(){return inside||o.apply(this,arguments);};f.__nr=1;S.silent=f;}
+  const RP=W.__REALP;if(RP&&RP.indoors&&!RP.indoors.__nr){const o=RP.indoors;const f=function(){return inside||o.apply(this,arguments);};f.__nr=1;RP.indoors=f;}
+  const nd=W.__NODIG;if(!nd||!nd.__nr){const f=function(){return inside||!!(nd&&nd.apply(this,arguments));};f.__nr=1;W.__NODIG=f;}
+  const HL=W.__HEALTH;if(HL&&HL.hurt&&!hooked){hooked=true;const h0=HL.hurt,h=function(){if(inside)return;return h0.apply(this,arguments);};Object.assign(h,h0);HL.hurt=h;}}
+function setDoorAt(){if(doorAt)return doorAt;let i=null;try{i=W.__TOWERS.info(TID);}catch(_){}
+  if(i&&i.door)doorAt={x:i.x,z:i.z,h:i.h,door:i.door};else{const x=-5216,z=-2380+13.92;doorAt={x:-5216,z:-2380,h:84,door:[x,(typeof Hm==='function'?Math.round(Hm(x,z)):0),z],fallback:true};}return doorAt;}
+function enter(force){if(inside||!load())return false;if(!doorAt)setDoorAt();if(W.__SIS_IN||W.__WJ_IN||W.__FAV_IN)return false;
+  ORG={x:Math.round(doorAt.x),y:Y0,z:Math.round(doorAt.z)};if(I&&(builtFor!==ORG.x+','+ORG.z))dispose();if(!I){C.b=SV.cut1?11:0;C.l=SV.cut2?6:0;C.door=SV.open?1:0;builtFor=ORG.x+','+ORG.z;build();}
+  if(RM!==0){setRoom(0);}hooks();ui();scene.add(I.g);TCSOLID=solid;inside=true;W.__WJ_IN=true;W.__NORN_IN=true;enterT=performance.now();lastProg=enterT;hintGiven=0;
+  scene.traverse(o=>{if(o.isLight)o.layers.enable(1);});try{cam.traverse(o=>o.layers.enable(1));martin.traverse(o=>o.layers.enable(1));}catch(_){}cam.layers.set(1);
+  W.__AUDIO3D_ZONE='tunnel';prevEye=W.__eyeOff;W.__eyeOff=true;const J=W.__JET;prevJet=J?J.on:null;try{if(W.__POP){W.__POP.hold=true;W.__POP.clear();}}catch(_){}
+  toLanding();Q.length=0;QT=0;
+  if(!SV.seen){SV.seen=1;save();say('URD','Who comes up the thread unasked?');say('VERDANDI','A pair of feet. A pair of hands. Almost enough.');say('SKULD','Take what waits on the stone.');}
+  else say('VERDANDI','Again the door. Again the thread.',4);
+  return true;}
+function leave(toDoor){if(!inside)return;inside=false;W.__WJ_IN=false;W.__NORN_IN=false;W.__RSLOW=1;TCSOLID=null;cam.layers.set(0);if(I)scene.remove(I.g);
+  W.__AUDIO3D_ZONE=undefined;W.__eyeOff=prevEye;try{if(W.__JET&&prevJet!==null)W.__JET.on=prevJet;}catch(_){}try{if(W.__POP)W.__POP.hold=false;}catch(_){}
+  if(toDoor!==false&&doorAt){P.x=doorAt.door[0];P.z=doorAt.door[2]+3.5;P.y=doorAt.door[1]+.6;P.vx=P.vy=P.vz=0;P.yaw=Math.PI;P.pitch=.05;try{streamChunks(P.x,P.z,500);}catch(_){}}
+  prompt_('');hint_('');if(UI){UI.line.hidden=true;UI.red.style.opacity='0';}Q.length=0;}
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('norn','scene',()=>inside);}catch(_){}
+/* ---------------- stages 2-4: the three Norn rooms. Same grid and origin as the hall: the grid is re-carved per room (RM 1 Urd, 2 Verdandi, 3 Skuld) ---------------- */
+let RM=0,R=null,RG=null;
+const RLAND=[.5,.02,14.5],RBACK=[-7,14];
+const STZ=[[4,6],[0,2],[-4,-2]];                       /* Urd: the three ghost stones, z ranges (x -1..1) */
+const PX=[-6,0,6],ORDER=[2,0,1],WCOL=[0xff7a48,0x58f0a0,0x70b0ff];   /* Verdandi: plates/weights and the order the loom plays */
+const TILES=[[0,5],[0,2],[0,-1],[-3,-1],[-6,-1],[-6,-4],[-6,-7],[-3,-7],[0,-7],[0,-10],[0,-13]],SEG=[[0,3],[4,7],[8,10]];  /* Skuld: 2x2 ice tiles of the route */
+const LANT=[[-4,10.5],[.5,10.5],[5,10.5]];
+const MCc={};const MC=c=>MCc[c]||(MCc[c]=new THREE.MeshBasicMaterial({color:c,fog:false}));
+function carveRoom(){const rm=RM,sd=SV['s'+rm];CF.amb=rm===3?.05:.34;CF.gain=rm===3?2.3:1.3;
+  for(let z=Z0;z<Z0+NZ;z++)for(let x=X0;x<X0+NX;x++){
+    if(Math.abs(x)>9||z>16||z<-22){fill(x,x,GY0,18,z,z,1);continue;}
+    fill(x,x,GY0,-1,z,z,2);fill(x,x,12,18,z,z,1);}
+  const pit=(z0,z1)=>{for(let z=z0;z<=z1;z++)for(let x=-9;x<=9;x++){fill(x,x,GY0,-1,z,z,0);fill(x,x,GY0,-10,z,z,3);}};
+  fill(RBACK[0],RBACK[0],-1,-1,RBACK[1],RBACK[1]+1,9);LAMPS.push([RBACK[0]+.5,1.5,RBACK[1]+1]);
+  fill(-1,1,0,3,-23,-23,10);if(rm===3||!sd)fill(-1,1,0,3,-22,-22,6);       /* the way on: sealed until this room's star is taken (Skuld: the Spindle Hall is not built yet) */
+  if(rm<3)for(const z of [12,4,-4]){for(const sx of [-1,1]){const cx=sx*10;G[gi(cx,4,z)]=7;LAMPS.push([sx>0?9.6:-8.6,4.5,z+.5]);}}
+  if(rm===1){pit(-5,7);
+    for(let k=0;k<3;k++)if(sd||(R&&R.st[k].on))fill(-1,1,-1,-1,STZ[k][0],STZ[k][1],16);
+    fill(-9,9,0,11,-14,-13,1);fill(-2,2,0,3,-14,-13,0);if(!(sd||(R&&R.cage)))fill(-2,2,0,3,-13,-13,17);
+    fill(0,0,0,0,-18,-18,8);
+    LAMPS.push([.5,2.6,9.5],[.5,2.4,4.6],[.5,2.4,.6],[-2,2.4,-11],[3,2.4,-11],[.5,3,-17],[.5,3,-21]);}
+  if(rm===2){fill(-9,9,0,11,-12,-10,1);fill(-2,2,0,3,-12,-10,0);if(!(sd||(R&&R.open)))fill(-2,2,0,3,-10,-10,17);
+    for(let k=0;k<3;k++)fill(PX[k]-1,PX[k]+1,-1,-1,1,3,(sd||(R&&R.pressed[k]))?21+k:18+k);
+    fill(0,0,0,0,-18,-18,8);
+    LAMPS.push([-5.5,3,2.5],[.5,3,2.5],[6.5,3,2.5],[.5,4,-8],[.5,3,-17],[.5,3,-21],[.5,2.5,10]);}
+  if(rm===3){pit(-14,7);TILES.forEach(([cx,cz])=>fill(cx,cx+1,-1,-1,cz,cz+1,15));
+    fill(0,0,0,0,-20,-20,8);
+    LAMPS.push([.5,2.4,12,5],[.5,2.4,-18,5]);
+    for(let k=0;k<3;k++)if(sd||(R&&R.lit[k]>0))LAMPS.push([R.cen[k][0],1.3,R.cen[k][1],8]);}}
+function initRoom(n){const k=[],sd=SV['s'+n];const A=(x,y,z,kind,c)=>{k.push({x,y,z,kind,col:c||0xffb02e,done:0,cutT:0,i:k.length});};
+  R={n,knots:k,lastProg:performance.now(),hints:0,sealT:0,first:0,cross:0,resetAt:0,lan:[]};
+  if(n===1){R.st=[{on:0,until:0},{on:0,until:0},{on:0,until:0}];R.cage=sd?1:0;
+    A(.5,2.1,9.5,'amber');A(.5,2.1,4.6,'amber');A(.5,2.1,.6,'amber');A(-2.5,2.1,-11.5,'amber');A(3.5,2.1,-11.5,'amber');A(.5,2.1,-11.5,'silver',0xcfd8ff);
+    if(sd)k.forEach(q=>{if(q.kind!=='silver')q.done=1;});}
+  if(n===2){R.next=0;R.pressed=[0,0,0];R.open=sd?1:0;R.loomT=performance.now();R.lastKey=-1;PX.forEach((p,i)=>A(p+.5,2.1,2.5,'weight',WCOL[i]));
+    if(sd){R.pressed=[1,1,1];k.forEach(q=>{q.done=1;q.cutT=-9e9;});}}
+  if(n===3){R.lit=[0,0,0];R.perm=sd?1:0;R.cen=SEG.map(([a,b])=>{let sx=0,sz=0;for(let i=a;i<=b;i++){sx+=TILES[i][0]+1;sz+=TILES[i][1]+1;}const c=b-a+1;return [sx/c,sz/c];});
+    LANT.forEach(p=>A(p[0],2.1,p[1],'lantern'));if(sd){R.lit=[1,1,1];}}}
+function ownGeo(g){R.own.push(g);return g;}
+function buildRoomObjs(){const info=RINFO[RM];RG=new THREE.Group();RG.name='nornRoom';RG.userData.noHide=1;RG.userData.skyKeep=1;I.g.add(RG);R.own=[];
+  for(const kn of R.knots){const gr=new THREE.Group();gr.position.set(kn.x,0,kn.z);RG.add(gr);kn.g=gr;
+    const sil=kn.kind==='silver',wt=kn.kind==='weight';
+    kn.thread=mk(gr,GEO.unit,0,7,0,sil?GEO.mCol:GEO.mThread);
+    kn.knot=mk(gr,GEO.unit,0,kn.y,0,sil?MC(0xcfd8ff):wt?MC(kn.col):GEO.mKnot);const s=sil?.3:wt?.55:.36;kn.knot.scale.set(s,s,s);
+    kn.halo=sil?null:mk(gr,GEO.unit,0,kn.y,0,GEO.mHalo);if(kn.halo)kn.halo.scale.set(.2,.2,.2);}
+  R.arrow=mk(RG,GEO.cone,0,0,0,GEO.mHalo);R.arrow.rotation.x=Math.PI;R.arrow.visible=false;
+  R.star=new THREE.Group();R.star.position.set(.5,2.2,info.sz+.5);RG.add(R.star);const sm=MC(info.col);
+  for(const r of [[0,0,0],[.785,.785,0]]){const q=mk(R.star,GEO.unit,0,0,0,sm);q.scale.set(.55,.55,.55);q.rotation.set(r[0],r[1],r[2]);}
+  const sg=ownGeo(new THREE.PlaneGeometry(3,1.5));const nx=RM<3?RINFO[RM+1]:{n:'SPINDLE HALL',sub:'NOT YET WOVEN'};
+  const tex=signTex(nx.n,nx.sub);R.own.push(tex);const smt=new THREE.MeshBasicMaterial({map:tex,fog:false});R.own.push(smt);
+  const sign=new THREE.Mesh(sg,smt);sign.position.set(.5,5.4,-20.97);sign.userData.noHide=1;RG.add(sign);
+  if(RM===2){R.lamps=[0,1,2].map(i=>{const m=new THREE.MeshBasicMaterial({color:WCOL[i],fog:false});R.own.push(m);const b=mk(RG,GEO.unit,PX[i]+.5,7,-9.35,m);b.scale.set(1.5,1.5,.4);return {b,m,c:new THREE.Color(WCOL[i])};});}
+  if(RM===3){R.lanM=[0,1,2].map(i=>{const gr=new THREE.Group();RG.add(gr);const c=mk(gr,GEO.unit,0,0,0,GEO.mKnot);c.scale.set(.5,.6,.5);const h=mk(gr,GEO.unit,0,0,0,GEO.mHalo);h.scale.set(1,1.2,1);h.material=h.material.clone();h.material.transparent=true;h.material.opacity=.35;R.own.push(h.material);gr.visible=false;return {gr,h};});}
+  RG.traverse(q=>q.layers.set(1));}
+function clearRoom(){if(RG){try{I&&I.g.remove(RG);}catch(_){}}if(R&&R.own)for(const o of R.own){try{o.dispose();}catch(_){}}RG=null;R=null;}
+function hallVis(v){if(I&&I.hall)for(const o of I.hall)o.visible=v;}
+function setRoom(n){clearRoom();RM=n;Q.length=0;QT=0;if(n>0)initRoom(n);if(I){remesh();hallVis(n===0);if(n>0)buildRoomObjs();}
+  if(n>0&&SV.shears&&!hasShears()){regItem();give(SHEARS,1);}}
+function roomReset(){const n=RM;setRoom(n);}
+function toLandingR(){P.x=ORG.x+RLAND[0];P.y=ORG.y+RLAND[1];P.z=ORG.z+RLAND[2];P.vx=P.vy=P.vz=0;P.onGround=true;P.yaw=0;P.pitch=.05;}
+function goRoom(n,back){if(performance.now()<busyUntil)return;WN.moves++;fadeDo(()=>{setRoom(n);
+  if(back){P.x=ORG.x+.5;P.y=ORG.y+(n===0?7.02:.02);P.z=ORG.z-20.4;P.vx=P.vy=P.vz=0;P.onGround=true;P.yaw=Math.PI;P.pitch=.05;}else toLandingR();
+  if(!back)roomIntro(n);else say(RINFO[n]?RINFO[n].n:'URD','Back again. The thread is patient.',3.5);});}
+function roomIntro(n){if(n===1){say('URD','The past is only the things that held.');say('URD','Call them up with the Shears. They will not stay long.');}
+  if(n===2){say('VERDANDI','Now is a loom. Listen to it.');say('VERDANDI','Three lamps. Three weights. One order.');}
+  if(n===3){say('SKULD','Nothing is written yet. Light only what you need.');say('SKULD','What the light shows, you must keep.');}}
+const standsOn=(lx,lz,x0,x1,z0,z1,ly)=>lx>x0&&lx<x1&&lz>z0&&lz<z1&&ly<2&&ly>-1;
+function rAim(){const a=aimRay();let best=-1,bd=9;
+  R.knots.forEach((t,i)=>{if(t.kind!=='silver'&&t.done)return;const px=t.x-a.x,py=t.y-a.y,pz=t.z-a.z,s=px*a.dx+py*a.dy+pz*a.dz;if(s<.3||s>8)return;const qx=px-a.dx*s,qy=py-a.dy*s,qz=pz-a.dz*s,d=hyp(qx,qy,qz);if(d<(t.kind==='weight'?1.3:1.15)&&s<bd){bd=s;best=i;}});return best;}
+const starReady=()=>RM===1?!!R.cage:RM===2?!!R.open:true;
+function rAction(){const n=RM,info=RINFO[n];
+  if(near(RBACK[0]+.5,RBACK[1]+1,1.8))return {t:'go back to '+(n===1?'the Threshold of Threads':RINFO[n-1].n),f:()=>goRoom(n-1,1)};
+  if(starReady()&&!SV['s'+n]&&near(.5,info.sz+.5,2.3))return {t:'take the '+info.sname,f:()=>takeStar()};
+  if(hasShears()){const k=rAim();if(k>=0){const kn=R.knots[k];if(kn.kind==='silver')return {t:'try the shears on the echo thread',f:()=>refuseR()};
+    return {t:kn.kind==='weight'?'cut the weight\'s thread':kn.kind==='lantern'?'cut the lantern string':'cut the amber knot',f:()=>rCut(k)};}}
+  return null;}
+function refuseR(){WN.refused++;redT=performance.now()+1500;chime([110,98],220,.12);sayNow('URD','An echo. Echoes cut nothing.',4);}
+function rCut(i){const kn=R.knots[i];if(!kn||kn.done)return;const now=performance.now();kn.done=1;kn.cutT=now;WN.cuts++;R.lastProg=now;chime([880,1320],40,.07);
+  if(RM===1){if(i<3){const s=R.st[i];s.on=1;s.until=now+10000;remesh();if(!R.first){R.first=1;say('URD','Stand on what you remember.',3.6);}}
+    else if(R.knots[3].done&&R.knots[4].done){R.cage=1;remesh();chime([392,523,659,784,1047],120,.08);say('URD','What was kept is let go.');}
+    else say('URD','One undone. One still holds.',3);}
+  else if(RM===2){if(i===ORDER[R.next]){R.pressed[i]=1;R.next++;remesh();chime([523,659,784][R.next-1],160,.08);
+      if(R.next>=3){R.open=1;remesh();chime([392,523,659,784,1047],120,.08);say('VERDANDI','The pattern is kept. The gate lifts.');}else if(R.next===1)say('VERDANDI','One beat kept. Keep the rest.',3.4);}
+    else{R.resetAt=now+800;chime([196,147],200,.1);sayNow('VERDANDI','The loom beats again. Listen.',4);}}
+  else if(RM===3){R.lit[i]=now+14000;remesh();if(!R.first){R.first=1;say('SKULD','A little light, a little time. Keep what it shows.',4.5);}}}
+function takeStar(){const n=RM,info=RINFO[n];if(SV['s'+n])return;regItem();give(info.star,1);SV['s'+n]=1;save();WN.stars++;chime([523,659,784,1047,1319],110,.08);remesh();
+  card(info.sname,info.sdesc,'A STAR FROM THE NORNS');
+  if(n===1){say('URD','Violet, the colour of what is done. Carry it.');say('URD','Go on. My sister is weaving now.',3.6);}
+  if(n===2){say('VERDANDI','Amber, the colour of right now. Do not drop it.');say('VERDANDI','The last sister waits where nothing is written.',4);}
+  if(n===3){say('SKULD','Cyan, the colour of what has not happened. Carry it.');say('SKULD','The Spindle Hall is not yet woven. Hold your three stars until it is.',5);}
+  R.lastProg=performance.now();}
+function rHint(){const n=RM,sd=SV['s'+n];
+  if(sd)return n<3?'The way on is the door ahead.':'The Spindle Hall is not yet woven. Keep your three stars.';
+  if(n===1){if(!R.cage&&R.cross)return 'Cut the two amber knots. The silver thread is only an echo.';if(R.cage)return 'The curtain is gone. Take the violet star.';return 'Norn Shears: cut an amber knot ('+cap('interact','G')+'). A stone from the past appears for a few seconds. Cross the pit.';}
+  if(n===2){if(R.open)return 'The gate is open. Take the amber star.';return 'Watch the three lamps on the wall. Cut the weights in the same order.';}
+  return R.perm?'':'Cut a lantern string to light part of the route. Keep it in mind: the light fades. Reach the far side.';}
+function rTarget(lx,lz){const n=RM,sd=SV['s'+n];
+  if(sd)return n<3?[.5,3.6,-21.2]:null;
+  if(n===1){if(R.cage)return [.5,3.4,-17.5];if(R.cross){const k=R.knots.find((q,i)=>i>=3&&q.kind!=='silver'&&!q.done);return k?[k.x,k.y+1,k.z]:null;}
+    let best=null;for(const q of R.knots.slice(0,3)){if(q.z<lz-.8&&(!best||q.z>best.z))best=q;}return best?[best.x,best.y+1,best.z]:[.5,2,-10.5];}
+  if(n===2){if(R.open)return [.5,3.4,-17.5];return [.5,8.2,-9.35];}
+  const k=R.knots.find(q=>!q.done);if(R.lit.some(v=>v>0)||R.perm)return lz<-14?[.5,3.4,-19.5]:[.5,2.2,-13.5];return k?[k.x,k.y+1,k.z]:null;}
+function roomFrame(now,dt,lx,ly,lz){const n=RM,sd=SV['s'+n];
+  if(R.resetAt&&now>R.resetAt){R.resetAt=0;R.next=0;R.pressed=[0,0,0];R.knots.forEach(q=>{q.done=0;q.cutT=0;});R.loomT=now;R.lastKey=-1;remesh();}
+  if(n===1&&!sd){let ch=0;R.st.forEach((s,k)=>{if(!s.on)return;if(standsOn(lx,lz,-2.3,2.9,STZ[k][0]-.6,STZ[k][1]+1.6,ly))s.until=Math.max(s.until,now+2500);if(now>s.until){s.on=0;R.knots[k].done=0;ch=1;}});if(ch)remesh();
+    if(!R.cross&&lz<-5.6&&ly>-1){R.cross=1;R.lastProg=now;say('URD','Across. Memory carries you only so far.',4);}}
+  if(n===3){let ch=0;if(!R.perm)R.lit.forEach((v,k)=>{if(v>0&&now>v){R.lit[k]=0;R.knots[k].done=0;ch=1;}});if(ch)remesh();
+    if(!R.cross&&lz<-14.6&&ly>-1){R.cross=1;R.lastProg=now;say('SKULD','Across the unwritten.',3.6);}}
+  if(n===2&&!R.open){const e=now-R.loomT,cyc=Math.floor(e/5400),ph=(e%5400)/1000,b=Math.floor(ph/.9);if(b<3&&ph-b*.9<.55){const key=cyc*3+b;if(key!==R.lastKey){R.lastKey=key;chime([392,523,659][b],90,.05);}}}
+  if(n<3&&sd&&lz<-21.4&&Math.abs(lx)<2.8){goRoom(n+1,0);return;}
+  if(lz<-19.6&&(n===3||!sd)&&now>R.sealT){R.sealT=now+16000;if(n===3)sayNow('SKULD','The Spindle Hall is not yet woven. Come back when it is.',5);else if(lz<-20.5)sayNow(RINFO[n].n,'The door waits for the star.',4);}
+  if(!sd&&now-R.lastProg>60000&&R.hints<2){R.hints++;R.lastProg=now;
+    const H={1:['Look for what glows amber and hangs low.','Aim at the knot. Press '+cap('interact','G')+'. A stone comes, and goes.'],2:['The loom plays the order, again and again. Watch the lamps.','Lamp colour matches weight colour. Cut them in that order.'],3:['Cut a string. The lantern shows a few tiles. Remember them.','Light all three, then walk the route while it lasts.']}[n];say(RINFO[n].n==='URD'?'URD':RINFO[n].n,H[R.hints-1]);}
+  const a=now>busyUntil?rAction():null;prompt_(a?'Press '+cap('interact','G')+' to '+a.t:'');hint_(a?'':(hasShears()?rHint():''));
+  pump(now);drawRoom(now,lx,lz);}
+function drawRoom(now,lx,lz){const t=now/1000,n=RM,sd=SV['s'+n];
+  for(const kn of R.knots){const done=kn.done,sil=kn.kind==='silver',wt=kn.kind==='weight';let y=kn.y;
+    if(wt){const f=done?Math.min(1,Math.max(0,(now-kn.cutT)/550)):0;y=2.1-1.75*f*f;kn.knot.position.y=y;if(kn.halo)kn.halo.position.y=y;kn.thread.visible=!done;kn.knot.rotation.y=done?0:Math.sin(t*2+kn.x)*.2;}
+    else if(sil){kn.thread.scale.x=kn.thread.scale.z=.05+.04*Math.sin(t*6+kn.x);kn.knot.visible=true;kn.knot.rotation.y=t*2;}
+    else{kn.knot.visible=!done;kn.thread.visible=!done;}
+    if(!sil&&!(done&&wt)){const p=.2+.07*Math.sin(t*3+kn.x);if(kn.halo){kn.halo.visible=!done;kn.halo.scale.set(p+.3,p+.3,p+.3);kn.halo.rotation.y=t;}}else if(kn.halo)kn.halo.visible=false;
+    if(!done||wt){const top=12,len=top-y-.25;if(kn.thread.visible){kn.thread.position.y=y+.25+len/2;kn.thread.scale.y=len;if(!sil)kn.thread.scale.x=kn.thread.scale.z=.07;}}}
+  if(n===2){const e=now-R.loomT,ph=(e%5400)/1000,b=Math.floor(ph/.9);R.lamps.forEach((L,i)=>{const on=R.open||(b<3&&ph-b*.9<.55&&ORDER[b]===i);L.m.color.copy(L.c).multiplyScalar(on?1.25:.22);L.b.scale.setScalar(on?1.65:1.4);L.b.scale.z=.4;});}
+  if(n===3){R.lanM.forEach((o,i)=>{const kn=R.knots[i],v=R.lit[i],on=v>0||R.perm;o.gr.visible=on;if(!on)return;const f=R.perm?1:Math.min(1,(now-kn.cutT)/1200),e=f*f*(3-2*f),c=R.cen[i];
+      o.gr.position.set(kn.x+(c[0]-kn.x)*e,2.1+(3.4-2.1)*e+Math.sin(t*2+i)*.08*e,kn.z+(c[1]-kn.z)*e);const left=R.perm?9e9:v-now;o.gr.visible=left>2500||Math.floor(t*6)%2===0;o.h.scale.setScalar(1+.15*Math.sin(t*4+i));});}
+  R.star.visible=starReady()&&!sd&&n>0;R.star.rotation.y=t*1.3;R.star.position.y=2.2+Math.sin(t*2)*.15;
+  const tg=hasShears()&&!(a_busy())?rTarget(lx,lz):null;if(tg){R.arrow.visible=true;R.arrow.position.set(tg[0],tg[1]+.2+Math.sin(t*4)*.18,tg[2]);R.arrow.rotation.y=t*2;}else R.arrow.visible=false;
+  if(UI)UI.red.style.opacity=now<redT?String(.55+.25*Math.sin(t*30)):'0';}
+const a_busy=()=>false;
+/* ---------------- frame ---------------- */
+function draw(now){const t=now/1000;if(RM>0)return;
+  for(const th of I.threads){const cutNow=th.cutT?Math.min(1,(now-th.cutT)/450):0,done=SV[th.key];
+    th.g.rotation.z=Math.sin(t*.9+th.x)*.015;
+    if(!done){th.knot.visible=true;th.halo.visible=true;th.tail.visible=true;const p=.2+.07*Math.sin(t*3+th.z);th.halo.scale.set(p+.3,p+.3,p+.3);th.halo.rotation.y=t;}
+    else{th.knot.visible=false;th.halo.visible=false;th.tail.visible=false;th.thread.position.y=2.3+(17-2.3)/2+cutNow*6;th.thread.scale.y=(17-2.3)*(1-cutNow*.55);th.thread.visible=cutNow<1;}}
+  I.col.material.color.setRGB(now<redT?1:.87,now<redT?.2:.91,now<redT?.15:1);I.col.scale.x=I.col.scale.z=now<redT?.62+.08*Math.sin(t*40):.5;
+  I.rings.forEach((r,i)=>{r.rotation.y=t*.4*(i%2?1:-1);r.scale.setScalar(1.35+.12*Math.sin(t*1.3+i));if(r.material)r.material.color.setRGB(now<redT?1:.8,now<redT?.25:.85,now<redT?.2:.97);});
+  I.shears.visible=!hasShears();I.shears.position.y=2.2+Math.sin(t*2)*.12;I.shears.rotation.y=t*1.1;
+  if(UI)UI.red.style.opacity=now<redT?String(.55+.25*Math.sin(t*30)):'0';}
+function frame(dt){const now=performance.now();tNow=now;
+  if(!inside)return;
+  const lx=P.x-ORG.x,ly=P.y-ORG.y,lz=P.z-ORG.z;
+  if(Math.abs(lx)>20||lz>20||lz<-26||ly>60||P.driving||(W.__HEALTH&&W.__HEALTH.dead)){leave(false);return;}
+  if(ly<-14){leave(false);return;}
+  if(ly<-4.5&&now>busyUntil){WN.falls++;fadeDo(()=>{if(RM>0){roomReset();toLandingR();}else toLanding();});sayNow('SKULD','The thread remembers where you stood.',3.6);return;}
+  if(P.fly)P.fly=false;if(P.glide)P.glide=false;if(P.vy>9)P.vy=0;if(W.__SLINGFLY)W.__SLINGFLY=null;const J=W.__JET;if(J&&J.on)J.on=false;
+  if(RM>0){roomFrame(now,dt,lx,ly,lz);return;}
+  /* the bridge and the ladder lower themselves, one plank / one step at a time */
+  if(SV.cut1&&C.b<11){const o=Math.floor(C.b);C.b=Math.min(11,C.b+dt*13);if(Math.floor(C.b)!==o)remesh();}
+  if(SV.cut2&&C.l<6){const o=Math.floor(C.l);C.l=Math.min(6,C.l+dt*10);if(Math.floor(C.l)!==o)remesh();}
+  /* the sealed door to Urd */
+  if(SV.open&&C.door&&lz<-21.2&&lz>-23&&Math.abs(lx)<2.6&&now>busyUntil){goRoom(1,0);return;}
+  /* a gentle hint when nothing happens for a while */
+  if(SV.shears&&!(SV.cut1&&SV.cut2)&&now-lastProg>60000&&hintGiven<2){hintGiven++;lastProg=now;say('VERDANDI',hintGiven===1?'Look for what glows amber and hangs low.':'Aim at the knot. Press '+cap('interact','G')+'.');}
+  const a=now>busyUntil?action():null;prompt_(a?'Press '+cap('interact','G')+' to '+a.t:'');
+  hint_(!a&&hasShears()&&!(SV.cut1&&SV.cut2)?'Norn Shears: aim at an amber knot, press '+cap('interact','G'):'');
+  pump(now);draw(now);}
+W.__NORN_F=dt=>{try{frame(Math.min(.05,dt||.016));}catch(e){er(e);if(errs>8&&inside){try{leave();}catch(_){TCSOLID=null;cam.layers.set(0);}}}};
+/* ---------------- keys ---------------- */
+const typing=()=>{const a=D.activeElement;return !!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));};
+addEventListener('keydown',e=>{try{if(typing()||typeof started==='undefined'||!started||e.metaKey||e.ctrlKey||e.altKey)return;
+  const eat=()=>{e.preventDefault();e.stopImmediatePropagation();};
+  const g=e.code==='KeyG'||(!e.code&&e.key==='g');
+  if(inside){if(g){eat();WN.gp=(WN.gp|0)+1;WN.gbusy=performance.now()>busyUntil;if(!e.repeat&&performance.now()>busyUntil){const a=action();WN.gact=a?a.t:null;if(a)a.f();}return;}
+    if(e.code==='KeyF'||e.code==='KeyX'||e.code==='KeyR'||e.code==='KeyT'||e.code==='KeyN'||e.code==='Slash'){eat();return;}}
+  else if(g&&atDoor){const bk=D.getElementById('twTip');if((bk&&!bk.hidden)||W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))return;eat();if(!e.repeat&&performance.now()>busyUntil)fadeDo(()=>{enter();});}
+}catch(x){er(x);}},true);
+/* ---------------- outside: the door, the map, the push ---------------- */
+let atDoor=false,doorMsg=null,rowT=0,placed=false;
+function slow(){if(typeof started==='undefined'||!started||!load())return;const T=W.__TOWERS;
+  const open=T.marks().some(m=>m.id==='tw'+TID);
+  if(open&&!doorAt){const i=T.info(TID);if(i)setDoorAt();}
+  if(open&&doorAt)hooks();
+  atDoor=!!(!inside&&open&&doorAt&&!P.driving&&!P.fly&&TCSOLID===null&&hyp(P.x-doorAt.door[0],P.z-doorAt.door[2]-1.5)<4&&Math.abs(P.y-doorAt.door[1])<3);
+  const el=D.getElementById('towerDoor');
+  if(el){if(atDoor){if(doorMsg===null)doorMsg=el.textContent;const t='The Threshold of Threads. Press '+cap('interact','G')+' to step inside.';if(el.textContent!==t)el.textContent=t;}else if(doorMsg!==null){el.textContent=doorMsg;doorMsg=null;}}
+  if(!inside&&doorAt&&TCSOLID===null&&P.y>Y0-40&&hyp(P.x-doorAt.x,P.z-doorAt.z)<20&&!P.fly){P.x=doorAt.door[0];P.z=doorAt.door[2]+3.5;P.y=doorAt.door[1]+.6;P.vx=P.vy=P.vz=0;}
+  /* lazy: build within ~420 m of the door, dispose beyond ~800 m */
+  if(!inside&&open&&doorAt){const d=hyp(P.x-doorAt.x,P.z-doorAt.z);
+    if(d<420&&!I){ORG={x:Math.round(doorAt.x),y:Y0,z:Math.round(doorAt.z)};C.b=SV.cut1?11:0;C.l=SV.cut2?6:0;C.door=SV.open?1:0;builtFor=ORG.x+','+ORG.z;try{build();}catch(e){er(e);I=null;}}
+    else if(d>800&&I)dispose();}
+  if(open&&doorAt&&!placed){placed=true;try{W.__PLACES&&W.__PLACES.put&&W.__PLACES.put('norntower',{name:"Frigg's Distaff (the Norn tower)",aliases:['Frigg','Distaff','Norn tower','Norns'],kind:'Star tower 4 · the Threshold of Threads',cat:'svc',gl:'★',x:doorAt.door[0],z:doorAt.door[2],short:"Frigg's Distaff",map:true,major:true});}catch(_){}
+    if(!SV.told){SV.told=1;save();toast_("A new tower is open: Frigg's Distaff. Follow the pale light.");}}
+  const now=performance.now();if(UI){if(!UI.card.hidden&&now>UI.cardT)UI.card.hidden=true;}}
+setInterval(()=>{try{slow();}catch(e){er(e);}},200);
+/* ---------------- debug / tests ---------------- */
+WN.remesh=()=>{remesh();return true;};WN.enter=()=>enter(true);WN.leave=()=>{leave();return !inside;};WN.take=()=>{take();return hasShears();};WN.cut=i=>{cut(i);return SV&&[SV.cut1,SV.cut2];};
+WN.reset=()=>{if(SV){SV.shears=0;SV.cut1=SV.cut2=SV.open=0;SV.seen=0;SV.s1=SV.s2=SV.s3=0;save();}try{if(RM>0)setRoom(0);}catch(_){}C.b=C.l=C.door=0;try{while(countOf(SHEARS)>0)take_(SHEARS);for(const r of RINFO.slice(1))while(countOf(r.star)>0)take_(r.star);}catch(_){}if(I)remesh();return true;};
+const take_=id=>{try{INV.slots.forEach((s,i)=>{if(s&&s.id===id)INV.slots[i]=null;});}catch(_){}};
+/* teleport into the entrance room (this Mac / test host / god mode only: never for Chris and Martin online) */
+WN.tp=function(){return new Promise(res=>{try{if(!LOCALHOST&&!W.__TOWERGM)return res({ok:false,why:'only on this Mac or in god mode'});if(!load())return res({ok:false,why:'not logged in yet'});
+  const d=setDoorAt();try{streamChunks(d.door[0],d.door[2],300);}catch(_){}
+  P.x=d.door[0];P.z=d.door[2]+3.5;try{P.y=spawnY(P.x,P.z);}catch(_){P.y=d.door[1]+.6;}P.vx=P.vy=P.vz=0;
+  setTimeout(()=>{try{if(inside)leave(false);const ok=enter(true);res({ok,state:WN.state()});}catch(e){er(e);res({ok:false,why:String(e)});}},1200);}catch(e){er(e);res({ok:false,why:String(e)});}});};
+WN.room=n=>{setRoom(n);if(n>0)toLandingR();return RM;};WN.rcut=i=>{rCut(i);return true;};WN.rspots=()=>R?{rm:RM,knots:R.knots.map(k=>({i:k.i,x:k.x,y:k.y,z:k.z,kind:k.kind,done:k.done})),star:[.5,RINFO[RM].sz+.5],back:[RBACK[0]+.5,RBACK[1]+1],order:ORDER,tiles:TILES,cen:R.cen||null}:null;
+WN.state=()=>({gp:WN.gp,gbusy:WN.gbusy,gact:WN.gact,rm:RM,room:R&&{st:R.st&&R.st.map(s=>s.on),cage:R.cage,next:R.next,open:R.open,pressed:R.pressed,lit:R.lit&&R.lit.map(v=>v>0?1:0),cross:R.cross},who,inside,save:SV&&JSON.parse(JSON.stringify(SV)),shears:hasShears(),bridge:+C.b.toFixed(1),ladder:+C.l.toFixed(1),door:C.door,org:ORG&&[ORG.x,ORG.y,ORG.z],built:!!I,builds:WN.builds,cuts:WN.cuts,refused:WN.refused,falls:WN.falls,takes:WN.takes,atDoor,
+  local:P&&ORG?[+(P.x-ORG.x).toFixed(1),+(P.y-ORG.y).toFixed(1),+(P.z-ORG.z).toFixed(1)]:null,prompt:prT,line:UI&&!UI.line.hidden?UI.line.textContent:'',lines:WN.lines.slice(-8),err:WN.err,noicon:(W.__NOICON||[]).includes(SHEARS)});
+WN.spots=()=>({land:LAND,pedestal:[PED[0]+.5,PED[1]+.5],threads:TH.map(t=>({x:t.x,z:t.z,y:2.1,key:t.key})),column:[.5,.5],bridge:{x:[BX0,BX1],z:[-PIT,PIT]},ladder:{x:[LX0,LX0+1],steps:LAD},door1:[.5,8,-15],door2:[.5,8,DOOR2Z],way:[OUTS[0]+.5,OUTS[1]+1],door:doorAt&&doorAt.door});
+WN.face=(x,y,z)=>{const dx=x-(P.x-ORG.x),dy=y-(P.y+1.62-ORG.y),dz=z-(P.z-ORG.z);P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(dy,hyp(dx,dz));return [P.yaw,P.pitch];};
+WN.at=(x,y,z)=>{P.x=ORG.x+x;P.y=ORG.y+y;P.z=ORG.z+z;P.vx=P.vy=P.vz=0;return true;};
+})();}catch(e){console.warn('norn',e);window.__NORN_ERR=String(e&&e.stack||e);}
+/* /norn */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
@@ -104343,3 +104728,4 @@ BG.state=function(){var I=inv(),w=where(I);return {player:who(),earned:earned(),
 }catch(e){console.warn('bowgift',e);window.__BOWGIFT_ERR=String(e&&e.stack||e);}})();
 /* /bowgift */
 </script><!--/bowgift-->
+<!--wdnorn38-->
