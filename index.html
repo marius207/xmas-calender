@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='15 Dec 2026 22:39';
+const VRAW='16 Dec 2026 00:09';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -98763,7 +98763,7 @@ function sync(){const L=T.cabs;if(!L||L===seen)return;seen=L;byId=new Map();if(!
 const mesh_=c=>T.meshes&&T.meshes[c.cell];
 function snap(c){if(c.base)return true;const m=mesh_(c);if(!m)return false;const g=m.geometry,pa=g.attributes.position,ca=g.attributes.color,n=c.pts.length*c.S;
   c.base=pa.array.slice(c.v0*3,(c.v0+n)*3);c.col0=ca.array.slice(c.v0*3,(c.v0+n)*3);c.gy=c.pts.map(p=>ground(p[0],p[2]));return true;}
-function gap(c,seg){const m=mesh_(c);if(!m)return;const ix=m.geometry.index;if(!ix)return;const a=ix.array,o=c.i0+seg*(c.S-1)*6,e=o+(c.S-1)*6;for(let k=o;k<e&&k<a.length;k++)a[k]=c.v0;ix.needsUpdate=true;}
+function gap(c,seg){const m=mesh_(c);if(!m)return;const ix=m.geometry.index;if(!ix)return;const a=ix.array,o=c.i0+seg*(c.S-1)*6,e=o+(c.S-1)*6;if(!c.ig)c.ig={};if(!c.ig[seg])c.ig[seg]=Array.from(a.subarray(o,Math.min(e,a.length)));for(let k=o;k<e&&k<a.length;k++)a[k]=c.v0;ix.needsUpdate=true;}
 /* the pose of a cable t seconds after it snapped (final=true: the settled hanging pose, also used after a reload) */
 function pose(c,t,final){const m=mesh_(c);if(!m||!c.base)return 0;const pa=m.geometry.attributes.position,a=pa.array,b=c.base,P_=c.pts,n=P_.length,S=c.S,cut=c.cut;let big=0;
   for(let i=0;i<n;i++){const A=i<=cut,pv=A?P_[0]:P_[n-1],h=A?0:1,l=A?c.arc[i]:c.tot-c.arc[i],Lh=Math.max(1,A?c.arc[cut]:c.tot-c.arc[cut+1]),ux=c.u[h*2],uz=c.u[h*2+1],p=P_[i];
@@ -98856,9 +98856,248 @@ CC.pick=pick;CC.byId=id=>byId.get(id)||null;
 CC.list=()=>(T.cabs||[]).map(c=>({id:c.id,x:Math.round(c.mid[0]),y:Math.round(c.mid[1]),z:Math.round(c.mid[2]),len:Math.round(c.tot),dead:!!c.dead,p0:c.pts[0].map(v=>+v.toFixed(1)),p1:c.pts[c.pts.length-1].map(v=>+v.toFixed(1))}));
 CC.state=()=>({err:CC.err,total:(T.cabs||[]).length,dead:CC.dead|0,saved:Object.keys(SAVE||{}).length,clicks:CC.clicks,cuts:CC.cuts,refused:CC.refused,deadClicks:CC.deadClicks,hints:CC.hints,sounds:CC.sounds,active:ACT.length,phases:CC.phases.slice(),hint:lastTxt,count:lastCnt,shears:hasSh(),day:W.__DAY});
 CC.cutNow=id=>{const c=byId.get(id);if(!c)return false;doCut(c,8,c.mid[0],c.mid[1],c.mid[2]);return true;};
+/* REPAIR (job cablereact): a dead cable comes back alive: tube closed again, pose + colour back, save entry removed. 1 = done, 0 = mesh not here yet (retry), -1 = it was not dead */
+CC.revive=id=>{const c=byId.get(id);if(!c||!c.dead)return -1;if(!snap(c)||!c.ig)return 0;const m=mesh_(c);if(!m)return 0;const ig=c.ig[c.cut];if(!ig)return 0;const ix=m.geometry.index,a=ix.array,o=c.i0+c.cut*(c.S-1)*6;for(let k=0;k<ig.length;k++)a[o+k]=ig[k];ix.needsUpdate=true;
+  const pa=m.geometry.attributes.position;pa.array.set(c.base,c.v0*3);pa.needsUpdate=true;tint(c,1);c.dead=false;for(let q=ACT.length-1;q>=0;q--)if(ACT[q].c===c)ACT.splice(q,1);
+  if(!SAVE)SAVE=load();delete SAVE[id];save();CC.dead=Math.max(0,(CC.dead|0)-1);CC.revived=(CC.revived|0)+1;hudNow();return 1;};
 CC.reset=()=>{SAVE={};save();};
 })();}catch(e){console.warn('cablecut',e);}
 /* /cablecut */
+/* cablereact */
+/*wdreact1*/
+/* THE TOWN ANSWERS THE SHEARS (15 Dec 2026, Marius: "the wardens and the drones definitely need to react and say stuff").
+   Every real cable cut (window.__CABLECUT.cuts goes up, polled every 100 ms, the cut itself is untouched) raises an ALARM at that cable:
+   - nearby Wardens (<= 80 m, 1-3 of them by stage) stop their post/patrol, run to the cut, SEARCH round it, call it in over the radio, then go home;
+   - drones that are home scan the cut (the sentinels' own out/scan states aimed at a fixed point; held about 9 s); a second one scans YOU if you are close and in the open;
+   - if you cut it with a Warden close by and in sight, ONE Warden chases you, tells you off (recorded line when one fits) and ZAPS you once: 1 heart, shove + shock flash, never the last heart,
+     not if you got 9+ m away or out of sight. Zap cooldown 90 s (+ 3 a day), alarm cooldown 20 s, 14 alarms a day, lines at least 6.5 s apart.
+   - lines (data/cable_reactions.json) come in 5 stages by how many cables you have cut (1-3 confusion, 4-9 puzzled, 10-29 alarm, 30-79 lockdown talk, 80+ nervous/glitchy). Recorded Warden clips where one
+     matches word for word, otherwise subtitle + a radio/servo blip (NO computer voice). Subtitle #crLine registered with __HUDLAYOUT; silent in cutscenes, QTE, menus, phone, dead, builder, film.
+   - MAYOR on the loudspeakers after every 10th cable (10, 20, ...): data "mayor" rows (Jenny neural + PA treatment, the approved Mayor voice) through __MAYORPA.play, once per milestone, saved.
+   - PAY: 40 kr per cable, once (the cable is dead for good, nothing to farm), +1 Julestemning for the first 5 each day; a card "CABLE CUT +40 kr" shows it.
+   - COUNTER: "MAYOR'S CABLES CUT n / total" (cablecut's own left line, total = the cables in the world, grows with the day) + a second line with Chris / Martin / Marius from data/leaderboard.json
+     (stats event 'cables' sent through __STATS, merged by build/pull_stats.py).
+   Lykta says one line at the first alarm. Switch ?cablereact=0. Debug: window.__CABLEREACT {state(), alarm(x,z), cfg} */
+try{(()=>{const W=window,D=document;if(/[?&]cablereact=0/.test(location.search))return;
+const CC=W.__CABLECUT,T=W.__TYRANNY;if(!CC||!T)return;
+const R=W.__CABLEREACT={err:null,on:true,cfg:null,A:null,alarms:0,lines:[],zaps:0,mayorQ:[],cutsSeen:0,said:0,suppressed:0,reward:0,lastSay:0};
+const hyp=Math.hypot,who=()=>String(W.__PLAYER||'chris').toLowerCase(),KEY=()=>'kv-cablereact-'+who(),VERS=()=>{try{return typeof VER!=='undefined'?VER:'x';}catch(_){return 'x';}};
+const er=e=>{R.err=String(e&&e.stack||e);try{console.warn('cablereact',e);}catch(_){}};
+const ground=(x,z)=>{try{const y=W.__gt(x,z,Math.round(Hm(x,z)));if(isFinite(y))return y;}catch(_){}return Math.round(Hm(x,z));};
+const inB=(x,z)=>{try{return !!buildingAt(x,z);}catch(_){return false;}};
+const solid=(x,y,z)=>{try{return !!bodySolid(Math.floor(x),Math.floor(y),Math.floor(z));}catch(_){return false;}};
+const day=()=>W.__DAY|0;
+/* ---------- saved state per player: milestones played, zap time, per-day counters, lykta ---------- */
+let SV=null;const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY())||'{}')||{};o.m=o.m||{};o.d=o.d||{};o.z=+o.z||0;o.l=o.l||{};o.pun=o.pun||{};o.pend=o.pend||[];o.life=+o.life||0;o.rd=+o.rd||0;return o;}catch(_){return {m:{},d:{},z:0,l:{},pun:{},pend:[],life:0,rd:0};}};
+const sv=()=>SV||(SV=load()),save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(sv()));}catch(_){}};
+const dayRec=()=>{const s=sv(),k=String(day());if(!s.d[k]){for(const q in s.d)if(q!==k)delete s.d[q];s.d[k]={al:0,zap:0,sp:0,rp:0};}return s.d[k];};
+/* ---------- data ---------- */
+const FALL=[{id:'w00',who:'WARDEN',stage:0,kind:'first',text:'Unit seven. We have a power loss.'},{id:'d00',who:'DRONE',stage:0,kind:'scan',text:'Anomaly detected.'}];
+fetch('data/cable_reactions.json?'+VERS(),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.lines)R.cfg=j;}).catch(er);
+const LINES=()=>(R.cfg&&R.cfg.lines)||FALL;
+/* ---------- gates: never talk over a scene ---------- */
+function quiet(){try{if(typeof started==='undefined'||!started||D.hidden)return true;if(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||W.__QTE2_ON||W.__ITEMGET_ON||W.__DAYCARD_ON||W.__METEOR_ON||W.__BOSS_ON)return true;
+  if(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))return true;if(D.body.classList.contains('film')||D.body.classList.contains('cineOn'))return true;if(W.__CINE&&W.__CINE.f)return true;
+  const K=W.__KVENT;if(K&&K.state){const s=K.state();if(s&&s.open)return true;}return false;}catch(_){return true;}}
+const mayorBusy=()=>{const M=W.__MAYORPA;return !!(M&&(M.cur||M.pend));};
+const muted=()=>{try{const S=W.__SETTINGS;return !!(S&&S.get&&(S.get('voicesOn')===false||S.get('masterOn')===false));}catch(_){return false;}};
+/* ---------- Lykta, once ---------- */
+function lykta(k,text){try{const s=sv();if(s.l[k])return;const L=W.__LANTERNGUIDE;if(!L||!L.say)return;const st=L.state&&L.state();if(st&&st.bubble)return;s.l[k]=1;save();L.say(text,{hold:6,kind:'tip'});}catch(_){}}
+/* ---------- sound: a radio blip for the Wardens, a servo whirr for the drones (WebAudio into the game master; no voice) ---------- */
+let NB=null;function blip(drone){try{if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master||muted())return;const A=ac,t=A.currentTime;if(A.state==='suspended')A.resume();
+  if(drone){const o=A.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(520,t+.22);o.frequency.exponentialRampToValueAtTime(260,t+.5);const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=1100;const g=A.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.06,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.6);return;}
+  if(!NB){NB=A.createBuffer(1,(A.sampleRate*.25)|0,A.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/d.length*5);}
+  const n=A.createBufferSource();n.buffer=NB;const bp=A.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;const gn=A.createGain();gn.gain.setValueAtTime(.12,t);gn.gain.exponentialRampToValueAtTime(.001,t+.22);n.connect(bp);bp.connect(gn);gn.connect(master);n.start(t);
+  for(const [fq,t0] of[[1250,.05],[880,.15]]){const o=A.createOscillator();o.type='square';o.frequency.value=fq;const g=A.createGain();g.gain.setValueAtTime(.0001,t+t0);g.gain.linearRampToValueAtTime(.035,t+t0+.01);g.gain.exponentialRampToValueAtTime(.001,t+t0+.08);o.connect(g);g.connect(master);o.start(t+t0);o.stop(t+t0+.1);}}catch(_){}}
+/* ---------- the subtitle line (registered with __HUDLAYOUT, same look as the Warden / camera lines) ---------- */
+let sub=null,subT=0;
+function showSub(who,txt,ms){if(!sub){sub=D.createElement('div');sub.id='crLine';sub.style.cssText='position:fixed;left:50%;bottom:19%;transform:translateX(-50%);z-index:31;max-width:min(560px,86vw);text-align:center;color:#fff;font:600 17px/1.4 system-ui,sans-serif;text-shadow:0 2px 4px #000,0 0 8px #000;pointer-events:none;display:none';D.body.appendChild(sub);try{W.__HUDLAYOUT&&W.__HUDLAYOUT.register(sub,{priority:58,anchor:'bottom'});}catch(_){}}
+  sub.innerHTML='';const s=D.createElement('span');s.style.color=who==='DRONE'?'#ff8a70':'#7fd0ff';s.textContent=who;sub.appendChild(s);sub.appendChild(D.createElement('br'));sub.appendChild(D.createTextNode(txt));sub.style.display='block';clearTimeout(subT);subT=setTimeout(()=>{sub.style.display='none';},ms);}
+/* ---------- say: stage, kind, who; recent lines are not repeated; 6.5 s apart; never over the Mayor or a scene ---------- */
+const LIFE=()=>sv().life|0;const stageOf=n=>n<=3?1:n<=9?2:n<=29?3:n<=79?4:5;
+const RECENT=[];
+function pickLine(who,kind,stage){const all=LINES().filter(l=>l.who===who&&l.kind===kind&&(l.stage===0||l.stage===stage));if(!all.length)return null;
+  let c=all.filter(l=>RECENT.indexOf(l.id)<0);if(!c.length)c=all;const exact=c.filter(l=>l.stage===stage);if(exact.length&&Math.random()<.75)c=exact;return c[(Math.random()*c.length)|0];}
+function say(who,kind,r,force){try{const now=performance.now();if(quiet()||mayorBusy()){R.suppressed++;return false;}
+  if(!force&&now-R.lastSay<6500){R.suppressed++;return false;}
+  const WD=W.__WARDENS;if(WD&&WD._cr_said!==undefined&&WD.said!==WD._cr_said&&now-(WD._cr_t||0)<4200){R.suppressed++;return false;}/* the Wardens' own line is on screen */
+  const l=pickLine(who,kind,stageOf(LIFE()));if(!l)return false;RECENT.push(l.id);if(RECENT.length>10)RECENT.shift();R.lastSay=now;R.said++;
+  R.lines.push({id:l.id,who,kind,stage:stageOf(LIFE()),text:l.text,audio:l.audio||null,t:Math.round(now/1000)});if(R.lines.length>60)R.lines.shift();
+  showSub(who,l.text,Math.max(3000,l.text.length*62));
+  if(l.audio){try{const a=new Audio('voice/kvcere/'+l.audio+'.m4a');a.volume=muted()?0:.9;a.play().catch(()=>{});W.__KVCERE&&W.__KVCERE.speak&&r&&W.__KVCERE.speak(r,l.audio,a);}catch(_){}}else blip(who==='DRONE');
+  return true;}catch(e){er(e);return false;}}
+/* the Wardens' own say(): remember when it last spoke so ours does not stack on it */
+setInterval(()=>{try{const WD=W.__WARDENS;if(!WD)return;if(WD._cr_said===undefined)WD._cr_said=WD.said;if(WD.said!==WD._cr_said){WD._cr_said=WD.said;WD._cr_t=performance.now();}}catch(_){}},250);
+/* ---------- the alarm ---------- */
+const SENT=()=>W.__SENT,WDN=()=>W.__WARDENS;
+const RANGE=80,SEARCH_MS=9500,CHASE_V=4.4,GO_V=4.6,ZAP_CD=90000,ALARM_CD=20000,MAXAL=14,MAXZAP=3;let alarmReady=0,raf=0,lastT=0;
+const PL=()=>(typeof P!=='undefined'?P:null);
+const hidden=p=>{try{return !!(p.driving||p.fly||p.y>60+ground(p.x,p.z));}catch(_){return false;}};/* walls hide you through the line-of-sight test (sees), not through a building footprint: the street fronts count as footprint */
+const sees=(x,y,z,p)=>{const L=hyp(p.x-x,p.z-z);for(let i=1;i<10;i++){const f=i/10;if(f*L<1.4)continue;if(solid(x+(p.x-x)*f,y+(p.y+1.2-y)*f,z+(p.z-z)*f))return false;}return true;};
+const turn=(o,dx,dz,k)=>{let da=Math.atan2(dx,dz)-o.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));o.rotation.y+=da*k;};
+function step(r,tx,tz,sp,dt,stop){const dx=tx-r.position.x,dz=tz-r.position.z,d=hyp(dx,dz);const by=r.position.y;const blk=(x,z)=>solid(x,by+.8,z)||solid(x,by+2,z);/* walls and props stop it; a yard or a building footprint does not */
+  if(d>stop){const k=Math.min(d-stop,sp*dt)/d,nx=r.position.x+dx*k,nz=r.position.z+dz*k;let moved=false;
+    if(!blk(nx,nz)){r.position.x=nx;r.position.z=nz;moved=true;}else if(!blk(nx,r.position.z)){r.position.x=nx;moved=true;}else if(!blk(r.position.x,nz)){r.position.z=nz;moved=true;}
+    r.userData.fx.base+=(ground(r.position.x,r.position.z)-r.userData.fx.base)*.2;turn(r,dx,dz,.2);return moved?d:-1;}
+  turn(r,dx,dz,.1);return 0;}
+function cutPos(){const l=CC.last;if(!l)return null;const c=CC.byId&&CC.byId(l.id);if(!c)return null;const a=c.pts[Math.min(c.pts.length-1,l.seg|0)],b=c.pts[Math.min(c.pts.length-1,(l.seg|0)+1)];return [(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];}
+function startAlarm(x,y,z,stage){const now=performance.now(),dr=dayRec();R.cutT=now;
+  R.cx=x;R.cz=z;if(R.A){/* already on it: no new dispatch (cooldown); a cable right next to the first one moves the search spot, a far one only keeps the alarm up */if(hyp(x-R.A.x,z-R.A.z)<25){R.A.x=x;R.A.z=z;R.A.y=y;R.A.fake.x=x;R.A.fake.z=z;R.A.fake.y=ground(x,z)+1;}R.A.until=Math.max(R.A.until,now+SEARCH_MS);R.A.refresh++;return;}
+  if(now<alarmReady||dr.al>=MAXAL){R.cool=(R.cool||0)+1;return;}
+  alarmReady=now+ALARM_CD;dr.al++;save();R.alarms++;const p=PL();const A={x,y,z,t0:now,until:now+SEARCH_MS+4000,stage,ws:[],ds:[],refresh:0,chaser:null,fake:{x,y:ground(x,z)+1,z,state:'alarm'},said:{call:0,search:0,give:0,drone:0}};
+  const WD=WDN(),S=SENT();const hunting=S&&S.hunting;
+  if(WD&&WD.built&&!WD.on&&!hunting){const n=stage>=4?3:stage>=2?2:1;const c=WD.bots.filter(r=>{const u=r.userData;return u.post&&!u.down&&!u.hunt&&!u.back&&hyp(r.position.x-x,r.position.z-z)<RANGE;}).sort((a,b)=>hyp(a.position.x-x,a.position.z-z)-hyp(b.position.x-x,b.position.z-z));
+    for(let i=0;i<c.length&&i<n;i++){const r=c[i];r.userData.hunt=true;r.userData.cr=1;A.ws.push({r,ph:'go',t:now,stuck:0,ang:Math.random()*6.28,lost:0,sx:r.position.x,sz:r.position.z,zt:0});}}
+  if(S&&S.drones&&S.drones.length){const n=stage>=3?2:1;const c=S.drones.filter(d=>d.st==='home'||d.st==='back').sort((a,b)=>hyp(a.g.position.x-x,a.g.position.z-z)-hyp(b.g.position.x-x,b.g.position.z-z));
+    for(let i=0;i<c.length&&i<n;i++){const d=c[i];const you=i===1&&p&&hyp(p.x-x,p.z-z)<30&&!hidden(p);d.tgt=you?{you:true}:{v:A.fake};d.st='out';d.t=0;A.ds.push({d,you,arrived:0,t:now});}}
+  R.A=A;lykta('react1','They heard that one. Wardens come when a cable goes dark. Stay out of sight, or run.');
+  /* the first Warden voice: a short confused / alarm line from the nearest */
+  const w0=A.ws[0];if(w0){setTimeout(()=>{if(R.A===A)say('WARDEN',LIFE()<=1?'first':'callin',w0.r);},900);}
+  kick();}
+function endWarden(w){const u=w.r.userData;u.hunt=false;u.cr=0;u.back=true;w.ph='gone';}
+function zapOK(){const s=sv(),dr=dayRec(),H=W.__HEALTH;return Date.now()-s.z>ZAP_CD&&dr.zap<MAXZAP&&!!H&&!H.dead&&H.hp>1;}
+function doZap(w,p){const H=W.__HEALTH,r=w.r;try{const k=hyp(p.x-r.position.x,p.z-r.position.z)||1;p.vx+=(p.x-r.position.x)/k*5;p.vz+=(p.z-r.position.z)/k*5;p.vy=3;}catch(_){}
+  try{H.hurt(1,'warden');}catch(_){}try{W.__SHOCKFX&&W.__SHOCKFX(1800);}catch(_){}try{const a=new Audio('sfx/warden_sap.m4a');a.volume=muted()?0:.9;a.play().catch(()=>{});}catch(_){}
+  const s=sv();s.z=Date.now();dayRec().zap++;save();R.zaps++;R.lastZap={t:Math.round(performance.now()),warden:[+r.position.x.toFixed(1),+r.position.z.toFixed(1)],player:[+p.x.toFixed(1),+p.z.toFixed(1)],hp:H.hp};}
+function tick(now){raf=0;const A=R.A;if(!A)return;const dt=Math.min(.1,Math.max(.001,(now-lastT)/1000));lastT=now;
+  try{const p=PL();const q=quiet();if(!p||!R.cutT){endAlarm();return;}
+    const cutRecent=now-R.cutT<26000,pd=hyp(p.x-(R.cx==null?A.x:R.cx),p.z-(R.cz==null?A.z:R.cz));
+    for(const w of A.ws){if(w.ph==='gone')continue;const r=w.r,u=r.userData;if(u.down||W.__WARDENS.bots.indexOf(r)<0){w.ph='gone';u.cr=0;continue;}if(q)continue;
+      const d=hyp(p.x-r.position.x,p.z-r.position.z);
+      /* suspicion: you are close, in the open, on foot, and cut a cable a moment ago */
+      R.dbg={ph:w.ph,chaser:!!A.chaser,cutRecent,pd:+pd.toFixed(1),d:+d.toFixed(1),hid:hidden(p),dy:+Math.abs(p.y-r.position.y).toFixed(1),see:sees(r.position.x,r.position.y+1.8,r.position.z,p)};
+      if((w.ph==='go'||w.ph==='search')&&!A.chaser&&cutRecent&&pd<34&&d<16&&!hidden(p)&&Math.abs(p.y-r.position.y)<5&&sees(r.position.x,r.position.y+1.8,r.position.z,p)){w.ph='chase';w.t=now;A.chaser=w;w.lost=0;say('WARDEN','notice',r,true);}
+      if(w.ph==='go'){const m=step(r,A.x,A.z,GO_V,dt,3.2);if(m===0)(w.ph='search',w.t=now,w.ang=Math.atan2(r.position.x-A.x,r.position.z-A.z));else if(m<0){w.stuck+=dt;if(w.stuck>2.5){w.ph='search';w.t=now;}}else w.stuck=0;if(now-w.t>14000){w.ph='search';w.t=now;}}
+      else if(w.ph==='search'){const t=(now-w.t)/1000;w.ang+=dt*.55;step(r,A.x+Math.sin(w.ang)*4.5,A.z+Math.cos(w.ang)*4.5,1.9,dt,.3);turn(r,A.x-r.position.x,A.z-r.position.z,.08);
+        if(t>2.2&&!A.said.call&&A.ws.indexOf(w)===0&&say('WARDEN','callin',r))A.said.call=1;
+        if(t>5.2&&!A.said.search&&A.ws.indexOf(w)>=0&&say('WARDEN',Math.random()<.2?'funny':'search',r))A.said.search=1;
+        if(t*1000>SEARCH_MS||now>A.until+3000){if(!A.said.give&&A.ws.indexOf(w)===0&&say('WARDEN','giveup',r))A.said.give=1;endWarden(w);}}
+      else if(w.ph==='chase'){const stay=hidden(p)||d>32;w.lost=stay?w.lost+dt:0;
+        if(w.lost>5||now-w.t>20000){say('WARDEN','escape',r,true);R.escapes=(R.escapes||0)+1;A.chaser=null;endWarden(w);continue;}
+        step(r,p.x,p.z,CHASE_V,dt,2.6);if(d<3.4&&!hidden(p)){w.ph='scold';w.t=now;w.zOK=zapOK();say('WARDEN','scold',r,true);}}
+      else if(w.ph==='scold'){turn(r,p.x-r.position.x,p.z-r.position.z,.25);if(d>3.4&&d<9)step(r,p.x,p.z,CHASE_V*.7,dt,3);
+        if(!w.pre&&now-w.t>1700){w.pre=1;if(w.zOK)say('WARDEN','zap',r,true);}
+        if(now-w.t>3000){const near=d<9&&!hidden(p)&&sees(r.position.x,r.position.y+1.8,r.position.z,p);
+          if(near&&w.zOK&&zapOK()){doZap(w,p);w.ph='after';w.t=now;w.zapped=1;}else if(near){say('WARDEN','warnonly',r,true);w.ph='after';w.t=now;}else{say('WARDEN','escape',r,true);R.escapes=(R.escapes||0)+1;A.chaser=null;endWarden(w);}}}
+      else if(w.ph==='after'){turn(r,p.x-r.position.x,p.z-r.position.z,.1);if(w.zapped&&!w.said&&now-w.t>1400){w.said=1;say('WARDEN','afterzap',r,true);}if(now-w.t>3600){A.chaser=null;endWarden(w);}}}
+    /* the drones: hold the scan on the cut for about 9 s instead of 4.5 */
+    for(const x of A.ds){const d=x.d;if(d.st==='dead'||d.st==='hunt'){x.done=1;continue;}if(d.st==='scan'&&!x.arrived){x.arrived=now;x.fan=d.g.userData.fan.visible;if(!A.said.drone&&!q&&say('DRONE',x.you?'youscan':'scan',null,true))A.said.drone=1;}
+      if(d.st==='scan'&&x.arrived&&now-x.arrived<(x.you?6500:9000))d.t=Math.min(d.t,1);
+      if(x.arrived&&d.st==='scan'&&now-x.arrived>=(x.you?6500:9000)){/* about to leave */if(!x.bye&&x===A.ds[0]){x.bye=1;if(!A.said.dbye&&Math.random()<.5&&say('DRONE','giveup',null))A.said.dbye=1;}}}
+    const ws=A.ws.some(w=>w.ph!=='gone'),ds=A.ds.some(x=>!x.done&&x.d.st!=='back'&&x.d.st!=='home'&&!(x.arrived&&x.d.st==='back'));
+    if(now>A.until+16000||(!ws&&!ds&&now>A.t0+1500)){endAlarm();return;}
+  }catch(e){er(e);endAlarm();return;}
+  raf=requestAnimationFrame(tick);}
+function kick(){if(!raf){lastT=performance.now();raf=requestAnimationFrame(tick);}}
+function endAlarm(){const A=R.A;if(A){for(const w of A.ws)if(w.ph!=='gone')endWarden(w);for(const x of A.ds){const d=x.d;if(d.tgt&&(d.tgt.v===A.fake||d.tgt.you)&&(d.st==='out'||d.st==='scan')){d.st='back';d.t=0;}}}R.A=null;if(raf){cancelAnimationFrame(raf);raf=0;}}
+/* ---------- pay + counter + stats + Mayor milestones ---------- */
+const PAY=40;let card=null,cardT=0,board=null,B={},bFetched=0,statT=0;
+function mkUI(){if(card)return;const base='position:fixed;z-index:32;pointer-events:none;background:rgba(16,14,36,.94);border:3px solid #000;box-shadow:inset 0 0 0 2px #c0141f;color:#fff;font:12px/1.6 Silkscreen,monospace;text-align:center;padding:6px 14px;';
+  card=D.createElement('div');card.id='crReward';card.hidden=true;card.style.cssText=base+'left:50%;top:21%;transform:translateX(-50%);min-width:220px';D.body.appendChild(card);
+  board=D.createElement('div');board.id='crBoard';board.hidden=true;board.style.cssText=base+'left:10px;top:44%;color:#ffb3a8;font-size:10px;text-align:left';D.body.appendChild(board);
+  try{const H=W.__HUDLAYOUT;if(H&&H.register){H.register(card,{priority:60,anchor:'top'});H.register(board,{priority:35,anchor:'left'});}}catch(_){}}
+function showCard(n,total,amt,first,title,line){mkUI();card.innerHTML='';const b=D.createElement('b');b.style.color='#ffd23f';b.textContent=title||(first?'MAYOR’S CABLE CUT':'A REPAIRED CABLE, CUT AGAIN');const i=D.createElement('i');i.style.cssText='display:block;font-style:normal;color:'+(amt<0?'#ff8a80':'#9dffb0')+';font-size:15px';i.textContent=line||(amt>0?'+'+amt+' kr':'NO PAY (DAILY LIMIT)');const s=D.createElement('span');s.style.cssText='display:block;color:#ff8a80;font-size:10px';s.textContent='CABLES CUT '+n+' / '+total+'   LIFETIME '+LIFE();card.append(b,i,s);card.hidden=false;clearTimeout(cardT);cardT=setTimeout(()=>{card.hidden=true;},2800);}
+const REPAY=5,REPAYCAP=20;
+function pay(id){const n=CC.dead|0,total=(T.cabs||[]).length,dr=dayRec(),s=sv();s.ever=s.ever||{};s.life=(s.life|0)+1;let amt=0,first=false;
+  if(id&&!s.ever[id]){s.ever[id]=1;first=true;amt=PAY;}else if(dr.rp<REPAYCAP){dr.rp++;amt=REPAY;}
+  R.reward+=amt;if(amt)try{const M=W.__MONEY;if(M){M.cash+=amt;M.save&&M.save();}}catch(_){}
+  if(first&&dr.sp<5){dr.sp++;try{W.__SPIRIT&&W.__SPIRIT.add&&W.__SPIRIT.add(1,'Cut one of the Mayor’s cables','cables');}catch(_){}}save();showCard(n,total,amt,first);}
+function fetchBoard(){const now=Date.now();if(now-bFetched<60000)return;bFetched=now;fetch('data/leaderboard.json?'+VERS()+'&t='+(now/60000|0),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.cables&&j.cables.players)B=j.cables.players;}).catch(()=>{});}
+function boardTxt(){const me=who(),own=LIFE(),o={chris:0,martin:0,marius:0};for(const k in o){const e=B[k];o[k]=e?(e.cut|0):0;}o[me]=Math.max(o[me]||0,own);return 'LIFETIME CUTS '+own+'   CUTTERS  '+['chris','martin','marius'].map(k=>k.toUpperCase()+' '+o[k]+(k===me?'*':'')).join('  ');}
+function sendStat(){clearTimeout(statT);statT=setTimeout(()=>{try{W.__STATS&&W.__STATS.send&&W.__STATS.send('cables',{name:who().toUpperCase(),cut:LIFE(),now:CC.dead|0,total:(T.cabs||[]).length,day:day(),tags:'cables'});}catch(_){}},9000);}
+function milestones(){const n=LIFE(),s=sv(),top=Math.floor(n/10)*10;for(let m=10;m<top;m+=10)if(!s.m[m]){s.m[m]=1;}/* earlier ones (cut before this existed / skipped) are not announced late */if(top>=10&&!s.m[top]&&R.mayorQ.indexOf(top)<0)R.mayorQ.push(top);save();}
+let mayorWait=0;
+function mayorTick(){try{const M=W.__MAYORPA;if(!M||!M.ready||!R.cfg||!R.cfg.mayor)return;for(const r of R.cfg.mayor)if(!M.rows.some(x=>x.id===r.id))M.rows.push({id:r.id,d0:999,d1:-1,kind:r.kind,text:r.text,file:r.file,dur:r.dur});if(!R.mayorQ.length)return;const now=performance.now();if(now<mayorWait||M.cur||M.pend||quiet()||muted())return;if(R.A&&performance.now()-R.lastSay<4000)return;if(now-R.lastSay<3500)return;
+  const m=R.mayorQ[0],s=sv();if(s.m[m]){R.mayorQ.shift();return;}const rows=R.cfg.mayor.filter(r=>r.milestone),row=m<=120?rows.find(r=>r.milestone===m):rows[11+(((m/10-12)%3)+3)%3];if(!row){R.mayorQ.shift();return;}
+  for(const r of rows)if(!M.rows.some(x=>x.id===r.id))M.rows.push({id:r.id,d0:999,d1:-1,kind:r.kind,text:r.text,file:r.file,dur:r.dur});/* never in the daily schedule (d0>d1) */
+  mayorWait=now+8000;const id=row.id,rowId=id;
+  M.play(rowId,{dev:false,force:true}).then(ok=>{if(ok){s.m[m]=Date.now();R.mayorQ.shift();R.mayorDone=(R.mayorDone||[]).concat([m]);save();}});}catch(e){er(e);}}
+/* ---------- overnight repairs: ~30% of this player's dead cables come back each new day (seeded, stable); new cables appear on their own ---------- */
+const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;};
+const REPAIR=.3;let inited=false;
+/* the cables this player has cut, straight from cablecut's own save (kv-cablecut-<player>): independent of whether the cable meshes are built yet */
+const savedIds=()=>{try{const o=JSON.parse(localStorage.getItem('kv-cablecut-'+who())||'{}')||{};return o.c&&typeof o.c==='object'?Object.keys(o.c):[];}catch(_){return [];}};
+const savedHas=id=>savedIds().indexOf(id)>=0;
+function init(){if(inited)return true;const L=T.cabs;if(!L||!L.length||!CC.byId||!CC.state||typeof CC.revive!=='function')return false;const s=sv();
+  if(!s.ever){s.ever={};const ids=savedIds();for(const id of ids)s.ever[id]=1;s.life=Math.max(s.life|0,ids.length);save();}/* cut before this existed: counted, and not paid a second time */
+  inited=true;R.punCheck=true;R.bootT=performance.now();return true;}
+function retroTick(){const s=sv(),d=day(),total=(T.cabs||[]).length;if(!R.punCheck||R.pun)return;
+  if(d<16||!total||s.pun[String(d)]||savedIds().filter(id=>CC.byId(id)).length<Math.ceil(total*.9)){R.punCheck=false;return;}/* nothing owed (or it was already done today) */
+  const p=PL();if(!p||quiet()||p.driving||p.fly||performance.now()-R.bootT<8000||mayorBusy())return;/* wait for the day card / opening, never in a scene */
+  R.punCheck=false;R.retro=(R.retro|0)+1;s.pun[String(d)]=1;save();R.punCount=(R.punCount|0)+1;punStart();}
+function repairTick(){const s=sv(),d=day();if(!inited||d<7||R.punCheck||R.pun)return;/* the punishment about yesterday's clear comes first, then the repairs */
+  if(s.rd!==d){const q=[];for(const id of savedIds())if(CC.byId(id)&&hash(id+'|'+d+'|'+who())<REPAIR)q.push(id);s.pend=q;s.rd=d;R.repairPlan=q.length;save();R.repairDay=d;}
+  if(s.pend.length&&!quiet()){let n=0;const keep=[];for(const id of s.pend){if(n>=12){keep.push(id);continue;}const r=CC.revive(id);if(r===1){n++;R.repaired=(R.repaired|0)+1;R.repairedNow=(R.repairedNow|0)+1;}else if(r===0||(r===-1&&savedHas(id)))keep.push(id);/* mesh not built yet: try again later */}
+    s.pend=keep;save();if(n&&!s.pend.length)repairMoment();}}
+function repairMoment(){const n=R.repairedNow|0;R.repairedNow=0;if(!n)return;try{showSub('MUNICIPAL REPAIR CREW',n+' of the Mayor’s cables were put back on overnight. They are live again.',5200);blip(true);regRows();const M=W.__MAYORPA;if(M&&M.play&&!M.cur&&!M.pend&&!quiet()&&!muted())M.play('pu_repair',{dev:false,force:true}).then(ok=>{R.repairClip=!!ok;});}catch(_){}
+  lykta('repair1','The Mayor’s repair crews have been out. Some cables are live again, so the Shears have work to do. New ones will come too.');}
+/* ---------- FULL CLEAR: every live cable dead -> the INTERROGATION (once a day per player). The Mayor names him on the loudspeakers, he is strapped into a chair (movement locked through the game's own
+   seated mode), a GOOD COP and a BAD COP (both awful) alternate lines, and Wardens zap him in steps down to exactly ONE heart (hp 2, never lower). About 2 minutes. Skip: double-tap Right or hold Right 1 s = straight to one heart
+   and free. Hard failsafe 150 s. Nothing is saved while it runs (a reload frees him). Capped fine 300 kr, never below 0. No Nice List / Julestemning change. ---------- */
+const PCAP=150,MAYS=[['name',1.5],['pu_arrest',36],['pu_mid1',58],['pu_mid2',82],['pu_fine',100],['pu_release',0]],LINE0=6,LINEGAP=5.5,ZIDX=[4,6,8,10,12,13,14,15,17];let PSC=null,praf=0;
+const nm=()=>{const w=who();return w.charAt(0).toUpperCase()+w.slice(1);};
+function fullClear(){const total=(T.cabs||[]).length,s=sv(),d=String(day());if(!total||(CC.dead|0)<Math.ceil(total*.9)||s.pun[d]||R.pun)return;/* every live cable, or nearly all (90%) */if(['chris','martin','marius'].indexOf(who())<0)return;s.pun[d]=1;save();R.punCount=(R.punCount|0)+1;punStart();}
+function regRows(){const M=W.__MAYORPA;if(!M||!R.cfg||!R.cfg.mayor)return;for(const r of R.cfg.mayor)if(!M.rows.some(x=>x.id===r.id))M.rows.push({id:r.id,d0:999,d1:-1,kind:r.kind,text:r.text,file:r.file,dur:r.dur});}
+function chairMesh(x,z,gy,yaw){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x2a2c34,emissive:0x0c0d12}),r=new THREE.MeshLambertMaterial({color:0x8a1410,emissive:0x2a0505});
+  const box=(w,h,d,mm,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm);o.position.set(px,py,pz);o.userData.keep=true;g.add(o);return o;};
+  box(.9,.1,.9,m,0,.45,0);box(.9,1.1,.1,m,0,1.0,.45);for(const sx of[-.4,.4])for(const sz of[-.4,.4])box(.08,.45,.08,m,sx,.22,sz);for(const sx of[-.5,.5])box(.1,.1,.7,r,sx,.78,0);
+  g.position.set(x,gy,z);g.rotation.y=yaw;g.userData.keep=true;scene.add(g);return g;}
+function punStart(){const p=PL(),H=W.__HEALTH;if(!p||!H||H.dead||R.pun)return;regRows();if(R.A)endAlarm();const now=performance.now(),S0=W.__SITP,gy=ground(p.x,p.z),yaw=p.yaw||0;
+  const lines=LINES().filter(l=>l.kind==='pun').sort((a,b)=>a.n-b.n);
+  const n=Math.max(0,Math.ceil((H.hp-2)/2)),zt=[];if(n>0){const L=lines.length||ZIDX.length;for(let k=0;k<n;k++){const li=ZIDX[Math.min(ZIDX.length-1,Math.floor(k*ZIDX.length/n))];zt.push(LINE0+li*LINEGAP+2.3);}}
+  PSC={t0:now,hp0:H.hp,lines,li:0,n,zt,zi:0,mi:0,zaps:0,log:[],cx:p.x,cz:p.z,gy,calling:0,mTry:0,ws:[],chair:null,old:S0&&S0.step,skip:false,fineDone:0,rel:0,fine:-1,seq:[]};R.pun=PSC;
+  PSC.chair=chairMesh(p.x-Math.sin(yaw+Math.PI)*0,p.z,gy,yaw);
+  if(S0){S0.seat={x:p.x,z:p.z,a:yaw+Math.PI,h:.44,id:'interrogation'};S0.dip=.4;S0.on=true;S0.step=function(){const q=PL();if(q&&PSC){q.x=PSC.cx;q.z=PSC.cz;q.vx=q.vz=q.vy=0;q.onGround=true;}};}
+  const WD=WDN();if(WD&&WD.built&&!WD.on){const c=WD.bots.filter(r=>{const u=r.userData;return u.post&&!u.down&&!u.hunt&&!u.back;}).sort((a,b)=>hyp(a.position.x-p.x,a.position.z-p.z)-hyp(b.position.x-p.x,b.position.z-p.z));
+    const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+    for(let k=0;k<2&&k<c.length;k++){const r=c[k],sd=k?1:-1;r.userData.hunt=true;r.userData.cr=1;PSC.ws.push({r,cop:k?'BAD':'GOOD',sx:p.x+fx*2.7+rx*1.3*sd,sz:p.z+fz*2.7+rz*1.3*sd});}}
+  addEventListener('keydown',onKey,true);addEventListener('keyup',onKeyUp,true);if(!praf)praf=requestAnimationFrame(punLoop);}
+let rDown=0,rLast=0;
+function onKey(e){if(!PSC)return;if(e.code==='ArrowRight'||e.key==='ArrowRight'){const now=performance.now();if(!e.repeat){if(now-rLast<450)PSC.skip=true;rLast=now;rDown=now;}else if(now-rDown>1000)PSC.skip=true;}}
+function onKeyUp(e){if(e.code==='ArrowRight')rDown=0;}
+function punZap(){const H=W.__HEALTH;if(!H||H.dead)return;const rem=PSC.n-PSC.zaps,cur=H.hp;let dmg=rem<=1?cur-2:Math.round((cur-2)/rem);dmg=Math.max(0,Math.min(dmg,cur-2));
+  if(dmg>0){const b=H.hp;try{H.hurt(dmg,'warden');}catch(_){}if(H.hp===b){H.hp=Math.max(2,b-dmg);try{H.hurt(0,'warden');}catch(_){}}}
+  if(H.hp<2){H.hp=2;try{H.hurt(0,'warden');}catch(_){}}
+  try{W.__SHOCKFX&&W.__SHOCKFX(1600);}catch(_){}try{const a=new Audio('sfx/warden_sap.m4a');a.volume=muted()?0:.9;a.play().catch(()=>{});}catch(_){}PSC.zaps++;PSC.log.push({t:+((performance.now()-PSC.t0)/1000).toFixed(1),zap:PSC.zaps,hp:H.hp});}
+function punLine(l){const lab=l.cop==='GOOD'?'GOOD COP':'BAD COP';const txt=l.text.replace(/\{name\}/g,nm());showSub(lab,txt,5200);if(sub)sub.firstChild.style.color=l.cop==='GOOD'?'#8fe39a':'#ff6a5e';
+  if(sub&&l.cop==='BAD')sub.style.fontWeight='800';else if(sub)sub.style.fontWeight='600';blip(false);R.said++;PSC.log.push({t:+((performance.now()-PSC.t0)/1000).toFixed(1),line:l.id,cop:l.cop,text:txt.slice(0,40)});}
+function applyFine(){if(PSC.fineDone)return;PSC.fineDone=1;try{const M=W.__MONEY;if(M){const f=Math.max(0,Math.min(300,M.cash|0));M.cash-=f;M.save&&M.save();PSC.fine=f;showCard(CC.dead|0,(T.cabs||[]).length,-f,false,'PROCESSING FEE','-'+f+' kr');}}catch(e){er(e);}}
+function punLoop(now){praf=0;if(!PSC)return;try{const t=(now-PSC.t0)/1000,p=PL(),H=W.__HEALTH,M=W.__MAYORPA,S0=W.__SITP;
+  if(S0&&!S0.on){S0.on=true;S0.seat=S0.seat||{x:PSC.cx,z:PSC.cz,a:0,h:.44,id:'interrogation'};}if(p){p.x=PSC.cx;p.z=PSC.cz;p.vx=p.vz=0;if(!S0){p.vy=0;}}
+  for(const w of PSC.ws){const r=w.r,dx=w.sx-r.position.x,dz=w.sz-r.position.z,d=hyp(dx,dz);if(d>.3){const k=Math.min(d,16*.016)/d;r.position.x+=dx*k;r.position.z+=dz*k;}r.userData.fx.base+=(PSC.gy-r.userData.fx.base)*.15;turn(r,PSC.cx-r.position.x,PSC.cz-r.position.z,.15);}
+  if(PSC.skip||t>PCAP){endPun(PSC.skip?'skip':'failsafe');return;}
+  if(M){while(PSC.mi<MAYS.length){const [id,due]=MAYS[PSC.mi];const due2=id==='pu_release'?Math.max(111,PSC.fineAt||0):due;if(t<due2)break;
+      if(M.cur||M.pend||PSC.calling)break;if(!PSC.mTry)PSC.mTry=now;if(now-PSC.mTry>22000){PSC.mi++;PSC.mTry=0;continue;}
+      const pid=id==='name'?'pu_'+who():id;PSC.calling=1;if(id==='pu_fine'){applyFine();PSC.fineAt=t+(R.cfg.mayor.find(r=>r.id==='pu_fine')||{dur:11}).dur;}
+      M.play(pid,{dev:false,force:true}).then(ok=>{PSC.calling=0;if(ok&&PSC){PSC.mi++;PSC.mTry=0;PSC.seq.push(pid);}}).catch(()=>{PSC.calling=0;});break;}}
+  else if(t>20){PSC.mi=MAYS.length;}
+  while(PSC.li<PSC.lines.length&&t>=LINE0+PSC.li*LINEGAP){punLine(PSC.lines[PSC.li]);PSC.li++;}
+  while(PSC.zi<PSC.zt.length&&t>=PSC.zt[PSC.zi]){punZap();PSC.zi++;}
+  if(PSC.mi>=MAYS.length&&!(M&&(M.cur||M.pend))&&PSC.li>=PSC.lines.length&&PSC.zi>=PSC.zt.length&&t>(PSC.lines.length?LINE0+PSC.lines.length*LINEGAP:30)){endPun('done');return;}
+  }catch(e){er(e);endPun('error');return;}
+  praf=requestAnimationFrame(punLoop);}
+function endPun(why){const S0=W.__SITP,H=W.__HEALTH,P_=PSC;if(!P_)return;PSC=null;removeEventListener('keydown',onKey,true);removeEventListener('keyup',onKeyUp,true);
+  try{if(H&&!H.dead&&H.hp>2){H.hp=2;H.hurt(0,'warden');}}catch(_){}
+  if(S0){S0.step=P_.old||S0.step;S0.on=false;S0.dip=0;S0.seat=null;}
+  try{if(P_.chair&&P_.chair.parent)P_.chair.parent.remove(P_.chair);}catch(_){}
+  for(const w of P_.ws){const u=w.r.userData;u.hunt=false;u.cr=0;u.back=true;}
+  PSC=P_;applyFine();PSC=null;if(why==='skip'||why==='failsafe'){try{const M=W.__MAYORPA;M&&M.stop&&M.stop();}catch(_){}}
+  R.pun=null;R.punDone=(R.punDone|0)+1;R.punLast={why,dur:+((performance.now()-P_.t0)/1000).toFixed(1),zaps:P_.zaps,n:P_.n,hp:H?H.hp:null,hp0:P_.hp0,lines:P_.li,clips:P_.seq.slice(),fine:P_.fine,log:P_.log.slice(-40)};
+  try{showCard(CC.dead|0,(T.cabs||[]).length,0,false,'PROCESSING COMPLETE','ONE HEART LEFT. YOU MAY GO.');}catch(_){}}
+/* the watcher: cut counter -> pay, alarm, milestones */
+let seen=CC.cuts|0;
+setInterval(()=>{try{const c=CC.cuts|0;
+  if(c>seen){seen=c;R.cutsSeen++;const pos=cutPos();pay(CC.last&&CC.last.id);sendStat();milestones();fullClear();const n=LIFE();if(pos)startAlarm(pos[0],pos[1],pos[2],stageOf(n));}
+  if(!inited)init();else retroTick();repairTick();mayorTick();
+  fetchBoard();mkUI();const cnt=D.getElementById('ccCount');if(cnt&&!cnt.hidden){const t=boardTxt();if(board.textContent!==t)board.textContent=t;board.hidden=false;}else board.hidden=true;
+  if(R.A&&quiet()){/* a scene starts: the town stands down */endAlarm();}
+}catch(e){er(e);}},100);
+R.alarm=(x,z)=>{if(!isFinite(x)||!isFinite(z))return false;R.cutT=performance.now();alarmReady=0;startAlarm(x,ground(x,z)+6,z,stageOf(LIFE()));return !!R.A;};
+R.state=()=>({err:R.err,alarms:R.alarms,zaps:R.zaps,said:R.said,suppressed:R.suppressed,reward:R.reward,cool:R.cool|0,escapes:R.escapes|0,active:!!R.A,stage:stageOf(LIFE()),mayorQ:R.mayorQ.slice(),mayorDone:R.mayorDone||[],saved:JSON.parse(JSON.stringify(sv())),lines:R.lines.slice(-12),lastZap:R.lastZap||null,
+  ws:R.A?R.A.ws.map(w=>({ph:w.ph,x:+w.r.position.x.toFixed(1),z:+w.r.position.z.toFixed(1)})):[],ds:R.A?R.A.ds.map(x=>({st:x.d.st,you:!!x.you,fan:!!x.d.g.userData.fan.visible,x:+x.d.g.position.x.toFixed(1),y:+x.d.g.position.y.toFixed(1),z:+x.d.g.position.z.toFixed(1),yaw:+x.d.g.rotation.y.toFixed(2)})):[],board:board?board.textContent:'',life:LIFE(),pend:(sv().pend||[]).length,repaired:R.repaired|0,repairPlan:R.repairPlan|0,pun:R.pun?{t:+((performance.now()-R.pun.t0)/1000).toFixed(1),zaps:R.pun.zaps,li:R.pun.li,mi:R.pun.mi,seq:R.pun.seq}:null,punDone:R.punDone|0,punLast:R.punLast||null,punCount:R.punCount|0,retro:R.retro|0,punCheck:!!R.punCheck,total:(T.cabs||[]).length,cut:CC.dead|0});
+R.stage=stageOf;R.hash=hash;R.sees=(x,y,z)=>{const p=PL();return !!p&&sees(x,y,z,p);};R.punStart=punStart;R.reset=()=>{SV={m:{},d:{},z:0,l:{},pun:{},pend:[],life:0,rd:0,ever:{}};save();R.mayorQ.length=0;alarmReady=0;};
+})();}catch(e){console.warn('cablereact',e);}
+/* /cablereact */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
