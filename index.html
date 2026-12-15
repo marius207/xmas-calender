@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='15 Dec 2026 18:02';
+const VRAW='15 Dec 2026 22:39';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -8940,6 +8940,40 @@ window.__blockSolid=(x,y,z)=>blockSolid(x,y,z);
 if(typeof BLOT!=='undefined'&&BLOT){const pg=vcGeo([[.14,.42,.14,0,.21,0,0xffffff],[.15,.05,.15,0,.3,0,0xd0101e],[.1,.08,.1,0,.46,0,0xffffff]]);const dk=(BLOT.extras||[]).filter(e=>e.k==='pins');const im=new THREE.InstancedMesh(pg,new THREE.MeshLambertMaterial({vertexColors:true}),dk.length*10);let n=0;const o=new THREE.Object3D();
   for(const e of dk){const c=Math.cos(e.rot||0),sn=Math.sin(e.rot||0);for(let r=0;r<4;r++)for(let k=0;k<=r;k++){const lx=(k-r/2)*.3,lz=r*.26;o.position.set(e.x+lx*c+lz*sn,BLOT.base+(e.dy||0),e.z-lx*sn+lz*c);o.updateMatrix();im.setMatrixAt(n++,o.matrix);}}
   im.castShadow=true;scene.add(im);window.__BOWLPINS={im,dk};}
+/* wdpic1 */
+/* wdpic1: wall PICTURES placed in the Builder (type picture / picture_m / picture_s, data extras {k:'picture',x,z,dy,rot,w,h,d,img}).
+   One shared texture per image (nearest-neighbour when magnified so the pixel portrait stays crisp), one shared frame material, geometry shared per size.
+   Frame = thin solid box, picture = plane on its front. Builder convention: rot 0 = front faces +z, rot 90 = front faces -x (xform), so game yaw = -rot.
+   Solid: every cell the panel touches that is not already solid (wall cells already are) is added to __XSOLID, so a free-standing picture blocks too. Placed by Marius in the Builder only; nothing is auto-placed. window.__PICTURES = {list, tex, cells} */
+(function(){try{
+  const srcs=[];if(typeof BLOT!=='undefined'&&BLOT)srcs.push(BLOT);if(typeof LOT!=='undefined'&&LOT&&LOT!==BLOT)srcs.push(LOT);
+  const items=[];for(const L of srcs)for(const e of (L.extras||[]))if(e&&e.k==='picture')items.push([L,e]);
+  const API=window.__PICTURES={list:[],cells:0,tex:null,count:items.length};if(!items.length)return;
+  const texes=new Map();const getTex=src=>{let t=texes.get(src);if(t)return t;t=new THREE.TextureLoader().load(src+'?'+(typeof VER!=='undefined'?VER:'v'));
+    try{t.colorSpace=THREE.SRGBColorSpace;}catch(_){}t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;
+    try{t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}catch(_){}texes.set(src,t);API.tex=t;return t;};
+  /* solid from the lot's own voxels (chunks are not built yet when this runs, so blockSolid() would guess from the building); glass (32/33) is no wall */
+  const solid=(L,ix,iy,iz)=>{const v=L.V&&L.V.get(ix+','+(iy-(L.base||0))+','+iz);return v!==undefined&&v>0&&v!==32&&v!==33;};
+  const frameMat=new THREE.MeshLambertMaterial({color:0x3b2415});const picMats=new Map();
+  const picMat=src=>{let m=picMats.get(src);if(!m){const t=getTex(src);m=new THREE.MeshLambertMaterial({map:t});/* no emissive: a bright emissive map made the glow post-pass draw a ghost copy of the picture */picMats.set(src,m);}return m;};
+  const geos=new Map();const geo=(k,mk)=>{let g=geos.get(k);if(!g)geos.set(k,g=mk());return g;};
+  for(const [L,e] of items){
+    const w=+e.w||3,h=+e.h||3.5,d=Math.max(.04,+e.d||.08),yaw=-(+e.rot||0),base=(L.base||0)+(e.dy||0);
+    const g=new THREE.Group();g.position.set(e.x,base+h/2,e.z);g.rotation.y=yaw;
+    const fr=new THREE.Mesh(geo('f'+w+'x'+h+'x'+d,()=>new THREE.BoxGeometry(w,h,d)),frameMat);
+    const pic=new THREE.Mesh(geo('p'+w+'x'+h,()=>new THREE.PlaneGeometry(w,h)),picMat(e.img||'art/chris_portrait_bowlinghallen.png'));pic.position.z=d/2+.003;
+    g.add(fr);g.add(pic);g.updateMatrix();g.matrixAutoUpdate=false;scene.add(g);API.list.push({g,e});
+    /* solid cells: bounding box of the rotated panel, shrunk 3 cm so a panel lying on a wall face does not claim the room-side cell */
+    const c=Math.cos(yaw),s=Math.sin(yaw),hx=w/2-.03,hz=d/2;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+    for(const [lx,lz] of [[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz]]){const wx=e.x+lx*c+lz*s,wz=e.z-lx*s+lz*c;x0=Math.min(x0,wx);x1=Math.max(x1,wx);z0=Math.min(z0,wz);z1=Math.max(z1,wz);}
+    /* wall-mounted = the cells just behind the back face are solid at mid height for most of the width: the wall already stops you, add nothing */
+    let behind=0;const bk=d/2+.12,my=Math.floor(base+h/2);for(let k=0;k<5;k++){const lx=(k-2)*hx*.5,lz=-bk;const wx=e.x+lx*c+lz*s,wz=e.z-lx*s+lz*c;if(solid(L,Math.floor(wx),my,Math.floor(wz)))behind++;}
+    if(behind>=3){API.mounted=(API.mounted||0)+1;continue;}
+    const iy0=Math.floor(base+.01),iy1=Math.ceil(base+h-.01);
+    for(let ix=Math.floor(x0);ix<Math.ceil(x1);ix++)for(let iz=Math.floor(z0);iz<Math.ceil(z1);iz++)for(let iy=iy0;iy<iy1;iy++){if(solid(L,ix,iy,iz))continue;XSOLID.add(ix+','+iy+','+iz);API.cells++;}
+  }
+}catch(err){console.warn('wdpic1',err);}})();
+/* /wdpic1 */
 // ================= Dev panel / world editor (v50): walk around and add, move, rotate, hide things. Edits live in data/world_edits.json (loaded for every player) =================
 // Toggle with ` (backquote) or the DEV button — only on localhost or with ?dev=1. Saving goes through build/save_server.py (127.0.0.1:8771).
 {
