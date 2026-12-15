@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='15 Dec 2026 16:21';
+const VRAW='15 Dec 2026 18:02';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -93210,7 +93210,7 @@ function posters(day,bs,grp){const R=rng(7101),want=NPOST(day),pos=[],uv=[],ix=[
   {const im=new THREE.InstancedMesh(boardGeo,boardMat,boards.length);boards.forEach((mx_,i)=>im.setMatrixAt(i,mx_));im.frustumCulled=false;im.userData.keep=true;grp.add(im);}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);G.computeBoundingSphere();
   const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({map:atlas(day),color:0xbdb7b0,side:THREE.DoubleSide}));m.userData.keep=true;grp.add(m);}
 function mergeInto(cell,g){const p=g.attributes.position.array,u=g.attributes.uv.array,c=g.attributes.color.array,i=g.index.array,n=cell.p.length/3;for(const v of p)cell.p.push(v);for(const v of u)cell.u.push(v);for(const v of c)cell.c.push(v);for(const v of i)cell.i.push(v+n);g.dispose();}
-function cables(day,bs,grp){const L=W.__CABLELOOK;if(!L)return;const R=rng(7202),want=NCAB(day),cells=new Map(),boxes=[];
+function cables(day,bs,grp){const L=W.__CABLELOOK;if(!L)return;const R=rng(7202),want=NCAB(day),cells=new Map(),boxes=[];T.cabs=[];T.meshes={};/*wdcut1-reset*/
   /* a cable end must sit on something real: the highest solid block of the house at that spot, with an insulator post under the end (7 Dec: no floating cables) */
   const roofAt=(x,z)=>{const g=Math.floor(ground(x,z));for(let y=g+34;y>=g+2;y--)if(blockSolid(Math.floor(x),y,Math.floor(z)))return y+1;return null;};
   const top=b=>{for(let k=0;k<6;k++){const x=b.c[0]+(R()-.5)*(k<3?3:1),z=b.c[1]+(R()-.5)*(k<3?3:1),y=roofAt(x,z);if(y!==null)return {x:Math.floor(x)+.5,y:y+.55,z:Math.floor(z)+.5,roof:y};}return null;};
@@ -93232,12 +93232,12 @@ function cables(day,bs,grp){const L=W.__CABLELOOK;if(!L)return;const R=rng(7202)
     const pts=[];for(let k=0;k<=16;k++)pts.push(at_(k/16,sag));
     const L2=Object.create(L);L2.radius=R()<.12?.24:.07+R()*.07;L2.sides=4;
     const key=Math.floor(A.x/220)+','+Math.floor(A.z/220);let cell=cells.get(key);if(!cell)cells.set(key,cell={p:[],u:[],c:[],i:[],x:(Math.floor(A.x/220)+.5)*220,z:(Math.floor(A.z/220)+.5)*220});/*cells220: a quarter of the draw calls*/
-    mergeInto(cell,L2.tube(pts));n++;(T.segs=n===1?[]:T.segs).push([A.x,A.z,B.x,B.z]);/*morecables-seg*/
+    {const tg_=L2.tube(pts),v0_=cell.p.length/3,i0_=cell.i.length;mergeInto(cell,tg_);T.cabs.push({id:Math.round(A.x)+','+Math.round(A.z)+'>'+Math.round(B.x)+','+Math.round(B.z),cell:cell.x+','+cell.z,v0:v0_,i0:i0_,S:L2.sides+1,pts:pts.map(q_=>[q_.x,q_.y,q_.z])});}n++;/*wdcut1-rec*/(T.segs=n===1?[]:T.segs).push([A.x,A.z,B.x,B.z]);/*morecables-seg*/
     posts.push(A);T.ends.push([A.x,A.roof,A.z]);if(!thing){posts.push(B);T.ends.push([B.x,B.roof,B.z]);}
     if(thing)boxes.push({x:B.x,y:B.y-.7,z:B.z,k:(R()*3)|0,a:R()*6.283});}
   T.cables=n;const tex=L.texture(),mat=L.material(tex),pulse=L.pulse(tex);
   for(const cell of cells.values()){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(cell.p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(cell.u,2));G.setAttribute('color',new THREE.Float32BufferAttribute(cell.c,3));G.setIndex(cell.i);G.computeBoundingSphere();
-    const m=new THREE.Mesh(G,mat);m.onBeforeRender=pulse;m.userData.keep=true;m.userData.cell=cell.x+','+cell.z;m.userData.at=[cell.x,cell.z];grp.add(m);}
+    const m=new THREE.Mesh(G,mat);m.onBeforeRender=pulse;m.userData.keep=true;m.userData.cell=cell.x+','+cell.z;m.userData.at=[cell.x,cell.z];T.meshes[m.userData.cell]=m;grp.add(m);/*wdcut1-mesh*/}
   things(boxes,grp);
   if(posts.length){const d=new THREE.Object3D(),geo=new THREE.BoxGeometry(1,1,1),pm=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0x3a3c42,emissive:0x0a0a0c}),posts.length),cm=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xc01820,emissive:0x50060a}),posts.length);
     posts.forEach((q,i)=>{d.position.set(q.x,q.roof+.22,q.z);d.rotation.set(0,0,0);d.scale.set(.18,.55,.18);d.updateMatrix();pm.setMatrixAt(i,d.matrix);d.position.set(q.x,q.roof+.55,q.z);d.scale.set(.32,.2,.32);d.updateMatrix();cm.setMatrixAt(i,d.matrix);});
@@ -98699,6 +98699,132 @@ WN.pan=(x,y,z,s)=>solvePan(x,y,z,s||3,'dbg');WN.finale=()=>startFinale();WN.grp=
 WN.at=(x,y,z)=>{P.x=ORG.x+x;P.y=ORG.y+y;P.z=ORG.z+z;P.vx=P.vy=P.vz=0;return true;};
 })();}catch(e){console.warn('norn',e);window.__NORN_ERR=String(e&&e.stack||e);}
 /* /norn */
+/* cablecut */
+/*wdcut1*/
+/* THE CUT (15 Dec 2026, Marius): the Norn Shears cut the Mayor's red power cables in town.
+   Hold the Shears (hotbar), aim at a red cable, LEFT CLICK: blades open and snip (the Norn block's cutAt), the cable SNAPS, its two halves WHIP (travelling wave + recoil), fall and hang,
+   and the cable goes BLACK. A cut cable is permanently dead, saved per cable id (kv-cablecut-<player>), re-applied on every rebuild and reload. Only the Shears cut it: without them aiming at
+   a cable shows a hint and nothing happens. Reuses the tyranny cables (T.cabs, one id per cable, recorded by apply_cablecut_01); no new world geometry except 36 pooled spark points.
+   Nothing to farm: a cable is cut once, there is no reward per cable. Switch ?cablecut=0. Debug: window.__CABLECUT {state(), list(), pick(), cutNow(id)} */
+try{(()=>{const W=window,D=document;if(/[?&]cablecut=0/.test(location.search))return;
+const T=W.__TYRANNY;if(!T)return;
+const CC=W.__CABLECUT={err:null,clicks:0,cuts:0,refused:0,deadClicks:0,hints:0,sounds:0,last:null,phases:[],on:true};
+const hyp=Math.hypot,SH='nornshears',ANIM=2.8,DEADK=.04;
+const ground=(x,z)=>{const h=Hm(x,z);try{const y=W.__gt(x,z,Math.round(h));if(isFinite(y))return y;}catch(_){}return Math.round(h);};
+const who=()=>String(W.__PLAYER||'chris').toLowerCase(),KEY=()=>'kv-cablecut-'+who(),LYK='kv-cablecut-lykta-'+'v1';
+let SAVE=null;const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY())||'{}')||{};return o.c&&typeof o.c==='object'?o.c:{};}catch(_){return {};}};
+const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify({c:SAVE,t:Date.now()}));}catch(_){}};
+const hasSh=()=>{try{return countOf(SH)>0;}catch(_){return false;}};
+const lykSeen=()=>{try{return JSON.parse(localStorage.getItem(LYK+'-'+who())||'{}')||{};}catch(_){return {};}};
+function lykta(k,text){try{const s=lykSeen();if(s[k])return;const L=W.__LANTERNGUIDE;if(!L||!L.say)return;const st=L.state&&L.state();if(st&&st.bubble)return;s[k]=1;localStorage.setItem(LYK+'-'+who(),JSON.stringify(s));L.say(text,{hold:5,kind:'tip'});}catch(_){}}
+const busy=()=>{try{if(typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||W.__QTE2_ON||W.__ITEMGET_ON||W.__DAYCARD_ON)return true;if(P.y>300)return true;if(P.driving)return true;if(W.__BUSY&&W.__BUSY('scene,dead,builder'))return true;if(D.body.classList.contains('film')||D.body.classList.contains('cineOn'))return true;const pc=D.querySelector('.presentCard,[id*=presentCard],#carryUI');if(pc&&!pc.hidden&&pc.offsetParent!==null)return true;return false;}catch(_){return true;}};
+/* ---------- the cable registry: T.cabs are recorded by cables() (id, vertex range, ring points); this adds bounds + the dead state ---------- */
+let seen=null,byId=new Map();
+function sync(){const L=T.cabs;if(!L||L===seen)return;seen=L;byId=new Map();if(!SAVE)SAVE=load();
+  for(const c of L){const n=c.pts.length;let mx=0,my=0,mz=0;for(const p of c.pts){mx+=p[0];my+=p[1];mz+=p[2];}c.mid=[mx/n,my/n,mz/n];let r=0;for(const p of c.pts)r=Math.max(r,hyp(p[0]-c.mid[0],p[1]-c.mid[1],p[2]-c.mid[2]));c.rad=r+1;
+    c.arc=[0];for(let i=1;i<n;i++)c.arc.push(c.arc[i-1]+hyp(c.pts[i][0]-c.pts[i-1][0],c.pts[i][1]-c.pts[i-1][1],c.pts[i][2]-c.pts[i-1][2]));c.tot=c.arc[n-1];c.dead=false;byId.set(c.id,c);}
+  for(const id in SAVE){const c=byId.get(id);if(c)finish(c,SAVE[id]|0);}
+  CC.total=L.length;CC.dead=0;for(const c of L)if(c.dead)CC.dead++;}
+/* ---------- geometry access ---------- */
+const mesh_=c=>T.meshes&&T.meshes[c.cell];
+function snap(c){if(c.base)return true;const m=mesh_(c);if(!m)return false;const g=m.geometry,pa=g.attributes.position,ca=g.attributes.color,n=c.pts.length*c.S;
+  c.base=pa.array.slice(c.v0*3,(c.v0+n)*3);c.col0=ca.array.slice(c.v0*3,(c.v0+n)*3);c.gy=c.pts.map(p=>ground(p[0],p[2]));return true;}
+function gap(c,seg){const m=mesh_(c);if(!m)return;const ix=m.geometry.index;if(!ix)return;const a=ix.array,o=c.i0+seg*(c.S-1)*6,e=o+(c.S-1)*6;for(let k=o;k<e&&k<a.length;k++)a[k]=c.v0;ix.needsUpdate=true;}
+/* the pose of a cable t seconds after it snapped (final=true: the settled hanging pose, also used after a reload) */
+function pose(c,t,final){const m=mesh_(c);if(!m||!c.base)return 0;const pa=m.geometry.attributes.position,a=pa.array,b=c.base,P_=c.pts,n=P_.length,S=c.S,cut=c.cut;let big=0;
+  for(let i=0;i<n;i++){const A=i<=cut,pv=A?P_[0]:P_[n-1],h=A?0:1,l=A?c.arc[i]:c.tot-c.arc[i],Lh=Math.max(1,A?c.arc[cut]:c.tot-c.arc[cut+1]),ux=c.u[h*2],uz=c.u[h*2+1],p=P_[i];
+    const e=final?1:1-Math.exp(-3.4*t)*Math.cos(9.5*t);let tx=pv[0]+ux*l*.1,ty=pv[1]-l*.97,tz=pv[2]+uz*l*.1;const g=c.gy[i];if(ty<g+.12){const o=g+.12-ty;ty=g+.12;tx+=ux*o*.5;tz+=uz*o*.5;}
+    let X=p[0]+(tx-p[0])*e,Y=p[1]+(ty-p[1])*e,Z=p[2]+(tz-p[2])*e;
+    if(!final){const rec=.09*Math.exp(-t*9)*(l/Lh),w=Math.sin(16*t-5*l/Lh)*Math.exp(-2.2*t)*Math.min(1,t*10)*1.3*(l/Lh);X+=(pv[0]-X)*rec-uz*w;Y+=(pv[1]-Y)*rec;Z+=(pv[2]-Z)*rec+ux*w;}
+    if(Y<g+.12)Y=g+.12;const dx=X-p[0],dy=Y-p[1],dz=Z-p[2];if(Math.abs(dy)>big)big=Math.abs(dy);
+    for(let j=0;j<S;j++){const q=(i*S+j)*3,k=(c.v0+i*S+j)*3;a[k]=b[q]+dx;a[k+1]=b[q+1]+dy;a[k+2]=b[q+2]+dz;}}
+  pa.needsUpdate=true;return big;}
+function tint(c,k){const m=mesh_(c);if(!m||!c.col0)return;const ca=m.geometry.attributes.color,a=ca.array,b=c.col0,n=c.pts.length*c.S*3,o=c.v0*3;for(let q=0;q<n;q++)a[o+q]=b[q]*k;ca.needsUpdate=true;}
+/* settled state: gap in the tube, halves hanging, black. Used on reload / rebuild. */
+function finish(c,seg){c.cut=Math.max(0,Math.min(c.pts.length-2,seg|0));if(!snap(c))return;const P_=c.pts,n=P_.length,cp=P_[c.cut],cq=P_[c.cut+1],mx=(cp[0]+cq[0])/2,mz=(cp[2]+cq[2])/2;
+  c.u=[0,0,0,0];for(let h=0;h<2;h++){const pv=h?P_[n-1]:P_[0];let dx=mx-pv[0],dz=mz-pv[2];const dl=hyp(dx,dz)||1;c.u[h*2]=dx/dl;c.u[h*2+1]=dz/dl;}
+  c.dead=true;gap(c,c.cut);pose(c,0,true);tint(c,DEADK);}
+/* ---------- the snap: whipping halves + fade to black + sparks + sound ---------- */
+const ACT=[];let raf=0;
+function tick(now){raf=0;for(let q=ACT.length-1;q>=0;q--){const a=ACT[q],c=a.c,t=(now-a.t0)/1000/(CC.slow||1);/* CC.slow: test/picture slow motion only, 1 in the game */
+    if(t>=ANIM){finish(c,c.cut);a.ph.push(['settled',+t.toFixed(2)]);CC.phases.push('settled');ACT.splice(q,1);continue;}
+    const big=pose(c,t,false);if(big>a.maxMove)a.maxMove=big;const k=1-(1-DEADK)*Math.min(1,Math.max(0,(t-.12)/1.0));tint(c,k);a.k=k;
+    if(!a.w){a.w=1;a.ph.push(['whip',+t.toFixed(3)]);CC.phases.push('whip');}if(!a.b&&k<.5){a.b=1;a.ph.push(['black',+t.toFixed(2)]);CC.phases.push('black');}}
+  sparkTick(now);if(ACT.length||SPK.on)raf=requestAnimationFrame(tick);}
+function kick(){if(!raf)raf=requestAnimationFrame(tick);}
+/* 36 pooled spark points (opaque), shared geometry/material, no per-frame allocation */
+const SPK={on:0,t0:0,pts:null,pos:null,vel:null,N:36};
+function sparks(x,y,z){if(!SPK.pts){const g=new THREE.BufferGeometry();SPK.pos=new Float32Array(SPK.N*3);SPK.vel=new Float32Array(SPK.N*3);g.setAttribute('position',new THREE.BufferAttribute(SPK.pos,3));
+    SPK.mat=new THREE.PointsMaterial({color:0xffc040,size:.26,sizeAttenuation:true,fog:false});SPK.pts=new THREE.Points(g,SPK.mat);SPK.pts.frustumCulled=false;SPK.pts.userData.keep=true;SPK.pts.userData.skyKeep=1;SPK.pts.userData.noHide=1;scene.add(SPK.pts);}
+  for(let i=0;i<SPK.N;i++){SPK.pos[i*3]=x;SPK.pos[i*3+1]=y;SPK.pos[i*3+2]=z;const a=Math.random()*6.283,s=1.5+Math.random()*3.5;SPK.vel[i*3]=Math.cos(a)*s;SPK.vel[i*3+1]=1+Math.random()*3.5;SPK.vel[i*3+2]=Math.sin(a)*s;}
+  SPK.pts.geometry.attributes.position.needsUpdate=true;SPK.pts.visible=true;SPK.on=1;SPK.t0=performance.now();SPK.last=SPK.t0;kick();}
+function sparkTick(now){if(!SPK.on)return;const t=(now-SPK.t0)/1000,dt=Math.min(.05,(now-SPK.last)/1000);SPK.last=now;if(t>.6){SPK.on=0;SPK.pts.visible=false;return;}
+  for(let i=0;i<SPK.N;i++){SPK.vel[i*3+1]-=9*dt;SPK.pos[i*3]+=SPK.vel[i*3]*dt;SPK.pos[i*3+1]+=SPK.vel[i*3+1]*dt;SPK.pos[i*3+2]+=SPK.vel[i*3+2]*dt;}SPK.pts.geometry.attributes.position.needsUpdate=true;SPK.mat.size=.26*(1-t/.6*.75);}
+/* the sound: a noise crack, a falling electric zap, and a low hum dying away (WebAudio into the game's master) */
+let NB=null;
+function zap(){try{if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return;const A=ac;if(A.state==='suspended')A.resume();const t=A.currentTime;
+  if(!NB){NB=A.createBuffer(1,(A.sampleRate*.4)|0,A.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/d.length*6);}
+  const ns=A.createBufferSource();ns.buffer=NB;const hp=A.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;const g1=A.createGain();g1.gain.setValueAtTime(.34,t);g1.gain.exponentialRampToValueAtTime(.001,t+.35);ns.connect(hp);hp.connect(g1);g1.connect(master);ns.start(t);
+  const o=A.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(70,t+.5);const g2=A.createGain();g2.gain.setValueAtTime(.09,t);g2.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g2);g2.connect(master);o.start(t);o.stop(t+.55);
+  const h=A.createOscillator();h.type='sine';h.frequency.setValueAtTime(120,t+.05);h.frequency.exponentialRampToValueAtTime(34,t+1.3);const g3=A.createGain();g3.gain.setValueAtTime(.0001,t);g3.gain.linearRampToValueAtTime(.2,t+.08);g3.gain.exponentialRampToValueAtTime(.001,t+1.3);h.connect(g3);g3.connect(master);h.start(t);h.stop(t+1.35);CC.sounds++;}catch(e){CC.err=String(e);}}
+function clack(){try{if(typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return;const A=ac,t=A.currentTime,o=A.createOscillator();o.type='square';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(95,t+.12);const g=A.createGain();g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(master);o.start(t);o.stop(t+.16);}catch(_){}}
+/* ---------- aiming: the camera ray against the cable polylines (scalars only, no allocation per frame beyond the shared vector) ---------- */
+const V=new THREE.Vector3();const REACH=16;let AIM=null;
+function pick(reach){reach=reach||REACH;const L=T.cabs;if(!L||!L.length||!cam)return null;cam.getWorldDirection(V);const ox=cam.position.x,oy=cam.position.y,oz=cam.position.z,ux=V.x,uy=V.y,uz=V.z;let best=null,bs=1e9;
+  for(let q=0;q<L.length;q++){const c=L[q];if(!c.mid)continue;if(hyp(c.mid[0]-ox,c.mid[1]-oy,c.mid[2]-oz)>c.rad+reach)continue;const P_=c.pts;
+    for(let i=0;i<P_.length-1;i++){const p0=P_[i],p1=P_[i+1],vx=p1[0]-p0[0],vy=p1[1]-p0[1],vz=p1[2]-p0[2],wx=ox-p0[0],wy=oy-p0[1],wz=oz-p0[2],b=ux*vx+uy*vy+uz*vz,cc=vx*vx+vy*vy+vz*vz,dd=ux*wx+uy*wy+uz*wz,e=vx*wx+vy*wy+vz*wz,den=cc-b*b;
+      let t=den>1e-9?(e-b*dd)/den:0;t=t<0?0:t>1?1:t;let s=t*b-dd;if(s<0){s=0;t=cc>0?(e)/cc:0;t=t<0?0:t>1?1:t;}if(s>reach)continue;
+      const px=p0[0]+vx*t,py=p0[1]+vy*t,pz=p0[2]+vz*t,d=hyp(ox+ux*s-px,oy+uy*s-py,oz+uz*s-pz),tol=Math.min(.95,.5+.04*s);
+      if(d<tol&&s<bs){bs=s;best={cab:c,seg:i,x:px,y:py,z:pz,s,d};}}}
+  if(best){/* line of sight: a cable behind a wall or roof cannot be cut from here */const n=Math.ceil(best.s/.5);for(let k=1;k<n;k++){const s=k*.5;if(best.s-s<.9)break;try{if(blockSolid(Math.floor(ox+ux*s),Math.floor(oy+uy*s),Math.floor(oz+uz*s)))return null;}catch(_){break;}}}
+  return best;}
+/* ---------- the cut itself ---------- */
+function doCut(c,seg,x,y,z){if(c.dead)return;if(!snap(c)){CC.err='no mesh for '+c.id;return;}
+  const ph=[['blades-closed',0]];CC.phases.length=0;CC.phases.push('blades-closed');
+  c.cut=Math.max(0,Math.min(c.pts.length-2,seg|0));const P_=c.pts,n=P_.length,cp=P_[c.cut],cq=P_[c.cut+1],mx=(cp[0]+cq[0])/2,mz=(cp[2]+cq[2])/2;
+  c.u=[0,0,0,0];for(let h=0;h<2;h++){const pv=h?P_[n-1]:P_[0];let dx=mx-pv[0],dz=mz-pv[2];const dl=hyp(dx,dz)||1;c.u[h*2]=dx/dl;c.u[h*2+1]=dz/dl;}
+  c.dead=true;if(!SAVE)SAVE=load();SAVE[c.id]=c.cut;save();CC.cuts++;CC.dead=(CC.dead|0)+1;gap(c,c.cut);
+  const a={c,t0:performance.now(),ph,maxMove:0,k:1};ACT.push(a);CC.last={id:c.id,seg:c.cut,ph,get maxMove(){return a.maxMove;},get k(){return a.k;}};
+  sparks(x,y,z);zap();kick();lykta('cut1','Look at it go dark. One less thread for the Mayor to pull on.');hudNow();}
+/* ---------- input: LEFT CLICK with the Shears. Without them: a hint and nothing else. ---------- */
+function onClick(e){try{if(e.button!==0||busy()||(e.target&&e.target.closest&&e.target.closest('button,input,select,textarea,#kvSet,.panel')))return;CC.clicks++;const a=pick();if(!a)return;const c=a.cab;
+    if(c.dead){CC.deadClicks++;flash('THIS CABLE IS ALREADY DEAD');return;}
+    if(!hasSh()){CC.refused++;flash('THE MAYOR’S CABLE: ONLY THE NORN SHEARS CUT IT');clack();lykta('nosh','Ordinary scissors will not do. The Norns made something for exactly this, up in their tower.');return;}
+    const N=W.__NORN_CUT;if(!N)return;e.preventDefault();e.stopImmediatePropagation();if(!N.held())N.equip();
+    const ok=N.cutAt({world:true,x:a.x,y:a.y,z:a.z,col:[.55,.04,.05],onCut:()=>doCut(c,a.seg,a.x,a.y,a.z)});
+    if(!ok&&!N.held())flash('HOLD THE SHEARS IN FIRST PERSON TO CUT');}catch(x){CC.err=String(x&&x.stack||x);}}
+addEventListener('mousedown',onClick,true);
+/* ---------- HUD (registered with __HUDLAYOUT): the prompt in the middle-low, a small count line on the left ---------- */
+let hint=null,cnt=null,flashT=0,lastTxt='',lastCnt='';
+function mk(){if(hint)return;const base='position:fixed;z-index:20;pointer-events:none;background:rgba(16,14,36,.92);border:3px solid #000;box-shadow:inset 0 0 0 2px #c0141f;color:#fff;font:12px/1.6 Silkscreen,monospace;text-align:center;padding:6px 12px;';
+  hint=D.createElement('div');hint.id='ccHint';hint.setAttribute('role','status');hint.hidden=true;hint.style.cssText=base+'left:50%;bottom:23%;transform:translateX(-50%);max-width:min(560px,84vw)';D.body.appendChild(hint);
+  cnt=D.createElement('div');cnt.id='ccCount';cnt.hidden=true;cnt.style.cssText=base+'left:10px;top:38%;color:#ff8a80;font-size:11px';D.body.appendChild(cnt);
+  try{const H=W.__HUDLAYOUT;if(H&&H.register){H.register(hint,{priority:57,anchor:'bottom'});H.register(cnt,{priority:36,anchor:'left'});}}catch(_){}}
+function flash(t){mk();CC.hints++;flashT=performance.now()+2600;setHint(t);}
+function setHint(t){if(t===lastTxt)return;lastTxt=t;hint.textContent=t;hint.hidden=!t;}
+const ARR=['↑','↗','→','↘','↓','↙','←','↖'];
+function hudNow(){try{mk();const L=T.cabs;if(!L||!L.length||(W.__DAY|0)<7){cnt.hidden=true;hint.hidden=true;return;}
+    const hs=hasSh(),dead=CC.dead|0,total=L.length;let txt='';
+    if(busy()){setHint('');cnt.hidden=true;return;}
+    cnt.hidden=!(hs||dead>0);const ct='MAYOR’S CABLES CUT '+dead+' / '+total;if(ct!==lastCnt){lastCnt=ct;cnt.textContent=ct;}
+    if(performance.now()<flashT)return;
+    const a=pick();AIM=a;
+    if(a){const c=a.cab;if(c.dead)txt='THIS CABLE IS DEAD';else if(!hs)txt='THE MAYOR’S CABLE: ONLY THE NORN SHEARS CUT IT';else txt='LEFT CLICK: CUT THE CABLE';}
+    else if(hs){let best=null,bd=1e9;for(const c of L){if(c.dead||!c.mid)continue;const d=hyp(c.mid[0]-P.x,c.mid[2]-P.z);if(d<bd){bd=d;best=c;}}
+      if(best&&bd<140){const dx=best.mid[0]-P.x,dz=best.mid[2]-P.z,y=P.yaw||0,fx=-Math.sin(y),fz=-Math.cos(y),rx=Math.cos(y),rz=-Math.sin(y),an=Math.atan2(dx*rx+dz*rz,dx*fx+dz*fz),k=((Math.round(an/(Math.PI/4))%8)+8)%8;
+        txt='NEAREST LIVE CABLE '+ARR[k]+' '+Math.round(bd)+' m  (HOLD THE SHEARS, LEFT CLICK)';if(bd<60)lykta('near','That red cable is the Mayor’s. Hold the Shears, point at it and click. It will not come back.');}}
+    setHint(txt);}catch(e){CC.err=String(e&&e.stack||e);}}
+setInterval(hudNow,200);
+/* a rebuilt tyranny group (new day) must come back with the dead cables dead */
+{const ob=T.build;if(typeof ob==='function'&&!ob.__cc){const nb=function(d){const r=ob.call(this,d);try{sync();}catch(e){CC.err=String(e&&e.stack||e);}return r;};nb.__cc=1;T.build=nb;}}
+try{sync();}catch(e){CC.err=String(e&&e.stack||e);}
+CC.pick=pick;CC.byId=id=>byId.get(id)||null;
+CC.list=()=>(T.cabs||[]).map(c=>({id:c.id,x:Math.round(c.mid[0]),y:Math.round(c.mid[1]),z:Math.round(c.mid[2]),len:Math.round(c.tot),dead:!!c.dead,p0:c.pts[0].map(v=>+v.toFixed(1)),p1:c.pts[c.pts.length-1].map(v=>+v.toFixed(1))}));
+CC.state=()=>({err:CC.err,total:(T.cabs||[]).length,dead:CC.dead|0,saved:Object.keys(SAVE||{}).length,clicks:CC.clicks,cuts:CC.cuts,refused:CC.refused,deadClicks:CC.deadClicks,hints:CC.hints,sounds:CC.sounds,active:ACT.length,phases:CC.phases.slice(),hint:lastTxt,count:lastCnt,shears:hasSh(),day:W.__DAY});
+CC.cutNow=id=>{const c=byId.get(id);if(!c)return false;doCut(c,8,c.mid[0],c.mid[1],c.mid[2]);return true;};
+CC.reset=()=>{SAVE={};save();};
+})();}catch(e){console.warn('cablecut',e);}
+/* /cablecut */
 /* godmode */
 /* Owner powers on the PUBLIC site: only when logged in as marius AND the password was typed this page load.
    For anybody else this block creates nothing (no DOM, no listeners, no window.__GODMODE). No URL parameter turns it on.
