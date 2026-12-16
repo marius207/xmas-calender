@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='16 Dec 2026 11:44';
+const VRAW='16 Dec 2026 12:30';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -98921,7 +98921,7 @@ CC.reset=()=>{SAVE={};save();};
 })();}catch(e){console.warn('cablecut',e);}
 /* /cablecut */
 /* cablereact */
-/*wdreact1*/
+/*wdreact1*/ /*wdreact2*/
 /* THE TOWN ANSWERS THE SHEARS (15 Dec 2026, Marius: "the wardens and the drones definitely need to react and say stuff").
    Every real cable cut (window.__CABLECUT.cuts goes up, polled every 100 ms, the cut itself is untouched) raises an ALARM at that cable:
    - nearby Wardens (<= 80 m, 1-3 of them by stage) stop their post/patrol, run to the cut, SEARCH round it, call it in over the radio, then go home;
@@ -99075,71 +99075,150 @@ const REPAIR=.3;let inited=false;
 /* the cables this player has cut, straight from cablecut's own save (kv-cablecut-<player>): independent of whether the cable meshes are built yet */
 const savedIds=()=>{try{const o=JSON.parse(localStorage.getItem('kv-cablecut-'+who())||'{}')||{};return o.c&&typeof o.c==='object'?Object.keys(o.c):[];}catch(_){return [];}};
 const savedHas=id=>savedIds().indexOf(id)>=0;
+const knownSaved=()=>savedIds();/* not every cable mesh is built at once (they stream in), so 'known' means in the cable list, not 'built' */
 function init(){if(inited)return true;const L=T.cabs;if(!L||!L.length||!CC.byId||!CC.state||typeof CC.revive!=='function')return false;const s=sv();
   if(!s.ever){s.ever={};const ids=savedIds();for(const id of ids)s.ever[id]=1;s.life=Math.max(s.life|0,ids.length);save();}/* cut before this existed: counted, and not paid a second time */
   inited=true;R.punCheck=true;R.bootT=performance.now();return true;}
-function retroTick(){const s=sv(),d=day(),total=(T.cabs||[]).length;if(!R.punCheck||R.pun)return;
-  if(d<16||!total||s.pun[String(d)]||savedIds().filter(id=>CC.byId(id)).length<Math.ceil(total*.9)){R.punCheck=false;return;}/* nothing owed (or it was already done today) */
+function retroTick(){const s=sv(),d=day(),total=(T.cabs||[]).length;if(!R.punCheck||R.pun||W.__CRHOLD)return;/* __CRHOLD: test hook only */
+  if(d<16||!total||s.pun[String(d)]||knownSaved().length<Math.ceil(total*.9)){R.punWhy={d,total,saved:savedIds().length,known:knownSaved().length,pun:!!s.pun[String(d)]};R.punCheck=false;return;}/* nothing owed (or it was already done today) */
   const p=PL();if(!p||quiet()||p.driving||p.fly||performance.now()-R.bootT<8000||mayorBusy())return;/* wait for the day card / opening, never in a scene */
-  R.punCheck=false;R.retro=(R.retro|0)+1;s.pun[String(d)]=1;save();R.punCount=(R.punCount|0)+1;punStart();}
+  if(punStart()){R.punCheck=false;R.retro=(R.retro|0)+1;s.pun[String(d)]=1;save();R.punCount=(R.punCount|0)+1;}}
 function repairTick(){const s=sv(),d=day();if(!inited||d<7||R.punCheck||R.pun)return;/* the punishment about yesterday's clear comes first, then the repairs */
-  if(s.rd!==d){const q=[];for(const id of savedIds())if(CC.byId(id)&&hash(id+'|'+d+'|'+who())<REPAIR)q.push(id);s.pend=q;s.rd=d;R.repairPlan=q.length;save();R.repairDay=d;}
+  if(s.rd!==d){const q=[];for(const id of knownSaved())if(hash(id+'|'+d+'|'+who())<REPAIR)q.push(id);s.pend=q;s.rd=d;R.repairPlan=q.length;save();R.repairDay=d;}
   if(s.pend.length&&!quiet()){let n=0;const keep=[];for(const id of s.pend){if(n>=12){keep.push(id);continue;}const r=CC.revive(id);if(r===1){n++;R.repaired=(R.repaired|0)+1;R.repairedNow=(R.repairedNow|0)+1;}else if(r===0||(r===-1&&savedHas(id)))keep.push(id);/* mesh not built yet: try again later */}
-    s.pend=keep;save();if(n&&!s.pend.length)repairMoment();}}
-function repairMoment(){const n=R.repairedNow|0;R.repairedNow=0;if(!n)return;try{showSub('MUNICIPAL REPAIR CREW',n+' of the Mayor’s cables were put back on overnight. They are live again.',5200);blip(true);regRows();const M=W.__MAYORPA;if(M&&M.play&&!M.cur&&!M.pend&&!quiet()&&!muted())M.play('pu_repair',{dev:false,force:true}).then(ok=>{R.repairClip=!!ok;});}catch(_){}
+    s.pend=keep;save();if(n&&R.repMomentDay!==d){R.repMomentDay=d;repairMoment();}}}
+function repairMoment(){const n=R.repairedNow|0;R.repairedNow=0;if(!n)return;try{showSub('MUNICIPAL REPAIR CREW',Math.max(n,R.repairPlan|0)+' of the Mayor’s cables are being put back on overnight. They are live again.',5200);blip(true);regRows();const M=W.__MAYORPA;if(M&&M.play&&!M.cur&&!M.pend&&!quiet()&&!muted())M.play('pu_repair',{dev:false,force:true}).then(ok=>{R.repairClip=!!ok;});}catch(_){}
   lykta('repair1','The Mayor’s repair crews have been out. Some cables are live again, so the Shears have work to do. New ones will come too.');}
-/* ---------- FULL CLEAR: every live cable dead -> the INTERROGATION (once a day per player). The Mayor names him on the loudspeakers, he is strapped into a chair (movement locked through the game's own
-   seated mode), a GOOD COP and a BAD COP (both awful) alternate lines, and Wardens zap him in steps down to exactly ONE heart (hp 2, never lower). About 2 minutes. Skip: double-tap Right or hold Right 1 s = straight to one heart
-   and free. Hard failsafe 150 s. Nothing is saved while it runs (a reload frees him). Capped fine 300 kr, never below 0. No Nice List / Julestemning change. ---------- */
-const PCAP=150,MAYS=[['name',1.5],['pu_arrest',36],['pu_mid1',58],['pu_mid2',82],['pu_fine',100],['pu_release',0]],LINE0=6,LINEGAP=5.5,ZIDX=[4,6,8,10,12,13,14,15,17];let PSC=null,praf=0;
+/* ---------- FULL CLEAR: every live cable dead -> the INTERROGATION (once a day per player). R5: the scene STAGES ITSELF wherever he is. If he is flying, hovering, in a car or indoors, two Wardens grab him with a blue beam
+   and set him down on open ground at a stage spot ("Land. Now."), a chair appears under him, the camera goes third person (he is seen seated), and a GOOD COP and a BAD COP (both awful, obviously different: green / white and soft, red / black and loud)
+   walk up in front of him and alternate lines in their own voices (voice/wardens/*.m4a, edge-tts + helmet filter), the Mayor on the PA in between (one voice at a time), Wardens zap him in steps down to exactly ONE heart (hp 2). About 2 minutes.
+   Skip: double-tap Right or hold Right 1 s = straight to one heart and free. Hard failsafe 150 s. Nothing is saved while it runs (a reload frees him). Capped fine 300 kr, never below 0. No Nice List / Julestemning change. ---------- */
+const COPRATE=1.1,PCAP=150,GAP=.25,ZL=[2,4,6,8,10,12,14,16,18],MAYBUDGET=121;let PSC=null,praf=0;
 const nm=()=>{const w=who();return w.charAt(0).toUpperCase()+w.slice(1);};
-function fullClear(){const total=(T.cabs||[]).length,s=sv(),d=String(day());if(!total||(CC.dead|0)<Math.ceil(total*.9)||s.pun[d]||R.pun)return;/* every live cable, or nearly all (90%) */if(['chris','martin','marius'].indexOf(who())<0)return;s.pun[d]=1;save();R.punCount=(R.punCount|0)+1;punStart();}
 function regRows(){const M=W.__MAYORPA;if(!M||!R.cfg||!R.cfg.mayor)return;for(const r of R.cfg.mayor)if(!M.rows.some(x=>x.id===r.id))M.rows.push({id:r.id,d0:999,d1:-1,kind:r.kind,text:r.text,file:r.file,dur:r.dur});}
-function chairMesh(x,z,gy,yaw){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x2a2c34,emissive:0x0c0d12}),r=new THREE.MeshLambertMaterial({color:0x8a1410,emissive:0x2a0505});
+function fullClear(){const total=(T.cabs||[]).length,s=sv(),d=String(day());if(!total||(CC.dead|0)<Math.ceil(total*.9)||s.pun[d]||R.pun)return;/* every live cable, or nearly all (90%) */if(['chris','martin','marius'].indexOf(who())<0)return;
+  if(punStart()){s.pun[d]=1;save();R.punCount=(R.punCount|0)+1;}}
+function chairMesh(x,z,gy,yaw){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x3a3d48,emissive:0x15171e}),r=new THREE.MeshLambertMaterial({color:0xa01812,emissive:0x3a0806}),st=new THREE.MeshLambertMaterial({color:0xc9a227,emissive:0x40340a});
   const box=(w,h,d,mm,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm);o.position.set(px,py,pz);o.userData.keep=true;g.add(o);return o;};
-  box(.9,.1,.9,m,0,.45,0);box(.9,1.1,.1,m,0,1.0,.45);for(const sx of[-.4,.4])for(const sz of[-.4,.4])box(.08,.45,.08,m,sx,.22,sz);for(const sx of[-.5,.5])box(.1,.1,.7,r,sx,.78,0);
+  box(1.1,.14,1.1,m,0,.5,0);box(1.1,1.5,.14,m,0,1.25,.52);box(1.2,.1,.2,r,0,1.95,.52);for(const sx of[-.5,.5])for(const sz of[-.5,.5])box(.1,.5,.1,m,sx,.25,sz);
+  for(const sx of[-.6,.6])box(.14,.12,.8,r,sx,.88,0);box(.9,.1,.1,st,0,1.3,-.12);box(.9,.1,.1,st,0,.7,-.12);for(const sx of[-.55,.55])box(.08,.08,.5,st,sx,.4,-.15);
   g.position.set(x,gy,z);g.rotation.y=yaw;g.userData.keep=true;scene.add(g);return g;}
-function punStart(){const p=PL(),H=W.__HEALTH;if(!p||!H||H.dead||R.pun)return;regRows();if(R.A)endAlarm();const now=performance.now(),S0=W.__SITP,gy=ground(p.x,p.z),yaw=p.yaw||0;
-  const lines=LINES().filter(l=>l.kind==='pun').sort((a,b)=>a.n-b.n);
-  const n=Math.max(0,Math.ceil((H.hp-2)/2)),zt=[];if(n>0){const L=lines.length||ZIDX.length;for(let k=0;k<n;k++){const li=ZIDX[Math.min(ZIDX.length-1,Math.floor(k*ZIDX.length/n))];zt.push(LINE0+li*LINEGAP+2.3);}}
-  PSC={t0:now,hp0:H.hp,lines,li:0,n,zt,zi:0,mi:0,zaps:0,log:[],cx:p.x,cz:p.z,gy,calling:0,mTry:0,ws:[],chair:null,old:S0&&S0.step,skip:false,fineDone:0,rel:0,fine:-1,seq:[]};R.pun=PSC;
-  PSC.chair=chairMesh(p.x-Math.sin(yaw+Math.PI)*0,p.z,gy,yaw);
-  if(S0){S0.seat={x:p.x,z:p.z,a:yaw+Math.PI,h:.44,id:'interrogation'};S0.dip=.4;S0.on=true;S0.step=function(){const q=PL();if(q&&PSC){q.x=PSC.cx;q.z=PSC.cz;q.vx=q.vz=q.vy=0;q.onGround=true;}};}
-  const WD=WDN();if(WD&&WD.built&&!WD.on){const c=WD.bots.filter(r=>{const u=r.userData;return u.post&&!u.down&&!u.hunt&&!u.back;}).sort((a,b)=>hyp(a.position.x-p.x,a.position.z-p.z)-hyp(b.position.x-p.x,b.position.z-p.z));
-    const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
-    for(let k=0;k<2&&k<c.length;k++){const r=c[k],sd=k?1:-1;r.userData.hunt=true;r.userData.cr=1;PSC.ws.push({r,cop:k?'BAD':'GOOD',sx:p.x+fx*2.7+rx*1.3*sd,sz:p.z+fz*2.7+rz*1.3*sd});}}
-  addEventListener('keydown',onKey,true);addEventListener('keyup',onKeyUp,true);if(!praf)praf=requestAnimationFrame(punLoop);}
+function labelSprite(txt,col){const c=D.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.72)';x.fillRect(0,0,256,64);x.lineWidth=6;x.strokeStyle=col;x.strokeRect(3,3,250,58);x.fillStyle=col;x.font='bold 38px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,34);
+  const t=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,fog:false}));sp.scale.set(2.2,.55,1);sp.renderOrder=999;sp.userData.keep=true;return sp;}
+function copWarden(cop){const K=W.__KVCERE;if(!K||!K.makeWarden)return null;const r=K.makeWarden();if(!r)return null;const good=cop==='GOOD',cl=new Map(),re=m=>{if(cl.has(m))return cl.get(m);let n=m.clone();
+    if(m.shininess===45){n.color=new THREE.Color(good?0xeef5ee:0x060606);n.emissive=new THREE.Color(good?0x2c4a2c:0x1a0505);}
+    else if(m.shininess===140){n.color=new THREE.Color(good?0x0c3016:0x240000);if(n.emissive)n.emissive=new THREE.Color(good?0x0d6b25:0xc41212);}
+    else if(m.isMeshBasicMaterial&&m.blending===THREE.AdditiveBlending&&m.transparent&&Math.abs(m.opacity-.28)<.02)n.color=new THREE.Color(good?0x40ff70:0xff1a0a);
+    else if(m.isMeshBasicMaterial&&m.color&&m.color.getHex()===0xff2a14)n.color=new THREE.Color(good?0x58ff78:0xff1408);
+    cl.set(m,n);return n;};
+  r.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){o.material=re(o.material);}});
+  r.scale.multiplyScalar(good?.95:1.22);const lab=labelSprite(good?'GOOD COP':'BAD COP',good?'#58ff78':'#ff3a2a');lab.position.set(0,good?2.45:2.45,0);r.add(lab);r.userData.cop=cop;r.userData.lab=lab;return r;}
+function openSpot(x,z){try{if(buildingAt(x,z))return false;const ty=typeAt(x,z);if(ty===3||ty===4)return false;const y=ground(x,z);if(Math.abs(ground(x+1.2,z)-y)>1||Math.abs(ground(x,z+1.2)-y)>1||Math.abs(ground(x-1.2,z)-y)>1||Math.abs(ground(x,z-1.2)-y)>1)return false;for(let up=0;up<3;up++)if(solid(x,y+.6+up,z))return false;return true;}catch(_){return false;}}
+function findStage(p){const base=p.yaw||0;for(const rad of[0,5,9,14,20,28,38,50]){for(let k=0;k<(rad?12:1);k++){const a=k*Math.PI/6,cx=p.x+Math.sin(a)*rad,cz=p.z+Math.cos(a)*rad;if(!openSpot(cx,cz))continue;
+      for(let j=0;j<8;j++){const yaw=base+j*Math.PI/4,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+        if(openSpot(cx+fx*2.1+rx*1.4,cz+fz*2.1+rz*1.4)&&openSpot(cx+fx*3.2-rx*1.4,cz+fz*3.2-rz*1.4)&&openSpot(cx+fx*1.4,cz+fz*1.4))return{x:cx,z:cz,yaw,gy:ground(cx,cz)};}}}
+  const yaw=base;return{x:p.x,z:p.z,yaw,gy:ground(p.x,p.z),forced:true};}
+function hudHide(on){try{if(on){PSC.hid=PSC.hid||[];const seen=new Set(PSC.hid.map(x=>x[0]));for(const el of Array.from(D.body.children)){if(seen.has(el))continue;const tg=el.tagName;if(tg==='CANVAS'||tg==='SCRIPT'||tg==='STYLE'||tg==='LINK')continue;const id=el.id||'';if(/^(hearts|crLine|mpaLine|crSceneCss)$/.test(id))continue;if(el.querySelector&&el.querySelector('canvas'))continue;/* the world itself */if(el.contains(D.getElementById('hearts'))||el.contains(D.getElementById('mpaLine'))||el.contains(D.getElementById('crLine')))continue;const cs=getComputedStyle(el);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;PSC.hid.push([el,el.style.visibility]);el.style.visibility='hidden';}}else if(PSC&&PSC.hid){for(const [el,v] of PSC.hid)el.style.visibility=v;PSC.hid=null;}}catch(_){}}
+function punCSS(on){let s=D.getElementById('crSceneCss');if(!s){s=D.createElement('style');s.id='crSceneCss';s.textContent='body.crscene #ccHint,body.crscene #ccCount,body.crscene #crBoard,body.crscene #crReward,body.crscene #gpsHud,body.crscene #gpsAr,body.crscene #mapGpsLbl,body.crscene #bQuests,body.crscene #quest,body.crscene .hintbar,body.crscene #nearHint,body.crscene #hotbar,body.crscene #map,body.crscene #compass,body.crscene #hbClock,body.crscene #prompt,body.crscene #hudBar,body.crscene #xhair,body.crscene #toast,body.crscene #spdBar,body.crscene #jetFuel,body.crscene #ldBar,body.crscene #eyeMeter{visibility:hidden!important}body.crscene .presentCard,body.crscene [id*=presentCard],body.crscene [class*=presentCard]{display:none!important}';D.head.appendChild(s);}D.body.classList.toggle('crscene',!!on);}
+function bpt(){const WD=null;return WD;}
+function camPose(){if(!PSC||!PSC.camOn)return null;const st=PSC.st,t=performance.now()/1000,fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw),rx=Math.cos(st.yaw),rz=-Math.sin(st.yaw),sw=Math.sin(t*.25)*.7;
+  let d=4.6,x=0,y=st.gy+1.75,z=0;for(const dd of[4.6,3.8,3.0,2.4]){d=dd;x=st.x+fx*d+rx*(.5+sw);z=st.z+fz*d+rz*(.5+sw);if(!solid(x,y,z)&&!solid(x,y-.8,z))break;}
+  return{x,y,z,tx:st.x+fx*1.0,ty:st.gy+1.3,tz:st.z+fz*1.0};}
+function stageLight(st){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xfff2d0,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}),cone=new THREE.Mesh(new THREE.CylinderGeometry(.25,2.6,6.2,20,1,true),m);cone.position.y=3.1;cone.userData.keep=true;g.add(cone);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(2.7,24),new THREE.MeshBasicMaterial({color:0xfff2d0,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));disc.rotation.x=-Math.PI/2;disc.position.y=.06;disc.userData.keep=true;g.add(disc);
+  g.position.set(st.x,st.gy,st.z);g.userData.keep=true;scene.add(g);return g;}
+function punStart(){const p=PL(),H=W.__HEALTH;if(!p||!H||H.dead||R.pun)return false;regRows();
+  if(p.driving){try{exitCar();}catch(_){}if(p.driving)return false;}/* an aircraft in the air cannot be left: try again a little later */
+  if(R.A)endAlarm();const now=performance.now(),S0=W.__SITP,st=findStage(p),K=W.__KVCERE;if(!K||!K.makeWarden||!S0)return false;
+  const gy0=ground(p.x,p.z),far=Math.hypot(p.x-st.x,p.z-st.z),high=!!(p.fly||p.glide||p.y>gy0+1.2||far>2||(typeof buildingAt==='function'&&buildingAt(p.x,p.z)));
+  const lines=LINES().filter(l=>l.kind==='pun').sort((a,b)=>a.n-b.n),l0=LINES().find(l=>l.id===(high?'p00':'p0s'));
+  const mdur=id=>((R.cfg.mayor.find(r=>r.id===id)||{}).dur||11),cdur=l=>(l.dur||3.5)/COPRATE;
+  const mids=[['pu_'+who(),'name'],['pu_arrest'],['pu_mid1'],['pu_mid2'],['pu_fine'],['pu_release']];
+  const cuts=[[0,4],[4,9],[9,13],[13,17],[17,20],[20,20]],items=[];let tot=0;const grab=high?2.8:3.0;
+  /* mayor clip, then its block of cop lines; the Mayor clips mid1 / mid2 are dropped only if the whole thing would run over ~2 min */
+  const plan=[...mids];let est=()=>grab+plan.reduce((s,m)=>s+mdur(m[0])+GAP,0)+lines.reduce((s,l)=>s+cdur(l)+GAP,0);
+  for(const drop of['pu_mid2','pu_mid1','pu_arrest']){if(est()>MAYBUDGET){const i=plan.findIndex(m=>m[0]===drop);if(i>=0)plan.splice(i,1);}}
+  const blocks=[[0,4],[4,9],[9,13],[13,17],[17,20]];let bi=0;const pl=plan.map(m=>m[0]);
+  for(let k=0;k<pl.length;k++){const id=pl[k];items.push({k:'m',id});if(k<blocks.length&&id!=='pu_release'){const [a,b]=blocks[bi++];for(let i=a;i<b;i++)items.push({k:'c',l:lines[i],li:i});}}
+  while(bi<blocks.length){const [a,b]=blocks[bi++];for(let i=a;i<b;i++)items.push({k:'c',l:lines[i],li:i});}
+  const n=Math.max(0,Math.ceil((H.hp-2)/2)),zl=[];for(let k=0;k<n;k++)zl.push(ZL[Math.min(ZL.length-1,Math.floor(k*ZL.length/Math.max(1,n)))]);
+  const th=(typeof thirdPerson!=='undefined')?thirdPerson:false;
+  PSC={t0:now,hp0:H.hp,items,ii:0,cur:null,gapT:0,n,zl,zaps:0,zq:[],log:[],seq:[],st,from:{x:p.x,y:p.y,z:p.z,yaw:p.yaw||0},grab,high,ph:'grab',old:S0.step,oldOn:S0.on,th,skip:false,fineDone:0,fine:-1,chair:null,ws:[],beam:null,bolts:[],speaker:-1,vol:1,lines:0,l0};R.pun=PSC;
+  const mk=(cop,i)=>{const r=copWarden(cop);if(!r)return null;const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw),rx=Math.cos(st.yaw),rz=-Math.sin(st.yaw),good=cop==='GOOD',d=good?3.3:2.2,sd=good?-1.5:1.5;
+    const hx=st.x+fx*d+rx*sd,hz=st.z+fz*d+rz*sd,gy=ground(hx,hz);r.position.set(p.x+(good?-7:7),p.y+(high?3:0)+3,p.z+4);r.userData.fx.base=gy;r.userData.hx=hx;r.userData.hz=hz;r.userData.fxv=fx;r.userData.fzv=fz;r.userData.speak=0;r.userData.step=0;
+    PSC.ws.push({r,cop,hx,hz,fx,fz});scene.add(r);return r;};
+  mk('GOOD',0);mk('BAD',1);if(PSC.ws.length<2){endPun('nowardens');return false;}
+  try{punCSS(true);hudHide(true);}catch(_){}try{thirdPerson=true;}catch(_){}p.fly=false;p.glide=false;p.yaw=p.yaw||0;
+  PSC.obr=scene.onBeforeRender;scene.onBeforeRender=function(rn,sc,cm){try{const c=camPose();if(c&&cm===cam){cam.position.set(c.x,c.y,c.z);cam.lookAt(c.tx,c.ty,c.tz);}}catch(_){}return PSC&&PSC.obr?PSC.obr.apply(this,arguments):undefined;};PSC.keys=[['keydown',onKey],['keyup',onKeyUp]];addEventListener('keydown',onKey,true);addEventListener('keyup',onKeyUp,true);
+  if(high){const b=new THREE.Mesh(new THREE.CylinderGeometry(.4,1.1,1,14,1,true),new THREE.MeshBasicMaterial({color:0x7fd8ff,transparent:true,opacity:.38,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));b.userData.keep=true;scene.add(b);PSC.beam=b;}
+  if(l0)startCop({l:l0,li:-1},now);
+  if(!praf)praf=requestAnimationFrame(punLoop);return true;}
 let rDown=0,rLast=0;
 function onKey(e){if(!PSC)return;if(e.code==='ArrowRight'||e.key==='ArrowRight'){const now=performance.now();if(!e.repeat){if(now-rLast<450)PSC.skip=true;rLast=now;rDown=now;}else if(now-rDown>1000)PSC.skip=true;}}
 function onKeyUp(e){if(e.code==='ArrowRight')rDown=0;}
-function punZap(){const H=W.__HEALTH;if(!H||H.dead)return;const rem=PSC.n-PSC.zaps,cur=H.hp;let dmg=rem<=1?cur-2:Math.round((cur-2)/rem);dmg=Math.max(0,Math.min(dmg,cur-2));
+function levelOf(a){try{if(!W.__crCtx)W.__crCtx=new (W.AudioContext||W.webkitAudioContext)();const c=W.__crCtx;const src=c.createMediaElementSource(a),an=c.createAnalyser();an.fftSize=1024;src.connect(an);an.connect(c.destination);a.__an=an;a.__buf=new Uint8Array(an.fftSize);a.__peak=0;a.__ctx=c;}catch(_){}}
+function startCop(it,now){const l=it.l,vol=muted()?0:1,id=l.id+(l.perName?'_'+who():''),file=l.file?l.file.replace(/[^/]+\.m4a$/,id+'.m4a'):'voice/wardens/'+id+'.m4a';const txt=l.text.replace(/\{name\}/g,nm());
+  const w=PSC.ws.findIndex(x=>x.cop===l.cop);PSC.speaker=w;const lab=l.cop==='GOOD'?'GOOD COP':'BAD COP';showSub(lab,txt,Math.max(3200,txt.length*70));try{if(sub&&sub.firstChild){sub.firstChild.style.color=l.cop==='GOOD'?'#58ff78':'#ff4636';sub.firstChild.style.fontWeight='900';}}catch(_){}
+  let a=null;try{a=new Audio(file);a.volume=.95*vol;a.preload='auto';a.playbackRate=COPRATE;levelOf(a);const cur={k:'c',it,a,t0:now,ended:false,err:false,until:now+Math.max(2200,(l.dur||txt.length*.065)*1000)+900};a.onended=()=>{cur.ended=true;};a.onerror=()=>{cur.err=true;};
+    const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{cur.err=true;});PSC.cur=cur;if(a.__ctx&&a.__ctx.state==='suspended')a.__ctx.resume();}catch(_){PSC.cur={k:'c',it,a:null,t0:now,until:now+Math.max(2800,txt.length*70),err:true};}
+  R.said++;PSC.lines++;const e={t:+((now-PSC.t0)/1000).toFixed(1),line:l.id,cop:l.cop,file,text:txt.slice(0,50)};PSC.log.push(e);PSC.cur.e=e;
+  if(it.li>=0){const zi=PSC.zl.indexOf(it.li);if(zi>=0&&PSC.zq.length+PSC.zaps<PSC.n)PSC.zq.push(now+(l.dur>2.6?1400:600));}}
+function punZap(w){const H=W.__HEALTH;if(!H||H.dead)return;const rem=PSC.n-PSC.zaps,cur=H.hp;let dmg=rem<=1?cur-2:Math.round((cur-2)/rem);dmg=Math.max(0,Math.min(dmg,cur-2));
   if(dmg>0){const b=H.hp;try{H.hurt(dmg,'warden');}catch(_){}if(H.hp===b){H.hp=Math.max(2,b-dmg);try{H.hurt(0,'warden');}catch(_){}}}
   if(H.hp<2){H.hp=2;try{H.hurt(0,'warden');}catch(_){}}
-  try{W.__SHOCKFX&&W.__SHOCKFX(1600);}catch(_){}try{const a=new Audio('sfx/warden_sap.m4a');a.volume=muted()?0:.9;a.play().catch(()=>{});}catch(_){}PSC.zaps++;PSC.log.push({t:+((performance.now()-PSC.t0)/1000).toFixed(1),zap:PSC.zaps,hp:H.hp});}
-function punLine(l){const lab=l.cop==='GOOD'?'GOOD COP':'BAD COP';const txt=l.text.replace(/\{name\}/g,nm());showSub(lab,txt,5200);if(sub)sub.firstChild.style.color=l.cop==='GOOD'?'#8fe39a':'#ff6a5e';
-  if(sub&&l.cop==='BAD')sub.style.fontWeight='800';else if(sub)sub.style.fontWeight='600';blip(false);R.said++;PSC.log.push({t:+((performance.now()-PSC.t0)/1000).toFixed(1),line:l.id,cop:l.cop,text:txt.slice(0,40)});}
+  try{W.__SHOCKFX&&W.__SHOCKFX(1600);}catch(_){}
+  try{const a=new Audio('sfx/warden_sap.m4a');a.volume=muted()?0:(w&&w.cop==='GOOD'?.6:1);if(w&&w.cop==='GOOD')a.playbackRate=.8;a.play().catch(()=>{});}catch(_){}
+  if(PSC.cur&&PSC.cur.a)PSC.cur.a.volume=.3*(muted()?0:1),PSC.duckT=performance.now()+900;
+  if(w){const p=PL(),c=w.cop==='GOOD'?0x58ff78:0xff3a1a,g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:c,fog:false,linewidth:3}));ln.frustumCulled=false;ln.userData.keep=true;ln.userData.w=w;ln.userData.until=performance.now()+420;scene.add(ln);PSC.bolts.push(ln);}
+  PSC.zaps++;PSC.log.push({t:+((performance.now()-PSC.t0)/1000).toFixed(1),zap:PSC.zaps,hp:H.hp,cop:w&&w.cop});}
 function applyFine(){if(PSC.fineDone)return;PSC.fineDone=1;try{const M=W.__MONEY;if(M){const f=Math.max(0,Math.min(300,M.cash|0));M.cash-=f;M.save&&M.save();PSC.fine=f;showCard(CC.dead|0,(T.cabs||[]).length,-f,false,'PROCESSING FEE','-'+f+' kr');}}catch(e){er(e);}}
-function punLoop(now){praf=0;if(!PSC)return;try{const t=(now-PSC.t0)/1000,p=PL(),H=W.__HEALTH,M=W.__MAYORPA,S0=W.__SITP;
-  if(S0&&!S0.on){S0.on=true;S0.seat=S0.seat||{x:PSC.cx,z:PSC.cz,a:0,h:.44,id:'interrogation'};}if(p){p.x=PSC.cx;p.z=PSC.cz;p.vx=p.vz=0;if(!S0){p.vy=0;}}
-  for(const w of PSC.ws){const r=w.r,dx=w.sx-r.position.x,dz=w.sz-r.position.z,d=hyp(dx,dz);if(d>.3){const k=Math.min(d,16*.016)/d;r.position.x+=dx*k;r.position.z+=dz*k;}r.userData.fx.base+=(PSC.gy-r.userData.fx.base)*.15;turn(r,PSC.cx-r.position.x,PSC.cz-r.position.z,.15);}
+function punLoop(now){praf=0;if(!PSC)return;try{const p=PL(),H=W.__HEALTH,M=W.__MAYORPA,S0=W.__SITP,st=PSC.st,t=(now-PSC.t0)/1000,T_=now/1000;
+  /* controls locked: no flying, no vehicle, no walking */
+  if(p){p.fly=false;p.glide=false;p.vx=p.vz=0;if(PSC.ph==='scene'){p.x=st.x;p.z=st.z;p.y=st.gy;p.vy=0;p.onGround=true;if(S0&&!S0.on){S0.on=true;}}}
+  if(PSC.ph==='grab'&&p){const u=Math.min(1,t/PSC.grab),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,f=PSC.from;p.x=f.x+(st.x-f.x)*e;p.z=f.z+(st.z-f.z)*e;p.y=f.y+(st.gy-f.y)*e;p.vy=0;let dy=st.yaw-p.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.yaw+=dy*.08;p.pitch=-.12;
+    if(PSC.beam&&PSC.ws[1]){const A=PSC.ws[1].r,a=new THREE.Vector3(A.position.x,A.position.y+1,A.position.z),b=new THREE.Vector3(p.x,p.y+1,p.z),d=b.clone().sub(a),L=Math.max(.1,d.length());PSC.beam.position.copy(a).addScaledVector(d,.5);PSC.beam.scale.set(1,L,1);PSC.beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());}
+    if(t>=PSC.grab){PSC.ph='scene';if(PSC.beam){scene.remove(PSC.beam);PSC.beam=null;}p.x=st.x;p.z=st.z;p.y=st.gy;p.yaw=st.yaw;p.pitch=-.14;
+      try{S0.seat={x:st.x,z:st.z,a:st.yaw+Math.PI,h:.44,id:'interrogation'};S0.dip=.4;S0.on=true;S0.step=function(){const q=PL();if(q&&PSC){q.x=PSC.st.x;q.z=PSC.st.z;q.vx=q.vz=q.vy=0;q.onGround=true;}};}catch(_){}
+      PSC.chair=chairMesh(st.x,st.z,st.gy,st.yaw);PSC.light=stageLight(st);PSC.camOn=true;PSC.sceneT=now;}}
+  /* the two Wardens: arrive, face him, the one who talks steps up, hands/head move */
+  PSC.ws.forEach((w,i)=>{const r=w.r,u=r.userData,sp=(PSC.speaker===i&&PSC.cur&&PSC.cur.k==='c')?1:0;u.speak+=(sp-u.speak)*.12;u.step+=(sp-u.step)*.05;
+    const tx=w.hx-w.fx*(.9*u.step),tz=w.hz-w.fz*(.9*u.step),tg=ground(tx,tz);
+    const ax=PSC.ph==='grab'?(p?p.x:st.x)+(w.cop==='GOOD'?-3:3):tx,az=PSC.ph==='grab'?(p?p.z:st.z)+3:tz,ay=PSC.ph==='grab'?(p?p.y:st.gy)+2.6:null;
+    const dx=ax-r.position.x,dz=az-r.position.z,d=hyp(dx,dz),k=d>.05?Math.min(d,(PSC.ph==='grab'?9:3.2)*.016)/d:0;r.position.x+=dx*k;r.position.z+=dz*k;
+    const sx=p?p.x:st.x,sz=p?p.z:st.z;turn(r,sx-r.position.x,sz-r.position.z,.2);
+    u.fx.base+=((ay!=null?ay-.55:tg)-u.fx.base)*.15;try{W.__KVCERE.hoverOne(r,T_,i);}catch(_){}
+    const bad=w.cop==='BAD';r.rotation.z=u.speak*(bad?Math.sin(T_*13)*.07:0);r.rotation.x=u.speak*(bad?.1:.2)+(bad&&u.speak>.3?Math.abs(Math.sin(T_*9))*.05:0);r.position.y+=u.speak*(bad?Math.abs(Math.sin(T_*9))*.22:.04);
+    const R_=u.red;if(R_&&R_.mouth){const m=u.speak>.5?(.08+.13*Math.abs(Math.sin(T_*(bad?21:14)+i))):.08;R_.mouth.scale.y=m;if(R_.segs)R_.segs.forEach((s,j)=>{s.scale.y=u.speak>.5?.5+1.5*Math.abs(Math.sin(T_*19+j*1.9)):.6;});}
+    if(u.lab)u.lab.material.opacity=1;});
+  for(let i=PSC.bolts.length-1;i>=0;i--){const b=PSC.bolts[i],w=b.userData.w;if(now>b.userData.until||!p){scene.remove(b);PSC.bolts.splice(i,1);continue;}const pa=b.geometry.attributes.position;pa.setXYZ(0,w.r.position.x,w.r.position.y+1.3,w.r.position.z);pa.setXYZ(1,p.x+(Math.random()-.5)*.4,p.y+1.1+(Math.random()-.5)*.4,p.z+(Math.random()-.5)*.4);pa.needsUpdate=true;}
+  if(rDown&&now-rDown>1000)PSC.skip=true;/* Right held for a second, with or without key-repeat events */
+  if(now>(PSC.sweepT||0)){PSC.sweepT=now+300;hudHide(true);}
   if(PSC.skip||t>PCAP){endPun(PSC.skip?'skip':'failsafe');return;}
-  if(M){while(PSC.mi<MAYS.length){const [id,due]=MAYS[PSC.mi];const due2=id==='pu_release'?Math.max(111,PSC.fineAt||0):due;if(t<due2)break;
-      if(M.cur||M.pend||PSC.calling)break;if(!PSC.mTry)PSC.mTry=now;if(now-PSC.mTry>22000){PSC.mi++;PSC.mTry=0;continue;}
-      const pid=id==='name'?'pu_'+who():id;PSC.calling=1;if(id==='pu_fine'){applyFine();PSC.fineAt=t+(R.cfg.mayor.find(r=>r.id==='pu_fine')||{dur:11}).dur;}
-      M.play(pid,{dev:false,force:true}).then(ok=>{PSC.calling=0;if(ok&&PSC){PSC.mi++;PSC.mTry=0;PSC.seq.push(pid);}}).catch(()=>{PSC.calling=0;});break;}}
-  else if(t>20){PSC.mi=MAYS.length;}
-  while(PSC.li<PSC.lines.length&&t>=LINE0+PSC.li*LINEGAP){punLine(PSC.lines[PSC.li]);PSC.li++;}
-  while(PSC.zi<PSC.zt.length&&t>=PSC.zt[PSC.zi]){punZap();PSC.zi++;}
-  if(PSC.mi>=MAYS.length&&!(M&&(M.cur||M.pend))&&PSC.li>=PSC.lines.length&&PSC.zi>=PSC.zt.length&&t>(PSC.lines.length?LINE0+PSC.lines.length*LINEGAP:30)){endPun('done');return;}
-  }catch(e){er(e);endPun('error');return;}
+  if(PSC.ph==='scene'||PSC.l0&&t>0){
+    const c=PSC.cur;
+    if(c&&c.k==='c'){if(c.a&&c.a.__an){try{c.a.__an.getByteTimeDomainData(c.a.__buf);let m=0;for(let i=0;i<c.a.__buf.length;i++)m=Math.max(m,Math.abs(c.a.__buf[i]-128)/128);c.a.__peak=Math.max(c.a.__peak,m);c.e.peak=+c.a.__peak.toFixed(3);}catch(_){}}
+      if(PSC.duckT&&now>PSC.duckT){PSC.duckT=0;if(c.a)c.a.volume=.95*(muted()?0:1);}
+      if(c.ended||now>c.until||(c.err&&now>c.t0+PSC.cur.until-PSC.cur.t0-900&&false)){if(c.e)c.e.end=+((now-PSC.t0)/1000).toFixed(1);PSC.cur=null;PSC.speaker=-1;PSC.gapT=now+GAP*1000;}}
+    if(PSC.ph==='scene'&&!PSC.cur){
+      if(now>=PSC.gapT){const it=PSC.items[PSC.ii];
+        if(it){PSC.ii++;if(it.k==='c')startCop(it,now);
+          else if(M){const pid=it.id;PSC.cur={k:'m',id:pid,t0:now,until:now+((R.cfg.mayor.find(r=>r.id===pid)||{dur:12}).dur+8)*1000};if(pid==='pu_fine')applyFine();
+            const cc=PSC.cur;cc.t0=now;M.play(pid,{dev:false,force:true}).then(ok=>{cc.resolved=true;if(ok)PSC.seq.push(pid);else cc.ended=true;}).catch(()=>{cc.ended=true;});PSC.log.push({t:+((now-PSC.t0)/1000).toFixed(1),mayor:pid});}}
+        else if(PSC.zq.length===0&&!PSC.cur&&PSC.zaps>=PSC.n){endPun('done');return;}}}
+    else if(PSC.cur&&PSC.cur.k==='m'){const cc=PSC.cur;if(M&&(M.cur||M.pend))cc.heard=true;if(cc.ended||(cc.resolved&&!(M&&(M.cur||M.pend))&&now>cc.t0+1500)||now>cc.until){const lg=PSC.log[PSC.log.length-1];if(lg&&lg.mayor===cc.id)lg.end=+((now-PSC.t0)/1000).toFixed(1);PSC.cur=null;PSC.gapT=now+GAP*1000;}}
+    while(PSC.zq.length&&now>=PSC.zq[0]){PSC.zq.shift();punZap(PSC.ws[1]&&(PSC.zaps%2?PSC.ws[0]:PSC.ws[1]));}
+  }}catch(e){er(e);endPun('error');return;}
   praf=requestAnimationFrame(punLoop);}
-function endPun(why){const S0=W.__SITP,H=W.__HEALTH,P_=PSC;if(!P_)return;PSC=null;removeEventListener('keydown',onKey,true);removeEventListener('keyup',onKeyUp,true);
+function endPun(why){const S0=W.__SITP,H=W.__HEALTH,P_=PSC;if(!P_)return;PSC=null;try{removeEventListener('keydown',onKey,true);removeEventListener('keyup',onKeyUp,true);}catch(_){}
   try{if(H&&!H.dead&&H.hp>2){H.hp=2;H.hurt(0,'warden');}}catch(_){}
-  if(S0){S0.step=P_.old||S0.step;S0.on=false;S0.dip=0;S0.seat=null;}
-  try{if(P_.chair&&P_.chair.parent)P_.chair.parent.remove(P_.chair);}catch(_){}
-  for(const w of P_.ws){const u=w.r.userData;u.hunt=false;u.cr=0;u.back=true;}
+  const p=PL();try{if(p&&P_.ph==='grab'){p.x=P_.st.x;p.z=P_.st.z;p.y=P_.st.gy;p.vy=0;}}catch(_){}
+  if(S0){S0.step=P_.old||S0.step;S0.on=!!P_.oldOn&&false;S0.dip=0;S0.seat=null;}
+  try{if(P_.chair&&P_.chair.parent)P_.chair.parent.remove(P_.chair);}catch(_){}try{if(P_.light&&P_.light.parent)P_.light.parent.remove(P_.light);scene.onBeforeRender=P_.obr||function(){};}catch(_){}try{if(P_.beam)scene.remove(P_.beam);}catch(_){}for(const b of P_.bolts)try{scene.remove(b);}catch(_){}
+  for(const w of P_.ws)try{if(w.r.parent)w.r.parent.remove(w.r);}catch(_){}
+  try{for(const c of[P_.cur])if(c&&c.a){c.a.pause();}}catch(_){}
+  try{PSC=P_;hudHide(false);PSC=null;punCSS(false);}catch(_){}try{thirdPerson=P_.th;}catch(_){}
   PSC=P_;applyFine();PSC=null;if(why==='skip'||why==='failsafe'){try{const M=W.__MAYORPA;M&&M.stop&&M.stop();}catch(_){}}
-  R.pun=null;R.punDone=(R.punDone|0)+1;R.punLast={why,dur:+((performance.now()-P_.t0)/1000).toFixed(1),zaps:P_.zaps,n:P_.n,hp:H?H.hp:null,hp0:P_.hp0,lines:P_.li,clips:P_.seq.slice(),fine:P_.fine,log:P_.log.slice(-40)};
+  R.pun=null;R.punDone=(R.punDone|0)+1;R.punLast={why,dur:+((performance.now()-P_.t0)/1000).toFixed(1),zaps:P_.zaps,n:P_.n,hp:H?H.hp:null,hp0:P_.hp0,lines:P_.lines,clips:P_.seq.slice(),fine:P_.fine,high:P_.high,log:P_.log.slice(-60)};
   try{showCard(CC.dead|0,(T.cabs||[]).length,0,false,'PROCESSING COMPLETE','ONE HEART LEFT. YOU MAY GO.');}catch(_){}}
 /* the watcher: cut counter -> pay, alarm, milestones */
 let seen=CC.cuts|0;
@@ -99151,7 +99230,7 @@ setInterval(()=>{try{const c=CC.cuts|0;
 }catch(e){er(e);}},100);
 R.alarm=(x,z)=>{if(!isFinite(x)||!isFinite(z))return false;R.cutT=performance.now();alarmReady=0;startAlarm(x,ground(x,z)+6,z,stageOf(LIFE()));return !!R.A;};
 R.state=()=>({err:R.err,alarms:R.alarms,zaps:R.zaps,said:R.said,suppressed:R.suppressed,reward:R.reward,cool:R.cool|0,escapes:R.escapes|0,active:!!R.A,stage:stageOf(LIFE()),mayorQ:R.mayorQ.slice(),mayorDone:R.mayorDone||[],saved:JSON.parse(JSON.stringify(sv())),lines:R.lines.slice(-12),lastZap:R.lastZap||null,
-  ws:R.A?R.A.ws.map(w=>({ph:w.ph,x:+w.r.position.x.toFixed(1),z:+w.r.position.z.toFixed(1)})):[],ds:R.A?R.A.ds.map(x=>({st:x.d.st,you:!!x.you,fan:!!x.d.g.userData.fan.visible,x:+x.d.g.position.x.toFixed(1),y:+x.d.g.position.y.toFixed(1),z:+x.d.g.position.z.toFixed(1),yaw:+x.d.g.rotation.y.toFixed(2)})):[],board:board?board.textContent:'',life:LIFE(),pend:(sv().pend||[]).length,repaired:R.repaired|0,repairPlan:R.repairPlan|0,pun:R.pun?{t:+((performance.now()-R.pun.t0)/1000).toFixed(1),zaps:R.pun.zaps,li:R.pun.li,mi:R.pun.mi,seq:R.pun.seq}:null,punDone:R.punDone|0,punLast:R.punLast||null,punCount:R.punCount|0,retro:R.retro|0,punCheck:!!R.punCheck,total:(T.cabs||[]).length,cut:CC.dead|0});
+  ws:R.A?R.A.ws.map(w=>({ph:w.ph,x:+w.r.position.x.toFixed(1),z:+w.r.position.z.toFixed(1)})):[],ds:R.A?R.A.ds.map(x=>({st:x.d.st,you:!!x.you,fan:!!x.d.g.userData.fan.visible,x:+x.d.g.position.x.toFixed(1),y:+x.d.g.position.y.toFixed(1),z:+x.d.g.position.z.toFixed(1),yaw:+x.d.g.rotation.y.toFixed(2)})):[],board:board?board.textContent:'',life:LIFE(),pend:(sv().pend||[]).length,repaired:R.repaired|0,repairPlan:R.repairPlan|0,pun:R.pun?{t:+((performance.now()-R.pun.t0)/1000).toFixed(1),ph:R.pun.ph,zaps:R.pun.zaps,lines:R.pun.lines,seq:R.pun.seq,high:R.pun.high,chair:!!R.pun.chair,ws:R.pun.ws.map(w=>({cop:w.cop,x:+w.r.position.x.toFixed(1),y:+w.r.position.y.toFixed(1),z:+w.r.position.z.toFixed(1),vis:w.r.visible})),cur:R.pun.cur?{k:R.pun.cur.k,id:R.pun.cur.id||(R.pun.cur.it&&R.pun.cur.it.l.id)}:null,third:(typeof thirdPerson!=='undefined')?thirdPerson:null,cd:(()=>{try{const c=camPose();return {cam:[cam.position.x,cam.position.y,cam.position.z].map(v=>+v.toFixed(1)),pose:c&&[c.x,c.y,c.z,c.tx,c.ty,c.tz].map(v=>+v.toFixed(1)),st:[R.pun.st.x,R.pun.st.gy,R.pun.st.z,R.pun.st.yaw].map(v=>+v.toFixed(2)),camOn:!!R.pun.camOn,hook:typeof scene.onBeforeRender};}catch(e){return String(e);}})(),seat:!!(W.__SITP&&W.__SITP.on),cls:D.body.classList.contains('crscene')}:null,punDone:R.punDone|0,punLast:R.punLast||null,punCount:R.punCount|0,retro:R.retro|0,punCheck:!!R.punCheck,punWhy:R.punWhy||null,total:(T.cabs||[]).length,cut:CC.dead|0});
 R.stage=stageOf;R.hash=hash;R.sees=(x,y,z)=>{const p=PL();return !!p&&sees(x,y,z,p);};R.punStart=punStart;R.reset=()=>{SV={m:{},d:{},z:0,l:{},pun:{},pend:[],life:0,rd:0,ever:{}};save();R.mayorQ.length=0;alarmReady=0;};
 })();}catch(e){console.warn('cablereact',e);}
 /* /cablereact */
