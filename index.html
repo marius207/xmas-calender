@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='16 Dec 2026 00:22';
+const VRAW='16 Dec 2026 01:02';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -58423,6 +58423,53 @@ G.dbg=()=>{let ck=null;try{ck={t:typeof chunks,map:chunks instanceof Map,size:ch
 G.goPresent=f=>{if(!RG)return false;const it=RG.list.find(i=>i.w.f===f);if(!it)return false;P.x=it.root.position.x;P.z=it.root.position.z+2.4;P.y=OY+.02;P.yaw=0;P.pitch=-.1;return true;};
 })();}catch(e){console.warn('wishgate',e);try{window.__WISHGATE_ERR=String(e&&e.stack||e);}catch(_){}}
 /* /wishgate */
+/* wdpic2 */
+/* wdpic2 (15 Dec 2026, Marius): ONLY for the player Chris. Lykta says "I heard they put up a portrait of you at Bowlinghallen." now and then (first time after ~45 s of calm play,
+   then at least 3 min between lines, only when calm: no cutscene / QTE / UI / other Lykta speech / driving / flying) UNTIL Chris has gone into Bowlinghallen and LOOKED at the portrait
+   (within 8 m, in front of it, camera aimed at it for ~1 s). Then never again. Saved per player: localStorage kv-chrisportrait-lykta-chris = {seen:0|1, n:said, last:epoch ms}.
+   Uses __LANTERNGUIDE.say (no clip for this text = silent text bubble; no TTS) and, if Lykta is not already pointing somewhere, __LANTERNGUIDE.point (compass, no beam of its own).
+   Never runs for martin or marius. Debug: window.__CPL = {state(), now(), reset()}. */
+(function(){try{
+  const W=window,D=document,KEY='kv-chrisportrait-lykta-chris',LINE='I heard they put up a portrait of you at Bowlinghallen.',PX=40,PZ=-520.96,
+    GAP=180000,FIRST=45000,NAME='Your portrait, Bowlinghallen';
+  const me=()=>String(W.__PLAYER||'').toLowerCase();
+  const ld=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){}if(!o||typeof o!=='object')o={seen:0,n:0,last:0};return o;};
+  const sv=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(_){}};
+  const S={calmT:0,look:0,mine:false,lastTxt:'',err:null,ticks:0,why:''};
+  const CY=((typeof BLOT!=='undefined'&&BLOT&&BLOT.base)||0)+1.6+1.75;
+  const calm=()=>{try{if(typeof started==='undefined'||!started||D.hidden||W.__PAUSED||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||W.__QTE2_ON||W.__QTE_ON||W.__ITEMGET_ON||W.__DAYCARD_ON||W.__METEOR_ON)return false;
+    if(P.driving||P.fly||P.glide||!P.onGround)return false;
+    if(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))return false;if(W.__CINE&&W.__CINE.f)return false;
+    if(W.__STORYQUIET&&!W.__STORYQUIET(2500))return false;if(W.__SKYQUIETUP&&W.__SKYQUIETUP())return false;
+    if(W.__LYMOMENT_STATE&&W.__LYMOMENT_STATE.on)return false;if(W.__JETGIFT&&W.__JETGIFT.opening)return false;
+    const X=W.__BOWLX;if(X&&X.free&&!X.free())return false;
+    const Sp=W.__SPEECH;if(Sp&&Sp.busy&&Sp.busy())return false;
+    if(W.__PRESENTCHAIN&&W.__PRESENTCHAIN.cur)return false;/* a wrapped present is on offer */
+    try{const LS=W.__LANTERNGUIDE&&W.__LANTERNGUIDE.state&&W.__LANTERNGUIDE.state();if(LS&&(LS.bubble||LS.typing||LS.cineOn))return false;}catch(_){}/* Lykta is already saying something */
+    const el=D.getElementById('lyLine');if(el&&+getComputedStyle(el).opacity>.05)return false;
+    return true;}catch(_){return false;}};
+  /* Lykta's pointer: only if she is not already pointing somewhere else; forget it if another system takes over the pointer */
+  const hook=()=>{const L=W.__LANTERNGUIDE;if(!L||!L.point||L.point.__cpl)return;const op=L.point;const np=function(x,z,n){if(n!==NAME)S.mine=false;return op.apply(this,arguments);};np.__cpl=1;L.point=np;};
+  const v=(typeof THREE!=='undefined')?new THREE.Vector3():null;
+  function looking(){try{const dx=P.x-PX,dz=P.z-PZ;if(dx*dx+dz*dz>64)return false;if(P.z<PZ+.2)return false;
+    cam.getWorldDirection(v);const cx=PX-cam.position.x,cy=CY-cam.position.y,cz=PZ-cam.position.z,l=Math.hypot(cx,cy,cz)||1;return (v.x*cx+v.y*cy+v.z*cz)/l>.88;}catch(_){return false;}}
+  function seen(o){o.seen=1;sv(o);try{const L=W.__LANTERNGUIDE;if(S.mine&&L&&L.stop&&L.state&&L.state().pointing){L.stop();}}catch(_){}S.mine=false;}
+  function tick(){try{if(me()!=='chris')return;S.ticks++;const o=ld();if(o.seen){S.why='seen';return;}
+    const run=(typeof started!=='undefined'&&started)&&!D.hidden;if(!run)return;
+    /* did he look at it? (1 s of aim, not during a cutscene / QTE) */
+    if(!(W.__CINE&&W.__CINE.f)&&!W.__QTE2_ON&&!(W.__BUSY&&W.__BUSY('dead'))){if(looking()){S.look+=.25;if(S.look>=1){seen(o);S.why='looked';return;}}else S.look=Math.max(0,S.look-.25);}
+    const c=calm();if(!c){S.calmT=0;S.why='busy';return;}S.calmT+=.25;
+    if(S.calmT<2||performance.now()<FIRST){S.why='early';return;}
+    const t=Date.now();if(o.last&&t-o.last<GAP&&t>=o.last){S.why='gap';return;}
+    const L=W.__LANTERNGUIDE;if(!L||!L.say)return;hook();
+    o.n=(o.n|0)+1;o.last=t;sv(o);S.lastTxt=LINE;S.why='said';S.calmT=0;
+    L.say(LINE,{kind:'hint',hold:5});
+    try{if(L.point&&L.state&&!L.state().pointing){S.mine=true;L.point(PX,PZ,NAME);}}catch(_){}
+  }catch(e){S.err=String(e&&e.message||e);}}
+  setInterval(tick,250);
+  W.__CPL={state:()=>Object.assign({player:me(),save:ld(),GAP,FIRST},S),now:tick,reset:()=>{try{localStorage.removeItem(KEY);}catch(_){}S.calmT=0;S.look=0;}};
+}catch(err){console.warn('wdpic2',err);}})();
+/* /wdpic2 */
 /* presentchain */
 /* CHRIS'S PRESENTS, CHAINED (13 Dec 2026, Marius: "the cutscenes for the Bake Off and the Ninja Warrior course, put everything into the present").
    After Chris's reindeer present is done (localStorage kv-reindeergift-chris.done) two more wrapped presents slide up for him, one at a time, when the game is calm:
