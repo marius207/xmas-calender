@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='18 Dec 2026 18:31';
+const VRAW='18 Dec 2026 20:43';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -94999,7 +94999,7 @@ setInterval(()=>{try{const on=active();if(!on){if(chip&&!chip.hidden)chip.hidden
   if(d<1200&&!chip.hidden){const dx=Tx-P.x,dz=Tz-P.z,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),l=hyp(dx,dz)||1;const rel=Math.atan2(fx*dz/l-fz*dx/l,fx*dx/l+fz*dz/l);arrow.style.transform='rotate('+(rel*180/Math.PI-90)+'deg)';arrow.style.display='';}else if(arrow)arrow.style.display='none';
   const c=crateSpot(),dc=hyp(P.x-c.x,P.z-c.z);if(dc<450){buildCrate();CR.g.visible=true;CR.g.children[4].visible=dc>16;}else if(CR.g)CR.g.visible=false;
   CR.near=dc<3.2&&Math.abs(P.y-c.y)<3;if(CR.near&&!blockedUI()&&!((sb.owned)&&(sb.boom|0)>=3)){prompt.textContent='G: take the bow and exploding arrows';prompt.hidden=false;}else if(!prompt.hidden)prompt.hidden=true;
-  if(d<700)loadCues();}catch(e){e8('chip',e);}},250);
+  loadCues();}catch(e){e8('chip',e);}},250);
 EK.mapName=()=>active()?'THE EYE: ONE exploding arrow into the eye (task)':(EK.deadNow?'The fallen Eye tower (ruin)':'The Eye (castle tower)');
 EK.crateMark=()=>{try{if(!active())return null;const c=crateSpot();return {x:c.x,z:c.z,id:'eyecrate',name:'Arrow crate (bow + exploding arrows, for the Eye)'};}catch(_){return null;}};
 /* ------------------------------------------------------------ sound: slots in sfx/eyekill/, placeholders from existing sfx, music duck */
@@ -95009,14 +95009,19 @@ function loadFile(url){const a=au();if(!a)return Promise.resolve(null);return fe
 function loadCues(){if(cuesLoading)return;cuesLoading=true;
   fetch('data/eyekill_sound.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.cues)return;CUES=j.cues;
     for(const c of CUES){if(c.name.indexOf('stage_thud')===0){loadFile(c.placeholder).then(b=>{BUF[c.name]={ph:b,real:null};});continue;}
-      Promise.all([loadFile('sfx/eyekill/'+c.name+'.m4a').then(b=>b||loadFile('sfx/eyekill/'+c.name+'.mp3')),loadFile(c.placeholder)]).then(([real,ph])=>{BUF[c.name]={real,ph};if(real)EK.snd.real.push(c.name);else EK.snd.fallback.push(c.name);});}}).catch(()=>{});}
+      Promise.all([loadFile('sfx/eyekill/'+c.name+'.m4a').then(b=>b||loadFile('sfx/eyekill/'+c.name+'.mp3')),c.placeholder?loadFile(c.placeholder):Promise.resolve(null)]).then(([real,ph])=>{BUF[c.name]={real,ph};if(real)EK.snd.real.push(c.name);else EK.snd.fallback.push(c.name);});}}).catch(()=>{});}
 let mDuck=1;
+/* every cue runs through one bus so skip / fast-forward / the end can silence all of them at once */
+let CG=null;const ACT=[];
+function cueBus(a){if(!CG||CG.context!==a){CG=a.createGain();CG.connect(master);try{const an=a.createAnalyser();an.fftSize=1024;CG.connect(an);const d=new Float32Array(1024);EK.cueLevel=()=>{an.getFloatTimeDomainData(d);let q=0;for(let i=0;i<1024;i++)q+=d[i]*d[i];return Math.sqrt(q/1024);};}catch(_){}}return CG;}
+function cueGate(off){try{const a=au();if(!a||!CG)return;CG.gain.setTargetAtTime(off?0:1,a.currentTime,.06);}catch(_){}}
+function stopCues(){try{const a=au();if(!a||!CG)return;CG.gain.cancelScheduledValues(a.currentTime);CG.gain.setTargetAtTime(0,a.currentTime,.07);const l=ACT.splice(0);setTimeout(()=>{for(const q of l){try{q.s.stop();}catch(_){}}try{if(CG)CG.gain.value=1;}catch(_){}},600);}catch(_){}}
 function duckMusic(k){try{if(k>=mDuck)return;mDuck=k;const a=au();if(W.__MUS&&__MUS.vol&&__MUS.on&&a)__MUS.vol.gain.setTargetAtTime(.55*k,a.currentTime,.5);
   const S=W.SMIX;if(S&&S.buses&&S.buses.traffic&&a)S.buses.traffic.gain.setTargetAtTime(Math.min(S.v.traffic,1)*Math.max(.1,k),a.currentTime,.5);}catch(_){}}
 function unduck(){try{const a=au();mDuck=1;if(!a)return;if(W.__MUS&&__MUS.vol)__MUS.vol.gain.setTargetAtTime(__MUS.on?.55:0,a.currentTime,.8);const S=W.SMIX;if(S&&S.buses&&S.buses.traffic)S.buses.traffic.gain.setTargetAtTime(S.v.traffic,a.currentTime,.8);}catch(_){}}
 function playCue(c){try{const a=au(),b=BUF[c.name];if(c.duck!=null)duckMusic(c.duck);if(!a||!b)return;
   if(c.suppress_if){const o=BUF[c.suppress_if];if(o&&o.real)return;}
-  const buf=b.real||b.ph;if(!buf)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.playbackRate.value=b.real?1:(c.rate||1);g.gain.value=cl(c.vol==null?1:c.vol,0,1.6);s.connect(g);g.connect(master);s.start();
+  const buf=b.real||b.ph;if(!buf)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.playbackRate.value=b.real?1:(c.rate||1);g.gain.value=cl(c.vol==null?1:c.vol,0,1.6);s.connect(g);g.connect(cueBus(a));s.start();{const q={s,g};ACT.push(q);s.onended=()=>{const i=ACT.indexOf(q);if(i>=0)ACT.splice(i,1);};}
   if(!b.real&&buf.duration>9){g.gain.setValueAtTime(g.gain.value,a.currentTime+Math.max(0,buf.duration/(c.rate||1)-3));}
   EK.snd.played.push(c.name+(b.real?':real':':placeholder'));}catch(e){e8('cue',e);}}
 /* ------------------------------------------------------------ effects pools (made when a scene starts, freed when it ends) */
@@ -95075,7 +95080,7 @@ const kd=e=>{if(!SC||!SC.on)return;const c=e.code;
   else if(c==='Space'){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat){const n=performance.now();if(n-lastTapS<380)finish(true);lastTapS=n;}}
   else if(c==='Escape'||c==='Enter'){e.stopImmediatePropagation();e.preventDefault();finish(true);}else{e.stopImmediatePropagation();e.preventDefault();}};
 const ku=e=>{if(!SC||!SC.on)return;e.stopImmediatePropagation();if(e.code==='ArrowRight')SC.spd=1;};
-function kill(why){if(SC&&SC.on)return false;if(!active())return false;lg('kill '+why);EK.snd.played=[];startScene();return true;}
+function kill(why){if(starting||(SC&&SC.on))return false;if(!active())return false;lg('kill '+why);EK.snd.played=[];try{loadCues();const c=(CUES||[]).find(q=>q.name==='arrow_hit');if(c)playCue(c);}catch(_){}startScene();return true;}
 const mid=()=>new THREE.Vector3(Tx,B+70,Tz);
 function warm(){try{mkRig();const g0=RIG.g.visible;RIG.g.visible=true;const vis=[];const keep=cam.position.clone(),q0=cam.quaternion.clone();
   for(const arr of[FX.dust,FX.fire,FX.wall,FX.ring])if(arr)for(const p of arr){if(p&&p.s){vis.push([p.s,p.s.visible,p.s.position.clone(),p.s.material.opacity]);p.s.visible=true;p.s.position.set(Tx,B+60,Tz);p.s.material.opacity=.01;}}
@@ -95127,7 +95132,7 @@ function camPose(S,ST,out){const T=new THREE.Vector3(Tx,0,Tz);const az=S.az0;
 const CP={p:null,l:null};
 function sceneF(){const S=SC;if(!S||!S.on)return;const n=performance.now();let dt=Math.min(.1,(n-S.lastF)/1000);S.lastF=n;
   try{zeroIn();const t0=performance.now();
-    if(S.ffEl)S.ffEl.textContent=S.spd>1?'>> '+S.spd+'x':'';
+    if(S.ffEl)S.ffEl.textContent=S.spd>1?'>> '+S.spd+'x':'';cueGate(S.spd>1);
     let ts=1;if(S.ST>=9.5&&S.ST<11.0)ts=.3;
     if(!S.pause){let rem=dt*S.spd*ts;while(rem>1e-6&&S.on){const h=Math.min(.05,rem);rem-=h;simStep(h);}}
     if(!S.on)return;
@@ -95146,7 +95151,7 @@ function sceneF(){const S=SC;if(!S||!S.on)return;const n=performance.now();let d
   }catch(e){e8('frame',e);finish(true);}}
 function simStep(h){const S=SC,F=FX;S.ST+=h;const ST=S.ST;S.fireAcc=(S.fireAcc||0);
   /* cues on the scene clock (not while fast-forwarding) */
-  if(CUES)for(const c of CUES){if(S.fired[c.name]||ST<c.at)continue;S.fired[c.name]=1;if(S.spd===1)playCue(c);}
+  if(CUES)for(const c of CUES){if(c.on==='kill'||S.fired[c.name]||ST<c.at)continue;S.fired[c.name]=1;if(S.spd===1)playCue(c);}
   /* sky glow / fog */
   const tint=ST<4?sm(ST/4):ST<26?1:1-sm((ST-26)/5);S.tint=tint;
   if(S.sky){S.sky.style.opacity=(.9*tint).toFixed(3);S.sky2.style.opacity=(.85*tint).toFixed(3);}
@@ -95200,7 +95205,7 @@ function finish(skipped){const S=SC;if(!S||!S.on)return;S.on=false;try{clearInte
     if(W.__CINE.f===S.f)W.__CINE.f=null;try{if(S.hurt&&W.__HEALTH)W.__HEALTH.hurt=S.hurt;}catch(_){}
     D.body.classList.remove('ekOn');if(S.el)S.el.style.display='';for(const k of['sky','sky2','dustEl','flashEl','fadeEl'])if(S[k])S[k].style.opacity=0;
     W.__EK_SCENE_ON=false;try{const M=W.__CINE.martin;if(M)M.visible=true;}catch(_){}
-    unduck();freeFx();freeRig();
+    stopCues();unduck();freeFx();freeRig();
     pump(rq.length);
     if(S.rewardNow)toastE('THE EYE IS DESTROYED.  +25,000 kr, Julestemning up, and the Nice List noted it.');else toastE('The Eye is gone. The tower is a ruin.');
     smolderOn=true;
