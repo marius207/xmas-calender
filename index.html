@@ -1353,7 +1353,7 @@ const NOTPROG=/^(kvinesdal-(owner|threshold-fold)|kv-(look|cam-drive|cam-fly|ctl
 /* progress the game keeps in plain keys (one set per browser) */
 const SHARED=/^(kvinesdal-th-bowl|downtown-felled|kv_mapthings_B_v1|kvent\.(decks\.v1|paid\.v1|myfaction)|kv-(advent-played|aftoast|animalfood1|as-loose|as-pay|bake-stats|balloon-first|barnlog|bin-loot|bonkers-v1|br-gift|br-stumble|bronze-turn|cf3-church23|cf3-crater20|cf3-said|const-solved|decor|doorbeacon-told|elytra9|eye-warned-v1|finds|firstquest|flash-cap|fx|hive-loan|hive-vault-(?!done-)[A-Za-z0-9_]+|hordes-v1|horror-clues|hushballoon-v1|i10-props|i10-trees|i6-start|introstory|litter-v1|lootx-v1|mapthings-v1|mayorclues|mayorpa|meteor|mtc-v1|mumnotes|naf-debt|ninja-seen|nj-seen|nordlys-rew|nordlys-start|once-.+|orn-hung|pop-drops-v1|pop-seen-v1|quips|randev-pins|randev-v1|randevb|real-needs-state|riding1|seedhotbar1|seedtoast|seeduse|sky-seen|sky-v1|sm-kr|snus-day|snus-first|snus-start|struct-v1|thsp-refuge|travel|troll-slain|trollost-v1|ugopen|vhs-rentals|vhs-tvs|witchfire|ws-best-.+|ws-day|ws-hint-.+))$/;
 /* keys with the player's own name in them */
-const own=me=>new RegExp('^(kv-(bed-save|bakingday|orn-found|hivehints|hive-cure|hive-prog|hive-vault-done|hive-thermos|horde-curday|magic-v1|panda|gps-recent|wnews|noise-paid|ninjalights-seen)-'+me+'|kv-hive-key-'+me+'-[A-Za-z0-9_]+|kv-cordon-torch-'+me+'-d[0-9]+|kvent\\.(coll|rec)\\.v1\\.'+me+')$');
+const own=me=>new RegExp('^(kv-(bed-save|bakingday|orn-found|hivehints|hive-cure|hive-prog|hive-vault-done|hive-thermos|horde-curday|magic-v1|panda|gps-recent|wnews|noise-paid|ninjalights-seen|pirateradio)-'+me+'|kv-hive-key-'+me+'-[A-Za-z0-9_]+|kv-cordon-torch-'+me+'-d[0-9]+|kvent\\.(coll|rec)\\.v1\\.'+me+')$');
 /* plain keys that hold one box per player: only this player's box goes in the file, only that box is written back */
 const BOXED=['kv-story-v1','kv-dragon-v1','kv-shelter2-v1','kv-solstice-v1','kv-wraith-v1','kv-jumpscare-v1','kv-hush-v1'];
 const boxName=me=>me==='martin'?'martin':'chris';
@@ -1427,7 +1427,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='18 Dec 2026 20:48';
+const VRAW='18 Dec 2026 22:31';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -88394,6 +88394,266 @@ BM.state=()=>({why:BM.why,err:BM.err,sources:Object.keys(SRC),slots:slots.length
 setInterval(tick,250);
 })();}catch(e){window.__BEAMS_ERR=String(e&&e.stack||e);console.warn('beams',e);}
 /* /beams */
+/* pirateradio */
+/* ===== GERTRUD'S PIRATE RADIO, LEFT IN CHRIS'S HOUSE (job pirateradio, 18 Dec 2026). Marius: skip the handover, just leave the radio in Chris's house; they pick it up on 19 Dec.
+   WHO / WHEN: only a player whose own advent day (window.__DAY, heldday rules) is 19 or later, and only Chris (window.__PLAYER). Day 18 players see nothing at all.
+   Test: localhost only, ?pirateradio=1 (any player), ?day=19. Off: ?pirateradio=0.
+   WHAT: a small old radio on a little table in the main room of Chris's flat (solid, real collision box in __TOPF.boxes1), found by a free-spot search so it never clips furniture or the stairs.
+   SPOONFED until picked up: a thick tall violet light beam (colour not used by the red/blue camp beams, the gold guide or the Eye), a gold "!" and a bobbing arrow over it, top banner
+   PICK UP THE RADIO (PRESS G TO PICK UP THE RADIO when you are next to it), a big G key-cap, an edge arrow when it is off screen, a violet flag + rim arrow on the minimap and big map,
+   and a GPS / search entry "Pirate radio". Picking it up (G) gives the item "pirate_radio" once (saved per player: localStorage kv-pirateradio-<player> {got,on}), the beam and "!" go away and an item card says what it is.
+   THE ITEM: "Pirate radio" in the bag / E-menu. Hold it: R (or a left click) switches it ON / OFF. A small prompt shows the key and the state while it is held, the hotbar slot carries an ON / OFF badge.
+   It is OFF after pickup. ON plays ONLY the game's own static (radio/heksa/static.m4a, mains hum + hiss, no voices, no music, no computer voice). The state is remembered per player.
+   Static stops cleanly (0.15 s fade) when it is put away, switched off, dropped, in any cutscene / scene (incl. the Eye scene), when dead, in the intro, or when the tab is hidden.
+   No story beats, no Julius lines. Debug: window.__PIRATERADIO {state(), spot, toggle(), pick(), reset(), goto()}. ===== */
+try{(()=>{
+const W=window,D=document,hyp=Math.hypot,PI=Math.PI;if(W.__PIRATERADIO)return;
+const QS=new URLSearchParams(location.search);if(QS.get('pirateradio')==='0')return;
+const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const TEST=LOCAL&&QS.has('pirateradio')&&QS.get('pirateradio')!=='0';
+const DAY_FROM=19,COL='#c04bff',HEX=0xc04bff,DK='#4a0f7a',ID='pirate_radio';
+const PR=W.__PIRATERADIO={ver:1,level:()=>0,err:null,on:false,spot:null,static:{playing:false,starts:0,stops:0,loaded:false,gain:0},cost:{n:0,sum:0,max:0}};
+const who=()=>String(W.__PLAYER||'').toLowerCase();
+const KEY=()=>'kv-pirateradio-'+(who()||'chris');
+const ld=()=>{try{const j=JSON.parse(localStorage.getItem(KEY())||'null');return j&&typeof j==='object'?j:{};}catch(_){return {};}};
+const sv=o=>{try{localStorage.setItem(KEY(),JSON.stringify(o));}catch(_){}};
+const hyp2=(a,b)=>hyp(a,b);
+const E=e=>{PR.err=String(e&&e.stack||e).slice(0,500);try{console.warn('pirateradio',e);}catch(_){}};
+const NAMES8=['N','NE','E','SE','S','SW','W','NW'];
+const compass=(dx,dz)=>NAMES8[(Math.round(Math.atan2(dx,-dz)/(PI/4))+8)%8];
+const fmt=d=>d<1000?(Math.round(d/10)*10)+' m':(d/1000).toFixed(1)+' km';
+const fmt2=d=>d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km';
+const hiddenWhy=()=>{try{return !!(W.__BEAMS&&W.__BEAMS.hiddenWhy&&W.__BEAMS.hiddenWhy());}catch(_){return false;}};
+const gateOk=()=>{try{if(typeof started==='undefined'||!started)return false;if((W.__DAY|0)<DAY_FROM)return false;return who()==='chris'||TEST;}catch(_){return false;}};
+const floorY=()=>{try{return LOT.base+3;}catch(_){return null;}};
+/* ---------- the item ---------- */
+try{if(typeof IT!=='undefined'&&!IT[ID])IT[ID]={id:ID,n:'Pirate radio',ic:'decor',c:COL,stack:1,desc:'An old pirate radio from Chris\'s house. Hold it and press R (or click) to switch it on or off. Tune in and listen: a cosy little companion for any night.'};}catch(e){E(e);}
+try{if(typeof ICON!=='undefined'&&!ICON.has(ID)){const c=D.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+  R(3,1,1,5,'#c8c8d0');R(12,1,1,5,'#c8c8d0');R(4,5,1,1,'#c8c8d0');R(11,5,1,1,'#c8c8d0');/* two aerials */
+  R(1,6,14,9,'#2a1a10');R(2,7,12,7,'#8a5a30');R(2,7,12,1,'#b07a44');R(3,8,6,5,'#1a120c');for(let y=9;y<13;y+=1)R(3,y,6,1,y%2?'#3a2a1c':'#2a1a10');/* body, grille */
+  R(10,8,3,2,'#e8d8a8');R(11,8,1,2,'#c04bff');R(10,11,2,2,'#d8b050');R(12,11,2,2,'#d8b050');/* dial, knobs */
+  ICON.set(ID,c);}}catch(e){E(e);}
+/* ---------- the little table + radio (built once the flat exists, own vertex-colour meshes, no per-frame work) ---------- */
+let grp=null,radioG=null,dialM=null,tableBox=null;
+/* a tiny box merger (the game's Mg helper is not in this scope): parts [w,h,d,x,y,z,hex,rz] -> one vertex-colour mesh */
+function MgL(){const L=[];return {box(w,h,d,x,y,z,c,rx,ry,rz){L.push([w,h,d,x,y,z,c,rz||0]);},mesh(){const pos=[],nor=[],col=[],idx=[];let n=0;const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),c3=new THREE.Color(),v=new THREE.Vector3(),nm=new THREE.Matrix3();
+    for(const [w,h,d,x,y,z,c,rz] of L){const g=new THREE.BoxGeometry(w,h,d);e.set(0,0,rz);q.setFromEuler(e);m.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1));nm.getNormalMatrix(m);c3.setHex(c);const P_=g.attributes.position,N_=g.attributes.normal;
+      for(let i=0;i<P_.count;i++){v.fromBufferAttribute(P_,i).applyMatrix4(m);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(N_,i).applyMatrix3(nm).normalize();nor.push(v.x,v.y,v.z);col.push(c3.r,c3.g,c3.b);}
+      for(const i of g.index.array)idx.push(i+n);n+=P_.count;g.dispose();}
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setIndex(idx);
+    const M=new THREE.Mesh(G,new THREE.MeshLambertMaterial({vertexColors:true}));M.userData.noHide=1;return M;}};}
+function modelParts(){const t=MgL(),r=MgL();
+  const OAK=0xb98a55,OAKD=0x8a5a32;
+  t.box(.86,.045,.5,0,.7,0,OAK);t.box(.9,.02,.54,0,.725,0,OAKD);
+  for(const sx of[-1,1])for(const sz of[-1,1])t.box(.05,.68,.05,sx*.38,.34,sz*.2,OAKD);
+  t.box(.7,.03,.36,0,.22,0,OAKD);/* low shelf */
+  /* the radio: a squat old wooden set with a cloth grille, a dial and two brass knobs, two thin aerials */
+  r.box(.4,.25,.17,0,.86,0,0x6a4020);r.box(.42,.03,.19,0,.995,0,0x8a5a30);r.box(.42,.03,.19,0,.735,0,0x4a2c14);
+  r.box(.2,.18,.012,-.08,.855,.088,0x1a120c);for(let i=0;i<5;i++)r.box(.2,.01,.014,-.08,.8+i*.035,.089,0x3a2a1c);
+  r.box(.11,.07,.012,.12,.9,.088,0xe8d8a8);r.box(.012,.07,.014,.13,.9,.09,0x8a1a1a);
+  r.box(.05,.05,.03,.1,.82,.098,0xd8b050);r.box(.05,.05,.03,.17,.82,.098,0xd8b050);
+  r.box(.012,.34,.012,-.12,1.17,-.03,0xc8c8d0,0,0,.22);r.box(.012,.3,.012,.1,1.15,-.03,0xc8c8d0,0,0,-.3);
+  r.box(.03,.03,.03,-.2,1.04,-.03,0x6a6a72);
+  return {t:t.mesh(),r:r.mesh()};}
+function findSpot(){const CH=W.__CHOME,TF=W.__TOPF,env=CH&&CH.env;const f=floorY();if(!env||!env.free||!TF||!TF.boxes1||f===null)return null;
+  const boxes=TF.boxes1;const inBox=(x,z,m)=>{for(const b of boxes){if(b.x0===undefined)continue;if(x>b.x0-m&&x<b.x1+m&&z>b.z0-m&&z<b.z1+m)return true;}return false;};
+  const stairs=(x,z,m)=>x>527.1-m&&x<528.9+m&&z>-722-m&&z<-716.6+m;const door=(x,z)=>x>528.6&&x<532.6&&z>-717.4;
+  const ok=(x,z,m)=>{try{return env.free('m',x,z)&&!inBox(x,z,m)&&!stairs(x,z,.25)&&!door(x,z);}catch(_){return false;}};
+  const CX=531,CZ=-720.5;let best=null;
+  for(let x=524.2;x<=538.4;x+=.2)for(let z=-724.8;z<=-715.6;z+=.2)for(let k=0;k<4;k++){const yaw=k*PI/2,fx=Math.sin(yaw),fz=Math.cos(yaw);const ax=(k&1)?.27:.45,az=(k&1)?.45:.27;/* half extents of the footprint */
+    let good=true;const pts=[];for(const ex of[-1,0,1])for(const ez of[-1,0,1])pts.push([x+ex*ax,z+ez*az]);
+    for(const q of pts)if(!ok(q[0],q[1],-.02)){good=false;break;}if(!good)continue;
+    /* 0.5 m of walkable room round the table except behind it */
+    const back=[x-fx*(Math.abs(fx)*ax+Math.abs(fz)*az+.0),z-fz*(Math.abs(fx)*ax+Math.abs(fz)*az+.0)];
+    const dx=Math.abs(fx)?ax:az*0,dz=0;void dx;void dz;
+    const half=(Math.abs(fx)>.5?ax:az);/* depth direction half extent */
+    const front=[x+fx*(half+.65),z+fz*(half+.65)];if(!ok(front[0],front[1],.1))continue;
+    const side=[[x-fz*((Math.abs(fz)>.5?ax:az)+.55),z+fx*((Math.abs(fz)>.5?ax:az)+.55)],[x+fz*((Math.abs(fz)>.5?ax:az)+.55),z-fx*((Math.abs(fz)>.5?ax:az)+.55)]];
+    const bk=[x-fx*(half+.3),z-fz*(half+.3)];const wallBehind=!ok(bk[0],bk[1],.05);void back;
+    let sidesFree=0;for(const s of side)if(ok(s[0],s[1],.1))sidesFree++;if(sidesFree<1)continue;
+    const sc=hyp(x-CX,z-CZ)+(wallBehind?0:4)+(2-sidesFree)*2;
+    if(!best||sc<best.sc)best={x,z,yaw,sc,ax,az,f,wall:wallBehind};}
+  return best;}
+function build(){if(grp)return true;const s=findSpot();if(!s)return false;PR.spot={x:+s.x.toFixed(2),z:+s.z.toFixed(2),yaw:s.yaw,wall:s.wall,f:s.f};
+  const parts=modelParts();grp=new THREE.Group();grp.name='pirateRadio';grp.userData.noHide=1;grp.add(parts.t);radioG=parts.r;grp.add(radioG);
+  /* the dial lamp: a small warm glow that pulses (the only thing that moves) */
+  dialM=new THREE.Mesh(new THREE.BoxGeometry(.05,.03,.012),new THREE.MeshBasicMaterial({color:0xffc060,toneMapped:false}));dialM.position.set(.12,.86,.092);radioG.add(dialM);
+  grp.position.set(s.x,s.f,s.z);grp.rotation.y=s.yaw;scene.add(grp);
+  /* real collision: an exact box in the main-floor furniture list (the same list the pet box and the furniture use) */
+  const TF=W.__TOPF;tableBox={x0:s.x-s.ax,x1:s.x+s.ax,z0:s.z-s.az,z1:s.z+s.az,h:.78,n:'pirateradio'};
+  const pIn=P.x+.35>tableBox.x0&&P.x-.35<tableBox.x1&&P.z+.35>tableBox.z0&&P.z-.35<tableBox.z1&&P.y<s.f+.78&&P.y+1.8>s.f;
+  if(!pIn&&TF&&TF.boxes1)TF.boxes1.push(tableBox);else tableBox.late=true;
+  return true;}
+function solidFix(){if(tableBox&&tableBox.late){const TF=W.__TOPF;const s=PR.spot;const pIn=P.x+.35>tableBox.x0&&P.x-.35<tableBox.x1&&P.z+.35>tableBox.z0&&P.z-.35<tableBox.z1&&P.y<s.f+.78&&P.y+1.8>s.f;if(!pIn&&TF&&TF.boxes1){TF.boxes1.push(tableBox);tableBox.late=false;}}}
+/* ---------- state ---------- */
+const isGot=()=>!!ld().got;
+const wantOn=()=>gateOk()&&!isGot();/* the radio on the table + all the guidance */
+const hasItem=()=>{try{return INV.slots.some(s=>s&&s.id===ID);}catch(_){return false;}};
+const held=()=>{try{const s=INV.slots[slot];return !!(s&&s.id===ID);}catch(_){return false;}};
+const radioOn=()=>!!ld().on;
+const nearR=()=>{const s=PR.spot;if(!s)return false;const f=s.f;return hyp(P.x-s.x,P.z-s.z)<2.7&&Math.abs(P.y-f)<2.8&&P.x>523&&P.x<539&&P.z>-726&&P.z<-714;};
+function pick(){try{if(!wantOn()||!PR.spot)return false;if(typeof INV==='undefined')return false;
+  if(!INV.slots.some(s=>!s)&&!hasItem()){try{toast('Your bag is full. Make room, then press G again');}catch(_){}return false;}
+  const o=ld();o.got=1;o.on=0;o.at=Date.now();sv(o);
+  if(!hasItem())give(ID,1);
+  PR.picked=(PR.picked|0)+1;
+  try{const IG=W.__ITEMGET;if(IG&&IG.show)IG.show({id:ID,name:'Pirate radio',pre:'You found ',post:'!',icon:ID,color:COL,desc:'An old pirate radio from Chris\'s house. Hold it and press R to switch it on or off. Keep it in your bag: you can bring it anywhere, and it is a lovely thing to have with you.'});else toast('You got the pirate radio. Hold it and press R');}catch(e){E(e);}
+  try{if(typeof holdItem==='function'){}}catch(_){}
+  tick();return true;}catch(e){E(e);return false;}}
+function setOn(v,why){const o=ld();o.on=v?1:0;sv(o);PR.lastToggle={on:!!v,why:why||''};paintHeld();try{renderHotbar();if(!$('inv').hidden)renderInv();}catch(_){}
+  try{if(typeof mcSound==='function')mcSound('wood',.5,v?2.4:1.7);}catch(_){}}
+function toggle(why){if(!held()||!started)return false;const v=!radioOn();setOn(v,why||'key');try{toast(v?'PIRATE RADIO ON: static':'PIRATE RADIO OFF');}catch(_){}return true;}
+PR.toggle=toggle;PR.pick=pick;PR.isGot=isGot;PR.radioOn=radioOn;PR.held=held;
+/* ---------- static: the game's own radio/heksa/static.m4a, looped, one gain, faded ---------- */
+let sBuf=null,sLoad=0,sSrc=null,sGain=null,sWant=0,sOffT=0;
+function sLoadBuf(){if(sBuf||sLoad>2||typeof ac==='undefined'||!ac)return;sLoad++;fetch('radio/heksa/static.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>{const q=ac.decodeAudioData(b,ok,no);if(q&&q.then)q.then(ok,no);})).then(d=>{sBuf=d;PR.static.loaded=true;}).catch(()=>{sLoad=sLoad;});}
+function sStart(){try{if(sSrc||!sBuf||typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return;if(ac.state==='suspended')ac.resume();
+  sSrc=ac.createBufferSource();sSrc.buffer=sBuf;sSrc.loop=true;sGain=ac.createGain();sGain.gain.value=0;sSrc.connect(sGain);sGain.connect(master);try{const an=ac.createAnalyser();an.fftSize=1024;sGain.connect(an);const dd=new Float32Array(1024);PR.level=()=>{if(!sSrc)return 0;an.getFloatTimeDomainData(dd);let q=0;for(let i=0;i<1024;i++)q+=dd[i]*dd[i];return Math.sqrt(q/1024);};}catch(_){}sSrc.start(0,Math.random()*Math.max(1,sBuf.duration-2));PR.static.playing=true;PR.static.starts++;}catch(e){E(e);}}
+function sStop(){try{if(!sSrc)return;const s=sSrc,g=sGain;sSrc=null;sGain=null;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.04);}catch(_){}setTimeout(()=>{try{s.stop();}catch(_){}try{s.disconnect();g.disconnect();}catch(_){}},350);PR.static.playing=false;PR.static.stops++;PR.level=()=>0;}catch(e){E(e);}}
+const quiet=()=>{try{if(typeof started==='undefined'||!started||D.hidden)return true;if(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on))return true;if(W.__BUSY&&W.__BUSY('scene,dead'))return true;const b=D.body.classList;if(b.contains('film')||b.contains('cineOn'))return true;return false;}catch(_){return true;}};
+function staticTick(){const want=held()&&radioOn()&&!quiet()&&(W.__PLAYER!==undefined);sWant=want?1:0;
+  if(want){sLoadBuf();if(!sSrc&&sBuf)sStart();if(sGain){try{PR.static.gain=.5;sGain.gain.setTargetAtTime(.5,ac.currentTime,.08);}catch(_){}}sOffT=0;}
+  else if(sSrc){try{sGain.gain.setTargetAtTime(0,ac.currentTime,.05);}catch(_){}sOffT++;if(sOffT>=2)sStop();PR.static.gain=0;}}
+setInterval(()=>{try{staticTick();}catch(e){E(e);}},120);
+/* the instant things go quiet (a scene starts, the item is put away) the static is cut without waiting for the timer */
+{const sw=()=>{try{if(sSrc&&!(held()&&radioOn()&&!quiet()))staticTick();}catch(_){}};addEventListener('wheel',sw,true);addEventListener('keydown',sw,true);D.addEventListener('visibilitychange',sw);}
+/* ---------- keys: R toggles while held; left click toggles while held (like the snus tin) ---------- */
+addEventListener('keydown',e=>{try{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+  if(k==='r'||k==='R'){if(!held()||!started||P.driving||W.__RACE||(W.__BUSY&&W.__BUSY('scene,dead,ui')))return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;e.stopImmediatePropagation();e.preventDefault();toggle('key');return;}
+  if((k==='g'||k==='G')&&pickable()){e.stopImmediatePropagation();e.preventDefault();pick();}}catch(er){E(er);}},true);
+let clickCD=0;
+try{const _bb=breakBlock,_pb=placeBlock;const clk=()=>{if(!held()||!started)return false;if(W.__BUSY&&W.__BUSY('scene,dead,ui'))return true;const t=performance.now();if(t<clickCD)return true;clickCD=t+450;toggle('click');return true;};
+  breakBlock=function(){if(clk())return;return _bb.apply(this,arguments);};placeBlock=function(){if(clk())return;return _pb.apply(this,arguments);};}catch(e){E(e);}
+function pickable(){try{if(!wantOn()||!PR.spot||!nearR())return false;if(W.__BUSY&&W.__BUSY('scene,dead,ui'))return false;if(P.driving)return false;return true;}catch(_){return false;}}
+/* ---------- the held prompt + the hotbar badge + the E-menu button ---------- */
+let hel=null;
+function mkHeld(){if(hel)return;const st=D.createElement('style');st.id='prCss';
+  st.textContent='#prHeld{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:10px;pointer-events:none;background:rgba(20,10,30,.88);border:2px solid '+COL+';border-radius:6px;padding:4px 12px 4px 6px;color:#fff;font:12px var(--label,Silkscreen,monospace);box-shadow:0 0 12px '+COL+'}'
+   +'#prHeld.on{display:flex}#prHeld b{display:grid;place-items:center;min-width:24px;height:24px;background:#ffd23f;color:#241606;border:2px solid #000;border-radius:4px;box-shadow:0 3px 0 #8a6a10;font-size:14px}#prHeld em{font-style:normal;font-weight:700;color:'+COL+'}#prHeld .s{font-weight:700;padding:1px 6px;border-radius:3px;background:#444;color:#ddd}#prHeld .s.o{background:#2fbf5a;color:#04210d}'
+   +'.prBadge{position:absolute;right:1px;bottom:1px;font:700 9px var(--label,monospace);padding:0 3px;border-radius:2px;background:#444;color:#ddd;pointer-events:none}.prBadge.o{background:#2fbf5a;color:#04210d}'
+   +'#prBanner{position:fixed;left:50%;top:max(66px,calc(env(safe-area-inset-top,0px) + 62px));transform:translateX(-50%);z-index:7;display:none;text-align:center;pointer-events:none;max-width:min(980px,94vw);padding:10px 26px 9px;background:rgba(18,8,28,.92);border:4px solid '+COL+';box-shadow:0 0 0 3px #000,0 0 30px '+COL+';color:#fff;font-family:var(--label,Silkscreen,monospace)}'
+   +'#prBanner.on{display:block;animation:prBp 1s ease-in-out infinite}#prBanner .t0{font-size:12px;letter-spacing:.2em;color:'+COL+'}#prBanner .t1{font-size:clamp(22px,3.1vw,38px);line-height:1.15;font-weight:700;text-shadow:3px 3px 0 #000;margin:2px 0}#prBanner .t2{font-size:clamp(13px,1.5vw,18px);color:#ffe9b8;text-shadow:2px 2px 0 #000}@keyframes prBp{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.035)}}'
+   +'#prKey{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26%);transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:16px;pointer-events:none;background:rgba(18,8,28,.9);border:4px solid #ffd23f;box-shadow:0 0 0 3px #000,0 0 28px #ffd23f;padding:10px 22px 10px 14px;color:#fff;font:700 clamp(18px,2.4vw,28px) var(--label,Silkscreen,monospace);animation:prKb .7s ease-in-out infinite}'
+   +'#prKey.on{display:flex}#prKey b{display:grid;place-items:center;width:62px;height:62px;background:#ffd23f;color:#241606;border:4px solid #000;border-radius:8px;box-shadow:0 6px 0 #8a6a10,0 0 0 3px #fff;font-size:40px}@keyframes prKb{0%,100%{opacity:1;transform:translateX(-50%) scale(1)}50%{opacity:.78;transform:translateX(-50%) scale(1.06)}}'
+   +'#prEdge{position:fixed;left:0;top:0;z-index:7;display:none;pointer-events:none;width:0;height:0}#prEdge.on{display:block}#prEdge i{position:absolute;left:-34px;top:-34px;width:68px;height:68px;display:block;animation:prEp .8s ease-in-out infinite}#prEdge i svg{width:68px;height:68px;filter:drop-shadow(0 0 8px '+COL+')}'
+   +'#prEdge span{position:absolute;left:-60px;top:36px;width:120px;text-align:center;font:700 14px var(--label,monospace);color:#fff;text-shadow:2px 2px 0 #000,0 0 6px #000}@keyframes prEp{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}';
+  D.head.appendChild(st);
+  hel=D.createElement('div');hel.id='prHeld';hel.innerHTML='<b>R</b><em>PIRATE RADIO</em><span class="s">OFF</span><span class="h">press R to switch it on</span>';D.body.appendChild(hel);
+  const bn=D.createElement('div');bn.id='prBanner';bn.innerHTML='<div class="t0"></div><div class="t1"></div><div class="t2"></div>';D.body.appendChild(bn);
+  const ky=D.createElement('div');ky.id='prKey';ky.innerHTML='<b>G</b><span>PICK UP THE RADIO</span>';D.body.appendChild(ky);
+  const ed=D.createElement('div');ed.id='prEdge';ed.innerHTML='<i><svg viewBox="-30 -30 60 60"><path d="M0,-24 L22,20 L0,10 L-22,20 Z" fill="'+COL+'" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg></i><span></span>';D.body.appendChild(ed);
+  GUI={h:hel,hs:hel.querySelector('.s'),hh:hel.querySelector('.h'),b:bn,t0:bn.children[0],t1:bn.children[1],t2:bn.children[2],k:ky,e:ed,ei:ed.querySelector('i'),es:ed.querySelector('span')};
+  try{W.__HUDLAYOUT.register(hel,{priority:44,anchor:'bottom'});W.__HUDLAYOUT.register(bn,{priority:70,anchor:'top'});W.__HUDLAYOUT.register(ky,{priority:68,anchor:'bottom'});}catch(_){}}
+let GUI=null;const setT=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
+function paintHeld(){if(!GUI)return;const sh=held()&&started&&!(W.__BUSY&&W.__BUSY('scene,dead'));const on=radioOn();GUI.h.classList.toggle('on',!!sh);if(sh){setT(GUI.hs,on?'ON':'OFF');GUI.hs.classList.toggle('o',on);setT(GUI.hh,on?'static is playing · press R to switch it off':'press R to switch it on');}}
+function badge(b,st){if(!b||!st||st.id!==ID)return;let sp=b.querySelector('span.prBadge');if(!sp){sp=D.createElement('span');sp.className='prBadge';b.appendChild(sp);}const on=radioOn();sp.textContent=on?'ON':'OFF';sp.classList.toggle('o',on);b.title='Pirate radio · '+(on?'ON (static)':'OFF')+' · hold it and press R to switch';}
+try{const _rh=renderHotbar;renderHotbar=function(){const r=_rh.apply(this,arguments);try{const hb=$('hotbar');[...hb.children].forEach((b,i)=>badge(b,INV.slots[i]));}catch(e){E(e);}return r;};}catch(e){E(e);}
+let uIdx=-1;
+function paintUse(){const ub=D.getElementById('invUsePirate');if(!ub)return;const st=uIdx>=0?INV.slots[uIdx]:null;if(!st||st.id!==ID){ub.hidden=true;return;}ub.hidden=false;ub.textContent='USE: Pirate radio is '+(radioOn()?'ON, switch it OFF':'OFF, switch it ON');}
+function decorate(){const box=$('inv');if(box.hidden)return;let ub=D.getElementById('invUsePirate');
+  if(!ub){ub=D.createElement('button');ub.id='invUsePirate';ub.className='go small';ub.hidden=true;ub.addEventListener('click',e=>{e.preventDefault();if(uIdx>=0){const st=INV.slots[uIdx];if(st&&st.id===ID){setOn(!radioOn(),'menu');try{toast(radioOn()?'PIRATE RADIO ON: static (hold it in the hotbar to hear it)':'PIRATE RADIO OFF');}catch(_){}}}paintUse();});const side=box.querySelector('.invside');if(side)side.insertBefore(ub,side.firstChild);}
+  for(const [el,off] of [[$('invMain'),9],[$('invHot'),0]]){if(!el)continue;[...el.children].forEach((b,k)=>{const i=off+k,st=INV.slots[i];if(!st||st.id!==ID)return;badge(b,st);b.addEventListener('pointerenter',()=>{uIdx=i;paintUse();});b.addEventListener('click',()=>{uIdx=i;paintUse();});});}paintUse();}
+try{const _ri=renderInv;renderInv=function(){_ri.apply(this,arguments);try{decorate();}catch(e){E(e);}};}catch(e){E(e);}
+/* ---------- maps: violet flag + gold "!" on the minimap and the big map, rim arrow when it is out of view ---------- */
+function flag(g,x,y,k,p){g.save();g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#fff';g.globalAlpha=.9-.7*p;g.beginPath();g.arc(x,y,(15+22*p)*k,0,6.283);g.stroke();g.globalAlpha=.9-.7*((p+.5)%1);g.beginPath();g.arc(x,y,(15+22*((p+.5)%1))*k,0,6.283);g.stroke();g.globalAlpha=1;
+  g.fillStyle=COL;g.strokeStyle='#000';g.lineWidth=4;g.beginPath();g.arc(x,y,9*k,0,6.283);g.fill();g.stroke();g.lineWidth=4;g.strokeStyle='#000';g.beginPath();g.moveTo(x,y);g.lineTo(x,y-34*k);g.stroke();g.lineWidth=2;g.strokeStyle='#fff';g.beginPath();g.moveTo(x,y);g.lineTo(x,y-34*k);g.stroke();
+  g.fillStyle=COL;g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.moveTo(x,y-34*k);g.lineTo(x+24*k,y-27*k);g.lineTo(x,y-18*k);g.closePath();g.fill();g.stroke();
+  g.translate(x,y-(34+26)*k-4*Math.sin(p*6.283));g.fillStyle='#ffd23f';g.strokeStyle='#000';g.lineWidth=4;g.beginPath();g.arc(0,0,13*k,0,6.283);g.fill();g.stroke();g.fillStyle='#241606';g.font='bold '+Math.round(20*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('!',0,1);g.restore();}
+function rimArrow(g,x,y,ang,k,p){g.save();g.translate(x,y);g.rotate(ang);g.lineJoin='round';const s=(15+4*p)*k;g.fillStyle=COL;g.strokeStyle='#000';g.lineWidth=6;g.beginPath();g.moveTo(s,0);g.lineTo(-s*.7,-s*.8);g.lineTo(-s*.35,0);g.lineTo(-s*.7,s*.8);g.closePath();g.stroke();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.fill();g.restore();}
+function safe(Wd,Hd){let l=18;try{if(typeof BMS!=='undefined'&&BMS.pan)l=Wd*.27;}catch(_){}return {x0:l+40,x1:Wd-46,y0:92,y1:Hd*.76};}
+try{const mg0=mapGen;mapGen=function(g,Wd,Hd,cx,cz,s,big,hov){mg0.apply(this,arguments);
+  if(!PR.sh||!PR.spot)return;
+  try{const V=PR.spot,k=s/MS,t=performance.now(),p=(t/1100)%1;const R=Math.min(Wd,Hd)/2-(big?26:34);const sf=big?safe(Wd,Hd):null;g.save();g.textAlign='center';g.textBaseline='middle';
+    const dx=(V.x-cx)*k,dz=(V.z-cz)*k;const d=hyp(V.x-P.x,V.z-P.z);let ix;
+    if(big)ix=Wd/2+dx>=sf.x0&&Wd/2+dx<=sf.x1&&Hd/2+dz>=sf.y0+30&&Hd/2+dz<=sf.y1;else ix=hyp(dx,dz)<=R;
+    if(ix){const kk=big?2:1.8,fx=Wd/2+dx,fy=Hd/2+dz;flag(g,fx,fy,kk,p);
+      if(big){g.font='bold 17px Silkscreen,monospace';g.lineWidth=6;g.strokeStyle='#000';g.fillStyle=COL;const lab='PIRATE RADIO · '+fmt2(d);g.strokeText(lab,fx,fy+34);g.fillText(lab,fx,fy+34);}}
+    else{let rx,ry;const a=Math.atan2(dz,dx);
+      if(big){const mx=(sf.x0+sf.x1)/2,my=(sf.y0+sf.y1)/2,hx=(sf.x1-sf.x0)/2,hy=(sf.y1-sf.y0)/2;const px=Wd/2+dx-mx,py=Hd/2+dz-my;const tt=Math.min(hx/(Math.abs(px)||1e-6),hy/(Math.abs(py)||1e-6),1);rx=mx+px*tt;ry=my+py*tt;
+        const a2=Math.atan2(py,px);rimArrow(g,rx,ry,a2,1.9,p);const ux=Math.cos(a2),uy=Math.sin(a2);g.font='bold 15px Silkscreen,monospace';g.lineWidth=6;g.strokeStyle='#000';g.fillStyle=COL;const l1='PIRATE RADIO · '+fmt2(d);const tx=Math.max(sf.x0+110,Math.min(sf.x1-110,rx-ux*20)),ty=ry-uy*(uy>0?-40:40);g.strokeText(l1,tx,ty);g.fillText(l1,tx,ty);}
+      else{rx=Wd/2+Math.cos(a)*R;ry=Hd/2+Math.sin(a)*R;rimArrow(g,rx,ry,a,1.9,p);g.font='bold 17px Silkscreen,monospace';g.lineWidth=5;g.strokeStyle='#000';g.fillStyle='#fff';const ux=Math.cos(a),uy=Math.sin(a);const lab='RADIO '+fmt2(d);const tx=rx-ux*44,ty=ry-uy*34;g.strokeText(lab,tx,ty);g.fillText(lab,tx,ty);}}
+    g.restore();}catch(e){E(e);}};}catch(e){E(e);}
+/* ---------- GPS / search ---------- */
+let regd=false;
+function places(){const PL=W.__PLACES;if(!PL||!PL.put)return;
+  if(PR.sh&&PR.spot&&!regd){try{PL.put('pirateradio',{map:false,name:'Pirate radio (Chris\'s house)',aliases:['Pirate radio','Piratradio','Radio','Chris radio','The radio'],kind:'DAY 19 · pick up the pirate radio on the table in Chris\'s house',cat:'home',gl:'R',x:PR.spot.x,z:PR.spot.z,short:'Pirate radio'});regd=true;}catch(e){E(e);}}
+  else if(!PR.sh&&regd){try{PL.drop('pirateradio');}catch(_){}regd=false;}}
+/* ---------- world: beam (violet, thick, tall), "!" and bobbing arrow ---------- */
+const BH=1400;let bgeo=null,cgeo=null,btex=null,bm=null,wa=null,bangSp=null,bangTex=null;
+function mkBeam(){if(!bgeo){bgeo=new THREE.CylinderGeometry(1,1,1,16,1,true);bgeo.translate(0,.5,0);cgeo=new THREE.CylinderGeometry(7,1,1,24,1,true);cgeo.translate(0,.5,0);
+    const c=D.createElement('canvas');c.width=4;c.height=128;const q=c.getContext('2d'),gr=q.createLinearGradient(0,128,0,0);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,4,128);btex=new THREE.CanvasTexture(c);}
+  const mk=(geo,col,op,add)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:btex,color:col,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.frustumCulled=false;m.renderOrder=add?30:31;m.visible=false;m.name='pirateRadioBeam';Object.assign(m.userData,{keep:true,noHide:1,noTH:1});scene.add(m);return m;};
+  return bm={cone:mk(cgeo,HEX,.45,true),out:mk(bgeo,HEX,.5,false),mid:mk(bgeo,HEX,.65,true),core:mk(bgeo,0xf0d0ff,.95,false),r:0,fade:1,op:[.45,.5,.65,.95]};}
+setInterval(()=>{if(!bm||!bm.out.visible)return;const t=performance.now()/1000,k=.86+.14*Math.sin(t*2.6),f=bm.fade;bm.cone.material.opacity=bm.op[0]*k*f;bm.out.material.opacity=bm.op[1]*k*f;bm.mid.material.opacity=bm.op[2]*k*f;bm.core.material.opacity=Math.min(1,bm.op[3]*(.92+.08*k))*f;},100);
+function beams(show){if(!show||!PR.spot){if(bm&&bm.out.visible)bm.cone.visible=bm.out.visible=bm.mid.visible=bm.core.visible=false;return;}
+  if(!bm)mkBeam();const V=PR.spot,d=hyp(V.x-P.x,V.z-P.z);const y=V.f+.9;
+  const near=d<40?.12+.88*d/40:1,r=Math.min(70,Math.max(10,d*.03))*near;bm.r=r;bm.fade=Math.min(1,Math.max(.18,(d-5)/30));
+  bm.out.position.set(V.x,y,V.z);bm.out.scale.set(r,BH,r);bm.mid.position.set(V.x,y,V.z);bm.mid.scale.set(r*.55,BH,r*.55);
+  const cr=Math.max(.9,r*.22);bm.core.position.set(V.x,y,V.z);bm.core.scale.set(cr,BH,cr);bm.cone.position.set(V.x,y+90,V.z);bm.cone.scale.set(r*.9,BH-90,r*.9);
+  bm.cone.visible=bm.out.visible=bm.mid.visible=bm.core.visible=true;}
+function mkWorld(){if(wa)return;const cone=new THREE.ConeGeometry(1,2,4);cone.rotateX(PI);cone.translate(0,1,0);
+  const mat=new THREE.MeshBasicMaterial({color:0xffd23f,fog:false,toneMapped:false,depthTest:false}),line=new THREE.MeshBasicMaterial({color:0x000000,fog:false,toneMapped:false,side:THREE.BackSide,depthTest:false});
+  const a=new THREE.Mesh(cone,mat),ol=new THREE.Mesh(cone,line);ol.scale.setScalar(1.16);const g=new THREE.Group();g.add(ol,a);g.visible=false;g.frustumCulled=false;g.name='pirateRadioArrow';Object.assign(g.userData,{keep:true,noHide:1,noTH:1});g.traverse(o=>{o.renderOrder=44;});scene.add(g);wa=g;
+  const c=D.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.font='bold 112px Georgia,serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=14;q.strokeStyle='#241606';q.strokeText('!',64,70);q.fillStyle='#ffd23f';q.fillText('!',64,70);bangTex=new THREE.CanvasTexture(c);bangTex.colorSpace=THREE.SRGBColorSpace;
+  bangSp=new THREE.Sprite(new THREE.SpriteMaterial({map:bangTex,transparent:true,depthWrite:false,depthTest:false,fog:false,toneMapped:false}));bangSp.visible=false;bangSp.frustumCulled=false;bangSp.renderOrder=45;bangSp.name='pirateRadioBang';Object.assign(bangSp.userData,{keep:true,noHide:1,noTH:1});scene.add(bangSp);}
+function raf(t){requestAnimationFrame(raf);try{if(!wa)return;const show=PR.sh&&PR.spot&&!hiddenWhy();
+  if(!show){wa.visible=false;bangSp.visible=false;return;}
+  const V=PR.spot,d=hyp(V.x-P.x,V.z-P.z),sc=Math.min(26,Math.max(.5,d*.14));const bob=Math.sin(t*.0045)*.35*sc;
+  wa.position.set(V.x,V.f+1.35+sc*.9+bob,V.z);wa.scale.setScalar(sc*.7);wa.rotation.y=t*.002;wa.visible=d>1.2;
+  const bs=Math.min(30,Math.max(.7,d*.16));bangSp.position.set(V.x,V.f+1.55+sc*2.3+bs*.5+Math.sin(t*.005)*.12*bs,V.z);bangSp.scale.set(bs,bs,1);bangSp.visible=d>1.2;
+  if(dialM)dialM.material.color.setHex((Math.sin(t*.006)>0)?0xffd890:0xffa030);}catch(e){E(e);}}
+requestAnimationFrame(raf);
+/* ---------- banner / key-cap / edge arrow ---------- */
+function guide(){mkHeld();const show=PR.sh&&PR.spot&&!hiddenWhy()&&!(W.__BUSY&&W.__BUSY('scene,dead'));
+  if(!show){GUI.b.classList.remove('on');GUI.k.classList.remove('on');GUI.e.classList.remove('on');return;}
+  const V=PR.spot,d=hyp(V.x-P.x,V.z-P.z),reach=pickable();
+  GUI.b.classList.add('on');GUI.k.classList.toggle('on',reach);
+  setT(GUI.t0,'DAY 19 · CHRIS\'S HOUSE');
+  if(reach){setT(GUI.t1,'PRESS G TO PICK UP THE RADIO');setT(GUI.t2,'the old radio on the little table');}
+  else{setT(GUI.t1,'PICK UP THE RADIO');setT(GUI.t2,(d<30?'walk to the golden ! and the arrow · '+Math.round(d)+' m':fmt(d)+' '+compass(V.x-P.x,V.z-P.z)+' · follow the violet light beam')+' · Chris\'s house, main floor');}}
+function edge(){if(!GUI)return;const e=GUI.e;if(!(PR.sh&&PR.spot)||hiddenWhy()||(W.__BUSY&&W.__BUSY('scene,dead'))){e.classList.remove('on');return;}
+  const dx=PR.spot.x-P.x,dz=PR.spot.z-P.z,d=hyp(dx,dz);let rel=Math.atan2(-dx,-dz)-P.yaw;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
+  if(Math.abs(rel)<.55||d<4){e.classList.remove('on');return;}
+  const a=-rel,Wd=innerWidth,Hd=innerHeight;const px=Math.sin(a),py=-Math.cos(a);const sx=Wd*.5+px*(Wd*.5-70),sy=Hd*.5+py*(Hd*.5-130);
+  e.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px)';GUI.ei.style.transform='rotate('+Math.round(a*57.2958)+'deg)';setT(GUI.es,d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km');e.classList.add('on');}
+setInterval(()=>{try{edge();}catch(_){}},100);
+/* ---------- the Lykta is left alone: no speech, no story ---------- */
+/* ---------- test buttons (localhost only) ---------- */
+let tb=null;
+function gotoRadio(){try{const V=PR.spot;if(!V){build();}const S=PR.spot;if(!S)return false;if(P.driving&&typeof exitCar==='function'){try{exitCar();}catch(_){}}if(P.driving)return false;P.fly=false;
+    /* stand about 1.8 m from the radio on the open side (never on the stairs), looking at it */
+    const env=W.__CHOME&&W.__CHOME.env;const stairsAt=(x,z)=>x>526.9&&x<529.1&&z>-722.2&&z<-716.4;let sx=S.x-1.3,sz=S.z-1.3;
+    for(const [ax,az] of[[-1.3,-1.3],[0,-1.8],[-1.5,1.0],[1.3,-1.4],[-1.8,0],[0,1.8]]){const x=S.x+ax,z=S.z+az;let ok=true;try{ok=!env||!env.free||env.free('m',x,z);}catch(_){}if(ok&&!stairsAt(x,z)){sx=x;sz=z;break;}}
+    const yaw=Math.atan2(-(S.x-sx),-(S.z-sz));const f=S.f;
+    W.__go(sx,sz,yaw,-.25,0);const fix=()=>{try{const y=W.__gt?W.__gt(sx,sz,f+1.5):f;P.y=(isFinite(y)&&Math.abs(y-f)<.7)?y+.02:f+.05;P.vy=0;P.yaw=yaw;P.pitch=-.25;}catch(_){}};for(const ms of[200,600,1200,2200])setTimeout(fix,ms);PR.lastGoto={x:+sx.toFixed(1),z:+sz.toFixed(1)};return true;}catch(e){E(e);return false;}}
+function resetRadio(){try{localStorage.removeItem(KEY());try{if(typeof INV!=='undefined')for(let i=0;i<INV.slots.length;i++){const s=INV.slots[i];if(s&&s.id===ID)INV.slots[i]=null;}if(typeof saveInv==='function')saveInv();renderHotbar();}catch(_){}
+    sStop();PR.resets=(PR.resets|0)+1;tick();return true;}catch(e){E(e);return false;}}
+PR.goto=gotoRadio;PR.reset=resetRadio;PR.look=(dy)=>{try{const S=PR.spot;if(!S)return false;const dx=S.x-P.x,dz=S.z-P.z;P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2((S.f+.9)-(P.y+1.62),hyp(dx,dz))+(dy||0);return true;}catch(_){return false;}};
+function mkTest(){if(tb||!LOCAL)return;const st=D.createElement('style');st.id='prTestCss';
+  st.textContent='#prTest{position:fixed;left:10px;top:max(300px,calc(env(safe-area-inset-top,0px) + 290px));z-index:90;display:flex;flex-direction:column;gap:4px;pointer-events:none}#prTest button{pointer-events:auto;cursor:pointer;font:bold 11px var(--label,Silkscreen,monospace);color:#fff;background:#5a1a8a;border:2px solid #000;border-radius:4px;padding:6px 10px;text-align:left;letter-spacing:.03em;box-shadow:inset 0 0 0 2px '+COL+',0 0 8px rgba(0,0,0,.6)}#prTest small{font:9px var(--label,monospace);color:#ffe27a;text-shadow:1px 1px 0 #000}';
+  D.head.appendChild(st);tb=D.createElement('div');tb.id='prTest';tb.innerHTML='<small>TEST (dev only)</small><button type="button" data-a="go">GO TO CHRIS\'S RADIO</button><button type="button" data-a="reset">RESET RADIO</button>';
+  tb.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-a]');if(!b)return;e.stopPropagation();e.preventDefault();if(b.dataset.a==='go')gotoRadio();else resetRadio();try{b.blur();}catch(_){}});
+  D.body.appendChild(tb);try{W.__HUDLAYOUT.register(tb,{priority:30,anchor:null});}catch(_){}}
+/* ---------- 4 Hz housekeeping ---------- */
+let bTry=0;
+function tick(){const t0=performance.now();try{
+  if(typeof started==='undefined'||!started)return;
+  if(LOCAL&&(TEST||(W.__DAY|0)>=1)){mkTest();if(tb){const sh=!hiddenWhy();if(tb.style.display!==(sh?'':'none'))tb.style.display=sh?'':'none';}}
+  const want=wantOn();
+  if(want&&!grp&&bTry<400){bTry++;build();}
+  PR.sh=want&&!!PR.spot;
+  /* the table + radio exist only for the right player on the right day; once picked up the radio leaves the table, the table stays */
+  if(grp){const gv=gateOk();if(grp.visible!==gv)grp.visible=gv;if(radioG){const show=!isGot();if(radioG.visible!==show)radioG.visible=show;}solidFix();}
+  mkWorld();beams(PR.sh&&!hiddenWhy());places();guide();paintHeld();
+  PR.on=radioOn();
+  }catch(e){E(e);}
+  const dt=performance.now()-t0;PR.cost.n++;PR.cost.sum+=dt;if(dt>PR.cost.max)PR.cost.max=dt;}
+PR.dbg=()=>{const o={py:+P.y.toFixed(2),px:+P.x.toFixed(2),pz:+P.z.toFixed(2),yaw:+P.yaw.toFixed(2),pitch:+P.pitch.toFixed(2),grp:!!grp,grpVis:grp&&grp.visible,pos:grp&&grp.position.toArray().map(v=>+v.toFixed(2)),kids:grp&&grp.children.length,rad:radioG&&radioG.visible,inScene:!!(grp&&grp.parent)};try{o.gt=+W.__gt(P.x,P.z,P.y+1.5).toFixed(2);o.gt2=+W.__gt(P.x,P.z,23).toFixed(2);o.fy=W.__TOPF&&W.__TOPF.fy;o.B=W.__CHOME&&W.__CHOME.env&&W.__CHOME.env.B;o.og=P.onGround;o.fl=P.fly;}catch(_){}try{const b=new THREE.Box3().setFromObject(grp);o.bbox=[b.min.toArray(),b.max.toArray()].map(a=>a.map(v=>+v.toFixed(2)));}catch(_){}try{o.cam=camera.position.toArray().map(v=>+v.toFixed(2));}catch(_){}return o;};PR.tick=tick;setInterval(()=>{if(!D.hidden)tick();},250);
+PR.state=()=>({gate:gateOk(),day:W.__DAY|0,who:who(),got:isGot(),sh:!!PR.sh,spot:PR.spot,near:nearR(),pickable:pickable(),held:held(),hasItem:hasItem(),on:radioOn(),
+  beam:!!(bm&&bm.out.visible),beamR:bm?+bm.r.toFixed(1):0,arrow:!!(wa&&wa.visible),bang:!!(bangSp&&bangSp.visible),banner:GUI?GUI.b.classList.contains('on'):false,bannerText:GUI?GUI.t1.textContent:'',key:GUI?GUI.k.classList.contains('on'):false,
+  heldPrompt:GUI?GUI.h.classList.contains('on'):false,gps:regd,box:!!tableBox&&!tableBox.late,test:!!tb,static:Object.assign({},PR.static),err:PR.err,cost:{n:PR.cost.n,avg:+(PR.cost.sum/Math.max(1,PR.cost.n)).toFixed(3),max:+PR.cost.max.toFixed(2)}});
+})();}catch(e){window.__PIRATERADIO_ERR=String(e&&e.stack||e);console.warn('pirateradio',e);}
+/* /pirateradio */
 /* nissecamps */
 /* ===== NISSE CAMPS MADE OBVIOUS (job nissecamps, 18 Dec 2026). Marius: "you need to make the rød nisser and blå nisser camps very obvious - like on the minimap for day 18".
    Active while the Two-hats quest is in its cave step (day >= 18, W.__NISSEBRIDGE.step()==='caves'): both chiefs still have to be talked to. Off again when the chiefs go to the church.
