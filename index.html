@@ -1428,7 +1428,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='19 Dec 2026 19:35';
+const VRAW='19 Dec 2026 21:34';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -107056,7 +107056,7 @@ for(const k_ of ['cr','hits','rn']){if(!Array.isArray(S[k_]))S[k_]=[];while(S[k_
    Tune live: J.JF.k.value, J.JF.dir.value, J.JF.lit.value, J.JF.sat/con/gain, J.JF.sky/gnd, J.JF.L. */
 const JF={kOn:.95,kOff:.95,k:{value:.95},dir:{value:.55},lit:{value:.08},sat:{value:1.15},con:{value:1.0},gain:{value:1.0},sky:{value:new THREE.Color(0xdbe6ff)},gnd:{value:new THREE.Color(0x9a948c)},L:{value:new THREE.Vector3(.35,.8,.5).normalize()}};J.JF=JF;
 function jfillPatch(m){m.fog=false;m.toneMapped=false;m.onBeforeCompile=sh=>{sh.uniforms.jFill=JF.k;sh.uniforms.jDir=JF.dir;sh.uniforms.jL=JF.L;sh.uniforms.jLit=JF.lit;sh.uniforms.jSat=JF.sat;sh.uniforms.jCon=JF.con;sh.uniforms.jGain=JF.gain;sh.uniforms.jSky=JF.sky;sh.uniforms.jGnd=JF.gnd;sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float jFill;uniform float jDir;uniform vec3 jL;uniform float jLit;uniform float jSat;uniform float jCon;uniform float jGain;uniform vec3 jSky;uniform vec3 jGnd;\nvoid main() {').replace('#include <color_fragment>','#include <color_fragment>\n{float jl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=pow(max(vec3(0.),mix(vec3(jl),diffuseColor.rgb,jSat)),vec3(jCon))*jGain;}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec3 jwn=inverseTransformDirection(normal,viewMatrix);float jh=clamp(jwn.y*.5+.5,0.,1.);totalEmissiveRadiance+=diffuseColor.rgb*(mix(jGnd,jSky,jh)*jFill+vec3(jDir*max(dot(jwn,normalize(jL)),0.)));}').replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;','vec3 outgoingLight = (totalDiffuse + totalSpecular) * jLit + totalEmissiveRadiance;');};m.customProgramCacheKey=()=>'jotunfill6';m.needsUpdate=true;}
-function load(){if(M.loading)return M.loading;M.loading=GLTFL().then(ld=>new Promise((res,rej)=>ld.load('models/jotun_v3.glb',res,undefined,rej))).then(g=>{
+function load(){if(M.loading)return M.loading;M.loading=GLTFL().then(ld=>new Promise((res,rej)=>ld.load('models/jotun_v3.glb',res,undefined,e=>{M.loading=null;rej(e);}))).then(g=>{
   const grp=new THREE.Group();grp.name='jotun';const sc=g.scene;grp.add(sc);grp.scale.setScalar(SC);M.grp=grp;M.root=sc;
   sc.traverse(o=>{if(o.isBone)M.bones[o.name]=o;
     if(/^(climb_|ledge_|socket_crystal_)/.test(o.name)){M.zones[o.name]=o;}
@@ -108182,30 +108182,45 @@ let hooked=null;setInterval(()=>{try{const ws=W.__ONLINE&&W.__ONLINE.ws&&W.__ONL
 let sjT=0;setInterval(()=>{try{if(owner()||awakeFlag()||typeof started==='undefined'||!started)return;const n=now();if(n-sjT<30000&&sjT)return;sjT=n;
   fetch('data/scenes.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.jotun===true)lsSet(GK);}).catch(()=>{});}catch(_){}},2000);
 /* the owner's button */
-UI.gm.onclick=()=>{if(!owner())return;if(!confirm('Wake the Jotun for everyone now?'))return;wakeAll();};
-setInterval(()=>{try{UI.gm.style.display=(owner()&&!lsGet(GKU)&&typeof started!=='undefined'&&started&&!D.body.classList.contains('film'))?'block':'none';}catch(_){}},1500);
 const calm=()=>{try{if(typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||D.getElementById('gameLock'))return false;
   if(W.__CINE&&W.__CINE.f)return false;if(W.__DAYCARD_ON||W.__ITEMGET_ON||(W.__DAYOPEN&&W.__DAYOPEN.on)||(W.__RIDE&&W.__RIDE.on)||P.glide||P.driving)return false;
-  if(W.__BUSY&&W.__BUSY('scene,-jotun,dead,ui,phone,builder'))return false;return true;}catch(_){return false;}};
-setInterval(()=>{try{if(S.wake||!awakeFlag()||CUT.on||J.fight)return;if(!calm())return;wakeCine();}catch(e){er(e);}},1500);
+  if(W.__BUSY&&W.__BUSY('scene,-jotun,-reindeergift,dead,ui,phone,builder'))return false;return true;}catch(_){return false;}};
+setInterval(()=>{try{if(J.ownerPending||S.wake||!awakeFlag()||CUT.on||J.fight)return;if(!calm())return;wakeCine();}catch(e){er(e);}},1500);
 /*t19news*/
 {const NW_WAIT=150,NW_SHOW=14000,NW_TEXT='A giant rumbles up on the mountains.';let el=null,up=false,calmMs=0,seenMs=0,unsaved=0,rum=0,last=now();
 try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('jotunnews','scene',()=>up);}catch(_){}
 const hide=()=>{up=false;seenMs=0;rum=0;if(el)el.style.display='none';};
 const free=()=>{try{if(typeof started==='undefined'||!started||D.hidden||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||D.getElementById('gameLock'))return false;
   if((W.__CINE&&W.__CINE.f)||CUT.on||J.fight||W.__DAYCARD_ON||W.__ITEMGET_ON||(W.__DAYOPEN&&W.__DAYOPEN.on)||(W.__RIDE&&W.__RIDE.on)||(W.__SKYRIDE&&W.__SKYRIDE.on)||P.driving||P.glide||P.fly||D.body.classList.contains('film'))return false;
-  return !(W.__BUSY&&W.__BUSY('scene,-jotun,-jotunnews,dead,ui,phone,builder'));}catch(_){return false;}};
+  return !(W.__BUSY&&W.__BUSY('scene,-jotun,-jotunnews,-reindeergift,dead,ui,phone,builder'));}catch(_){return false;}};
 const show=()=>{if(!el){el=D.createElement('div');el.id='jtNews';el.setAttribute('role','alert');el.setAttribute('data-hud','off');
   el.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:100000;width:min(640px,88vw);box-sizing:border-box;pointer-events:none;background:#0d1220;border:4px solid #000;box-shadow:0 0 0 3px #ffd23f,0 18px 60px rgba(0,0,0,.6);text-align:center;font-family:Silkscreen,monospace';
   el.innerHTML='<div style="background:#c8102e;color:#fff;font-size:20px;letter-spacing:3px;padding:9px 12px">NEWS FLASH &middot; DOWNTOWN</div><div style="color:#fff;font:bold 28px/1.45 Verdana,Geneva,sans-serif;padding:24px 22px 28px">'+NW_TEXT+'</div>';D.body.appendChild(el);}
   el.style.display='block';};
 setInterval(()=>{try{const n=now(),dt=Math.min(1000,n-last);last=n;
-  if(S.nwDone||S.wake||S.calm||owner()||!lsGet(GK)){if(up)hide();return;}
+  if(J.ownerPending)return;if(S.nwDone||S.wake||S.calm||owner()||!lsGet(GK)){if(up)hide();return;}
   if(S.nwSeen){if(typeof started!=='undefined'&&started&&!D.hidden&&!W.__INTRO_ON&&!D.getElementById('gameLock')){S.nwT=(S.nwT||0)+dt/1000;unsaved+=dt;if(S.nwT>=NW_WAIT){S.nwDone=1;save();J.log.push('news wait over');}else if(unsaved>4000){unsaved=0;save();}}return;}
   if(!free()){calmMs=0;if(up)hide();return;}
   calmMs+=dt;if(!up){if(calmMs<5000)return;up=true;seenMs=0;rum=0;show();}
   seenMs+=dt;if((rum===0)||(rum===1&&seenMs>5000)){rum++;try{J.rumbleNow&&J.rumbleNow(true);}catch(e){er(e);}}
-  if(seenMs>=NW_SHOW){S.nwSeen=1;S.nwT=0;save();J.log.push('news shown');hide();}}catch(e){er(e);}},500);}
+  if(seenMs>=NW_SHOW){S.nwSeen=1;S.nwT=0;save();J.log.push('news shown');hide();}}catch(e){er(e);}},500);
+/* jotunwake */
+{let pend=null,arm=0;const lab=()=>{UI.gm.textContent=arm&&now()<arm?'CLICK AGAIN TO WAKE HIM':'WAKE THE JOTUN (Shift+J)';};
+const tst=t=>{try{toast(t);}catch(_){}};
+const blocker=force=>{if(typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on))return 'the game to start';if(CUT.on||J.cut||(W.__CINE&&W.__CINE.f))return 'the cutscene to end';if(J.fight)return 'the fight to end';
+  if(W.__HEALTH&&W.__HEALTH.dead)return 'you to get up';if(W.__ITEMGET_ON)return 'the item card to close';if(P.driving||P.glide)return 'you to get out and stand on the ground';if(force)return '';
+  const b=W.__BUSY&&W.__BUSY('scene,-jotun,-jotunnews,-reindeergift,-rinkgift,dead,ui,phone,builder');return b?'"'+b+'" to close':'';};
+const go=()=>{if(S.calm||pend)return false;wakeAll();S.wake=0;S.nwSeen=1;S.nwDone=1;save();pend={t:0,told:0,w:0};J.ownerPending=true;show();UI.gm.style.display='none';J.log.push('owner wake');try{J.rumbleNow&&J.rumbleNow(true);}catch(e){er(e);}return true;};
+UI.gm.style.zIndex='100001';J.ownerWake=go;J.ownerState=()=>pend&&{t:pend.t,w:pend.w};
+UI.gm.onclick=e=>{try{e&&e.stopPropagation();if(!owner())return;if(!(arm&&now()<arm)){arm=now()+6000;lab();return;}arm=0;go();}catch(x){er(x);}};
+addEventListener('keydown',e=>{try{if(e.code!=='KeyJ'||!e.shiftKey||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!owner()||typeof started==='undefined'||!started||S.calm)return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;e.stopImmediatePropagation();e.preventDefault();go();}catch(x){er(x);}},true);
+let last2=now();setInterval(()=>{try{const n=now(),dt=Math.min(1000,n-last2)/1000;last2=n;
+  if(pend){pend.t+=dt;if(pend.t<6){show();return;}hide();if(pend.t<8)return;const why=blocker(pend.w>30);
+    if(why){pend.w+=dt;if(pend.w-pend.told>8||!pend.told){pend.told=pend.w||.01;tst('The Jotun is waking. Waiting for '+why+'.');}return;}
+    pend=null;J.ownerPending=false;S.wake=0;wakeCine(true);return;}
+  lab();UI.gm.style.display=(owner()&&!S.calm&&!J.fight&&!CUT.on&&typeof started!=='undefined'&&started&&!D.body.classList.contains('film'))?'block':'none';}catch(e){er(e);}},400);}
+/* /jotunwake */
+}
 /* /t19news */
 /* ---- the WAKE CINEMATIC (~58 s, rebuilt 11 Dec after Marius: "it must WAKE UP, like a movie"). Every shot moves; each shot that changes place first streams the world there.
    1 town tremor (handheld push-in) 2 birds burst + telephoto push on the ridge 3 the ridge cracks, pines topple 4 a HAND tears out of the slope and slams down
