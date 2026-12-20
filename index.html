@@ -48,13 +48,13 @@ const CSS=`#jr{position:fixed;inset:0;z-index:99999;overflow:hidden;background:r
 #jr .sub{position:absolute;left:50%;bottom:2.2vh;transform:translateX(-50%);width:min(900px,92vw);text-align:center;pointer-events:none;font:600 22px/1.4 system-ui,sans-serif;color:#fff;text-shadow:0 2px 3px #000,0 0 10px #000;z-index:3}#jr .sub span{background:#000a;padding:2px 9px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}#jr .sub b{display:block;color:#ff9a80;font-size:14px;letter-spacing:2px;margin-bottom:4px}
 #jr .x{position:absolute;right:18px;top:16px;width:44px;height:40px;font-size:18px}#jr .tip{position:absolute;left:18px;top:18px;font:12px system-ui;color:#d9c49a;text-shadow:0 1px 3px #000;max-width:230px}`;
 function tone(dur,freq,vol){const s=st;if(!s||!s.ac)return;const o=s.ac.createOscillator(),g=s.ac.createGain();o.frequency.value=freq;g.gain.value=vol*s.vol;o.connect(g).connect(s.ac.destination);o.start();o.stop(s.ac.currentTime+dur);}
-const near=()=>Math.min(1,Math.max(0,1-(Math.abs(st.freq-F)-.3)/1.0));
-function mix(){const s=st;if(!s)return;const n=near(),v=s.on?s.vol:0;s.needle.style.left=(12+(s.freq-LO)/(HI-LO)*212)+'px';s.freqT.textContent=s.on?s.freq.toFixed(1):'';s.freqT.style.color=s.freq===F?'#14601f':'#8a1a1a';s.eye.style.background=s.on?`rgb(255,${Math.round(150+90*n)},${Math.round(40+80*n)})`:'#5a4a30';
+const near=()=>st.mute?0:Math.min(1,Math.max(0,1-(Math.abs(st.freq-F)-.3)/1.0));
+function mix(){const s=st;if(!s)return;const n=near(),v=s.on?s.vol:0;s.needle.style.left=(12+(s.freq-LO)/(HI-LO)*212)+'px';s.freqT.textContent=s.on?s.freq.toFixed(1):'';s.freqT.style.color=s.freq===F&&!s.mute?'#14601f':'#8a1a1a';s.eye.style.background=s.on?`rgb(255,${Math.round(150+90*n)},${Math.round(40+80*n)})`:'#5a4a30';
   s.tk.style.transform=`rotate(${(s.freq-98)*13}deg)`;s.vk.style.transform=`rotate(${(s.vol-.5)*270}deg)`;
   s.stat.volume=v*(n>=1?.006:.02+.2*(1-n));if(s.on&&s.stat.paused)s.stat.play().catch(()=>{});if(!s.on)s.stat.pause();s.box.classList.toggle('on',s.on);
   if(s.a){s.a.volume=v*n;if(s.on&&n>.15){if(s.a.paused&&!s.a.ended)s.a.play().catch(()=>{});}else s.a.pause();}
   if(!s.a||s.a.ended){if(s.choice)return;}
-  if(!s.on)show('','The radio is switched off. Press ON.');else if(n<=.15&&!s.choice)show('','...static... Turn the dial and find the station.');else if(s.cap)show(s.cap[0],s.cap[1]);}
+  if(!s.on)show('','The radio is switched off. Press ON.');else if(n<=.15&&!s.choice)show('',s.mute?'...static...':'...static... Turn the dial and find the station.');else if(s.cap)show(s.cap[0],s.cap[1]);}
 function show(w,t){const s=st,k=w+'|'+t;if(s.shown===k)return;s.shown=k;s.who.textContent=w;s.txt.textContent=t;s.subBox.style.visibility=t?'visible':'hidden';}
 function play(k,then){const s=st;s.morse.classList.remove('live');s.choice=null;if(s.a){s.a.onended=null;s.a.ontimeupdate=null;s.a.pause();}
   const a=s.a=new Audio(s.base+k+'.m4a');let done=false;const next=()=>{if(done||st!==s)return;done=true;s.skip=null;then();};s.skip=()=>{a.pause();next();};s.cap=['???',''];
@@ -73,10 +73,10 @@ function choose(list,then){const s=st;s.a=null;s.cap=null;s.skip=null;s.typed=''
 function step(i){const s=st;if(!s)return;if(i>=Q.length){s.done=true;s.cap=['','...only static now.'];s.a=null;mix();return;}const q=Q[i];
   if(Array.isArray(q[0])){choose(q,()=>step(i+1));return;}let n=0;const run=()=>{if(n<q.length)play(q[n++],run);else step(i+1);};run();}
 function power(){const s=st;s.on=!s.on;s.pw.textContent=s.on?'ON ●':'OFF ○';if(s.ac)s.ac.resume();tone(.05,90,.5);mix();tryStart();}
-function tune(f){const s=st;s.freq=Math.min(HI,Math.max(LO,Math.round(f*10)/10));if(Math.abs(s.freq-F)<=.15)s.freq=F;mix();tryStart();}
-function tryStart(){const s=st;if(!s.started&&s.on&&near()>.5){s.started=true;step(0);}}
+function tune(f){const s=st;s.freq=Math.min(HI,Math.max(LO,Math.round(f*10)/10));if(!s.mute&&Math.abs(s.freq-F)<=.15)s.freq=F;mix();tryStart();}
+function tryStart(){const s=st;if(!s.mute&&!s.started&&s.on&&near()>.5){s.started=true;step(0);}}
 function stop(){if(!st)return;const s=st;st=null;keep={freq:s.freq,vol:s.vol};clearInterval(s.pad);clearInterval(s.tick);clearTimeout(s.wait);document.removeEventListener('keydown',s.key,true);if(s.a){s.a.onended=null;s.a.ontimeupdate=null;s.a.pause();}s.stat.pause();if(s.ac)s.ac.close();removeEventListener('resize',s.fit);s.box.remove();s.sty.remove();if(s.onEnd)s.onEnd(!!s.done);}
-function start(base,onEnd){if(st)return;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
+function start(base,onEnd,opts){if(st)return;const mute=!!(opts&&opts.static);/* static:true = day 20: the same radio, noise on every frequency, no broadcast */try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
   const sty=h('style','',CSS),box=h('div');box.id='jr';const stage=h('div','stage');
   const at=(cls,css,par)=>{const e=h('div',cls);e.style.cssText=css;(par||stage).append(e);return e;},blk=(x,y,w,H,c,d,par)=>at('b'+(d?' b3':''),`left:${x}px;top:${y}px;width:${w}px;height:${H}px;background:${c}`+(d?`;--d:${d}px`:''),par);
   /* sleeves and palms behind the radio */
@@ -84,7 +84,7 @@ function start(base,onEnd){if(st)return;try{document.exitPointerLock&&document.e
   /* the radio: aerials, grey knob, lid, body, base — the same parts and colours as the one in Chris's house */
   blk(310,6,13,212,'#c8c8d0').style.transform='rotate(-13deg)';blk(640,28,13,190,'#c8c8d0').style.transform='rotate(17deg)';blk(150,178,36,36,'#6a6a72',10);
   blk(108,628,814,34,'#4a2c14',26);blk(126,232,778,396,'#6a4020',26);blk(108,206,814,28,'#8a5a30',26);
-  const dial=at('dial','');for(const [f,t] of [[89,'88'],[98,'98'],[107,'108']]){const m=h('span','',t);m.style.left=(12+(f-LO)/(HI-LO)*212)+'px';dial.append(m);}dial.append(h('div','ticks'));const goal=h('div');goal.style.cssText='position:absolute;bottom:0;left:'+(12+(F-LO)/(HI-LO)*212-6)+'px;border:6px solid transparent;border-bottom:10px solid #1d7a2c';dial.append(goal);const gl=h('div','','99.9');gl.style.cssText='position:absolute;bottom:9px;left:'+(12+(F-LO)/(HI-LO)*212-22)+'px;width:44px;text-align:center;font:700 12px Georgia;color:#14601f';dial.append(gl);const freqT=h('div','freq'),needle=h('div','needle');dial.append(freqT,needle);
+  const dial=at('dial','');for(const [f,t] of [[89,'88'],[98,'98'],[107,'108']]){const m=h('span','',t);m.style.left=(12+(f-LO)/(HI-LO)*212)+'px';dial.append(m);}dial.append(h('div','ticks'));const freqT=h('div','freq'),needle=h('div','needle');dial.append(freqT,needle);
   const eye=at('lamp',''),pw=h('button','pw','OFF ○');stage.append(pw);
   const knob=x=>{const k=at('knob',`left:${x}px`),i=h('i'),w=h('div');w.style.cssText='position:absolute;inset:0';w.append(i);k.append(w);return [k,w];};const [vg,vk]=knob(298),[tg,tk]=knob(356);
   at('klab','left:290px').textContent='VOL';at('klab','left:348px').textContent='TUNE';at('grille','');
@@ -92,20 +92,23 @@ function start(base,onEnd){if(st)return;try{document.exitPointerLock&&document.e
   /* thumbs and finger tips wrapped over the front edges */
   for(const [tx,fx] of [[82,70],[904,916]]){blk(tx,508,44,112,'#e8b48c',12);for(let i=0;i<3;i++)blk(fx+(tx<500?-14:2),528+i*40,46,34,'#e8b48c',8);}
   const subBox=h('div','sub'),who=h('b'),txt=h('span');subBox.append(who,txt);subBox.style.visibility='hidden';
-  const x=h('button','x','✕'),tip=h('div','tip','Space: on/off  ·  ← → tune  ·  ↑ ↓ volume  ·  J dot, K dash  ·  S skip  ·  Esc close');
+  const x=h('button','x','✕'),tip=h('div','tip');
   box.append(stage,subBox,x,tip);document.head.append(sty);document.body.append(box);
   const fit=()=>{const k=Math.min(innerWidth*.96/1040,innerHeight*.86/760,1.25);stage.style.transform=`translateX(-50%) scale(${k})`;};fit();addEventListener('resize',fit);
+  let padUI=null;const labels=pad=>{if(pad===padUI)return;padUI=pad;dot.textContent=pad?'• DOT  (✕)':'• DOT  (J)';dash.textContent=pad?'— DASH  (○)':'— DASH  (K)';
+    tip.textContent=mute?(pad?'▢ on/off  ·  d-pad ← → tune  ·  d-pad ↑ ↓ volume  ·  ○ close':'Space: on/off  ·  ← → tune  ·  ↑ ↓ volume  ·  Esc or R close')
+      :(pad?'▢ on/off  ·  d-pad ← → tune  ·  d-pad ↑ ↓ volume  ·  ✕ dot, ○ dash  ·  △ skip line  ·  ○ closes when not answering':'Space: on/off  ·  ← → tune  ·  ↑ ↓ volume  ·  J dot, K dash  ·  S skip  ·  Esc close');};
   const b=base||'voice/julius/',stat=new Audio(b+'static.m4a');stat.loop=true;
-  st={base:b,onEnd,box,sty,needle,freqT,eye,vk,tk,who,txt,subBox,card,morse:morseBox,pw,stat,fit,freq:keep.freq,vol:keep.vol,on:false,picks:[],typed:'',ac:window.AudioContext?new AudioContext():null};rows(null);
-  pw.onclick=power;x.onclick=stop;eye.onclick=power;
+  st={mute,base:b,onEnd,box,sty,needle,freqT,eye,vk,tk,who,txt,subBox,card,morse:morseBox,pw,stat,fit,freq:keep.freq,vol:keep.vol,on:false,picks:[],typed:'',ac:window.AudioContext?new AudioContext():null};rows(null);
+  labels([...(navigator.getGamepads?navigator.getGamepads():[])].some(Boolean));st.labels=labels;box.addEventListener('pointerdown',()=>labels(false),true);pw.onclick=power;x.onclick=stop;eye.onclick=power;
   const press=(el,sym)=>el.onpointerdown=e=>{e.preventDefault();morse(sym);};press(dot,'.');press(dash,'-');
   const drag=(el,move)=>{el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);let px=e.clientX,py=e.clientY;el.onpointermove=ev=>{move((ev.clientX-px)-(ev.clientY-py));px=ev.clientX;py=ev.clientY;};};el.onpointerup=()=>el.onpointermove=null;el.onwheel=e=>{e.preventDefault();move(e.deltaY>0?-12:12);};};
   drag(tg,d=>tune(st.freq+d*.03));tg.onclick=e=>{const r=tg.getBoundingClientRect();tune(st.freq+(e.clientX<r.left+r.width/2?-.4:.4));};vg.onclick=e=>{const r=vg.getBoundingClientRect();setv(e.clientX<r.left+r.width/2?-.1:.1);};drag(dial,d=>tune(st.freq+d*.05));drag(vg,d=>setv(d*.006));
   const setv=d=>{st.vol=Math.min(1,Math.max(0,st.vol+d));mix();};
-  st.key=e=>{if(!st)return;const k=e.key.toLowerCase();if(k==='escape')stop();else if(k===' ')e.repeat||power();else if(k==='arrowleft')tune(st.freq-.2);else if(k==='arrowright')tune(st.freq+.2);else if(k==='arrowup')setv(.1);else if(k==='arrowdown')setv(-.1);else if(k==='j'){if(!e.repeat)morse('.');}else if(k==='k'){if(!e.repeat)morse('-');}else if(k==='s'){if(st.skip)st.skip();}else return;e.preventDefault();e.stopImmediatePropagation();};
+  st.key=e=>{if(!st)return;st.labels(false);const k=e.key.toLowerCase();if(k==='escape'||(k==='r'&&st.mute&&!e.repeat))stop();else if(k===' ')e.repeat||power();else if(k==='arrowleft')tune(st.freq-.2);else if(k==='arrowright')tune(st.freq+.2);else if(k==='arrowup')setv(.1);else if(k==='arrowdown')setv(-.1);else if(k==='j'){if(!e.repeat)morse('.');}else if(k==='k'){if(!e.repeat)morse('-');}else if(k==='s'){if(st.skip)st.skip();}else return;e.preventDefault();e.stopImmediatePropagation();};
   document.addEventListener('keydown',st.key,true);
   let was=[];st.pad=setInterval(()=>{const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);if(!g||!st)return;const d=i=>!!(g.buttons[i]&&g.buttons[i].pressed),hit=i=>d(i)&&!was[i];
-    if(d(14))tune(st.freq-.2);if(d(15))tune(st.freq+.2);if(hit(12))setv(.1);if(hit(13))setv(-.1);if(hit(0))morse('.');if(hit(1)){st.choice?morse('-'):stop();}if(hit(2))power();if(!st)return;was=g.buttons.map(q=>q.pressed);},90);
+    if(g.buttons.some(q=>q.pressed))st.labels(true);if(hit(3)&&st.skip)st.skip();if(d(14))tune(st.freq-.2);if(d(15))tune(st.freq+.2);if(hit(12))setv(.1);if(hit(13))setv(-.1);if(hit(0))morse('.');if(hit(1)){st.choice?morse('-'):stop();}if(hit(2))power();if(!st)return;was=g.buttons.map(q=>q.pressed);},90);
   mix();}
 window.__JULIUS={start,stop,state:()=>st&&{on:st.on,freq:st.freq,cap:st.txt.textContent,choices:st.choice?st.choice.list.map(c=>c[0]+' = '+c[2]):[],picks:st.picks.slice(),done:!!st.done}};
 })();
@@ -114,12 +117,12 @@ window.__JULIUS={start,stop,state:()=>st&&{on:st.on,freq:st.freq,cap:st.txt.text
 const KEY=()=>'kv-julius-'+String(W.__PLAYER||'chris').toLowerCase();
 const heard=()=>{try{return !!localStorage.getItem(KEY());}catch(_){return false;}};
 let busyAdded=false;
-function play(onClose){if(open()||!W.__JULIUS)return false;
+function play(onClose,opts){if(open()||!W.__JULIUS)return false;
   if(!busyAdded&&W.__BUSY&&W.__BUSY.add){busyAdded=true;W.__BUSY.add('julius','scene',open);}
-  W.__JULIUS.start('voice/julius/',done=>{clearInterval(lock);if(done){try{localStorage.setItem(KEY(),JSON.stringify({done:1,at:Date.now()}));}catch(_){}}else if(onClose)onClose();});
+  W.__JULIUS.start('voice/julius/',done=>{clearInterval(lock);if(done){try{localStorage.setItem(KEY(),JSON.stringify({done:1,at:Date.now()}));}catch(_){}}else if(onClose)onClose();},opts);
   const box=D.getElementById('jr');if(box)for(const t of ['mousedown','pointerdown','mouseup','click','dblclick','wheel','contextmenu'])box.addEventListener(t,e=>e.stopPropagation());
   const lock=setInterval(()=>{if(D.pointerLockElement)D.exitPointerLock();},200);return true;}
-W.__JR={play,heard,reset:()=>{try{localStorage.removeItem(KEY());}catch(_){}},maybe:onClose=>(W.__DAY|0)>=21&&!heard()&&play(onClose)};
+W.__JR={play,heard,reset:()=>{try{localStorage.removeItem(KEY());}catch(_){}},maybe:onClose=>(W.__DAY|0)<21?play(onClose,{static:true}):!heard()&&play(onClose)};
 })();
 </script>
 <script>/*gfirst*/window.__GFIRST=[];addEventListener('keydown',function(e){if(e.repeat||typeof e.key!=='string'||e.key.toLowerCase()!=='g'||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;for(var i=0;i<window.__GFIRST.length;i++){try{if(window.__GFIRST[i]()){e.stopImmediatePropagation();e.preventDefault();return;}}catch(_){}}},true);</script>
@@ -1551,7 +1554,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='20 Dec 2026 12:22';
+const VRAW='20 Dec 2026 13:11';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -5499,7 +5502,7 @@ if(has('1987','tape','kassett')){R(2,4,12,8,'#3a3a46');R(4,6,3,3,'#e0e0e8');R(9,
 R(3,5,10,8,hs(42,50));R(3,5,10,2,hs(55,50));R(7,5,2,8,'#f4e8c8');R(3,8,10,1,'#f4e8c8');R(5,3,3,2,'#f4e8c8');R(8,3,3,2,'#f4e8c8');return 1;}
 
 function iconCanvas(id){if(ICON.has(id))return ICON.get(id);const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');const P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1);};const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
-  if(isBlk(id)){const t=blkTile(id);g.drawImage(atlasCv,(t%8)*16,Math.floor(t/8)*16,16,16,0,0,16,16);}else{let it=IT[id];if(!it&&id==='nisselue'){R(5,3,6,2,'#d8242c');R(4,5,8,2,'#d8242c');R(3,7,10,2,'#c01c26');R(2,9,12,3,'#f4f0e6');P(6,2,'#d8242c');P(7,1,'#d8242c');P(8,1,'#d8242c');P(9,0,'#f4f0e6');P(10,0,'#f4f0e6');P(9,1,'#f4f0e6');it={ic:'done',c:'#d8242c'};}else if(!it){try{(window.__NOICON=window.__NOICON||[]).indexOf(id)<0&&window.__NOICON.push(id);}catch(_){}try{kvIconKit(id,P,R);}catch(_){}it={ic:'done',c:'#888'};}/*wdnoicon22*/const c0=it.c,dk=shade(c0,-.25),lt=shade(c0,.2);
+  if(isBlk(id)){const t=blkTile(id);g.drawImage(atlasCv,(t%8)*16,Math.floor(t/8)*16,16,16,0,0,16,16);}else{let it=IT[id];if(!it&&id==='nisselue'){R(5,3,6,2,'#d8242c');R(4,5,8,2,'#d8242c');R(3,7,10,2,'#c01c26');R(2,9,12,3,'#f4f0e6');P(6,2,'#d8242c');P(7,1,'#d8242c');P(8,1,'#d8242c');P(9,0,'#f4f0e6');P(10,0,'#f4f0e6');P(9,1,'#f4f0e6');it={ic:'done',c:'#d8242c'};}else if(!it){try{(window.__NOICON=window.__NOICON||[]).indexOf(id)<0&&window.__NOICON.push(id);}catch(_){}try{kvIconKit(id,P,R);}catch(_){}it={ic:'done',c:'#888'};window.__ICONSTAND=id;}/*wdnoicon22*/const c0=it.c,dk=shade(c0,-.25),lt=shade(c0,.2);
    switch(it.ic){case 'stick':for(let i=0;i<10;i++){P(4+i,13-i,c0);P(5+i,13-i,dk);}break;case 'lump':R(4,5,8,7,c0);R(5,4,6,9,c0);P(6,6,lt);P(9,9,dk);P(7,10,dk);break;
     case 'ingot':R(2,7,12,5,c0);R(3,6,10,1,lt);R(2,11,12,1,dk);break;case 'gem':R(5,3,6,2,lt);R(3,5,10,3,c0);R(4,8,8,2,c0);R(6,10,4,2,dk);R(7,12,2,1,dk);break;
     case 'string':for(let i=0;i<12;i++)P(2+i,8+Math.round(Math.sin(i*.9)*2),c0);break;case 'hide':R(3,3,10,10,c0);R(2,5,1,6,c0);R(13,5,1,6,c0);P(5,5,dk);P(10,10,dk);break;
@@ -5511,7 +5514,7 @@ function iconCanvas(id){if(ICON.has(id))return ICON.get(id);const c=document.cre
     case 'pickaxe':for(let i=0;i<9;i++)P(4+i,13-i,'#8a5a34');R(3,2,10,2,c0);R(2,3,2,2,c0);R(12,3,2,2,c0);break;case 'axe':for(let i=0;i<10;i++)P(4+i,13-i,'#8a5a34');R(8,2,5,5,c0);R(7,3,2,3,c0);break;
     case 'sword':for(let i=0;i<9;i++){P(5+i,10-i,c0);P(6+i,10-i,lt);}R(3,10,5,2,'#5a3a22');P(3,13,'#8a5a34');P(4,12,'#8a5a34');break;}}
   try{const dd=g.getImageData(0,0,16,16).data;let ok=0;for(let k=3;k<dd.length;k+=4){if(dd[k]>20){ok=1;break;}}if(!ok){(window.__NOICON=window.__NOICON||[]).indexOf(id)<0&&window.__NOICON.push(id);if(kvIconKit(id,P,R)!==2)return c;}}catch(_){}/*wdblank24*//*wdnocache28: a stand-in picture is never cached, so an icon an item registers later (flour, revolver, goop jar) is not blocked*/
-  ICON.set(id,c);return c;}
+  if(window.__ICONSTAND===id){window.__ICONSTAND=null;return c;}/*iconfix*/ICON.set(id,c);return c;}
 // inventory model: 36 slots (0..8 = hotbar) + armour
 const INV={slots:Array(36).fill(null),armor:{head:null,chest:null,legs:null,feet:null},mode:'survival'};
 try{const sv=JSON.parse(localStorage.getItem('kvinesdal-inv')||'null');if(sv&&sv.slots)Object.assign(INV,sv);}catch(e){}/*wdinv72_29: size is owned by items5 resize(): base 54 + bags 18/36/54 = twice the old 27 + 9/18/27*/
@@ -89345,6 +89348,7 @@ setInterval(tick,250);
    Static stops cleanly (0.15 s fade) when it is put away, switched off, dropped, in any cutscene / scene (incl. the Eye scene), when dead, in the intro, or when the tab is hidden.
    No story beats, no Julius lines. Debug: window.__PIRATERADIO {state(), spot, toggle(), pick(), reset(), goto()}. ===== */
 try{(()=>{
+/*juliusbusy*/function radioBusy(f){const W=window,B=W.__BUSY;if(!B)return false;if(!B.active)return B(f);return B.active(f).some(n=>!(n==='intro'&&W.__THRESH&&W.__THRESH.on&&!W.__INTRO_ON&&!(W.__OPENING&&W.__OPENING.on)&&!(W.__INTROSTORY&&W.__INTROSTORY.state&&W.__INTROSTORY.state().on)));}
 const W=window,D=document,hyp=Math.hypot,PI=Math.PI;if(W.__PIRATERADIO)return;
 const QS=new URLSearchParams(location.search);if(QS.get('pirateradio')==='0')return;
 const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -89366,7 +89370,7 @@ const gateOk=()=>{try{if(typeof started==='undefined'||!started)return false;if(
 const floorY=()=>{try{return LOT.base+3;}catch(_){return null;}};
 /* ---------- the item ---------- */
 try{if(typeof IT!=='undefined'&&!IT[ID])IT[ID]={id:ID,n:'Pirate radio',ic:'decor',c:COL,stack:1,desc:'An old pirate radio from Chris\'s house. Hold it and press R (or click) to switch it on or off. Tune in and listen: a cosy little companion for any night.'};}catch(e){E(e);}
-try{if(typeof ICON!=='undefined'&&!ICON.has(ID)){const c=D.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+try{if(typeof ICON!=='undefined'){/*iconfix*/const c=D.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
   R(3,1,1,5,'#c8c8d0');R(12,1,1,5,'#c8c8d0');R(4,5,1,1,'#c8c8d0');R(11,5,1,1,'#c8c8d0');/* two aerials */
   R(1,6,14,9,'#2a1a10');R(2,7,12,7,'#8a5a30');R(2,7,12,1,'#b07a44');R(3,8,6,5,'#1a120c');for(let y=9;y<13;y+=1)R(3,y,6,1,y%2?'#3a2a1c':'#2a1a10');/* body, grille */
   R(10,8,3,2,'#e8d8a8');R(11,8,1,2,'#c04bff');R(10,11,2,2,'#d8b050');R(12,11,2,2,'#d8b050');/* dial, knobs */
@@ -89448,7 +89452,7 @@ const owns=()=>{try{const is=e=>e&&e.id===ID;return INV.slots.some(is)||(INV.ove
 function gift(){try{if(typeof started==='undefined'||!started||(W.__DAY|0)<20||!who()||typeof INV==='undefined'||isGot())return;
   if(owns()){const o=ld();o.got=1;sv(o);return;}
   /* wait for a quiet moment (no intro, day opening, film, menu), so the card is seen */
-  if(quiet()||(W.__DAYOPEN&&W.__DAYOPEN.on)||W.__ITEMGET_ON||W.__CARD_ON||(W.__BUSY&&W.__BUSY('scene,dead,ui'))){gfT=0;return;}
+  if(quiet()||(W.__DAYOPEN&&W.__DAYOPEN.on)||W.__ITEMGET_ON||W.__CARD_ON||(W.__BUSY&&radioBusy('scene,dead,ui'))){gfT=0;return;}
   if(!gfT){gfT=performance.now();return;}if(performance.now()-gfT<2500)return;
   const o=ld();o.got=1;o.gift=1;o.on=0;o.at=Date.now();sv(o);give(ID,1);try{if(typeof saveInv==='function')saveInv();renderHotbar();}catch(_){}
   PR.gifted=(PR.gifted|0)+1;
@@ -89465,8 +89469,8 @@ function sLoadBuf(){if(sBuf||sLoad>2||typeof ac==='undefined'||!ac)return;sLoad+
 function sStart(){try{if(sSrc||!sBuf||typeof ac==='undefined'||!ac||typeof master==='undefined'||!master)return;if(ac.state==='suspended')ac.resume();
   sSrc=ac.createBufferSource();sSrc.buffer=sBuf;sSrc.loop=true;sGain=ac.createGain();sGain.gain.value=0;sSrc.connect(sGain);sGain.connect(master);try{const an=ac.createAnalyser();an.fftSize=1024;sGain.connect(an);const dd=new Float32Array(1024);PR.level=()=>{if(!sSrc)return 0;an.getFloatTimeDomainData(dd);let q=0;for(let i=0;i<1024;i++)q+=dd[i]*dd[i];return Math.sqrt(q/1024);};}catch(_){}sSrc.start(0,Math.random()*Math.max(1,sBuf.duration-2));PR.static.playing=true;PR.static.starts++;}catch(e){E(e);}}
 function sStop(){try{if(!sSrc)return;const s=sSrc,g=sGain;sSrc=null;sGain=null;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.04);}catch(_){}setTimeout(()=>{try{s.stop();}catch(_){}try{s.disconnect();g.disconnect();}catch(_){}},350);PR.static.playing=false;PR.static.stops++;PR.level=()=>0;}catch(e){E(e);}}
-const quiet=()=>{try{if(typeof started==='undefined'||!started||D.hidden)return true;if(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on))return true;if(W.__BUSY&&W.__BUSY('scene,dead'))return true;const b=D.body.classList;if(b.contains('film')||b.contains('cineOn'))return true;return false;}catch(_){return true;}};
-function staticTick(){const want=held()&&radioOn()&&!quiet()&&(W.__PLAYER!==undefined);sWant=want?1:0;
+const quiet=()=>{try{if(typeof started==='undefined'||!started||D.hidden)return true;if(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on))return true;if(W.__BUSY&&radioBusy('scene,dead'))return true;const b=D.body.classList;if(b.contains('film')||b.contains('cineOn'))return true;return false;}catch(_){return true;}};
+function staticTick(){const want=held()&&radioOn()&&!quiet()&&!(W.__JULIUS&&W.__JULIUS.state())/*juliusmute*/&&(W.__PLAYER!==undefined);sWant=want?1:0;
   if(want){sLoadBuf();if(!sSrc&&sBuf)sStart();if(sGain){try{PR.static.gain=.5;sGain.gain.setTargetAtTime(.5,ac.currentTime,.08);}catch(_){}}sOffT=0;}
   else if(sSrc){try{sGain.gain.setTargetAtTime(0,ac.currentTime,.05);}catch(_){}sOffT++;if(sOffT>=2)sStop();PR.static.gain=0;}}
 setInterval(()=>{try{staticTick();}catch(e){E(e);}},120);
@@ -89474,12 +89478,12 @@ setInterval(()=>{try{staticTick();}catch(e){E(e);}},120);
 {const sw=()=>{try{if(sSrc&&!(held()&&radioOn()&&!quiet()))staticTick();}catch(_){}};addEventListener('wheel',sw,true);addEventListener('keydown',sw,true);D.addEventListener('visibilitychange',sw);}
 /* ---------- keys: R toggles while held; left click toggles while held (like the snus tin) ---------- */
 addEventListener('keydown',e=>{try{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
-  if(k==='r'||k==='R'){if(!held()||!started||P.driving||W.__RACE||(W.__BUSY&&W.__BUSY('scene,dead,ui')))return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;e.stopImmediatePropagation();e.preventDefault();toggle('key');return;}
+  if(k==='r'||k==='R'){if(!held()||!started||P.driving||W.__RACE||(W.__BUSY&&radioBusy('scene,dead,ui')))return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;e.stopImmediatePropagation();e.preventDefault();toggle('key');return;}
   if((k==='g'||k==='G')&&pickable()){e.stopImmediatePropagation();e.preventDefault();pick();}}catch(er){E(er);}},true);
 let clickCD=0;
-try{const _bb=breakBlock,_pb=placeBlock;const clk=()=>{if(!held()||!started)return false;if(W.__BUSY&&W.__BUSY('scene,dead,ui'))return true;const t=performance.now();if(t<clickCD)return true;clickCD=t+450;toggle('click');return true;};
+try{const _bb=breakBlock,_pb=placeBlock;const clk=()=>{if(!held()||!started)return false;if(W.__BUSY&&radioBusy('scene,dead,ui'))return true;const t=performance.now();if(t<clickCD)return true;clickCD=t+450;toggle('click');return true;};
   breakBlock=function(){if(clk())return;return _bb.apply(this,arguments);};placeBlock=function(){if(clk())return;return _pb.apply(this,arguments);};}catch(e){E(e);}
-function pickable(){try{if(!wantOn()||!PR.spot||!nearR())return false;if(W.__BUSY&&W.__BUSY('scene,dead,ui'))return false;if(P.driving)return false;return true;}catch(_){return false;}}
+function pickable(){try{if(!wantOn()||!PR.spot||!nearR())return false;if(W.__BUSY&&radioBusy('scene,dead,ui'))return false;if(P.driving)return false;return true;}catch(_){return false;}}
 /* ---------- the held prompt + the hotbar badge + the E-menu button ---------- */
 let hel=null;
 function mkHeld(){if(hel)return;const st=D.createElement('style');st.id='prCss';
@@ -89500,7 +89504,7 @@ function mkHeld(){if(hel)return;const st=D.createElement('style');st.id='prCss';
   GUI={h:hel,hs:hel.querySelector('.s'),hh:hel.querySelector('.h'),b:bn,t0:bn.children[0],t1:bn.children[1],t2:bn.children[2],k:ky,e:ed,ei:ed.querySelector('i'),es:ed.querySelector('span')};
   try{W.__HUDLAYOUT.register(hel,{priority:44,anchor:'bottom'});W.__HUDLAYOUT.register(bn,{priority:70,anchor:'top'});W.__HUDLAYOUT.register(ky,{priority:68,anchor:'bottom'});}catch(_){}}
 let GUI=null;const setT=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
-function paintHeld(){if(!GUI)return;const sh=held()&&started&&!(W.__BUSY&&W.__BUSY('scene,dead'));const on=radioOn();GUI.h.classList.toggle('on',!!sh);if(sh){setT(GUI.hs,on?'ON':'OFF');GUI.hs.classList.toggle('o',on);setT(GUI.hh,on?'static is playing · press R to switch it off':'press R to switch it on');}}
+function paintHeld(){if(!GUI)return;const sh=held()&&started&&!(W.__BUSY&&radioBusy('scene,dead'));const on=radioOn();GUI.h.classList.toggle('on',!!sh);if(sh){setT(GUI.hs,on?'ON':'OFF');GUI.hs.classList.toggle('o',on);setT(GUI.hh,on?'static is playing · press R to switch it off':'press R to switch it on');}}
 function badge(b,st){if(!b||!st||st.id!==ID)return;let sp=b.querySelector('span.prBadge');if(!sp){sp=D.createElement('span');sp.className='prBadge';b.appendChild(sp);}const on=radioOn();sp.textContent=on?'ON':'OFF';sp.classList.toggle('o',on);b.title='Pirate radio · '+(on?'ON (static)':'OFF')+' · hold it and press R to switch';}
 try{const _rh=renderHotbar;renderHotbar=function(){const r=_rh.apply(this,arguments);try{const hb=$('hotbar');[...hb.children].forEach((b,i)=>badge(b,INV.slots[i]));}catch(e){E(e);}return r;};}catch(e){E(e);}
 let uIdx=-1;
@@ -89559,14 +89563,14 @@ function raf(t){requestAnimationFrame(raf);try{if(!wa)return;const show=PR.sh&&P
   if(dialM)dialM.material.color.setHex((Math.sin(t*.006)>0)?0xffd890:0xffa030);}catch(e){E(e);}}
 requestAnimationFrame(raf);
 /* ---------- banner / key-cap / edge arrow ---------- */
-function guide(){mkHeld();const show=PR.sh&&PR.spot&&!hiddenWhy()&&!(W.__BUSY&&W.__BUSY('scene,dead'));
+function guide(){mkHeld();const show=PR.sh&&PR.spot&&!hiddenWhy()&&!(W.__BUSY&&radioBusy('scene,dead'));
   if(!show){GUI.b.classList.remove('on');GUI.k.classList.remove('on');GUI.e.classList.remove('on');return;}
   const V=PR.spot,d=hyp(V.x-P.x,V.z-P.z),reach=pickable();
   GUI.b.classList.add('on');GUI.k.classList.toggle('on',reach);
   setT(GUI.t0,'DAY 19 · CHRIS\'S HOUSE');
   if(reach){setT(GUI.t1,'PRESS G TO PICK UP THE RADIO');setT(GUI.t2,'the old radio on the little table');}
   else{setT(GUI.t1,'PICK UP THE RADIO');setT(GUI.t2,(d<30?'walk to the golden ! and the arrow · '+Math.round(d)+' m':fmt(d)+' '+compass(V.x-P.x,V.z-P.z)+' · follow the violet light beam')+' · Chris\'s house, main floor');}}
-function edge(){if(!GUI)return;const e=GUI.e;if(!(PR.sh&&PR.spot)||hiddenWhy()||(W.__BUSY&&W.__BUSY('scene,dead'))){e.classList.remove('on');return;}
+function edge(){if(!GUI)return;const e=GUI.e;if(!(PR.sh&&PR.spot)||hiddenWhy()||(W.__BUSY&&radioBusy('scene,dead'))){e.classList.remove('on');return;}
   const dx=PR.spot.x-P.x,dz=PR.spot.z-P.z,d=hyp(dx,dz);let rel=Math.atan2(-dx,-dz)-P.yaw;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
   if(Math.abs(rel)<.55||d<4){e.classList.remove('on');return;}
   const a=-rel,Wd=innerWidth,Hd=innerHeight;const px=Math.sin(a),py=-Math.cos(a);const sx=Wd*.5+px*(Wd*.5-70),sy=Hd*.5+py*(Hd*.5-130);
@@ -89609,6 +89613,46 @@ PR.state=()=>({gate:gateOk(),day:W.__DAY|0,who:who(),got:isGot(),sh:!!PR.sh,spot
   heldPrompt:GUI?GUI.h.classList.contains('on'):false,gps:regd,box:!!tableBox&&!tableBox.late,test:!!tb,static:Object.assign({},PR.static),err:PR.err,cost:{n:PR.cost.n,avg:+(PR.cost.sum/Math.max(1,PR.cost.n)).toFixed(3),max:+PR.cost.max.toFixed(2)}});
 })();}catch(e){window.__PIRATERADIO_ERR=String(e&&e.stack||e);console.warn('pirateradio',e);}
 /* /pirateradio */
+/* iconredraw */
+try{for(const t of [1500,5000,12000])setTimeout(()=>{try{renderHotbar();}catch(e){}},t);}catch(e){}
+/* /iconredraw */
+/* gertguns */
+/* A GIFT FROM GERTRUD (20 Dec): the three guns, from day 20, for every player who lacks them. Written card only, no voice. window.__GERTGUNS.state() */
+try{(()=>{
+const W=window;if(W.__GERTGUNS)return;
+const GUNS=[['gun_pistol','revolver','ammo_38',6],['gun_rifle','hunting rifle','ammo_rifle',5],['gun_shotgun','shotgun','ammo_12',4]];
+const R=W.__GERTGUNS={given:[],why:'',err:null};
+const who=()=>String(W.__PLAYER||'').toLowerCase(),KEY=()=>'kv-gertguns-'+who();
+const done=()=>{try{return !!localStorage.getItem(KEY());}catch(_){return false;}};
+const owns=id=>{try{const is=e=>e&&e.id===id;return INV.slots.some(is)||(INV.overflow||[]).some(is)||(INV.bags||[]).some(b=>b&&(b.items||[]).some(is))||Object.values(INV.armor||{}).some(is);}catch(_){return false;}};
+const sceneNow=()=>{try{const B=W.__BUSY;if(!B)return false;return B.active('scene,dead,ui,phone,builder').some(n=>!(n==='intro'&&W.__THRESH&&W.__THRESH.on&&!W.__INTRO_ON&&!(W.__OPENING&&W.__OPENING.on)&&!(W.__INTROSTORY&&W.__INTROSTORY.state&&W.__INTROSTORY.state().on)));}catch(_){return false;}};
+const room=items=>{const sim=INV.slots.map(s=>s?{id:s.id,n:s.n}:null);for(const [id,n0] of items){let n=n0;for(const s of sim)if(s&&s.id===id&&s.n<MAXS(id)){const k=Math.min(n,MAXS(id)-s.n);s.n+=k;n-=k;}
+  for(let i=0;i<sim.length&&n>0;i++)if(!sim[i]){const k=Math.min(n,MAXS(id));sim[i]={id,n:k};n-=k;}if(n>0)return false;}return true;};
+let since=0,told=0;
+function gift(){try{
+  if((W.__DAY|0)<20){R.why='day';return;}
+  if(typeof started==='undefined'||!started||!who()||typeof INV==='undefined'||!W.__STORY||!W.__GUNS||!GUNS.every(g=>IT[g[0]])){R.why='not ready';return;}
+  if(done()){R.why='done';return;}
+  if(document.hidden||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__DAYOPEN&&W.__DAYOPEN.on)||W.__ITEMGET_ON||W.__CARD_ON||P.driving||P.fly||P.glide||sceneNow()){R.why='waiting';since=0;return;}
+  if(!since){since=performance.now();return;}if(performance.now()-since<3000)return;since=0;
+  const need=GUNS.filter(g=>!owns(g[0]));
+  const items=[];for(const g of need)items.push([g[0],1],[g[2],g[3]]);
+  if(need.length&&!room(items)){R.why='full';if(performance.now()-told>90000){told=performance.now();toast('Gertrud has something for you, but your pockets are too full. Make some room.');}return;}
+  for(const g of GUNS)if(owns(g[0]))W.__STORY.once('gertrudGun:'+g[0]);
+  for(const g of need){give(g[0],1);const s=INV.slots.find(q=>q&&q.id===g[0]);if(!s)continue;const d=W.__GUNS.def&&W.__GUNS.def[g[0]];if(d&&s.mag===undefined)s.mag=d.cap;give(g[2],g[3]);W.__STORY.once('gertrudGun:'+g[0]);R.given.push(g[0]);}
+  if(need.some(g=>!owns(g[0]))){R.why='not all in';return;}
+  localStorage.setItem(KEY(),JSON.stringify({at:Date.now(),given:R.given}));try{saveInv();renderHotbar();}catch(_){}
+  R.why='done';if(!need.length)return;
+  const names=need.map(g=>g[1]),list=names.map((n,i)=>'\u2022 '+n.charAt(0).toUpperCase()+n.slice(1)+', with '+need[i][3]+' rounds').join('\n');
+  const txt=list+'\n\n\u201CTake these with you, dear. Better to carry them and never need them. And do be careful.\u201D\n\u2014 Gertrud';
+  const say=()=>toast('From Gertrud: '+names.join(', '));
+  const IG=W.__ITEMGET;if(IG&&IG.show){if(!document.getElementById('gertGunsCss')){const s=document.createElement('style');s.id='gertGunsCss';s.textContent='#igBox .l2{white-space:pre-line}';document.head.appendChild(s);}
+    IG.show({id:need[need.length-1][0],icon:need[need.length-1][0],name:'Gertrud',pre:'A gift from ',post:'',color:'#ffd9a0',desc:txt}).then(say);}else say();
+}catch(e){R.err=String(e&&e.stack||e);console.warn('gertguns',e);}}
+setInterval(gift,500);
+R.state=()=>({why:R.why,err:R.err,done:done(),given:R.given,have:GUNS.map(g=>owns(g[0]))});
+})();}catch(e){window.__GERTGUNS_ERR=String(e&&e.stack||e);console.warn('gertguns',e);}
+/* /gertguns */
 /* hushballoonguide */
 /* ===== DAY 20: SPOON-FEEDING THE GULLESTAD BALLOON (job hushballoonguide, 19 Dec 2026, Marius). GUIDANCE ONLY: the balloon flight, the Hush emergence scene and the burning descent are not touched.
    WHO / WHEN: a player whose own day (window.__STORY.day() / __DAY, heldday rules) is 20, or 21 while the Hush has not emerged for them (same trigger as the balloon block), until the emergence has begun or happened
