@@ -1554,7 +1554,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='20 Dec 2026 13:11';
+const VRAW='20 Dec 2026 19:30';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -89613,6 +89613,34 @@ PR.state=()=>({gate:gateOk(),day:W.__DAY|0,who:who(),got:isGot(),sh:!!PR.sh,spot
   heldPrompt:GUI?GUI.h.classList.contains('on'):false,gps:regd,box:!!tableBox&&!tableBox.late,test:!!tb,static:Object.assign({},PR.static),err:PR.err,cost:{n:PR.cost.n,avg:+(PR.cost.sum/Math.max(1,PR.cost.n)).toFixed(3),max:+PR.cost.max.toFixed(2)}});
 })();}catch(e){window.__PIRATERADIO_ERR=String(e&&e.stack||e);console.warn('pirateradio',e);}
 /* /pirateradio */
+/* juliusprompt */
+/* DAY 21 (Marius, 20 Dec): Julius's first pirate broadcast is waiting until the player has heard it to the end (kv-julius-<player>, the radio module's own flag).
+   A banner, the radio's own static and a text bubble from Lykta point at it; R (pad: touchpad), or a click on the banner, answers. No new voice lines. ?julprompt=0 off */
+try{(()=>{const W=window,D=document;if(W.__JULPROMPT||/[?&]julprompt=0/.test(location.search))return;const S=W.__JULPROMPT={on:false,why:'',err:null,shown:0};
+let box=null,calm=0,last=0,told=false,snd=null;
+const due=()=>(W.__DAY|0)>=21&&W.__JR&&!W.__JR.heard()&&!!W.__PLAYER;
+const owns=()=>{try{const o=JSON.parse(localStorage.getItem('kv-pirateradio-'+String(W.__PLAYER).toLowerCase())||'null');return !!(o&&o.got);}catch(_){return false;}};
+function busy(){if(typeof started==='undefined'||!started||document.hidden)return 'notplaying';if(!owns())return 'noradio';if(W.__CINE&&(W.__CINE.f||W.__CINE.P.driving))return 'cine/car';
+  if(W.__ITEMGET_ON||(W.__DAYOPEN&&W.__DAYOPEN.on)||W.__DAYSCENE_ON||(W.__OPENING&&W.__OPENING.on)||W.__INTRO_ON)return 'scene';if(W.__JULIUS&&W.__JULIUS.state())return 'open';
+  if(D.body.classList.contains('lsCine')||D.body.classList.contains('cineOn')||D.body.classList.contains('film'))return 'scene';if(W.__BUSY&&W.__BUSY('scene,dead,ui,builder'))return 'busy';return '';}
+function make(){box=D.createElement('button');box.id='julPrompt';box.type='button';
+  box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:132px;z-index:45;display:none;cursor:pointer;text-align:center;font:800 20px system-ui,sans-serif;color:#fff;background:rgba(122,24,16,.93);border:3px solid #111;padding:10px 22px;box-shadow:0 0 26px #ff5a3a;animation:julP 1.2s ease-in-out infinite;white-space:nowrap';
+  box.innerHTML='YOUR PIRATE RADIO IS CRACKLING<small style="display:block;font:600 15px system-ui;color:#ffe2a8;margin-top:3px">Press R to answer it (pad: touchpad)</small>';
+  const st=D.createElement('style');st.textContent='@keyframes julP{50%{box-shadow:0 0 6px #ff5a3a}}';D.head.appendChild(st);D.body.appendChild(box);
+  box.addEventListener('mousedown',e=>e.stopPropagation());box.addEventListener('click',e=>{e.stopPropagation();box.blur();answer();});try{W.__HUDLAYOUT&&W.__HUDLAYOUT.register(box,{priority:95,anchor:'bottom'});}catch(_){}/* 95: never moved or hidden, this must be seen */}
+function hush_(){try{snd&&snd.pause();}catch(_){}}
+function crackle(){try{if(!snd){snd=new Audio('voice/julius/static.m4a');}snd.volume=.22;snd.currentTime=0;snd.play().catch(()=>{});setTimeout(hush_,1400);}catch(_){}}
+function answer(){if(!S.on)return false;S.on=false;box.style.display='none';hush_();try{if(D.exitPointerLock)D.exitPointerLock();}catch(_){}
+  return W.__JR.play(()=>{},undefined);}
+addEventListener('keydown',e=>{if(!S.on||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!e.key||e.key.toLowerCase()!=='r'||(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))return;e.preventDefault();e.stopImmediatePropagation();answer();},true);
+setInterval(()=>{try{if(!due()){S.why='not due';S.on=false;if(box)box.style.display='none';return;}const b=busy();S.why=b;calm=b?0:calm+1;
+  if(!box)make();const show=calm>=8;if(!show){S.on=false;box.style.display='none';return;}
+  if(!S.on){S.on=true;S.shown++;box.style.display='block';last=0;}
+  if(performance.now()-last>9000){last=performance.now();crackle();}
+  if(!told){told=true;setTimeout(()=>{try{if(S.on)W.__LANTERNGUIDE.say('Your radio is crackling. Somebody is trying to reach us. Press R and answer it.',{hold:6,kind:'tip'});}catch(_){}},2500);}
+}catch(e){S.err=String(e&&e.stack||e);}},500);
+})();}catch(e){console.warn('juliusprompt',e);}
+/* /juliusprompt */
 /* iconredraw */
 try{for(const t of [1500,5000,12000])setTimeout(()=>{try{renderHotbar();}catch(e){}},t);}catch(e){}
 /* /iconredraw */
