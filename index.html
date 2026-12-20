@@ -1428,7 +1428,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='19 Dec 2026 21:34';
+const VRAW='20 Dec 2026 01:06';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -5275,7 +5275,7 @@ window.__TS={flush:()=>TSFLUSH(),solid:(x,y,z)=>TSF(x,y,z),tree:(x,y,z)=>TSH(x,y
 addEventListener('keydown',e=>{if(!$('inv').hidden){if(e.key.toLowerCase()==='e'||e.key==='Escape'){closeInv();}return;}if(!$('search').hidden)return;const k=e.key.toLowerCase();keys[k]=true;if(k==='r'&&!e.repeat)rocket();if(k==='x'&&!e.repeat&&window.__JET)window.__JET.press();if(e.key===' '&&window.__JET&&window.__JET.on){e.preventDefault();return;}if(e.key===' '&&!e.repeat&&tryElytra()){e.preventDefault();return;}if(e.key==='Control')P.run=true;
   if(k==='f'&&!e.repeat)toggleFly();if(e.key===' '&&!e.repeat){const now=performance.now();if(now-(window.__lastSpace||0)<300){toggleFly();window.__lastSpace=0;}else window.__lastSpace=now;}if(k==='v'||e.key==='F5'){e.preventDefault();toggleView();}if(k==='e'){if($('inv').hidden)openInv();else closeInv();}if(k==='g'){useAct();}if(/^[1-9]$/.test(e.key))selectSlot(+e.key-1);if(e.key===' ')e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift'||e.key==='Control')P.run=$('bRun').classList.contains('on');});
-function toggleFly(){if(P.driving)return;if(window.__PUBLIC_HOST&&!P.fly&&!(window.__GODMODE&&window.__GODMODE.flyOk()))return;/*realgame: players cannot start free-fly (jetpack, elytra, Night Wing, balloons and rockets are the real flying); turning it OFF stays allowed*/P.fly=!P.fly;P.vy=0;$('bFly').classList.toggle('on',P.fly);$('bFly').setAttribute('aria-pressed',P.fly);$('bDown').hidden=!P.fly;if(!P.fly&&overlaps(P.x,P.y,P.z)){const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=spawnY(x,z);}}
+function toggleFly(){if(P.driving||(window.__BALLOON&&window.__BALLOON.on))return;/*hushballoonguide*/if(window.__PUBLIC_HOST&&!P.fly&&!(window.__GODMODE&&window.__GODMODE.flyOk()))return;/*realgame: players cannot start free-fly (jetpack, elytra, Night Wing, balloons and rockets are the real flying); turning it OFF stays allowed*/P.fly=!P.fly;P.vy=0;$('bFly').classList.toggle('on',P.fly);$('bFly').setAttribute('aria-pressed',P.fly);$('bDown').hidden=!P.fly;if(!P.fly&&overlaps(P.x,P.y,P.z)){const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=spawnY(x,z);}}
 function toggleView(){if(window.__MAPTHINGS&&window.__MAPTHINGS.backrooms&&window.__MAPTHINGS.backrooms.in)return;/*mapthings_05*/if(window.__CAMS&&window.__CAMS.cycle())return;thirdPerson=!thirdPerson;$('bView').textContent=thirdPerson?'1ST':'VIEW';}
 // touch stick
 const stick=$('stick'),nub=$('nub');let stickId=null,sc0={x:0,y:0};
@@ -6824,7 +6824,7 @@ let boost=0;const sparks=[];const sparkGeo=new THREE.BoxGeometry(.14,.14,.14);
 function tryElytra(){if(!started||P.fly||P.driving||P.onGround||P.vy>-1.5)return false;if(INV.mode!=='creative'&&!(INV.armor.chest&&INV.armor.chest.id==='elytra')){if(!P.glide){toast(countOf('jetpack')>0&&!countOf('elytra')?'Put the jetpack on your back to fly (E)':'Wear an Elytra in the BACK slot (E)');return false;}}P.glide=!P.glide;updateArmor();if(P.glide){const d=lookDir();P.vx+=d.x*2;P.vz+=d.z*2;whoosh(.25);}return true;}
 function lookDir(){return new THREE.Vector3(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));}
 function spark(x,y,z,col,vx,vy,vz,life){const m=new THREE.Mesh(sparkGeo,new THREE.MeshBasicMaterial({color:col,toneMapped:false}));m.position.set(x,y,z);m.userData={v:new THREE.Vector3(vx,vy,vz),life,max:life};scene.add(m);sparks.push(m);}
-function rocket(){if(window.__RK)return window.__RK.fire();if(!started||P.driving)return;if(!INV.unlimitedRockets&&!take('rocket',1)){toast('No rockets — craft them: paper + gunpowder');return;}
+function rocket(){if(window.__RK)return window.__RK.fire();if(!started||P.driving||(window.__BALLOON&&window.__BALLOON.on))return;/*hushballoonguide*/if(!INV.unlimitedRockets&&!take('rocket',1)){toast('No rockets — craft them: paper + gunpowder');return;}
   if(P.glide){boost=1.3;whoosh(.5);return;}
   // with an elytra on: R launches you straight into rocket flight (from the ground or from creative flying)
   if(INV.armor.chest&&INV.armor.chest.id==='elytra'&&!P.driving){if(P.fly){P.fly=false;$('bFly').classList.remove('on');}const d=lookDir();P.vy=Math.max(P.vy,P.onGround?16:4);P.onGround=false;P.y+=.2;P.glide=true;updateArmor();P.vx+=d.x*6;P.vz+=d.z*6;boost=1.6;whoosh(.6);return;}
@@ -8180,7 +8180,7 @@ function frameMain_(now){/*noframefreeze: frame() re-arms first and wraps this*/
     for(const L of window.__SL){const d2=(L.x-P.x)**2+(L.y-P.y)**2+(L.z-P.z)**2;if(d2<(L.d*1.6)**2)near.push({...L,s:d2*.7});}
     if(window.__BLNEAR)window.__BLNEAR(near,lightPool);/*builderlights*/
     near.sort((a,b)=>a.s-b.s);lightPool.forEach((l,i)=>{const s2=near[i];if(s2){l.position.set(s2.x,s2.y,s2.z);l.intensity=s2.lamp?s2.i*(window.__TODL===undefined?1:window.__TODL):s2.i;l.distance=s2.d;l.decay=s2.k;if(s2.c)l.color.copy(s2.c);else l.color.set(0xffe2b8);}else l.intensity=0;});if(window.__BLPOST)window.__BLPOST(near,lightPool);/*builderlights*/}
-  {const q=(!started&&window.__INTRO_ON&&window.__INTRO_STR)?window.__INTRO_STR():null;/*iceintro02: terrain ring streamed ahead of the flying camera*/streamChunks(q?q.x:P.x+(window.__PLANE&&__PLANE.lx||0),q?q.z:P.z+(window.__PLANE&&__PLANE.lz||0),started?((window.__SPD||1)>3?18:window.__PLANE&&__PLANE.on&&__PLANE.v>60&&__PLANE.ft<=24?12:/*planespeed*/(TOUCH?5:(QTIER.cfg.streamMs||7))):(q?q.ms:(window.__INTRO_ON?14:40)));}/* intro cutscene: lighter budget while it flies */
+  {const q=window.__HL_STR/*hushlanding*/||((!started&&window.__INTRO_ON&&window.__INTRO_STR)?window.__INTRO_STR():null);/*iceintro02: terrain ring streamed ahead of the flying camera*/streamChunks(q?q.x:P.x+(window.__PLANE&&__PLANE.lx||0),q?q.z:P.z+(window.__PLANE&&__PLANE.lz||0),started?((window.__SPD||1)>3?18:window.__PLANE&&__PLANE.on&&__PLANE.v>60&&__PLANE.ft<=24?12:/*planespeed*/(TOUCH?5:(QTIER.cfg.streamMs||7))):(q?q.ms:(window.__INTRO_ON?14:40)));}/* intro cutscene: lighter budget while it flies */
   // snow
   WEATHER.step(dt);if(!(window.__snowCineT&&performance.now()-window.__snowCineT<250)){const W=WEATHER,INTRO=!!window.__INTRO_ON&&!!window.__CINE&&!!window.__CINE.cam,Ci=INTRO?Math.max(W.i,.7):W.i,PC=INTRO?window.__CINE.cam.position:P,n=Math.floor(SN*Ci*QTIER.k.snow);/* the intro always snows, round the flying camera (Marius) */sg.setDrawRange(0,n);if(!W._cT||t-W._cT>.4){W._cT=t;let cov=false;const ix=Math.floor(P.x),iz=Math.floor(P.z);for(let yy=Math.floor(P.y)+2;yy<P.y+14&&!cov;yy++)if(blockSolid(ix,yy,iz))cov=true;W._cov=cov;}snowPts.visible=n>0&&(INTRO||(!W._cov&&!(typeof indoorLight!=='undefined'&&indoorLight.visible)));snowPts.material.size=(.1+.16*Ci)*(1+.5*(1-QTIER.k.snow));if(typeof aurora!=='undefined')aurora.visible=(window.__TOD?window.__TOD.auroraK>=.01:W.i<.75)&&(window.__NORDK===undefined||window.__NORDK>.01);/*nordlys*/
     const wx=Math.cos(W.windDir)*W.wind,wz=Math.sin(W.windDir)*W.wind,fall=(1.2+W.i*1.2)*(window.__THSN?.45:1);
@@ -8914,7 +8914,7 @@ window.__JET=(()=>{const J={on:false,fuel:420,max:420,thrust:false};
   const ui=$('jetFuel'),fill=ui.querySelector('.fill'),tm=ui.querySelector('.t');
   J.worn=()=>{const a=INV.armor,s=a&&(a.back||a.chest);return !!(s&&s.id==='jetpack');};/*jetwear*/
   J.set=v=>{v=!!v;if(J.on===v)return;J.on=v;ui.hidden=!v;pack.visible=v||J.worn();if(v){if(P.fly)toggleFly();}else{J.thrust=false;J.air=false;J.airN=0;light.intensity=0;for(const f of flames)f.visible=false;sound(false);}};
-  J.toggle=()=>{if(P.driving)return;if(!J.on){if(window.__ELY9&&!window.__ELY9.jetOk()){window.__ELY9.jetNo();return;}/*elytra9*/if(!J.worn())return;}J.set(!J.on);if(J.on)toast('Jetpack on — hold Space to fly');};
+  J.toggle=()=>{if(P.driving||(window.__BALLOON&&window.__BALLOON.on))return;/*hushballoonguide*/if(!J.on){if(window.__ELY9&&!window.__ELY9.jetOk()){window.__ELY9.jetNo();return;}/*elytra9*/if(!J.worn())return;}J.set(!J.on);if(J.on)toast('Jetpack on — hold Space to fly');};
   J.press=()=>{/* the player's own on / off (X, menu) */if(P.driving)return;if(!J.worn()){if(window.__ELY9&&!window.__ELY9.jetOk()){window.__ELY9.jetNo();return;}toast(countOf('jetpack')>0?'Put the jetpack on your back first: press E, click it, then WEAR':'You are not wearing a jetpack');return;}J.toggle();J.userOff=!J.on;if(!J.on)toast('Jetpack off — X switches it on');};
   const homes=()=>[CHRISH&&CHRISH.front,typeof MARTINH!=='undefined'&&MARTINH&&MARTINH.front,typeof MARIUSH!=='undefined'&&MARIUSH&&MARIUSH.front,[TX,TZ]].filter(Boolean);
   const pumps=BL.filter(b=>b.fuel||/fuel|petrol|bensin|circle k|esso|shell|uno-x|best/i.test((b.k||'')+' '+(b.name||'')+' '+((b.svd&&b.svd.sign_text)||''))).map(b=>b.c);
@@ -27826,7 +27826,7 @@ const hurtMe=(n,why)=>{const H=window.__HEALTH;if(!H||INV.mode==='creative'||win
 function pickId(){const cur=INV.slots[slot];if(cur&&RT[cur.id]&&cur.n>0)return cur.id;if(INV.unlimitedRockets||INV.mode==='creative')return 'rocket';for(const id of ORDER)if(countOf(id)>0)return id;return null;}
 function ignite(id){const T=RT[id];if(RK.t>0&&id===RK.id){RK.t=Math.min(T.dur*2,RK.t+T.dur);RK.total=Math.max(RK.total,RK.t);}else{RK.id=id;RK.t=T.dur;RK.total=T.dur;}
   RK.launches++;whoosh(.7);launchSweep();try{__AUDIO3D.lfeHit(.9,1.1);}catch(_){}burst(36,T.pal,9);toast(T.n+' lit · '+Math.round(RK.t)+' s of boost');}
-function fire(){if(!started||P.driving)return false;const id=pickId();
+function fire(){if(!started||P.driving||(window.__BALLOON&&window.__BALLOON.on))return false;/*hushballoonguide*/const id=pickId();
   if(window.__PLANE&&__PLANE.on&&__PLANE.rocketOK){/*planefeel*/if(!__PLANE.rocketOK(id))return false;if(!INV.unlimitedRockets&&!take(id,1))return false;__PLANE.lit(RT[id].dur,RT[id].pal);try{whoosh(.7);}catch(_){}return true;}
   if(!id){toast('No rockets — buy them at the Rakettboden, or craft: paper + gunpowder');return false;}
   const T=RT[id];
@@ -32662,9 +32662,10 @@ function forceBoard(b){/*hushballoon: put the player in this balloon at once (th
 function toggle(){if(B.on)return leave('key');return board(B.cand);}
 function step(dt,fwd,str){const b=B.b;if(!b||!B.on)return;if(B.desc||B.hold)return;/*hushballoon*/
  if(!started)return;
+ if(document.body.classList.contains('film')||document.body.classList.contains('cineOn')||(window.__CINE&&window.__CINE.f))return;/*hushballoonguide: a cutscene has the camera: freeze, do not throw the rider out*/
  /* someone moved the player (teleport, respawn): the flight is over, the balloon stays where it was */
  if(Math.hypot(P.x-b.x,P.z-b.z)>4){B.note='moved';B.on=false;B.phase='';b.st=ST.PK;b.k0=.3;b.sp=-1;b.burn=0;thirdPerson=false;setHint('');if(UI.alt)UI.alt.style.display='none';b.y=G(b.x,b.z);markLeft(b);b.dirty=true;place(b);return;}
- if(P.driving||P.fly||P.glide){B.on=false;B.phase='';b.st=ST.PK;b.sp=-1;markLeft(b);b.dirty=true;return;}
+ if(P.fly||P.glide){P.fly=false;P.glide=false;try{$('bFly').classList.remove('on');}catch(_){}B.undid=(B.undid|0)+1;/*hushballoonguide: a rider never falls out*/}if(P.driving){B.on=false;B.phase='';b.st=ST.PK;b.sp=-1;markLeft(b);b.dirty=true;return;}
  const t=performance.now()/1000;B.maxT-=dt;
  const g0=G(b.x,b.z);
  const inflated=b.k>=.97;
@@ -32815,14 +32816,14 @@ const rad=h=>{for(let i=1;i<RR.length;i++)if(h<=RR[i][0]){const u=(h-RR[i-1][0])
 const FX={built:false,g:null,fl:[],strips:[],smoke:null,wf:null,wfl:[]};
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_s=new THREE.Vector3();
 function fxBuild(){if(FX.built||!X.story)return;FX.built=true;const b=X.story;
- const fm=new THREE.MeshBasicMaterial({color:new THREE.Color(2.6,1.05,.3),toneMapped:false,transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+ const fm=/*balloonfire*/new THREE.ShaderMaterial({uniforms:{uT:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,vertexShader:'uniform float uT;varying float vH;varying float vP;void main(){vec3 q=position;float h=clamp(q.y/2.6,0.,1.);float ph=modelMatrix[3].x*1.7+modelMatrix[3].z*2.3+modelMatrix[3].y;vP=ph;vH=h;q.x+=sin(uT*11.+ph+q.y*3.)*.35*h;q.z+=cos(uT*8.+ph*1.4+q.y*2.)*.3*h;gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}',fragmentShader:'uniform float uT;varying float vH;varying float vP;void main(){float f=.5+.5*sin(uT*17.+vP*3.-vH*9.);vec3 c=mix(vec3(1.,.36,0.),vec3(.8,.09,0.),smoothstep(.04,.3,vH));c=mix(c,vec3(.3,0.,0.),smoothstep(.32,.75,vH));gl_FragColor=vec4(c,(1.-smoothstep(.62,1.,vH))*(.8+.2*f));}'});const glc=document.createElement('canvas');glc.width=glc.height=64;{const g2=glc.getContext('2d'),rg=g2.createRadialGradient(32,32,2,32,32,31);rg.addColorStop(0,'rgba(255,170,60,.9)');rg.addColorStop(.45,'rgba(255,90,10,.35)');rg.addColorStop(1,'rgba(160,20,0,0)');g2.fillStyle=rg;g2.fillRect(0,0,64,64);}const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glc),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,opacity:.55}));glow.position.set(0,6,0);glow.scale.set(17,17,1);FX.glow=glow;FX.fm=fm;
  const dm=new THREE.MeshBasicMaterial({color:0x140d09,side:THREE.DoubleSide}),em=new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,.6,.12),toneMapped:false,side:THREE.DoubleSide});
  const cg=new THREE.ConeGeometry(.85,2.6,5);cg.translate(0,1.3,0);const g=new THREE.Group();g.visible=false;
  for(let i=0;i<16;i++){const h=2.2+((i*37)%88)/10,a=i*2.4+h,m=new THREE.Mesh(cg,fm),r=rad(h)+.2;m.position.set(Math.cos(a)*r,h,Math.sin(a)*r);m.userData={ph:i*1.7,sc:.7+((i*13)%10)/14};g.add(m);FX.fl.push(m);}
  const hg=new THREE.BoxGeometry(1.7,2.4,.1);for(let i=0;i<6;i++){const h=3.5+i*1.35,a=i*1.9+.4,r=rad(h)+.05,m=new THREE.Mesh(hg,dm);m.position.set(Math.cos(a)*r,h,Math.sin(a)*r);m.rotation.y=-a+Math.PI/2;m.rotation.z=(i%2?.3:-.25);g.add(m);
   const rm=new THREE.Mesh(new THREE.BoxGeometry(1.9,.16,.13),em);rm.position.copy(m.position);rm.rotation.copy(m.rotation);rm.translateY(1.18);g.add(rm);}
  const sg=new THREE.BoxGeometry(.32,3.2,.05);sg.translate(0,-1.6,0);for(let i=0;i<7;i++){const a=i*TAU13*1.7,m=new THREE.Mesh(sg,i%2?dm:em);m.position.set(Math.cos(a)*1.75,.15,Math.sin(a)*1.75);m.userData={ph:i*.9,a};g.add(m);FX.strips.push(m);}
- b.env.add(g);FX.g=g;
+ g.add(FX.glow);b.env.add(g);FX.g=g;
  /* smoke: one instanced pool, world space, rises and swells */
  const N=64,sg2=new THREE.BoxGeometry(1,1,1),smat=new THREE.MeshBasicMaterial({color:0x1b1918,transparent:true,opacity:.55,depthWrite:false});const im=new THREE.InstancedMesh(sg2,smat,N);im.frustumCulled=false;im.count=N;
  const A={x:new Float32Array(N),y:new Float32Array(N),z:new Float32Array(N),vx:new Float32Array(N),vy:new Float32Array(N),vz:new Float32Array(N),age:new Float32Array(N).fill(9),life:new Float32Array(N),sz:new Float32Array(N),rot:new Float32Array(N)};
@@ -32834,7 +32835,7 @@ function smokeSpawn(x,y,z,vx,vz,sz,life){const S=FX.smoke;if(!S)return;const A=S
 function smokeUpdate(dt){const S=FX.smoke;if(!S)return;const A=S.A;let any=false;for(let i=0;i<S.N;i++){const a=A.age[i];if(a>=A.life[i]){if(a<99){A.age[i]=99;_m.makeScale(0,0,0);S.im.setMatrixAt(i,_m);any=true;}continue;}
   A.age[i]=a+dt;A.x[i]+=A.vx[i]*dt;A.y[i]+=A.vy[i]*dt;A.z[i]+=A.vz[i]*dt;A.vy[i]*=1-.18*dt;const u=A.age[i]/A.life[i],s=A.sz[i]*(1.1+u*3.8)*(1-sm(.7,1,u));_q.setFromAxisAngle(_v.set(0,1,0),A.rot[i]+u*1.4);_m.compose(_v.set(A.x[i],A.y[i],A.z[i]),_q,_s.set(s,s*.8,s));S.im.setMatrixAt(i,_m);any=true;}
  if(any)S.im.instanceMatrix.needsUpdate=true;}
-function fxFlicker(t,on){if(!FX.g)return;if(FX.g.visible!==on)FX.g.visible=on;if(!on)return;for(const m of FX.fl){const u=m.userData;const f=.75+.4*Math.sin(t*(11+u.ph)+u.ph*3)+.2*Math.sin(t*23+u.ph);m.scale.set(u.sc*(.8+.2*f),u.sc*f*1.15,u.sc*(.8+.2*f));}
+function fxFlicker(t,on){if(!FX.g)return;if(FX.g.visible!==on)FX.g.visible=on;if(!on)return;/*balloonfire*/if(FX.fm){FX.fm.uniforms.uT.value=t;FX.glow.material.opacity=.45+.12*Math.sin(t*13)+.08*Math.sin(t*29);}for(const m of FX.fl){const u=m.userData;const f=.75+.4*Math.sin(t*(11+u.ph)+u.ph*3)+.2*Math.sin(t*23+u.ph);m.scale.set(u.sc*(.8+.2*f),u.sc*f*1.15,u.sc*(.8+.2*f));}
  for(const m of FX.strips){const u=m.userData;m.rotation.z=.35*Math.sin(t*2.1+u.ph)+.2*Math.sin(t*5.3+u.ph);m.rotation.x=.25*Math.sin(t*1.7+u.ph*2);}}
 /* the wreck: collapsed, charred, smouldering on the field */
 function wreckPlace(x,z,yaw){const b=X.story;if(!b)return;X.wreck={x,z,yaw};b.wreck=true;b.ai=false;b.st=ST.PK;b.sp=-1;b.k=.1;b.k0=.1;b.x=x;b.z=z;b.yaw=yaw;b.y=gAt(x,z);b.vy=0;b.burn=0;b.hvx=b.hvz=0;I.crew(b,false);b.dirty=true;I.shape(b);I.place(b);
@@ -32842,7 +32843,7 @@ function wreckPlace(x,z,yaw){const b=X.story;if(!b)return;X.wreck={x,z,yaw};b.wr
  try{const PL=W.__PLACES;if(PL&&PL.drop)PL.drop('balloon:f'+SIDX);if(PL&&PL.put)PL.put('balloon:wreck',{name:'Burnt balloon (still smouldering)',kind:'What is left of the balloon from Gullestad',cat:'fun',gl:'B',x,z,short:'Balloon wreck',map:true,major:false});}catch(e){er(e);}
  try{const PL=W.__PLACES;if(PL&&PL.drop)PL.drop('balloon:left'+b.i);}catch(_){}
  fxBuild();if(FX.wf){FX.wf.position.set(x,b.y,z);}HB.wreck={x,z};}
-function wreckTick(dt,t){if(!X.wreck)return;const d=hy(P.x-X.wreck.x,P.z-X.wreck.z);const near=d<260;
+function wreckTick(dt,t){if(!X.wreck)return;const d=hy(P.x-X.wreck.x,P.z-X.wreck.z);const near=d<260;/*balloonfire*/if(FX.fm&&near&&!D.on)FX.fm.uniforms.uT.value=t;
  if(FX.wf){const v=near&&!D.on;if(FX.wf.visible!==v)FX.wf.visible=v;if(v){FX.wf.position.y=X.story?X.story.g.position.y:FX.wf.position.y;for(const m of FX.wfl){const u=m.userData,f=.7+.35*Math.sin(t*9+u.ph)+.2*Math.sin(t*19+u.ph*2);m.scale.set(u.sc*.9,u.sc*f,u.sc*.9);}
    X.wk=(X.wk||0)+dt;if(X.wk>.28){X.wk=0;smokeSpawn(X.wreck.x+(Math.random()-.5)*3,FX.wf.position.y+1,X.wreck.z+(Math.random()-.5)*3,.7,.4,.9,3.2);}}}
  if(near||FX.smokeLive){smokeUpdate(dt);FX.smokeLive=near;}
@@ -32861,15 +32862,15 @@ function rockBuild(){if(R.built)return;R.built=true;try{const c=crater();let bes
 const BAN={in:false,d:1e9,hits:0,car:0};
 function banTick(dt){const c=crater(),dx=P.x-c.x,dz=P.z-c.z,d=hy(dx,dz);BAN.d=d;BAN.in=d<RBAN;if(!BAN.in||B.on||D.on||H.on||!started)return;const nx=dx/(d||1),nz=dz/(d||1),dr=P.driving;
  if(dr){if(dr.kind==='nightwing'&&dr.air)return;/* the wing is handled in its step wrapper */
-  const gap=RBAN-d;if(gap>0){const st=Math.min(gap+1,Math.max(1.2,16*dt));dr.x+=nx*st;dr.z+=nz*st;if(dr.v)dr.v*=.86;try{dr.m.position.x=dr.x;dr.m.position.z=dr.z;}catch(_){}P.x=dr.x;P.z=dr.z;BAN.car++;if(say('Rocks came down across the track. Nothing with an engine gets up there today.'))try{canvasShake(.5);}catch(_){}}return;}
+  const gap=RBAN-d;if(gap>0){const st=Math.min(gap+1,Math.max(1.2,16*dt));dr.x+=nx*st;dr.z+=nz*st;if(dr.v)dr.v*=.86;try{dr.m.position.x=dr.x;dr.m.position.z=dr.z;}catch(_){}P.x=dr.x;P.z=dr.z;BAN.car++;if(say('Rocks came down across the track. Nothing with an engine gets up there today. Take the balloon at Gullestad.'))try{canvasShake(.5);}catch(_){}}return;}
  const J=W.__JET;let fired=false;
  if(P.glide){P.glide=false;P.vy=Math.min(P.vy,-7);try{updateArmor();}catch(_){}fired=true;}
  if(J&&J.on&&(J.thrust||(!P.onGround&&P.y>Hm(P.x,P.z)+2.4))){try{J.toggle();}catch(_){J.on=false;}P.vy=Math.min(P.vy,-6);fired=true;}
- if(fired){BAN.hits++;P.vx+=nx*4;P.vz+=nz*4;say('The crater is breathing out cold. It pins everything with wings to the ground. Something rides warm air, though.');}}
+ if(fired){BAN.hits++;P.vx+=nx*4;P.vz+=nz*4;say('The crater is breathing out cold. It pins everything with wings to the ground. Something rides warm air, though. Take the balloon at Gullestad.');}}
 function nwWrap(){const N=W.__NW;if(!N||!N.step||N.step.hb)return;const o=N.step;
  N.step=function(dt,fwd,str){let ban=false,c=null;try{if(dayN()===20&&!B.on&&started){c=P.driving;if(c&&c.m&&c.m.userData&&c.m.userData.nw){const cr=crater();if(hy(c.x-cr.x,c.z-cr.z)<RBAN)ban=true;}}}catch(_){}
-  if(ban&&!c.air){if(keys[' ']||keys['arrowup']){BAN.hits++;say('The crater is breathing out cold. The Night Wing will not lift. It is a sulking car today.');}return false;}
-  const r=o.apply(this,arguments);if(ban&&c.air){c.vy=Math.min(c.vy||0,-6);c.v=Math.min(c.v||0,30);BAN.hits++;say('A freezing downdraft shoves the Night Wing back down. Land, and walk if you must.');}return r;};
+  if(ban&&!c.air){if(keys[' ']||keys['arrowup']){BAN.hits++;say('The crater is breathing out cold. The Night Wing will not lift. It is a sulking car today. Take the balloon at Gullestad.');}return false;}
+  const r=o.apply(this,arguments);if(ban&&c.air){c.vy=Math.min(c.vy||0,-6);c.v=Math.min(c.v||0,30);BAN.hits++;say('A freezing downdraft shoves the Night Wing back down. Land, and walk if you must. Take the balloon at Gullestad.');}return r;};
  N.step.hb=1;}
 function canvasShake(k){const c=document.querySelector('canvas');if(c&&c.animate)c.animate([{transform:'translate(0,0)'},{transform:'translate('+(-10*k)+'px,'+(6*k)+'px)'},{transform:'translate('+(8*k)+'px,'+(-7*k)+'px)'},{transform:'translate('+(-5*k)+'px,'+(4*k)+'px)'},{transform:'translate(0,0)'}],{duration:620,easing:'ease-out'});}
 /* ---------------------------------------------------------------- the route and its real obstacles */
@@ -33036,7 +33037,7 @@ function hx(dt,fwd,str){const t=performance.now()/1000;
   if(X.stun){if(performance.now()<X.stun.until){P.x=X.stun.x;P.z=X.stun.z;P.vx=P.vz=0;}else X.stun=null;}
   wreckTick(dt,t);
   /* ban banner (only while the downdraft zone is on and you are in it) */
-  if(UI.ban){const on=d===20&&BAN.in&&!B.on&&!D.on&&!H.on;const s=on?'DOWNDRAFT · nothing with wings or engines. A balloon rides the warm air.':'';if(UI.ban.textContent!==s)UI.ban.textContent=s;UI.ban.style.display=on?'block':'none';}
+  if(UI.ban){const on=d===20&&BAN.in&&!B.on&&!D.on&&!H.on;const s=on?'DOWNDRAFT · nothing with wings or engines. A balloon rides the warm air. Take the balloon at Gullestad.':'';if(UI.ban.textContent!==s)UI.ban.textContent=s;UI.ban.style.display=on?'block':'none';}
  }catch(e){er(e);}}
 B.hx=hx;
 /* a day-20 session without the balloons' own UI still needs the banner: build lazily on the first frame */
@@ -45573,7 +45574,7 @@ C.start=start;C.skip=()=>{if(!C.choice){toChoice();return;}finish(true);};C.hold
    From the 9th it also starts by itself at the field, so nobody can be left stuck on day 8. */
 let rebuilt=false,told=false;
 const calm=()=>{try{if(typeof started==='undefined'||!started||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||D.getElementById('gameLock'))return false;const P_=W.__CINE.P;
-  if(W.__CINE.f||W.__DAYCARD_ON||W.__ITEMGET_ON||(W.__DAYOPEN&&W.__DAYOPEN.on)||(W.__RIDE&&W.__RIDE.on)||P_.glide)return false;if(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))return false;const ST_=W.__SKYTEMPLE;if(ST_&&(ST_.revealing||ST_.scene))return false;return true;}catch(_){return false;}};
+  if(W.__CINE.f||W.__DAYCARD_ON||W.__ITEMGET_ON||(W.__DAYOPEN&&W.__DAYOPEN.on)||(W.__RIDE&&W.__RIDE.on)||(W.__BALLOON&&W.__BALLOON.on)/*hushballoonguide*/||P_.glide)return false;if(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'))return false;const ST_=W.__SKYTEMPLE;if(ST_&&(ST_.revealing||ST_.scene))return false;return true;}catch(_){return false;}};
 function field(){const o=SPORT.find(q=>q.k==='pitch'&&/kunstgress/i.test(q.name||''));return o?[o.A[0]+o.U[0]*o.LU/2+o.V[0]*o.LV/2,o.A[1]+o.U[1]*o.LU/2+o.V[1]*o.LV/2]:null;}
 const get=k=>{try{return localStorage.getItem(k)==='1';}catch(_){return false;}},set=k=>{try{localStorage.setItem(k,'1');}catch(_){}};
 const owner=()=>W.__PLAYER==='marius'||(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]owner=1/.test(location.search));
@@ -71078,6 +71079,413 @@ const API=W.__HUSHEMERGE={ver:1,get on(){return E.on;},start,skip,ensureCrater,
 if(H.dev)H.dev.emerge=(o)=>start(Object.assign({force:true},o||{}));
 })();}catch(e){window.__HUSHEMERGE_ERR=String(e&&e.stack||e);console.warn('hushemerge',e);}
 /* /hushemerge */
+/* eyeballoon */
+try{(()=>{const W=window,D=document;let landAt=0;
+const ride=()=>{const h=W.__HUSHBALLOON,s=h&&h.state&&h.state();if(s&&((s.hold&&s.hold.on)||(s.desc&&s.desc.on)))return true;if(W.__HUSHEMERGE&&W.__HUSHEMERGE.on)return true;const d=W.__DAY|0;return !!(W.__BALLOON&&W.__BALLOON.on&&(d===20||d===21));};
+/* a cutscene = the player has no control: the Mayor's ceremony, the landing, any scene that holds the camera or letterboxes */
+const cut=()=>{if(W.__CINE&&W.__CINE.f)return true;const c=D.body.classList;return c.contains('cineOn')||c.contains('film')||c.contains('hm-cutscene')||c.contains('skyride')||!!(W.__HUSHLANDING&&W.__HUSHLANDING.CUT&&W.__HUSHLANDING.CUT.on);};
+/* from the balloon ride until the landing cutscene has played (5 minutes at most, so the Eye can never stay off for good) */
+const landed=()=>{if(!landAt||!W.__HUSHLANDING)return false;let done=false;try{done=!!JSON.parse(localStorage.getItem('kv-hushlanding-'+String(W.__PLAYER||'chris').toLowerCase())||'{}').done;}catch(_){}if(done||performance.now()-landAt>300000){landAt=0;return false;}return true;};
+const safe=()=>{try{if(ride()){landAt=performance.now();return true;}return cut()||landed();}catch(_){return false;}};
+setInterval(()=>{try{if(ride())landAt=performance.now();}catch(_){}},500);/* seen even if the Eye was not looking during the ride */
+const iv=setInterval(()=>{const H=W.__HEALTH;if(!H||!H.step||!H.hurt)return;clearInterval(iv);const S=W.__EYEBALLOON={blocked:0,safe};const st=H.step,hu=H.hurt;
+  H.step=function(dt,seen){if(seen&&safe()){S.blocked++;seen=false;}return st.call(this,dt,seen);};
+  H.hurt=function(n,src){if(src==='eye'&&safe())return;return hu.apply(this,arguments);};},500);})();}catch(e){console.warn('eyeballoon',e);}
+/* /eyeballoon */
+/* hushlanding */
+/* ===== THE HUSH LANDS ON THE CEREMONY AREA (job hushlanding, 19 Dec 2026, Marius: "have it land on the area where they held the ceremony and have a cut scene when it lands that it breaks shit").
+   WHEN: day-20 flight of the Hush (hushemerge block, untouched) ends at the stadium (STAD). While it glides in the last ~85 m a short LANDING CUTSCENE (about 18 s) takes the camera:
+     A  glide: low camera at the ceremony stage looks up at the Hush coming in (it is the REAL flight, nothing is faked)
+     B1 touchdown: huge impact, shake, dust ring, layered roars     B2 the stage splinters, banners and floodlights rip down, planks and props fly
+     B3 the nearest cable pylon topples, the red cable goes dead black and sparks, the KVINESDAL sign jolts (hook)     B4 head against the sky, roars. Then control returns (the Hush stays, the lamps keep going out: hushemerge behaviour untouched).
+   SKIP: Esc / Enter. FAST: hold Right 4x, double-tap Right or Space = +8 s. Skipping applies the wrecked state at once (the Hush still lands by itself).
+   WRECKED STATE: per player (kv-hushlanding-<player>), re-applied every time the ceremony set is (re)built (K_.build) so it never pops back: stage sunk and tilted, banners + floodlights on the ground, podium tipped, plug cord torn,
+     pylon fallen, cable dead, ONE instanced mesh of ~150 planks/shards around it, 8 solid debris heaps (LOWC, like the stage footprint). Nothing of Marius's saved builds (WEDIT) is read or changed: only the code-built kvcere group is moved, and
+     only while the flag is set (RESET LANDING restores every transform and every solid cell).
+   NOT BUILT / HOOKS: window.__HUSHLANDING.hooks.sign (KVINESDAL sign pulled to the Hush: today a jolt only), hooks.after (rampage steps 2-5 will start here). NOT touched: day-20 emergence, balloon, hushemerge, hushfight.
+   SOUND: existing files only (data/hushlanding_sound.json: named cues + drop-in slots sfx/hush/landing/<name>.m4a|mp3). No computer voices, no crystal sound.
+   TEST (localhost + ?landtest=1 only; absent on the real host): PLAY THE LANDING CUTSCENE (real flight, about 75 s wait), QUICK (touchdown on, Hush already standing), SKIP TO WRECKED, RESET LANDING.
+   Off: ?hushlanding=0. Debug: window.__HUSHLANDING {state(), play(), quick(), wreck(), reset(), skip(), tune, hooks} ===== */
+try{(()=>{
+const W=window,D=document,QS=new URLSearchParams(location.search);
+if(QS.get('hushlanding')==='0'||W.__HUSHLANDING)return;
+if(typeof scene==='undefined'||typeof P==='undefined'||typeof THREE==='undefined'||typeof Hm!=='function')return;
+const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const TESTQ=LOCAL&&QS.get('landtest')==='1';
+/* ---- TEST ENTRY (localhost + ?landtest=1 only): one reload with intro=0&dayscenes=0&wishgate=0&day=20, ceremony counts as seen for this page only ---- */
+if(TESTQ){try{const u=new URL(location.href);let miss=false;const needq={intro:'0',dayscenes:'0',wishgate:'0'};for(const k in needq)if(u.searchParams.get(k)!==needq[k]){u.searchParams.set(k,needq[k]);miss=true;}if(!u.searchParams.get('day')){u.searchParams.set('day','20');miss=true;}
+  if(miss){location.replace(u.toString());return;}
+  const FAKE={'kv-kvsign-open':'1'};const g0=Storage.prototype.getItem;Storage.prototype.getItem=function(k){if(this===localStorage&&Object.prototype.hasOwnProperty.call(FAKE,k)){const v=g0.call(this,k);return v==null?FAKE[k]:v;}return g0.call(this,k);};
+  const sk=setInterval(()=>{try{if(typeof started==='undefined'||!started)return;const t0=sk.t0||(sk.t0=performance.now());if(performance.now()-t0>90000){clearInterval(sk);return;}if(W.__DAYOPEN&&W.__DAYOPEN.on&&W.__DAYOPEN.skip)W.__DAYOPEN.skip();if(W.__DAYSCENE&&(W.__DAYSCENE.on||W.__DAYSCENE.pending)&&W.__DAYSCENE.skip)W.__DAYSCENE.skip();}catch(_){}},700);}catch(_){}}
+const HL=W.__HUSHLANDING={ver:1,err:null,log:[],hooks:{sign:null,after:null},wrecked:false,cut:null,played:[],phase:'',pend:false};
+const er=e=>{HL.err=String(e&&e.stack||e);try{console.warn('hushlanding',e);}catch(_){}};
+const lg=m=>{HL.log.push(((performance.now()/1000)|0)+' '+m);if(HL.log.length>60)HL.log.shift();};
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(v,a,b)=>v<a?a:v>b?b:v,smo=x=>{x=cl(x,0,1);return x*x*(3-2*x);},lerp=(a,b,k)=>a+(b-a)*k,hyp=Math.hypot,now=()=>performance.now();
+const hh=(x,z)=>{try{return Hm(x,z);}catch(_){return 0;}};
+const gy=(x,z)=>{const h=hh(x,z);try{const y=W.__gt(x,z,Math.round(h));if(isFinite(y))return y;}catch(_){}return Math.round(h);};
+const STAD=[-247,955];
+const T=HL.tune={after:6,maxGlide:20,shake:{touch:1.0,wreck:.55},fadeBars:.9,dust:{n:220,r:34},sparks:{n:90},debris:{n:150,rmin:5,rmax:30,hang:2.2},shockSpeed:70,heaps:8,quickStart:0,sign:{dur:4.2,streams:110,travel:2.4},eat:{dur:36,perFrame:8,pulseEvery:3,pulseRange:900,protectRoute:26,protectEnd:110,protectStart:50}};
+const who=()=>String(W.__PLAYER||'chris').toLowerCase(),KEY=()=>'kv-hushlanding-'+who();
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY())||'{}')||{};}catch(_){return {};}};
+const save=o=>{try{localStorage.setItem(KEY(),JSON.stringify(Object.assign(load(),o)));}catch(_){}};
+const K=()=>W.__KVCERE;
+const dayNow=()=>{try{return W.__STORY&&W.__STORY.day?W.__STORY.day():(W.__DAY|0);}catch(_){return W.__DAY|0;}};
+
+/* ---------------- SOUND: named cues (data/hushlanding_sound.json), drop-in slots sfx/hush/landing/<name>.m4a|mp3, never a crystal sound, never TTS ---------------- */
+let CUE={music:{ph:'sfx/dread/strength_of_the_titans.m4a',v:.7,start:0},music_five:{ph:'sfx/dread/five_armies.m4a',v:.95,start:8},music_vortex:{ph:'sfx/dread/black_vortex.m4a',v:.77,start:90},sign_letter:{ph:'sfx/dread/letter4_0.m4a',v:1},impact:{ph:'sfx/hush/impact.m4a',v:1.4},roar:{ph:'sfx/hush/roar.m4a',v:1.3},roar2:{ph:'sfx/jotun/roar_big.m4a',v:1.2},roar3:{ph:'sfx/jotun/roar_3.m4a',v:1.1},crowd:{ph:'sfx/hush/crowd1.m4a',v:.7},boom:{ph:'sfx/boom_3.m4a',v:1.5,r:.7},boom2:{ph:'sfx/boom_1.m4a',v:1.3,r:.8},quake:{ph:'sfx/jotun/quake.m4a',v:1.3},timber:{ph:'sfx/jotun/trees.m4a',v:1.3},crack:{ph:'sfx/jotun/crack_1.m4a',v:1.2},crack2:{ph:'sfx/jotun/crack_2.m4a',v:1.1,r:.85},scrape:{ph:'sfx/jotun/scrape.m4a',v:1.1},rubble:{ph:'sfx/jotun/avalanche_wet.m4a',v:1.0},sparks:{ph:'sfx/fire_crackle.m4a',v:1.2},rumble:{ph:'sfx/jotun/rumble.m4a',v:1.2},wind:{ph:'sfx/jotun/wind_blast.m4a',v:1.0},suck:{ph:'sfx/crater_el/deep_humming_of_evil_1.mp3',v:1.4,r:1.2},suck2:{ph:'sfx/crater_el/deep_humming_of_evil_2.mp3',v:1.2,r:1.5},tear:{ph:'sfx/eyekill/tower_crack.m4a',v:1.3,r:1.1},zap:{ph:'sfx/meteor_el/Ominous_crackling_m_1-1797326735574.mp3',v:1.4}};
+fetch('data/hushlanding_sound.json?'+(typeof VER!=='undefined'?VER:'')).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.cues){const o={};for(const k in j.cues){const c=j.cues[k];if(c&&c.ph)o[k]={ph:c.ph,v:c.v==null?1:c.v,r:c.r,start:c.start};}if(Object.keys(o).length)CUE=Object.assign(CUE,o);}}).catch(()=>{});
+const BUF=new Map(),SRC=new Set(),SLOT=new Map();
+const aOut=()=>{try{if(typeof ac==='undefined'||!ac)return null;if(HL._out&&HL._out.context===ac)return HL._out;const g=ac.createGain();g.gain.value=1;g.connect(master);HL._out=g;return g;}catch(_){return null;}};
+function aLoad(url){if(BUF.has(url))return BUF.get(url);const o=aOut();if(!o)return Promise.resolve(null);const p=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).catch(()=>null);BUF.set(url,p);return p;}
+function playBuf(url,gain,rate,at,lp){return aLoad(url).then(b=>{const o=aOut();if(!b||!o)return;try{const s=ac.createBufferSource();s.buffer=b;if(rate)s.playbackRate.value=rate;let n=s;if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;n.connect(f);n=f;}const g=ac.createGain();let k=gain;if(at){const dd=hyp(at.x-cam.position.x,at.y-cam.position.y,at.z-cam.position.z);k=gain/(1+dd/260);}g.gain.value=k;n.connect(g);g.connect(o);s.onended=()=>{SRC.delete(s);};SRC.add(s);s.start();HL.played.push(url.split('/').pop());if(HL.played.length>40)HL.played.shift();}catch(_){}});}
+/* ---------------- the underscore (Marius's pick, "there but not full on"): five_armies, about 11 dB under the effects, on the MUSIC bus (slider, on/off, M key). Ducks under roars and letter hits, nearly silent just before touchdown, swells for the wrecking, fades as control returns ---------------- */
+const MU={src:null,g:null,an:null,sfx:null,duckT:0,run:0,log:[]};HL.music=MU;
+const musicOff=()=>{try{const S=W.__SETTINGS;return !!(S&&S.get&&(S.get('musicOn')===false||S.get('masterOn')===false));}catch(_){return false;}};
+function musicStart(){musicStop(.05);const run=++MU.run;const c=CUE[HL.musicPick]||CUE.music;MU.cue=c;if(!c||musicOff())return;try{if(typeof ac==='undefined'||!ac)return;aLoad(SLOT.get(HL.musicPick||'music')||c.ph).then(b=>{if(!b||run!==MU.run||!CUT.on)return;const g=ac.createGain();g.gain.value=0;const an=ac.createAnalyser();an.fftSize=2048;g.connect(an);
+      let bus=null;try{bus=SMIX.bus('music');}catch(_){}an.connect(bus||master);const s=ac.createBufferSource();s.buffer=b;s.loop=false;s.connect(g);s.start(0,c.start||0);MU.src=s;MU.g=g;MU.an=an;MU.log.length=0;});}catch(e){er(e);}}
+function musicStop(fade){MU.run++;const s=MU.src,g=MU.g;MU.src=null;MU.g=null;if(!s)return;try{const f=fade==null?1.2:fade;g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,f/4);s.stop(ac.currentTime+f+.1);}catch(_){}}
+function musicDuck(sec){MU.duckT=Math.max(MU.duckT,now()+sec*1000);}
+function musicTick(){const c=MU.cue;if(!MU.g||!c)return;const sh=CUT.shots[CUT.i];if(!sh)return;const n=sh.name,t=CUT.t;
+  let k=1;if(n==='3ground')k=lerp(1,.04,cl(t/1.2,0,1));else if(n==='4touchdown')k=lerp(.04,1.25,cl((t-.6)/1.4,0,1));else if(n==='5tilt')k=1.1;else if(n==='6shoulder'||n==='7poster'||n==='8cable')k=1.3;else if(n==='10crane')k=cl((sh.d-t)/2.5,0,1);
+  if(n==='9sign')k=.45;else if(now()<MU.duckT)k*=.5;MU.k=k;try{MU.g.gain.setTargetAtTime(musicOff()?0:c.v*k,ac.currentTime,.18);}catch(_){}}
+function cue(name,o){try{const c=CUE[name];if(!c)return;if(/^roar/.test(name))musicDuck(1.6+((o&&o.delay)||0));o=o||{};const go=u=>playBuf(u,(o.vol||1)*c.v,o.rate||c.r||1,o.at,o.lp);const real=SLOT.get(name);
+  if(real===undefined){SLOT.set(name,null);fetch('sfx/hush/landing/'+name+'.m4a',{method:'HEAD'}).then(r=>{if(r.ok){SLOT.set(name,'sfx/hush/landing/'+name+'.m4a');return;}return fetch('sfx/hush/landing/'+name+'.mp3',{method:'HEAD'}).then(r2=>{if(r2.ok)SLOT.set(name,'sfx/hush/landing/'+name+'.mp3');});}).catch(()=>{});}
+  if(o.delay)setTimeout(()=>go(real||c.ph),o.delay*1000);else go(real||c.ph);}catch(e){er(e);}}
+const stopSounds=()=>{try{if(LH.a){LH.a.pause();LH.a=null;}}catch(_){}for(const s of SRC){try{s.stop();}catch(_){}}SRC.clear();};
+
+/* ---------------- UI: letterbox + hint (cineOn hides the HUD like the other cutscenes) ---------------- */
+const css=D.createElement('style');css.textContent=`.hlBar{position:fixed;left:0;right:0;height:10.5vh;background:#000;z-index:99990;pointer-events:none;transition:transform .9s cubic-bezier(.2,.8,.2,1)}#hlTop{top:0;transform:translateY(-100%)}#hlBot{bottom:0;transform:translateY(100%)}.hlCine #hlTop,.hlCine #hlBot{transform:none}
+body.hlCine *{visibility:hidden!important}body.hlCine #hlTop,body.hlCine #hlBot,body.hlCine #hlHint,body.hlCine #hlFlash,body.hlCine canvas.hlGame,body.hlCine #hlDim{visibility:visible!important}
+#hlHint{position:fixed;right:18px;bottom:calc(10.5vh + 10px);z-index:99992;font:11px var(--label,Silkscreen,monospace);color:#ffd9c0;text-shadow:1px 1px 0 #000;pointer-events:none;display:none}
+#hlFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:99991}
+#hlTest{position:fixed;left:8px;bottom:104px;z-index:99980;display:flex;flex-direction:column;gap:3px;font:10px var(--label,Silkscreen,monospace)}#hlTest button{padding:5px 8px;background:#6a1f10;color:#ffe2d0;border:1px solid #c8521e;cursor:pointer;font:inherit;text-align:left}#hlTest span{color:#ffd9c0;text-shadow:1px 1px 0 #000;max-width:210px}`;D.head.appendChild(css);
+const mk=(t,id,c)=>{const e=D.createElement(t);e.id=id;if(c)e.className=c;D.body.appendChild(e);return e;};
+const UI={top:mk('div','hlTop','hlBar'),bot:mk('div','hlBot','hlBar'),hint:mk('div','hlHint'),flash:mk('div','hlFlash')};
+try{const HUDL=W.__HUDLAYOUT;if(HUDL&&HUDL.register)HUDL.register(UI.hint,{priority:1,anchor:'bottom'});}catch(_){}
+
+/* ---------------- the ceremony set: find, record, wreck, restore ---------------- */
+const REC=new Map();/* object -> original {p,r,s,v} so RESET puts everything back */
+const solidAdded=[];/* [key, previous] for LOWC */
+let DEB=null,SMK=null,SPK=null;
+const rec=o=>{if(!REC.has(o))REC.set(o,{p:o.position.clone(),r:o.rotation.clone(),s:o.scale.clone(),v:o.visible});};
+const setOf=()=>{const k=K();if(!k||!k.g)return null;return k.g.children.find(c=>c.isGroup&&c.children.length>12)||k.g.children[0]||null;};
+function stageInfo(){const s=setOf();if(!s)return null;s.updateMatrixWorld(true);const p=s.getWorldPosition(V3(0,0,0));return {set:s,x:p.x,y:p.y,z:p.z,yaw:s.rotation.y};}
+const hs=(i,a)=>{let x=Math.sin(i*127.1+a*311.7)*43758.5453;return x-Math.floor(x);};/* deterministic 0..1 */
+/* final resting transform for every part of the set (local to the set): returns {p,r} */
+function fall(m,i){const g=m.geometry,pr=g&&g.parameters,p0=m.position,o={p:p0.clone(),r:m.rotation.clone(),delay:0};
+  if(m.isGroup){/* the plug: thrown aside */o.p.set(p0.x+3.4,.7,p0.z+2.6);o.r.set(.5,.8,1.1);return o;}
+  const w=pr&&pr.width||1,h=pr&&pr.height||1,d=pr&&pr.depth||0,s=hs(i,1)>.5?1:-1,j=hs(i,2),k=hs(i,3);
+  if(g&&g.type==='PlaneGeometry'){/* banners / slogan: ripped down, lying crumpled */o.r.set(-Math.PI/2+.25*(j-.5),.6*(k-.5),.4*(j-.5));o.p.set(p0.x+(j-.5)*5,.12+j*.2,p0.z-1.5-k*4);return o;}
+  if(pr&&h>=10&&w<.5){/* banner poles / floodlight towers: toppled, base stays */const a=s*(1.2+.25*j),L=h/2;o.r.set(0,0,a);if(k>.5)o.r.set(a*.8,0,0);o.p.set(p0.x-(o.r.z?L*Math.sin(a):0),Math.abs(L*Math.cos(1.3))+.3,p0.z+(o.r.x?-L*Math.sin(o.r.x)*-1:0));return o;}
+  if(pr&&p0.y>8){/* floodlight heads, mast tops: on the ground */o.p.set(p0.x+(j-.5)*8,.4+k*.5,p0.z+(k-.5)*8);o.r.set(j*3,k*3,j*2);return o;}
+  if(pr&&w>=17&&d>=7){/* stage deck / base: collapsed, sunk, tilted */o.p.y=p0.y-.45-.25*(w>18?1:0);o.r.set(.06*s,.03*s,.10*s*(w>18?1.5:1));return o;}
+  if(pr&&w>=17&&h<1.3&&d<.5){/* red front skirt: fallen forward */o.r.set(Math.PI/2-.2,0,0);o.p.set(p0.x,.35,p0.z+1.9);return o;}
+  if(pr&&h>2&&w<2.2&&d<1.6){/* podium parts: tipped over */o.p.set(p0.x+(j-.5)*3,.9+j*.3,p0.z+1.5+k*2);o.r.set(.3*j,.5*k,1.25*s);return o;}
+  o.p.set(p0.x+(j-.5)*5,Math.max(.25,p0.y*.15),p0.z+(k-.5)*5);o.r.set(j*1.5,k*1.5,j*2);return o;}
+function parts(){const S=stageInfo();if(!S)return [];const out=[];S.set.children.forEach((m,i)=>{if(m.isMesh||m.isGroup)out.push([m,i]);});return out;}
+function pylons(){const k=K(),S=stageInfo();if(!k||!k.g||!S)return [];const r=[];for(const c of k.g.children){if(c===S.set||!c.isGroup)continue;const d=hyp(c.position.x-S.x,c.position.z-S.z);if(d<140)r.push([c,d]);}r.sort((a,b)=>a[1]-b[1]);return r.slice(0,2).map(x=>x[0]);}
+function cableMeshes(){const k=K();if(!k||!k.g)return [];const S=stageInfo(),r=[];k.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='TubeGeometry'&&(!S||o.parent!==S.set))r.push(o);});return r;}
+const LOWC_=()=>{try{return typeof LOWC!=='undefined'?LOWC:null;}catch(_){return null;}};
+function addSolid(x,z,y0,y1){const L=LOWC_();if(!L)return;const k=Math.floor(x)+','+Math.floor(z),o=L.get(k);solidAdded.push([k,o?o.slice():null]);L.set(k,o?[Math.min(o[0],y0),Math.max(o[1],y1)]:[y0,y1]);}
+function dropSolid(){const L=LOWC_();if(!L)return;for(let i=solidAdded.length-1;i>=0;i--){const [k,o]=solidAdded[i];if(o)L.set(k,o);else L.delete(k);}solidAdded.length=0;}
+
+/* debris: one InstancedMesh (planks, shards, banner scraps) thrown from the stage, resting around it */
+const DI={n:0,s:[],e:[],v:[],spin:[]};
+function buildDebris(S){if(DEB&&DEB.parent===scene&&DEB.userData.at===S.x+','+S.z)return;killDebris();const n=T.debris.n,geo=new THREE.BoxGeometry(1,1,1),mat=new THREE.MeshLambertMaterial({color:0xffffff});const im=new THREE.InstancedMesh(geo,mat,n);im.frustumCulled=false;im.userData.at=S.x+','+S.z;im.userData.noLOD=true;im.userData.keep=true;im.name='hushlandingDebris';
+  const cols=[0x4a3a2c,0x6a5036,0x2c2226,0x9a0f18,0x555a60,0xc99a2e,0x3a2c20],c=new THREE.Color();DI.n=n;DI.s=[];DI.e=[];DI.v=[];DI.spin=[];
+  for(let i=0;i<n;i++){const a=hs(i,5)*Math.PI*2,r=T.debris.rmin+Math.pow(hs(i,6),.7)*(T.debris.rmax-T.debris.rmin),ex=S.x+Math.cos(a)*r,ez=S.z+Math.sin(a)*r;const sz=i%9===0?[2.2,.4,.5]:i%5===0?[1.6,.25,.35]:[.5+hs(i,7)*1.2,.12+hs(i,8)*.25,.18+hs(i,9)*.35];
+    DI.s.push(sz);DI.e.push([ex,gy(ex,ez)+sz[1]*.5+.05,ez,hs(i,10)*6.28,hs(i,11)*.5-.25,hs(i,12)*6.28]);DI.v.push([hs(i,13),hs(i,14)]);DI.spin.push([hs(i,15)*8-4,hs(i,16)*8-4]);c.setHex(cols[i%cols.length]);im.setColorAt(i,c);}
+  scene.add(im);DEB=im;placeDebris(1,S);
+  /* solid heaps: the biggest chunks, same trick as the stage footprint */
+  for(let h=0;h<T.heaps;h++){const a=h/T.heaps*Math.PI*2+.3,r=7+hs(h,20)*7,x=S.x+Math.cos(a)*r,z=S.z+Math.sin(a)*r,g=gy(x,z);addSolid(x,z,Math.floor(g)-1,Math.ceil(g)+1);}}
+const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=new THREE.Vector3(),_p=new THREE.Vector3();
+function placeDebris(u,S){if(!DEB)return;S=S||stageInfo();if(!S)return;for(let i=0;i<DI.n;i++){const e=DI.e[i],sz=DI.s[i];const lu=cl((u-DI.v[i][0]*.12)/.88,0,1);let x,y,z;
+    if(lu>=1){x=e[0];y=e[1];z=e[2];_e.set(0,e[3],0);_e.x=e[4];_e.z=e[5]*.15;}
+    else{const k=lu;x=lerp(S.x,e[0],k);z=lerp(S.z,e[2],k);const peak=6+DI.v[i][1]*18;y=lerp(S.y+1.6,e[1],k)+Math.sin(k*Math.PI)*peak;_e.set(DI.spin[i][0]*k,e[3]+DI.spin[i][1]*k,e[5]*k);}
+    _q.setFromEuler(_e);_s.set(sz[0],sz[1],sz[2]);_p.set(x,y,z);_m.compose(_p,_q,_s);DEB.setMatrixAt(i,_m);}DEB.instanceMatrix.needsUpdate=true;}
+function killDebris(){if(DEB){scene.remove(DEB);try{DEB.geometry.dispose();DEB.material.dispose();}catch(_){}DEB=null;}}
+
+/* dust + sparks: two Points draws, only alive during the scene */
+let DOT=null;function dot(){if(DOT)return DOT;const c=D.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.5,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return DOT=new THREE.CanvasTexture(c);}
+function mkPoints(n,color,size,add){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));const m=new THREE.PointsMaterial({color,size,map:dot(),sizeAttenuation:true,transparent:true,opacity:.0,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,fog:false});const p=new THREE.Points(g,m);p.frustumCulled=false;p.userData.noLOD=true;p.visible=false;scene.add(p);return p;}
+const FX={t:-1,x:0,y:0,z:0,cx:0,cz:0};
+function fxStart(x,y,z,sx,sz){FX.t=0;FX.x=x;FX.y=y;FX.z=z;FX.cx=sx;FX.cz=sz;if(!SMK)SMK=mkPoints(T.dust.n,0x8a8076,3.2,false);if(!SPK)SPK=mkPoints(T.sparks.n,0xffb050,.9,true);SMK.visible=SPK.visible=true;}
+function fxTick(dt){if(FX.t<0)return;FX.t+=dt;const t=FX.t;
+  if(SMK){const a=SMK.geometry.attributes.position.array,n=T.dust.n;for(let i=0;i<n;i++){const an=hs(i,30)*Math.PI*2,sp=(12+hs(i,31)*(T.dust.r))*(1-Math.exp(-t*1.4));a[i*3]=FX.x+Math.cos(an)*sp;a[i*3+1]=FX.y+.5+hs(i,32)*6*Math.min(1,t*.8)+t*.9;a[i*3+2]=FX.z+Math.sin(an)*sp;}SMK.geometry.attributes.position.needsUpdate=true;SMK.material.opacity=t<.2?t*1.6:Math.max(0,.3-t*.05);SMK.material.size=2.6+t*.7;if(t>9){SMK.visible=false;}}
+  if(SPK&&FX.cx!=null){const a=SPK.geometry.attributes.position.array,n=T.sparks.n,tt=FX.ts==null?-1:t-FX.ts;if(FX.ts==null||tt<0){SPK.material.opacity=0;}else{for(let i=0;i<n;i++){const v=3+hs(i,40)*11,an=hs(i,41)*Math.PI*2,up=hs(i,42)*9;a[i*3]=FX.cx+Math.cos(an)*v*tt*.7;a[i*3+1]=FX.y+2+up*tt-6*tt*tt;a[i*3+2]=FX.cz+Math.sin(an)*v*tt*.7;}SPK.geometry.attributes.position.needsUpdate=true;SPK.material.opacity=Math.max(0,1-tt*.55);if(tt>2.2)SPK.visible=false;}}
+  if(t>12){FX.t=-1;if(SMK)SMK.visible=false;if(SPK)SPK.visible=false;}}
+
+/* the wreck itself: animate from the recorded originals to the resting pose (u 0..1) */
+const WR={u:0,on:false,t0:0,S:null,list:null,pyl:null,cab:null,hit:0};
+function prepWreck(){const S=stageInfo();if(!S)return false;WR.S=S;WR.list=parts().map(([m,i])=>{rec(m);const f=fall(m,i);return {m,i,from:{p:m.position.clone(),r:m.rotation.clone()},to:f,dly:hyp(m.position.x,m.position.z)/T.shockSpeed*.9+hs(i,4)*.25};});
+  WR.pyl=pylons().map(c=>{rec(c);return {c,a:hs(c.position.x|0,9)>.5?1.35:-1.35,ax:hs(c.position.z|0,8)>.5?'x':'z'};});WR.cab=cableMeshes();return true;}
+function applyWreck(u,tSec){/* u = 0 original .. 1 resting; per-part delay uses tSec when animating live */
+  if(!WR.list)return;for(const o of WR.list){const k=smo(tSec==null?u:(tSec-o.dly)/1.7);const m=o.m;m.position.lerpVectors(o.from.p,o.to.p,k);const bounce=k>0&&k<1?Math.sin(k*Math.PI)*.35:0;m.position.y+=bounce;m.rotation.set(lerp(o.from.r.x,o.to.r.x,k),lerp(o.from.r.y,o.to.r.y,k),lerp(o.from.r.z,o.to.r.z,k));}
+  for(const p of WR.pyl||[]){const k=smo(tSec==null?u:(tSec-1.2)/2.4);if(p.ax==='z')p.c.rotation.z=(REC.get(p.c).r.z)+p.a*k;else p.c.rotation.x=(REC.get(p.c).r.x)+p.a*k;}}
+function deadCable(){try{const k=K();if(k&&k.power)k.power(false);}catch(_){}try{const k=K();if(k&&k.plugs)for(const p of k.plugs){if(p.cord){rec(p.cord);p.cord.visible=false;}}}catch(_){}
+  for(const m of (WR.cab||[])){try{rec(m);if(m.material&&m.material.color){if(!m.userData.hlMat){m.userData.hlMat=m.material;}const dm=m.userData.hlDead||(m.userData.hlDead=new THREE.MeshLambertMaterial({color:0x110b0b,emissive:0x000000}));m.material=dm;m.onBeforeRender=()=>{};}}catch(_){}}}
+function wreckNow(){/* the final state, silently (skip / reload / rebuild) */try{const k=K();if(!k)return false;if(!k.g){try{k.build(false);}catch(_){}}if(!k.g)return false;const S0=setOf();if(!WR.list||!WR.S||WR.S.set!==S0){REC.clear();WR.list=null;if(!prepWreck())return false;}applyWreck(1);deadCable();buildDebris(WR.S);placeDebris(1,WR.S);WR.on=false;HL.wrecked=true;HL.applied=k.g.uuid;try{signDarkNow();eatNow();}catch(e){er(e);}return true;}catch(e){er(e);return false;}}
+function resetWreck(){try{WR.on=false;for(const [o,r] of REC){o.position.copy(r.p);o.rotation.copy(r.r);o.scale.copy(r.s);o.visible=r.v;if(o.userData&&o.userData.hlMat){o.material=o.userData.hlMat;}}REC.clear();WR.list=null;WR.pyl=null;WR.cab=null;killDebris();dropSolid();try{signRelight();eatRevert();}catch(e){er(e);}if(SMK)SMK.visible=false;if(SPK)SPK.visible=false;FX.t=-1;HL.wrecked=false;HL.applied=null;try{const k=K();if(k&&k.power)k.power((()=>{try{return localStorage.getItem('kv-kvsign-open')==='1';}catch(_){return false;}})());}catch(_){}}catch(e){er(e);}}
+/* re-apply when the ceremony set is rebuilt (K_.build after a remove): a poll, nothing per frame */
+setInterval(()=>{try{if(!HL.wrecked||WR.on||HL.cut)return;const k=K();if(!k||!k.g){return;}if(HL.applied!==k.g.uuid){REC.clear();WR.list=null;if(!wreckNow())return;}}catch(e){er(e);}},900);
+/* the saved flag: re-wreck on load (and when the ceremony set first exists) */
+const loadTick=setInterval(()=>{try{if(typeof started==='undefined'||!started)return;if(HL.wrecked){clearInterval(loadTick);return;}const s=load();if(!s.done){return;}const k=K();if(!k)return;const P_=W.__CINE&&W.__CINE.P||P;const d=hyp(P_.x-STAD[0],P_.z-STAD[1]);if(d>650)return;if(wreckNow()){try{const d=dir();const he=W.__HUSHEMERGE;if(d&&he&&he.state().landed){const L=landSpot();d.x=L.x;d.z=L.z;d.y=L.y;d.yaw=L.yaw;}}catch(_){}lg('re-wrecked from save');clearInterval(loadTick);HL.wrecked=true;}}catch(e){er(e);}},1500);
+
+/* ---------------- CUTSCENE ENGINE ---------------- */
+const CUT={on:false,shots:null,i:-1,t:0,T:0,fast:false,skipTo:0,sp:{p:V3(0,0,0),l:V3(0,0,0),i:-1},shake:0,fov:60,after:null,ev:[],wait:false};HL.CUT=CUT;
+const keysDown=e=>{const k=(e.key||'').toLowerCase();if(e.metaKey||e.ctrlKey)return;if(!CUT.on)return;
+  if(k==='arrowright'){if(e.type==='keydown'&&!e.repeat){const n=now();if(n-(CUT.tapR||0)<330)CUT.skipTo=CUT.T+8;CUT.tapR=n;}CUT.fast=e.type==='keydown';}
+  else if(k===' '&&e.type==='keydown'&&!e.repeat){const n=now();if(n-(CUT.tapS||0)<330)CUT.skipTo=CUT.T+8;CUT.tapS=n;}
+  else if((k==='escape'||k==='enter')&&e.type==='keydown'){cutEnd(true);}
+  e.preventDefault();e.stopImmediatePropagation();};
+addEventListener('keydown',keysDown,true);addEventListener('keyup',keysDown,true);
+const hushPos=()=>{const H=W.__HUSH,d=H&&H.dir;if(d&&isFinite(d.x))return V3(d.x,d.y+(d.y<gy(d.x,d.z)+3?10:6),d.z);return V3(STAD[0],gy(STAD[0],STAD[1])+12,STAD[1]);};
+function camClamp(p){const g=gy(p.x,p.z)+1.8;if(p.y<g)p.y=g;}
+function at(t,fn){CUT.ev.push({t,fn,done:false});}
+function runCut(shots,opt){if(CUT.on)return false;const CI=W.__CINE;if(!CI)return false;opt=opt||{};
+  Object.assign(CUT,{on:true,shots,i:-1,t:0,T:0,fast:false,skipTo:0,after:opt.after||null,skipState:opt.skipState||null,fov:cam.fov,ev:[],sp:{p:V3(0,0,0),l:V3(0,0,0),i:-1}});HL.cut=opt.name||'cut';
+  try{for(const k in keys)keys[k]=false;input.x=input.z=0;P.run=false;}catch(_){}
+  try{let big=null,ar=0;for(const cv of D.querySelectorAll('canvas')){const a=cv.clientWidth*cv.clientHeight;if(a>ar){ar=a;big=cv;}}if(big)big.classList.add('hlGame');}catch(_){}D.body.classList.add('hlCine');D.body.classList.add('cineOn');UI.hint.style.display='block';UI.hint.textContent='HOLD \u2192 FAST \u00B7 DOUBLE-TAP \u2192 JUMP \u00B7 ESC SKIP';
+  let last=0;CUT.f=CI.f=c=>{const n=now();const dt=Math.min(.25,last?(n-last)/1000:.016);last=n;try{cutFrame(c,dt);}catch(e){er(e);cutEnd(true);}};nextShot();return true;}
+function nextShot(){const po=CUT.i>=0&&CUT.shots[CUT.i];if(po&&po.off){try{po.off();}catch(e){er(e);}}CUT.i++;if(CUT.i>=CUT.shots.length){cutEnd(false);return;}const s=CUT.shots[CUT.i];CUT.t=0;CUT.ev=[];CUT.sp.i=-1;if(s.on){try{s.on();}catch(e){er(e);}}}
+function cutFrame(c,dt){const s=CUT.shots[CUT.i];if(!s)return;const C=c.cam;const sp=CUT.fast?4:1;{const q=HL.stopAt;if(q&&q.i===CUT.i&&CUT.t>=q.f*s.d){dt=0;CUT.shake=0;HL.stopped=1;}}/* dev: freeze on an exact frame for pictures */const step=dt*sp;
+  let hold=false;if(s.hold&&!s.hold()){hold=true;}/* glide shot waits for touchdown (the real flight) */
+  if(!hold){CUT.t+=step;CUT.T+=step;}else{CUT.wt=(CUT.wt||0)+dt;if(CUT.wt>T.maxGlide){CUT.wt=0;lg('glide timeout');CUT.t=s.d;}}
+  let jumped=false;if(CUT.skipTo&&CUT.T<CUT.skipTo&&!hold){const j=CUT.skipTo-CUT.T;CUT.t+=j;CUT.T+=j;CUT.skipTo=0;jumped=true;}
+  for(const e of CUT.ev){if(!e.done&&e.t<=CUT.t){e.done=true;if(!(jumped||sp>1)||CUT.t-e.t<.6)try{e.fn();}catch(x){er(x);}}}
+  UI.hint.textContent=(sp>1?'>> 4x   ':'')+'HOLD \u2192 FAST \u00B7 DOUBLE-TAP \u2192 JUMP \u00B7 ESC SKIP';
+  const v=s.cam(CUT.t,cl(CUT.t/s.d,0,1),dt);camClamp(v.p);const S2=CUT.sp;if(S2.i!==CUT.i||jumped){S2.i=CUT.i;S2.p.copy(v.p);S2.l.copy(v.l);}else{const k=1-Math.exp(-dt*(s.snap?20:7));S2.p.lerp(v.p,k);S2.l.lerp(v.l,k);}
+  C.position.copy(S2.p);C.up.set(0,1,0);C.lookAt(S2.l);if(v.fov&&Math.abs(C.fov-v.fov)>.01){C.fov=v.fov;C.updateProjectionMatrix();}
+  if(CUT.shake>0){const a=CUT.shake;C.position.x+=(Math.random()-.5)*a*.7;C.position.y+=(Math.random()-.5)*a*.5;C.position.z+=(Math.random()-.5)*a*.7;CUT.shake=Math.max(0,a-dt*Math.max(.8,a*1.4));}
+  if(s.tick)try{s.tick(CUT.t,dt*sp);}catch(e){er(e);}
+  fxTick(dt*sp);musicTick();if(CUT.t>=s.d)nextShot();}
+function cutEnd(skipped){if(!CUT.on)return;const CI=W.__CINE;if(skipped){try{CUT.skipState&&CUT.skipState();}catch(e){er(e);}stopSounds();}
+  CUT.on=false;HL.cut=null;HL.phase='';musicStop(skipped?.5:1.5);try{dropProps();if(DIM)DIM.style.opacity=0;}catch(e){er(e);}if(CI&&CI.f===CUT.f)CI.f=null;D.body.classList.remove('hlCine');D.body.classList.remove('cineOn');UI.hint.style.display='none';UI.flash.style.opacity=0;
+  cam.fov=CUT.fov||cam.fov;cam.updateProjectionMatrix();cam.up.set(0,1,0);CUT.shake=0;try{for(const k in keys)keys[k]=false;input.x=input.z=0;}catch(_){}
+  try{CUT.after&&CUT.after(skipped);}catch(e){er(e);}}
+HL.skip=()=>cutEnd(true);
+const flash=(a,ms)=>{UI.flash.style.transition='none';UI.flash.style.opacity=a;requestAnimationFrame(()=>{UI.flash.style.transition='opacity '+(ms||600)+'ms';UI.flash.style.opacity=0;});};
+
+/* ---------------- the actor: the cutscene's OWN copy of models/hush.glb (same file, same materials as hushemerge), so it can visibly come down, land, settle and strike; never the old grey boxes ---------------- */
+const AC={grp:null,sc:null,mix:null,acts:{},p:null,stand:false,t:0,feet:null};
+function actorLoad(){if(AC.p)return AC.p;AC.p=Promise.resolve().then(()=>GLTFL()).then(ld=>new Promise((res,rej)=>ld.load('models/hush.glb',res,undefined,rej))).then(g=>{const sc=g.scene;sc.scale.setScalar(1.4);const grp=new THREE.Group();grp.name='hushLandingActor';grp.add(sc);
+    sc.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m)continue;m.fog=false;if(/hush_glow|hush_fire/.test(m.name||'')){m.toneMapped=false;m.emissiveIntensity=.75;}}}});
+    AC.mix=new THREE.AnimationMixer(sc);for(const c of g.animations){const a=AC.mix.clipAction(c);a.enabled=false;a.weight=0;a.play();a.paused=true;AC.acts[c.name]=a;}
+    AC.sc=sc;AC.grp=grp;grp.visible=false;grp.userData.noLOD=true;scene.add(grp);return true;}).catch(e=>{er(e);AC.p=null;return false;});return AC.p;}
+function pose(name,time,loop){if(!AC.mix)return;for(const n in AC.acts){const a=AC.acts[n];a.enabled=false;a.weight=0;}const a=AC.acts[name]||AC.acts.stand_breathe;if(!a)return;const d=a.getClip().duration;a.enabled=true;a.weight=1;a.time=loop?((time%d)+d)%d:cl(time,0,d-1e-3);AC.mix.update(0);}
+/* where it comes down: on the pitch between the stage and the audience, facing the audience */
+function landSpot(){const S=stageInfo();if(!S)return {x:STAD[0],z:STAD[1],y:gy(STAD[0],STAD[1]),yaw:0,fx:0,fz:1,S:{x:STAD[0]+30,y:gy(STAD[0],STAD[1]),z:STAD[1]+20}};const fx=Math.sin(S.yaw),fz=Math.cos(S.yaw);const x=S.x+fx*22,z=S.z+fz*22;return {x,z,y:gy(x,z),yaw:Math.atan2(fx,fz),fx,fz,S};}
+function place(L,alt,lean,fwd,yawAdd){const g=AC.grp;if(!g)return;g.visible=true;g.position.set(L.x+L.fx*(fwd||0),L.y+alt,L.z+L.fz*(fwd||0));g.rotation.set(0,0,0);g.rotation.order='YXZ';g.rotation.y=L.yaw+(yawAdd||0);g.rotation.x=lean||0;}
+/* theirs (hushemerge's Hush) is switched off while the actor plays it, and handed back afterwards */
+const dir=()=>{const H=W.__HUSH;return H&&H.dir;};
+function theirsOff(){const d=dir();if(d){d.hide=true;HL.hidTheirs=true;}const o=scene.getObjectByName('hushGLB');if(o)o.visible=false;try{if(W.__HUSH&&W.__HUSH.grp)W.__HUSH.grp.visible=false;}catch(_){}}
+function theirsOn(){const d=dir();if(d&&HL.hidTheirs)d.hide=false;HL.hidTheirs=false;}
+/* after the scene it stands where it landed. Theirs takes over if its real model is loaded; otherwise (quick test / reload) the actor keeps standing in, never the grey boxes */
+function standDown(){const L=landSpot(),d=dir();if(d){d.x=L.x;d.z=L.z;d.y=L.y;d.yaw=L.yaw;}if(scene.getObjectByName('hushGLB')){AC.stand=false;if(AC.grp)AC.grp.visible=false;theirsOn();}else if(AC.grp){AC.stand=true;theirsOff();place(L,0);pose('stand_breathe',0,true);}}
+setInterval(()=>{try{if(CUT.on)return;const he=W.__HUSHEMERGE;const st=he&&he.state&&he.state();const d=dir();if(!st||!d)return;
+  if(AC.stand){if(!st.landed||st.flight||dayNow()>=22||scene.getObjectByName('hushGLB')){AC.stand=false;if(AC.grp)AC.grp.visible=false;theirsOn();return;}theirsOff();AC.t+=.12;pose('stand_breathe',AC.t,true);return;}
+  /* wreck still waiting for this player: it has not come down here yet, so it is not standing around (day 20 only) */
+  const sv=load();if(!sv.done&&st.landed&&!st.flight&&dayNow()<=20){theirsOff();/* it has not come down for this player yet: no Hush standing around before the landing has been shown */}else if(HL.hidTheirs){theirsOn();}}catch(e){er(e);}},120);
+/* ---------------- timestamped proof log: descent, touchdown (with the feet height), settled, and the first time each kind of damage happens ---------------- */
+HL.timeline=[];let TL0=0;const DM={};
+function mark(ev,extra){if(!TL0)TL0=now();const r={t:+((now()-TL0)/1000).toFixed(2),ev,cut:CUT.on?+CUT.T.toFixed(2):null};if(extra!=null)r.x=extra;HL.timeline.push(r);if(HL.timeline.length>80)HL.timeline.shift();}
+function dmg(kind){if(DM[kind])return;DM[kind]=1;mark('DAMAGE '+kind);}
+function footY(){try{if(!AC.sc)return null;AC.grp.updateMatrixWorld(true);const bx=new THREE.Box3(),t=new THREE.Box3();AC.sc.traverse(o=>{if(o.isSkinnedMesh){o.computeBoundingBox();t.copy(o.boundingBox).applyMatrix4(o.matrixWorld);bx.union(t);}});const L=landSpot();return isFinite(bx.min.y)?+(bx.min.y-L.y).toFixed(2):null;}catch(e){er(e);return null;}}
+/* ---------------- the shots: descend -> touchdown -> settled -> ONLY THEN damage, the Hush in frame causing it ---------------- */
+/* ---- cutscene-only props: our own moon disc, the touchdown snow ring, the shadow over the street, the black overlay on the red cable, the ripped poster halves ---- */
+const PR={list:[],moon:null,ring:null,shadow:null,black:null,halves:null};
+const prop=m=>{m.frustumCulled=false;m.userData.noLOD=true;m.userData.keep=true;scene.add(m);PR.list.push(m);return m;};
+function dropProps(){for(const m of PR.list){scene.remove(m);try{if(m.userData.own&&m.geometry)m.geometry.dispose();}catch(_){}}PR.list.length=0;PR.moon=PR.ring=PR.shadow=PR.black=PR.halves=null;try{const s=K()&&K().screen;if(s&&s.m)s.m.visible=true;}catch(_){}}
+/* a camera spot that is not inside a house, under ground, or behind a wall towards what it looks at */
+function sees(p,l){try{if(typeof buildingAt==='function'&&buildingAt(p.x,p.z)&&p.y<gy(p.x,p.z)+14)return false;const d=V3(l.x-p.x,l.y-p.y,l.z-p.z),n=d.length();d.multiplyScalar(1/(n||1));for(let k=.5;k<Math.min(n-4,45);k+=1){if(blockSolid(Math.floor(p.x+d.x*k),Math.floor(p.y+d.y*k),Math.floor(p.z+d.z*k)))return false;}}catch(_){}return true;}
+function clearCam(p,l){const g=gy(p.x,p.z)+.35;if(p.y<g)p.y=g;if(sees(p,l))return p;const rx=p.x-l.x,rz=p.z-l.z;for(const lift of [0,3,7,13])for(const a of [.3,-.3,.65,-.65,1.1,-1.1,1.7,-1.7]){const c=Math.cos(a),sn=Math.sin(a),q=V3(l.x+rx*c-rz*sn,p.y+lift,l.z+rx*sn+rz*c);const gg=gy(q.x,q.z)+.35;if(q.y<gg)q.y=gg;if(sees(q,l)){HL.moved=(HL.moved|0)+1;return q;}}HL.blocked=(HL.blocked|0)+1;return V3(p.x,p.y+18,p.z);}
+const bone=n=>AC.sc&&AC.sc.getObjectByName(n);
+const headY=L=>{try{AC.grp.updateMatrixWorld(true);const v=new THREE.Vector3();bone('head').getWorldPosition(v);return v.y;}catch(_){return L.y+20;}};
+function geomShots(){const L=landSpot(),st=L.S,fx=L.fx,fz=L.fz,sx=fz,sz=-fx;/* f = from the stage towards the audience, s = along the stage */
+  const P3=(f,side,h)=>{const x=st.x+fx*f+sx*side,z=st.z+fz*f+sz*side;return V3(x,gy(x,z)+h,z);};
+  const HP=(f,side,h)=>{const x=L.x+fx*f+sx*side,z=L.z+fz*f+sz*side;return V3(x,gy(x,z)+h,z);};
+  const HZ=h=>V3(L.x,L.y+h,L.z);
+  /* a straight, eased move between two checked camera spots */
+  const move=(a,la,b,lb,fov,fov2)=>{let A=null,B=null;return (t,u)=>{if(!A){A=clearCam(a.clone(),la);B=clearCam(b.clone(),lb);}const e=smo(u);return {p:A.clone().lerp(B,e),l:la.clone().lerp(lb,e),fov:lerp(fov,fov2==null?fov:fov2,e)};};};
+  /* the street: the first spot toward town with houses round it and open air over it */
+  /* of the streets that are open straight ahead: the one with the most houses in front of the camera (roofs for the shadow to slide over) */
+  let SR=null,BEST=0;const dx0=7-st.x,dz0=28-st.z,dl=hyp(dx0,dz0)||1,ux=dx0/dl,uz=dz0/dl;
+  for(let r=110;r<=640;r+=14)for(const off of [0,18,-18,36,-36,60,-60,90,-90]){const x=st.x+ux*r-uz*off,z=st.z+uz*r+ux*off;try{let open=true;for(let k=-6;k<=28&&open;k+=3)for(const w of [-4,0,4])if(buildingAt(x-ux*k-uz*w,z-uz*k+ux*w)){open=false;break;}if(!open)continue;let l=0,rr=0;for(let k=14;k<=86;k+=6)for(let w=6;w<=30;w+=6){if(buildingAt(x-ux*k-uz*w,z-uz*k+ux*w))l++;if(buildingAt(x-ux*k+uz*w,z-uz*k-ux*w))rr++;}const sc=l+rr+Math.min(l,rr)*2;if(sc>BEST){BEST=sc;SR={x,z,y:gy(x,z)};HL.street=[Math.round(x),Math.round(z),sc];}}catch(_){}}
+  if(!SR)SR={x:st.x+ux*130,z:st.z+uz*130,y:gy(st.x+ux*130,st.z+uz*130)};
+  const sdx=-ux,sdz=-uz;/* it flies over the street towards the stadium */
+  const armPose=k=>{/* the right arm rears up (k<0..1) and slams down */const up=bone('upper_R'),fo=bone('fore_R');if(!up)return;const a=k<.45?smo(k/.45):k<.62?1-smo((k-.45)/.17)*1.45:-.45+smo((k-.62)/.38)*.25;up.rotateX(-2.3*a);if(fo)fo.rotateX(-.5*Math.max(0,a));AC.grp.updateMatrixWorld(true);};
+  const strike=(t,dt)=>{if(!HL.hit){HL.hit=true;mark('strike lands');dmg('stage/banners/floodlights');dmg('debris');buildDebris(WR.S);const S=WR.S;fxStart(S.x,S.y,S.z,S.x,S.z);FX.ts=.05;CUT.shake=T.shake.wreck*6;cue('boom2',{vol:1.1});cue('timber',{vol:1.2});cue('crack',{vol:1.1,delay:.15});cue('scrape',{vol:1,delay:.3});cue('rubble',{vol:1,delay:.6});}};
+  const wreckTick=dt=>{if(!HL.hit)return;WR.tt+=dt;applyWreck(0,WR.tt);placeDebris(cl(WR.tt/T.debris.hang,0,1),WR.S);};
+  return [
+   /* 1 THE SHADOW */
+   {name:'1shadow',d:3,cam:move(V3(SR.x,SR.y+2.5,SR.z),V3(SR.x+sdx*30,SR.y+14,SR.z+sdz*30),V3(SR.x-sdx*3,SR.y+2.8,SR.z-sdz*3),V3(SR.x+sdx*44,SR.y+17,SR.z+sdz*44),76),
+     on:()=>{HL.phase='shadow';musicStart();TL0=0;HL.timeline.length=0;for(const k in DM)delete DM[k];mark('shot 1: shadow over the roofs',60);theirsOff();cue('wind',{vol:1.2,rate:.7});cue('rumble',{vol:1});cue('wind',{vol:1.1,rate:.6,delay:1.1});cue('wind',{vol:1.1,rate:.6,delay:2.2});
+       const g=new THREE.CircleGeometry(1,24);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x000006,transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));m.userData.own=true;m.scale.set(17,1,11);PR.shadow=prop(m);},
+     tick:t=>{theirsOff();const k=t/3,x=SR.x+sdx*4+sdx*62*k,z=SR.z+sdz*4+sdz*62*k;const g=AC.grp;g.visible=true;g.position.set(x,SR.y+19-14,z);g.rotation.set(0,Math.atan2(sdx,sdz),0);pose('fly',t*1.1,true);if(PR.shadow)PR.shadow.position.set(x,SR.y+.4,z);dimTick(.9,'radial-gradient(ellipse 48% 55% at '+Math.round(-30+160*k)+'% 62%, rgba(0,0,10,.85), rgba(0,0,10,.55) 55%, rgba(0,0,10,0) 100%)');if(PR.lampT!==((t*11)|0)){PR.lampT=(t*11)|0;}},
+     off:()=>{dimTick(0);if(PR.shadow)PR.shadow.visible=false;}},
+   /* 2 AGAINST THE MOON */
+   {name:'2moon',d:3,cam:move(P3(98,3,5),V3(st.x,st.y+24,st.z),P3(90,2,5),V3(st.x,st.y+20,st.z),68,64),
+     on:()=>{HL.phase='moon';const c=D.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,30,64,64,64);g.fillStyle=r;r.addColorStop(0,'rgba(250,244,214,1)');r.addColorStop(.75,'rgba(248,240,208,1)');r.addColorStop(.82,'rgba(200,205,230,.35)');r.addColorStop(1,'rgba(160,170,220,0)');g.fillRect(0,0,128,128);
+       const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(70,70,1);const cp=P3(93,2,5),d=V3(L.x-cp.x,L.y+30-cp.y,L.z-cp.z).normalize();sp.position.copy(cp).addScaledVector(d,190);PR.moon=prop(sp);cue('roar',{vol:1.3,rate:.7});cue('roar2',{vol:1,rate:.75,delay:.3});cue('wind',{vol:1,delay:.2});},
+     tick:t=>{theirsOff();const k=smo(t/3);place(L,lerp(34,13,k)-14,0,0);pose('fly',t,true);},off:()=>{if(PR.moon)PR.moon.visible=false;}},
+   /* 3 FROM THE GROUND */
+   {name:'3ground',d:2,cam:move(HP(13,2,.45),HZ(5),HP(12,1.5,.45),HZ(3.2),74),
+     on:()=>{HL.phase='ground';stopSounds();mark('shot 3: feet coming down (sound drops out)');},
+     tick:t=>{theirsOff();const k=t/2;place(L,lerp(9,0,k*k));pose('land',1.6+k*1.9,false);}},
+   /* 4 TOUCHDOWN, slow motion */
+   {name:'4touchdown',d:2,snap:true,cam:move(HP(46,8,9),HZ(7),HP(42,6,9),HZ(7),70),
+     on:()=>{HL.phase='touch';place(L,0);pose('land',9,false);mark('TOUCHDOWN',footY());flash(.5,500);CUT.shake=T.shake.touch*6;cue('impact',{vol:1.3,rate:.85});cue('boom',{vol:1.2});cue('quake',{vol:1.2});
+       const g=new THREE.RingGeometry(.82,1,48);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xf2f6ff,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=true;m.position.set(L.x,L.y+.6,L.z);PR.ring=prop(m);fxStart(L.x,L.y,L.z,null,null);FX.ts=null;},
+     tick:t=>{theirsOff();place(L,0);pose('land',3.3+t*.12,false);if(PR.ring){const r=3+34*(1-Math.exp(-t*1.3));PR.ring.scale.set(r,1,r);PR.ring.material.opacity=Math.max(0,.85-t*.36);}}},
+   /* 5 TILT: feet to red eyes */
+   {name:'5tilt',d:3,cam:(()=>{let p=null;return (t,u)=>{if(!p)p=clearCam(HP(24,4,2.4),HZ(14));const k=smo(cl((t-.2)/2,0,1));return {p,l:V3(L.x,lerp(L.y+1.5,headY(L),k),L.z),fov:lerp(50,42,k)};};})(),
+     on:()=>{HL.phase='tilt';if(PR.ring)PR.ring.visible=false;HL.settled=true;mark('settled (feet m above ground)',footY());},
+     tick:t=>{theirsOff();place(L,0);if(t<1.9)pose('stand_breathe',t,true);else{if(!HL.r5){HL.r5=true;cue('roar',{vol:1.4});cue('roar3',{vol:1.1,delay:.15});CUT.shake=2.6;}pose('roar',.6+(t-1.9),false);}}},
+   /* 6 OVER ITS SHOULDER: the arm comes down on the stage */
+   {name:'6shoulder',d:3,cam:move(HP(12,-21,30),P3(0,-7,4),HP(10,-19,27),P3(0,-6,2),66),
+     on:()=>{HL.phase='shoulder';WR.tt=0;if(!WR.list)prepWreck();const sc=K()&&K().screen;if(sc&&WR.list)for(const o of WR.list)if(o.m===sc.m||o.m.position.distanceTo(sc.m.position)<3){o.hold=o.dly;o.dly=1e9;}cue('breath',{vol:1});},
+     tick:(t,dt)=>{theirsOff();const k=cl((t-.3)/2,0,1);const lean=k<.45?-.12*smo(k/.45):lerp(-.12,.36,smo((k-.45)/.17));const fwd=k<.45?0:7*smo((k-.45)/.17);place(L,0,lean,-fwd,Math.PI);pose('stand_breathe',t,true);armPose(k);if(k>=.6)strike(t,dt);wreckTick(dt);}},
+   /* 7 THE POSTER RIPS */
+   {name:'7poster',d:2,cam:(()=>{let A=null,B=null,l=null;return (t,u)=>{if(!A){const sc=K()&&K().screen;const c=sc?sc.m.getWorldPosition(V3(0,0,0)):V3(st.x,st.y+8,st.z);const n=V3(0,0,1);if(sc)n.applyQuaternion(sc.m.getWorldQuaternion(new THREE.Quaternion()));l=c;A=c.clone().addScaledVector(n,17).add(V3(0,-1,0));B=c.clone().addScaledVector(n,13.5);}return {p:A.clone().lerp(B,smo(u)),l,fov:54};};})(),
+     on:()=>{HL.phase='poster';dmg('the Mayor poster');const sc=K()&&K().screen;if(sc&&sc.m){const q=sc.m.getWorldQuaternion(new THREE.Quaternion()),c=sc.m.getWorldPosition(V3(0,0,0));const hs_=[];for(const side of [-1,1]){const g=new THREE.PlaneGeometry(4,10,1,1);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.5+(side>0?.5:0));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:sc.m.material.map,side:THREE.DoubleSide}));m.userData.own=true;const off=V3(side*2,0,.05).applyQuaternion(q);m.position.copy(c).add(off);m.quaternion.copy(q);m.userData.p0=m.position.clone();m.userData.q0=q.clone();m.userData.side=side;hs_.push(prop(m));}PR.halves=hs_;sc.m.visible=false;const cs=K()&&K().g;PR.back=[];if(cs){const v=new THREE.Vector3();cs.traverse(o=>{if(o.isMesh&&o!==sc.m&&o.visible){o.getWorldPosition(v);if(Math.hypot(v.x-c.x,v.z-c.z)<3&&Math.abs(v.y-c.y)<5){o.visible=false;PR.back.push(o);}}});}fxStart(c.x,c.y-5,c.z,c.x,c.z);FX.ts=0;if(SMK)SMK.visible=false;}
+       cue('tear',{vol:1.3,rate:.75});cue('timber',{vol:1,rate:.7});CUT.shake=1.6;},
+     tick:(t,dt)=>{theirsOff();const sl=dt*.45;wreckTick(sl);if(PR.halves)for(const m of PR.halves){const k=Math.max(0,t-.25),sd=m.userData.side;const off=V3(sd*(1.6*k+1.2*k*k),.7*k-1.6*k*k,2.6*k*k).applyQuaternion(m.userData.q0);m.position.copy(m.userData.p0).add(off);m.quaternion.copy(m.userData.q0).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-.5*k,sd*.4*k,-sd*.55*k)));}placeDebris(cl(.25+t*.16,0,1),WR.S);},
+     off:()=>{if(PR.halves)for(const m of PR.halves)m.visible=false;if(PR.back)for(const o of PR.back)o.visible=true;const sc=K()&&K().screen;if(sc&&sc.m){sc.m.visible=true;if(WR.list)for(const o of WR.list)if(o.hold!=null){o.dly=o.hold;o.hold=null;}WR.tt=Math.max(WR.tt,4);applyWreck(0,WR.tt);placeDebris(1,WR.S);}}},
+   /* 8 RIDE THE CABLE */
+   {name:'8cable',d:4,snap:true,cam:(t,u)=>{const C=CAB.curve;if(!C)return {p:P3(40,20,14),l:HZ(14),fov:64};const uu=lerp(CAB.u1,CAB.u0,smo(u));const q=C.getPointAt(uu),q2=C.getPointAt(Math.max(0,uu-.05));const p=V3(q.x+sx*5,q.y+3.6,q.z+sz*5);const g=gy(p.x,p.z)+2;if(p.y<g)p.y=g;const k=smo(cl((u-.45)/.5,0,1));return {p,l:q2.clone().lerp(HZ(15),k),fov:68};},
+     on:()=>{HL.phase='cable';cableSetup();mark('reaches for the cables');dmg('pylon + red cable');dmg('sparks');dmg('cables eaten');eatStart();cue('zap',{vol:1.2});cue('suck',{vol:1.1});cue('sparks',{vol:1,delay:.5});cue('crack2',{vol:1,delay:1.2});cue('zap',{vol:1,delay:2.2});},
+     tick:(t,dt)=>{theirsOff();place(L,0,0,0,CAB.yaw);pose('wings_open',t*.8,false);wreckTick(dt);const k=cl(t/4,0,1),uu=lerp(CAB.u1,CAB.u0,smo(k));cableBlack(Math.min(1,uu+.035));cablePulses(t,dt,uu);},
+     off:()=>{deadCable();if(PR.black)PR.black.visible=false;}},
+   /* 9 THE SIGN DIES */
+   {name:'9sign',d:7,cam:(()=>{let p=null,l=null;return (t,u)=>{if(!p){const b=SG.box||signBox();const c=b?b.getCenter(V3(0,0,0)):V3(L.x+200,L.y+40,L.z);let dx=c.x-L.x,dz=c.z-L.z;const n=hyp(dx,dz)||1;dx/=n;dz/=n;const rx=-dz,rz=dx;p=V3(L.x-dx*92-rx*17,L.y+17,L.z-dz*92-rz*17);p.y=Math.max(p.y,gy(p.x,p.z)+3);l=c.clone();l.y-=(c.y-L.y)*.35;}return {p,l,fov:lerp(27,23,smo(u))};};})(),
+     on:()=>{HL.phase='sign';mark('draws the light');dmg('sign light');if(HL.hooks.sign){try{HL.hooks.sign();}catch(e){er(e);}}signStart({ext:true});cue('roar',{vol:.5,rate:.65,delay:.1});},
+     off:()=>{if(SG.on)signFinish();},
+     tick:(t,dt)=>{theirsOff();const b=SG.box||signBox();let yaw=0;if(b){const c=b.getCenter(V3(0,0,0));yaw=Math.atan2(c.x-L.x,c.z-L.z)-L.yaw;}place(L,0,0,0,yaw);pose('stand_breathe',t,true);wreckTick(dt);signAdvance(t);}},
+   /* 10 PULL UP AND AWAY */
+   {name:'10crane',d:4,cam:move(P3(30,-10,7),HZ(12),P3(78,-22,36),V3((st.x+L.x)/2,L.y+7,(st.z+L.z)/2),60,62),
+     on:()=>{HL.phase='crane';mark('shot 10: standing in the wreckage');cue('breath',{vol:1.1});cue('roar',{vol:.6,rate:.6,delay:2.2});},
+     tick:(t,dt)=>{theirsOff();place(L,0);pose('stand_breathe',t,true);wreckTick(dt);}}];}
+/* the red cable of the ceremony: its own curve is the camera rail; a black sleeve grows behind the camera, light pulses run ahead of it into the Hush */
+const CAB={curve:null,u0:0,u1:.3,yaw:0,n:0,acc:0};
+function cableSetup(){CAB.curve=null;CAB.acc=0;const k=K();const m=k&&k.feed&&k.feed.m;if(!m){lg('no ceremony cable');return;}m.updateWorldMatrix(true,false);
+  /* the game's tube has rings of 8 vertices: the middle of each ring is the cable's own path */
+  const at=m.geometry.attributes.position,pts=[];for(let i=0;i+8<=at.count;i+=8){const v=new THREE.Vector3();for(let j=0;j<8;j++)v.add(new THREE.Vector3().fromBufferAttribute(at,i+j));pts.push(v.multiplyScalar(1/8).applyMatrix4(m.matrixWorld));}
+  if(pts.length<4)return;const L=landSpot(),hp=V3(L.x,L.y,L.z);if(pts[pts.length-1].distanceTo(hp)<pts[0].distanceTo(hp))pts.reverse();const R=new THREE.CatmullRomCurve3(pts);
+  CAB.curve=R;const len=R.getLength()||1;HL.cableLen=Math.round(len);CAB.u0=Math.min(.5,14/len);CAB.u1=Math.min(.9,150/len);const q=R.getPointAt(CAB.u1);CAB.yaw=Math.atan2(q.x-L.x,q.z-L.z)-L.yaw;
+  const g=new THREE.TubeGeometry(R,200,.55,6);const s=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x0c0707}));s.userData.own=true;g.setDrawRange(0,0);PR.black=prop(s);}
+function cableBlack(u){if(!PR.black)return;const n=PR.black.geometry.index.count,st=Math.floor(u*200)*36;PR.black.geometry.setDrawRange(st,Math.max(0,n-st));}
+function cablePulses(t,dt,uu){const C=CAB.curve;if(!C)return;CAB.acc+=dt;while(CAB.acc>.16){CAB.acc-=.16;const from=Math.max(.02,uu-.01);pulAdd((u,out)=>{const Bn=chest();if(u<.7){out.copy(C.getPointAt(cl(from*(1-u/.7),0,1)));}else{const a=C.getPointAt(0);out.lerpVectors(a,Bn,(u-.7)/.3);}},1.5,0,[1,.82,.4]);}}
+let DIM=null;function dimTick(o,bg){if(!DIM){DIM=mk('div','hlDim');DIM.style.cssText='position:fixed;inset:0;background:#000014;pointer-events:none;z-index:99985;opacity:0';}DIM.style.background=bg||'#000014';DIM.style.opacity=o;}
+/* the KVINESDAL sign: jolt only (hook: HL.hooks.sign) */
+function signJolt(){try{const S=W.__KVSIGN;if(!S||!S.mesh)return;const m=S.mesh,p0=m.position.clone(),r0=m.rotation.clone();let t=0;const iv=setInterval(()=>{t+=.03;const a=Math.max(0,1-t/1.4);m.rotation.z=r0.z+Math.sin(t*40)*.012*a;m.position.y=p0.y+Math.sin(t*55)*.25*a;if(t>1.4){clearInterval(iv);m.position.copy(p0);m.rotation.copy(r0);}},30);}catch(_){}}
+
+/* ---------------- how it starts ---------------- */
+const calm=()=>{try{if(typeof started==='undefined'||!started)return false;if(P.driving)return false;if(W.__DAYOPEN&&W.__DAYOPEN.on)return false;if(W.__DAYSCENE&&(W.__DAYSCENE.on||W.__DAYSCENE.pending))return false;const he=W.__HUSHEMERGE;if(he&&he.state&&he.state().on)return false;const hb=W.__HUSHBALLOON;if(hb&&hb.state){const s=hb.state();if(s&&(s.on||s.active||s.descending||s.flying))return false;}if(W.__CINE&&W.__CINE.f&&!CUT.on)return false;if(D.body.classList.contains('cineOn')&&!CUT.on)return false;}catch(_){}return true;};
+const BK=mk('div','hlBlack');BK.style.cssText='position:fixed;inset:0;background:#000;pointer-events:none;z-index:99988;opacity:0;transition:opacity .5s';
+function playLive(opt){mark('play: balloon aboard '+!!(W.__BALLOON&&W.__BALLOON.on));/* 1 black, 2 build the stadium area (world tiles, stage, actor) BEFORE the first shot, 3 run, 4 hand the world back to the player */opt=opt||{};if(CUT.on||HL.pend)return false;HL.pend=true;mark('cutscene requested');BK.style.opacity=1;
+  const L0=landSpot();W.__HL_STR={x:L0.x+20,z:L0.z+20};const t0=now();
+  actorLoad().then(ok=>{try{const k=K();if(k){if(!k.g)k.build(false);try{W.__KVSIGN&&W.__KVSIGN.show();}catch(_){}}}catch(e){er(e);}
+    const wait=()=>{let r=9;try{r=builtR;}catch(_){}const el=now()-t0;if(el<1200||(r<3&&el<12000)){setTimeout(wait,200);return;}
+      HL.built={rings:r,ms:Math.round(el)};
+      if(!AC.grp){HL.pend=false;BK.style.opacity=0;W.__HL_STR=null;lg('no model: cutscene not started');return;}HL.settled=HL.hit=HL.took=HL.drew=HL.r5=false;
+      const L=landSpot();W.__HL_STR={x:L.x+20,z:L.z+20};let h0=null;try{const TD=W.__TOD;if(TD&&TD.set){h0=TD.h;TD.set(14.9);}}catch(_){}
+      const done=()=>{try{if(h0!=null)W.__TOD.set(h0);}catch(_){}BK.style.transition='none';BK.style.opacity=1;W.__HL_STR=null;const t1=now();const back=()=>{let r=9;try{r=builtR;}catch(_){}if(r<1&&now()-t1<6000){setTimeout(back,200);return;}BK.style.transition='opacity .6s';BK.style.opacity=0;HL.pend=false;};setTimeout(back,500);};
+      const go=runCut(geomShots(),{name:'landing',after:sk=>{if(!HL.wrecked||sk)wreckNow();HL.wrecked=true;standDown();save({done:1,at:Date.now(),skipped:sk?1:0});HL.req=0;mark(sk?'skipped with Esc: saved':'watched to the end: saved');try{if(HL.hooks.after)HL.hooks.after();}catch(e){er(e);}done();},skipState:()=>{wreckNow();}});
+      BK.style.opacity=0;if(!go){done();}};wait();});return true;}
+/* AUTOMATIC: once per player, after the balloon ride is over (kv-hushballoon-v1 done, or window.__HUSHLANDING.play() from the balloon block), or after the emergence if there was no balloon.
+   It waits for a safe moment (on foot, no cutscene/QTE/menu, Lykta quiet) and then ~6 s. Saved only after it was watched or skipped with Esc, so quitting or reloading brings it back, today or any later day. */
+const balloonDone=()=>{try{const b=JSON.parse(localStorage.getItem('kv-hushballoon-v1')||'null');return !!(b&&b.done);}catch(_){return false;}};
+const emerged=()=>{try{return !!W.__HUSHEMERGE.state().emerged;}catch(_){return false;}};
+function safeNow(){if(!calm())return false;try{if(D.hidden)return false;if(P.driving||P.fly||P.glide)return false;const L=W.__LANTERNGUIDE;if(L&&L.state&&L.state().bubble)return false;const bz=W.__BUSY&&W.__BUSY('scene,dead,builder');if(bz&&!(bz==='reindeergift'&&!(W.__REINGIFT&&W.__REINGIFT.cut&&W.__REINGIFT.cut.on)))return false;/* a reindeer present waiting at the door must not hold the landing back for ever */for(const q of ['#heldBox','#rnBox','#bigmap','#inv','#shop']){const e=D.querySelector(q);if(e&&e.offsetParent!==null&&!e.hidden)return false;}}catch(_){}return true;}
+let SINCE=0,WASFLY=false,LANDT=0;HL.why='';
+/* NEVER MID-FLIGHT: aboard the balloon, the drift over the crater, the burning descent. After touchdown: Lykta's calm line first, and at least 6 s. */
+const flying=()=>{try{if(W.__BALLOON&&W.__BALLOON.on)return true;const h=W.__HUSHBALLOON;if(h&&h.state){const s=h.state();if(s&&((s.hold&&s.hold.on)||(s.desc&&s.desc.on)))return true;}}catch(_){}return false;};
+const lineBusy=()=>{try{const y=W.__BALLOONLYKTA;if(!y)return false;if(y.playing)return true;const q=y.state&&y.state();return !!(q&&q.calm&&!q.calmDone);}catch(_){return false;}};
+setInterval(()=>{try{if(CUT.on||HL.pend)return;if(load().done){HL.why='already watched';return;}if(typeof started==='undefined'||!started)return;if(dayNow()<20){HL.why='before day 20';return;}
+  const due=!!HL.req||balloonDone()||emerged();if(!due){HL.why='balloon ride / emergence not done';SINCE=0;return;}
+  if(flying()){WASFLY=true;HL.why='mid-flight';SINCE=0;return;}if(WASFLY){WASFLY=false;LANDT=now();HL.landedAt=LANDT;mark('balloon ride over');}
+  if(lineBusy()){HL.why='waiting for the landing line';SINCE=0;return;}
+  if(!safeNow()){HL.why='waiting for a safe moment';SINCE=0;return;}if(!SINCE){SINCE=now();mark('safe moment: 6 s countdown',balloonDone()?'balloon':'emergence/hook');}HL.why='countdown';if(LANDT?(now()-LANDT<T.after*1000||now()-SINCE<1500):(now()-SINCE<T.after*1000))return;LANDT=0;SINCE=0;playLive({});}catch(e){er(e);}},400);
+/* ---------------- THE SIGN AND THE CABLES: light drawn into the Hush (pulse pool = ONE additive Points draw) ---------------- */
+const PUL={pts:null,pos:null,col:null,N:420,a:null,n:0,head:0,raf:0,last:0};
+function pulInit(){if(PUL.pts)return;const N=PUL.N;PUL.pos=new Float32Array(N*3).fill(-99999);PUL.col=new Float32Array(N*3);PUL.a=new Array(N).fill(null);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(PUL.pos,3));g.setAttribute('color',new THREE.BufferAttribute(PUL.col,3));
+  const tc=D.createElement('canvas');tc.width=tc.height=32;const tg=tc.getContext('2d'),gr=tg.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');tg.fillStyle=gr;tg.fillRect(0,0,32,32);const m=new THREE.PointsMaterial({map:new THREE.CanvasTexture(tc),alphaTest:.01,size:4.6,sizeAttenuation:true,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});const p=new THREE.Points(g,m);p.frustumCulled=false;p.userData.noLOD=true;p.userData.keep=true;p.name='hushlandingPulses';scene.add(p);PUL.pts=p;}
+function pulAdd(fn,dur,delay,rgb){pulInit();const i=PUL.head++%PUL.N;if(!PUL.a[i])PUL.n++;PUL.a[i]={fn,t:-(delay||0),dur,rgb};loopKick();}
+function pulTick(dt){if(!PUL.n)return;let any=false;for(let i=0;i<PUL.N;i++){const a=PUL.a[i];if(!a)continue;a.t+=dt;if(a.t<0){PUL.pos[i*3+1]=-99999;any=true;continue;}const u=a.t/a.dur;if(u>=1){PUL.a[i]=null;PUL.n--;PUL.pos[i*3+1]=-99999;continue;}any=true;a.fn(u,_pp);PUL.pos[i*3]=_pp.x;PUL.pos[i*3+1]=_pp.y;PUL.pos[i*3+2]=_pp.z;const f=Math.min(1,u*5)*Math.min(1,(1-u)*4+.3);PUL.col[i*3]=a.rgb[0]*f;PUL.col[i*3+1]=a.rgb[1]*f;PUL.col[i*3+2]=a.rgb[2]*f;}
+  PUL.pts.geometry.attributes.position.needsUpdate=true;PUL.pts.geometry.attributes.color.needsUpdate=true;}
+const _pp=new THREE.Vector3();
+const chest=()=>{const L=landSpot();return V3(L.x+L.fx*3,L.y+13,L.z+L.fz*3);};
+function loopKick(){if(PUL.raf)return;PUL.last=now();const f=()=>{PUL.raf=0;const n=now(),dt=Math.min(.1,(n-PUL.last)/1000);PUL.last=n;try{pulTick(dt);signTick(dt);eatTick(dt);}catch(e){er(e);}if(PUL.n>0||SG.on||EAT.on)PUL.raf=requestAnimationFrame(f);};PUL.raf=requestAnimationFrame(f);}
+/* --- the sign --- */
+const SG={on:false,t:0,dur:4.2,lit:9,done:false,box:null};
+const KS=()=>W.__KVSIGN;
+function signBox(){const S=KS();if(!S||!S.mesh)return null;const b=new THREE.Box3().setFromObject(S.mesh);return b.isEmpty()?null:b;}
+/* each letter going out = the SAME stadium light hit the ceremony plays when it switches them on (KVCUT letterHit: a new Audio, the one before is paused, the other sounds duck) */
+const LH={a:null,duck:null,n:0};HL.letterLog=[];
+function letterHit(i){try{const c=CUE.sign_letter,url=SLOT.get('sign_letter')||c.ph;musicDuck(1);const a=new Audio(url);let v=1;try{const St=W.__SETTINGS;if(St&&St.get&&St.get('masterOn')===false)v=0;}catch(_){}a.volume=cl(c.v*v,0,1);try{if(LH.a)LH.a.pause();}catch(_){}LH.a=a;
+    try{const o=aOut();if(o){o.gain.setTargetAtTime(.25,ac.currentTime,.05);clearTimeout(LH.duck);LH.duck=setTimeout(()=>{try{o.gain.setTargetAtTime(1,ac.currentTime,.4);}catch(_){}},1700);}}catch(_){}
+    const row={t:+(now()/1000).toFixed(2),shot:CUT.on?+CUT.t.toFixed(2):null,fast:!!CUT.fast,letter:'KVINESDAL'[i],i,file:url,played:false};HL.letterLog.push(row);if(HL.letterLog.length>60)HL.letterLog.shift();a.play().then(()=>{row.played=true;}).catch(e=>{row.err=String(e).slice(0,80);});}catch(e){er(e);}}
+(()=>{fetch('sfx/hush/landing/sign_letter.m4a',{method:'HEAD'}).then(r=>{if(r.ok)SLOT.set('sign_letter','sfx/hush/landing/sign_letter.m4a');}).catch(()=>{});})();
+function signAdvance(tt){const S=KS();if(!SG.on||!S||!S.light)return;const out=tt<SG.t0?0:Math.floor((tt-SG.t0)/SG.step)+1;const n=Math.max(0,SG.n0-out);if(n<S.lit){try{S.light(n);}catch(_){}letterHit(n);}if(tt>=SG.dur+1.2)signFinish();}
+function signFinish(){const S=KS();SG.on=false;SG.done=true;HL.signDark=true;try{S.light(0);}catch(_){}save({sign:1});}
+function signStart(opt){opt=opt||{};const S=KS();if(!S||!S.show||!S.show()||!S.light){lg('no sign');return false;}if(SG.on)return true;const b=signBox();if(!b)return false;SG.box=b;SG.on=true;SG.t=0;SG.lit=S.lit==null?9:S.lit;SG.n0=SG.lit;SG.step=.65;SG.t0=.35;SG.ext=!!opt.ext;SG.dur=SG.t0+9*SG.step;
+  const B=chest(),len=b.max.x-b.min.x>b.max.z-b.min.z;for(let i=0;i<T.sign.streams;i++){const u=hs(i,50),vy=hs(i,51);const sx=len?lerp(b.min.x,b.max.x,u):(b.min.x+b.max.x)/2,sz=len?(b.min.z+b.max.z)/2:lerp(b.min.z,b.max.z,u),sy=lerp(b.min.y+2,b.max.y-1,vy);
+    const A=V3(sx,sy,sz),M=V3((sx+B.x)/2,Math.max(sy,B.y)+30+hs(i,52)*50,(sz+B.z)/2);pulAdd((k,out)=>{const e=k*k*(3-2*k),ik=1-e;const Bn=chest();out.set(ik*ik*A.x+2*ik*e*M.x+e*e*Bn.x,ik*ik*A.y+2*ik*e*M.y+e*e*Bn.y,ik*ik*A.z+2*ik*e*M.z+e*e*Bn.z);},T.sign.travel*(.8+hs(i,53)*.6),u*SG.dur*.9,[1,.86,.55]);}
+  cue('suck',{vol:1});cue('suck2',{vol:.9,delay:.6});cue('tear',{vol:1,delay:1.4});cue('zap',{vol:.9,delay:2.2});loopKick();return true;}
+function signTick(dt){if(!SG.on)return;SG.t+=dt;if(!SG.ext)signAdvance(SG.t);/* in the cutscene the shot's own clock drives it (4x included) */}
+function signDarkNow(){const S=KS();if(!S||!S.light)return false;try{if(S.show)S.show();S.light(0);}catch(_){return false;}SG.done=true;HL.signDark=true;return true;}
+/* the old grey woods Hush is not part of day 20: seen from the balloon it was a pale lilac shape beside the flames. Its meshes are taken out of the picture only while the player is up (ride, hold, descent) */
+let OLDH=null;setInterval(()=>{try{const g=W.__HUSH&&W.__HUSH.grp;if(!g)return;const d=dayNow(),want=(d===20||d===21)&&flying();if(want){g.traverse(m=>{if(m.isMesh)m.layers.set(5);});OLDH=g;}else if(OLDH){OLDH.traverse(m=>{if(m.isMesh)m.layers.set(0);});OLDH=null;}}catch(_){}},200);
+function signRelight(){try{if(LH.a)LH.a.pause();}catch(_){}HL.signDark=false;SG.done=false;SG.on=false;const S=KS();try{if(S&&S.light&&S.built)S.light(9);}catch(_){}}
+setInterval(()=>{try{if(!HL.signDark||SG.on)return;const S=KS();if(S&&S.built&&S.lit>0&&S.light)S.light(0);}catch(_){}},1500);/* nobody lights it again while this player's flag says dark */
+/* --- the cables (T.cabs of the tyranny block): EATEN is tracked here, NEVER as cut. They leave T.cabs (so the cut counter total, the 90 % rule and the shears all stay consistent), go black, and are listed in HL.eat.ids. --- */
+const EAT={on:false,t:0,dur:36,list:null,i:0,ids:new Set(),done:false,saved:[],protect:[],route:null,maxd:1};
+HL.eat=EAT;
+fetch('data/mayor_cable_route.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.route))EAT.route=j.route;}).catch(()=>{});
+function segD(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l>0?((px-ax)*dx+(pz-az)*dz)/l:0;t=t<0?0:t>1?1:t;return hyp(px-(ax+dx*t),pz-(az+dz*t));}
+function isProtected(c){/* the ONE thick Mayor cable (town hall -> power station) is a separate system (data/mayor_cable_route.json), never in T.cabs; this also keeps clear of its route and of the junction box by the Feda converter */
+  if(HL.hooks.protect){try{if(HL.hooks.protect(c))return true;}catch(_){}}const R=EAT.route;if(!R)return false;const g=R[R.length-1];for(const p of c.pts){if(hyp(p[0]-g[0],p[2]-g[1])<T.eat.protectEnd)return true;if(hyp(p[0]-R[0][0],p[2]-R[0][1])<T.eat.protectStart)return true;for(let i=0;i<R.length-1;i++)if(segD(p[0],p[2],R[i][0],R[i][1],R[i+1][0],R[i+1][1])<T.eat.protectRoute)return true;}return false;}
+function eatPrep(){const C=W.__TYRANNY;if(!C||!C.cabs||!C.cabs.length)return false;const g=V3(STAD[0],0,STAD[1]);EAT.protect=[];EAT.list=[];for(const c of C.cabs){if(c.dead)continue;if(!c.mid)continue;if(isProtected(c)){EAT.protect.push(c.id);continue;}c.eatD=hyp(c.mid[0]-g.x,c.mid[2]-g.z);EAT.list.push(c);}EAT.list.sort((a,b)=>a.eatD-b.eatD);EAT.i=0;EAT.maxd=Math.max(50,EAT.list.length?EAT.list[EAT.list.length-1].eatD:50);return EAT.list.length>0;}
+function darken(c){const C=W.__TYRANNY,m=C&&C.meshes&&C.meshes[c.cell];if(!m||c.eTint)return;const ca=m.geometry.attributes.color;if(!ca)return;const n=c.pts.length*c.S*3,o=c.v0*3;c.eCol=ca.array.slice(o,o+n);for(let q=0;q<n;q++)ca.array[o+q]*=.04;ca.needsUpdate=true;c.eTint=true;}
+function eatOne(c,pulse){const C=W.__TYRANNY;darken(c);const i=C.cabs.indexOf(c);if(i>=0){C.cabs.splice(i,1);c.eIdx=i;}EAT.ids.add(c.id);EAT.saved.push(c);CC_eaten();
+  if(pulse&&PUL.n<PUL.N-3){const P_=c.pts.map(p=>V3(p[0],p[1],p[2]));const B0=chest();if(P_.length>1&&P_[0].distanceTo(B0)>P_[P_.length-1].distanceTo(B0))P_.reverse();const arc=[0];for(let k=1;k<P_.length;k++)arc.push(arc[k-1]+P_[k].distanceTo(P_[k-1]));const tot=arc[arc.length-1]||1;
+    pulAdd((u,out)=>{const Bn=chest();const d1=tot/(tot+P_[P_.length-1].distanceTo(Bn)),e=u*u*(1.4-.4*u);if(e<d1){const L=e/d1*tot;let k=1;while(k<arc.length-1&&arc[k]<L)k++;const f=(L-arc[k-1])/((arc[k]-arc[k-1])||1);out.lerpVectors(P_[k-1],P_[k],cl(f,0,1));}else{const f=(e-d1)/(1-d1);out.lerpVectors(P_[P_.length-1],Bn,cl(f,0,1));out.y+=Math.sin(f*Math.PI)*8;}},Math.min(3.2,1.1+tot/60),0,[1,.45,.2]);}}
+function CC_eaten(){try{const CC=W.__CABLECUT;if(CC)CC.eaten=EAT.ids.size;}catch(_){}}
+function eatStart(tries){if(EAT.on||EAT.done)return false;if(!EAT.route){tries=(tries|0)+1;if(tries<30){setTimeout(()=>eatStart(tries),500);}else lg('route not loaded: cables NOT eaten (safe)');return false;}if(!eatPrep()){lg('no cables to eat');EAT.done=true;return false;}EAT.on=true;EAT.t=0;EAT.dur=T.eat.dur;cue('tear',{vol:1.1});cue('zap',{vol:1});cue('suck',{vol:1,delay:.8});loopKick();return true;}
+function eatTick(dt){if(!EAT.on)return;EAT.t+=dt;const R=EAT.maxd*cl(EAT.t/EAT.dur,0,1)+(EAT.t<.3?0:0);let n=0;while(EAT.i<EAT.list.length&&EAT.list[EAT.i].eatD<=R&&n<T.eat.perFrame){eatOne(EAT.list[EAT.i],EAT.i%T.eat.pulseEvery===0&&EAT.list[EAT.i].eatD<T.eat.pulseRange);EAT.i++;n++;}
+  if(n&&EAT.t<EAT.dur&&((EAT.t*2)|0)!==EAT.lastB){EAT.lastB=(EAT.t*2)|0;cue(EAT.lastB%3?'crack2':'zap',{vol:.7});}
+  if(EAT.i>=EAT.list.length||EAT.t>EAT.dur+6){while(EAT.i<EAT.list.length)eatOne(EAT.list[EAT.i++],false);EAT.on=false;EAT.done=true;save({eat:1});lg('eaten '+EAT.ids.size+' cables, protected '+EAT.protect.length);}}
+function eatNow(tries){/* silent, instant (skip / reload / rebuild) */if(!EAT.route){tries=(tries|0)+1;if(tries<30)setTimeout(()=>eatNow(tries),500);return false;}if(EAT.done&&EAT.saved.length&&!EAT.again){return true;}if(EAT.on){while(EAT.i<EAT.list.length)eatOne(EAT.list[EAT.i++],false);EAT.on=false;EAT.done=true;save({eat:1});return true;}if(!eatPrep()){EAT.done=true;return false;}for(const c of EAT.list)eatOne(c,false);EAT.done=true;save({eat:1});return true;}
+function eatRevert(){const C=W.__TYRANNY;EAT.on=false;if(C&&C.cabs){const back=EAT.saved.slice().sort((a,b)=>(a.eIdx||0)-(b.eIdx||0));for(const c of back){const m=C.meshes&&C.meshes[c.cell];if(m&&c.eCol){const ca=m.geometry.attributes.color,o=c.v0*3;ca.array.set(c.eCol,o);ca.needsUpdate=true;}c.eTint=false;c.eCol=null;C.cabs.splice(Math.min(c.eIdx||0,C.cabs.length),0,c);}}EAT.saved=[];EAT.ids.clear();EAT.done=false;EAT.list=null;EAT.i=0;CC_eaten();}
+/* a rebuilt tyranny group (new day): the eaten cables stay eaten */
+{const C=W.__TYRANNY;if(C&&typeof C.build==='function'&&!C.build.__hl){const ob=C.build;const nb=function(d){const r=ob.call(this,d);try{if(EAT.done&&EAT.ids.size){const ids=new Set(EAT.ids);EAT.saved=[];EAT.ids.clear();EAT.done=false;EAT.list=null;const keep=load();if(keep.eat){eatNow();}}}catch(e){er(e);}return r;};nb.__hl=1;C.build=nb;}}
+/* ---------------- API + test bar ---------------- */
+/* after a reload: the dead sign and the eaten cables can be seen from town, so they come back at once, wherever the player is (the stage wreck follows when near) */
+setInterval(()=>{try{if(CUT.on||typeof started==='undefined'||!started||!load().done)return;if(!HL.signDark)signDarkNow();const C=W.__TYRANNY;if(C&&C.cabs&&C.cabs.length&&!EAT.on&&(!EAT.ids.size||C.cabs.some(c=>EAT.ids.has(c.id)))){EAT.saved=[];EAT.ids.clear();EAT.done=false;EAT.list=null;EAT.i=0;eatNow();}}catch(e){er(e);}},1500);
+HL.state=()=>({letters:HL.letterLog,cableLen:HL.cableLen,why:HL.why,built:HL.built,moved:HL.moved|0,blocked:HL.blocked|0,str:!!W.__HL_STR,pend:!!HL.pend,timeline:HL.timeline,err:HL.err,signDark:!!HL.signDark,sign:{on:SG.on,lit:(KS()&&KS().lit)},eat:{on:EAT.on,n:EAT.ids.size,left:EAT.list?EAT.list.length-EAT.i:null,protect:EAT.protect.length,done:EAT.done,cabs:(W.__TYRANNY&&W.__TYRANNY.cabs?W.__TYRANNY.cabs.length:null),cut:(W.__CABLECUT&&W.__CABLECUT.dead)},pulses:PUL.n,cut:HL.cut,phase:HL.phase,wrecked:HL.wrecked,saved:load(),touch:!!HL.touch,solid:solidAdded.length,rec:REC.size,deb:!!DEB,played:HL.played.slice(-12),log:HL.log.slice(-8),ceremony:!!(K()&&K().g),emerge:(()=>{try{return W.__HUSHEMERGE.state();}catch(_){return null;}})()});
+HL.wreck=()=>{save({done:1,at:Date.now(),live:0});return wreckNow();};
+HL.reset=()=>{try{const b=JSON.parse(localStorage.getItem('kv-hushballoon-v1')||'null');if(b&&b.hltest)localStorage.removeItem('kv-hushballoon-v1');}catch(_){}HL.req=0;if(CUT.on)cutEnd(true);resetWreck();AC.stand=false;if(AC.grp)AC.grp.visible=false;theirsOn();HL.pend=false;try{localStorage.removeItem(KEY());}catch(_){}lg('reset');return true;};
+HL.play=()=>{/* hook for the balloon block: the ride is over, show the landing at the next safe moment (once per player) */if(load().done)return false;HL.req=now();return true;};
+HL.playNow=()=>{HL.reset();return playLive({});};
+HL.balloonLanded=()=>{/* test: exactly what the balloon block leaves behind when the ride ends */HL.reset();try{localStorage.setItem('kv-hushballoon-v1',JSON.stringify({done:1,x:-623,z:18,yaw:0,out:'gentle',hits:0,n:0,t:Date.now(),day:dayNow(),hltest:1}));}catch(e){er(e);}return 'balloon save written; plays in ~6 s';};
+HL.suck=()=>{/* the sign + cable suck-in alone: the Hush stands first (1.5 s), only then the drain */try{signRelight();eatRevert();const he=W.__HUSHEMERGE;if(he&&he.dev&&!(he.state&&he.state().landed))he.dev.land();TL0=0;HL.timeline.length=0;for(const k in DM)delete DM[k];
+  actorLoad().then(ok=>{if(!ok)return;const L=landSpot();AC.stand=true;theirsOff();place(L,0);pose('stand_breathe',0,true);mark('TOUCHDOWN (standing)',footY());setTimeout(()=>{mark('settled (feet m above ground)',footY());dmg('sign light');dmg('cables eaten');signStart();eatStart();},1500);});return 'suck-in running';}catch(e){er(e);return String(e);}};
+HL.tp=(dd)=>{try{dd=dd||45;const S=stageInfo();const x=(S?S.x:STAD[0])+Math.sin(S?S.yaw:0)*dd,z=(S?S.z:STAD[1])+Math.cos(S?S.yaw:0)*dd;W.__go(x,z,Math.atan2(-(Math.sin(S?S.yaw:0)),-(Math.cos(S?S.yaw:0))),.2,0);}catch(e){er(e);}};
+const TBAR=TESTQ||(LOCAL&&/only\.html$/.test(location.pathname));
+if(TBAR){if(TESTQ){/* clean test world: only the 3D game, the letterbox/hint and this test bar are on screen (every pop-up, card, toast, banner, marker and other test bar is hidden). Test page only; the real host never gets here. */
+  const st_=D.createElement('style');st_.textContent='body.hlClean *{visibility:hidden!important}body.hlClean canvas.hlGame,body.hlClean #hlTest,body.hlClean #hlTest *,body.hlClean .hlBar,body.hlClean #hlHint,body.hlClean #hlFlash{visibility:visible!important}body.hlClean.hlCine #hlTest,body.hlClean.hlCine #hlTest *{visibility:hidden!important}';D.head.appendChild(st_);
+  const cl_=setInterval(()=>{try{if(typeof started==='undefined'||!started)return;let big=null,ar=0;for(const cv of D.querySelectorAll('canvas')){const a=cv.clientWidth*cv.clientHeight;if(a>ar){ar=a;big=cv;}}if(big){big.classList.add('hlGame');D.body.classList.add('hlClean');clearInterval(cl_);}}catch(_){}},400);
+  }
+  const bar=mk('div','hlTest');const b=(t,f)=>{const e=D.createElement('button');e.textContent=t;e.onclick=()=>{try{const r=f();info.textContent=String(r==null?'':r).slice(0,60);}catch(x){er(x);}};bar.appendChild(e);return e;};
+  const info=D.createElement('span');
+  b('PLAY THE LANDING CUTSCENE',()=>{HL.playNow();return 'starting';});b('BALLOON JUST LANDED',()=>HL.balloonLanded());b('PLAY THE SIGN + CABLE SUCK-IN',()=>{HL.tp();return HL.suck();});b('SKIP TO WRECKED',()=>{HL.reset();HL.wreck();return 'wrecked';});if(!TESTQ){bar.style.left='auto';bar.style.right='8px';}
+  D.addEventListener('click',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#hbgTest button.rs'))HL.reset();}catch(x){er(x);}},true);/* RESET DAY 20 also forgets the landing */
+  {const N=[['music','TITANS'],['music_five','FIVE ARMIES'],['music_vortex','BLACK VORTEX']];let mi=0;const mb=b('MUSIC: TITANS',()=>{mi=(mi+1)%N.length;HL.musicPick=N[mi][0];mb.textContent='MUSIC: '+N[mi][1];return 'play the cutscene to hear it';});}
+  b('RESET LANDING',()=>{HL.reset();return 'reset';});bar.appendChild(info);
+  try{const HUDL=W.__HUSHLANDING_HUD||W.__HUDLAYOUT;if(HUDL&&HUDL.register)HUDL.register(bar,{priority:0,anchor:TESTQ?'left':'right'});}catch(_){}}
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('hushlanding','scene',()=>!!HL.cut);}catch(_){}
+})();}catch(e){window.__HUSHLANDING_ERR=String(e&&e.stack||e);console.warn('hushlanding',e);}
+/* /hushlanding */
 /* thresholdglimpses */
 /* THRESHOLD GLIMPSES (job thresholdglimpses, 9 Nov 2026). Marius: the Threshold must be FELT on every day, not only on 5/17/21, and it must flash on the drive home from Feda.
    Lore (build/story/THRESHOLD_LORE.md): the Threshold is the dark behind every door; each advent door opened lets a little in; warmth holds it back. Nothing here explains it. Nobody mentions it
@@ -72596,7 +73004,7 @@ fetch('data/tormod_posters.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)
 /* ============================================================ 3. THE CABLE QUEST ============================================================ */
 const QID='mayor_cable';
 const CB={on:false,built:false,segs:[],mats:[],geos:[],route:null,box:null,boxMesh:null,poles:null,tex:null,cm:null,len:0,step:0,hum:null,pts:[],data:null,nPoles:0,bridgePoles:0,tick:0};
-const CAB_LINES=["Something thick and black is coming out of the Mayor's wall. A cable. It climbs a brand new pole and marches off down the road.","Follow the cable. Poles all the way, along the road, over every bridge.","Do you hear that? That is not the wind. That is the converter by the fjord, and every light in the valley feeds it. The converter feeds the cable. The cable feeds her.","MAYOR. DO NOT UNPLUG. It is all one wire. Something cold has been drinking from it, and she is the straw. I would very much like to unplug it. I would also very much like to stay a lantern. Hands off. When the bells ring on the twenty-fourth, give her what she is missing: warmth."];
+const CAB_LINES=["Something thick and red is coming out of the Mayor's wall. A cable. It climbs a brand new pole and marches off down the road.","Follow the cable. Poles all the way, along the road, over every bridge.","Do you hear that? That is not the wind. That is the converter by the fjord, and every light in the valley feeds it. The converter feeds the cable. The cable feeds her.","MAYOR. DO NOT UNPLUG. It is all one wire. Something cold has been drinking from it, and she is the straw. I would very much like to unplug it. I would also very much like to stay a lantern. Hands off. When the bells ring on the twenty-fourth, give her what she is missing: warmth."];
 fetch('data/mayor_cable_route.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.route)){CB.data=j;lg('cable route '+j.route.length);}}).catch(e=>er('route fetch',e));
 function pickBox(){/* the junction box: just south of the compound fence, on open ground */
   for(const [x,z] of [[-5458,3743],[-5462,3745],[-5450,3746],[-5470,3742],[-5446,3743],[-5478,3746]]){if(free(x,z)&&free(x+2,z)&&free(x-2,z)&&free(x,z+2)&&free(x,z-2))return {x,z};}return {x:-5458,z:3743};}
@@ -72607,41 +73015,71 @@ function cableRoute(){if(CB.route)return CB.route;const w=exitPt();if(!w||!CB.da
 function cableBuild(){if(CB.built)return true;const R=cableRoute();if(!R)return false;const w=R.w;
   /* ---- the pole nodes: the town hall wall, a pole in the courtyard, then a pole every ~42 m along the roadside (route = real roads from data/mayor_cable_route.json), the box ---- */
   const N=[];const wallY=surfY(w.x+w.nx*1.4,w.z+w.nz*1.4)+3.3;N.push({x:w.x-w.nx*.2,z:w.z-w.nz*.2,y:wallY,kind:'wall'});
-  const poles=[];const addPole=(x,z,dx,dz)=>{const b=surfY(x,z);if(overWater(x,z)&&b<=hm0(x,z)+.5)return false;const n={x,z,y:b+7.1,base:b,kind:'pole',yaw:Math.atan2(dx,dz)};N.push(n);poles.push(n);return true;};
+/*fatcable*/
+  /* FAT CABLE (19 Dec): red core inside a glass casing on steel pylons, from day 20. Own meshes only: never in __TYRANNY.cabs, so the shears cannot cut it and the Hush cannot eat it. Cheap: no transmission, no lights. */
+  const poles=[];const RC=.34,RG=.62,TOP=6.2,SPAN=40;const road=(x,z)=>{try{const f=W.__PHYS&&W.__PHYS.roadSurf;if(!f)return false;for(const [a,b] of [[0,0],[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]]){const v=f(x+a,z+b);if(v!==null&&v!==undefined)return true;}}catch(_){}return false;};
+  const addPole=(x,z,dx,dz)=>{const b=surfY(x,z);if(overWater(x,z)&&b<=hm0(x,z)+.5)return false;const n={x,z,y:b+TOP,base:b,kind:'pole',yaw:Math.atan2(dx,dz)};N.push(n);poles.push(n);return true;};
   addPole(R.p0.x,R.p0.z,w.nx,w.nz);
-  const rt=[[R.p0.x,R.p0.z]].concat(CB.data.route);let acc=0,next=40,wasB=0;
+  const rt=[[R.p0.x,R.p0.z]].concat(CB.data.route);let acc=0,next=SPAN-2;
   for(let i=1;i<rt.length;i++){const a=rt[i-1],b=rt[i];const L=hyp(b[0]-a[0],b[1]-a[1]);if(L<.01)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
     while(acc+L>=next){const t=next-acc;const cx=a[0]+dx*t,cz=a[1]+dz*t;let ok=false;
-      for(const off of [5,-5,8,-8]){const x=cx-dz*off,z=cz+dx*off;if(free(x,z)&&addPole(x,z,dx,dz)){ok=true;break;}}
-      next+=42;}
+      for(const clear of [true,false]){for(const off of [5,-5,6.5,-6.5,8,-8,10,-10]){const x=cx-dz*off,z=cz+dx*off;if(free(x,z)&&!(clear&&road(x,z))&&addPole(x,z,dx,dz)){ok=true;break;}}if(ok)break;}
+      next+=SPAN;}
     acc+=L;}
-  const bx=R.box;const lastDX=bx.x-N[N.length-1].x,lastDZ=bx.z-N[N.length-1].z;const gb=surfY(bx.x,bx.z);N.push({x:bx.x,z:bx.z,y:gb+1.5,kind:'box'});CB.boxY=gb;
-  CB.nPoles=poles.length;CB.bridgePoles=poles.filter(q=>overWater(q.x+.01,q.z)||false).length;
-  /* ---- the cable: a catenary between neighbouring tops, never lower than 0.9 m over the ground / bridge deck ---- */
+  const bx=R.box;const gb=surfY(bx.x,bx.z);N.push({x:bx.x,z:bx.z,y:gb+1.5,kind:'box'});CB.boxY=gb;
+  CB.nPoles=poles.length;CB.bridgePoles=poles.filter(q=>overWater(q.x+.01,q.z)||false).length;CB.poleList=poles;
+  /* the path: nearly straight between pylons (a rigid casing sags very little), never lower than 1 m over the ground / bridge deck */
   const pts=[];
-  for(let i=0;i<N.length-1;i++){const a=N[i],b=N[i+1];const L=hyp(b.x-a.x,b.z-a.z);const m=Math.max(2,Math.ceil(L/4));const sag=(a.kind!=='pole'||b.kind!=='pole')?Math.min(.8,L*.03):Math.min(2.4,L*.05);
-    for(let k=0;k<m;k++){const t=k/m;const x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t);let y=lerp(a.y,b.y,t)-sag*4*t*(1-t);y=Math.max(y,surfY(x,z)+.9);pts.push({x,z,y});}}
+  for(let i=0;i<N.length-1;i++){const a=N[i],b=N[i+1];const L=hyp(b.x-a.x,b.z-a.z);const m=Math.max(2,Math.ceil(L/4));const sag=Math.min(.45,L*.012);
+    for(let k=0;k<m;k++){const t=k/m;const x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t);let y=lerp(a.y,b.y,t)-sag*4*t*(1-t);let h=surfY(x,z);const h0=hm0(x,z);if(h-h0>6)h=h0;/* a post or a tree top is not the ground */y=Math.max(y,h+1);
+      if(i>0){let bd=null;try{bd=buildingAt(x,z);}catch(_){}if(bd&&isFinite(bd.base)&&isFinite(bd.ridgeH))y=Math.max(y,bd.base+bd.ridgeH+RG+.3);}pts.push({x,z,y});}}
   pts.push({x:N[N.length-1].x,z:N[N.length-1].z,y:N[N.length-1].y});
+  /* ramps, not spikes: where it has to climb over a roof or a bank it does so gently (at most 1.2 m up per 4 m step) */
+  for(let i=pts.length-3;i>0;i--)pts[i].y=Math.max(pts[i].y,pts[i+1].y-1.2);for(let i=1;i<pts.length-2;i++)pts[i].y=Math.max(pts[i].y,pts[i-1].y-1.2);
   CB.pts=pts;let len=0;for(let i=1;i<pts.length;i++)len+=hyp(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);CB.len=len;
-  /* the faint pulse texture: dark cable with a dull red streak that travels along it */
-  const cv=document.createElement('canvas');cv.width=128;cv.height=8;const g=cv.getContext('2d');g.fillStyle='#14161a';g.fillRect(0,0,128,8);g.fillStyle='#3c4048';g.fillRect(0,0,128,2);
-  const gr=g.createLinearGradient(30,0,128,0);gr.addColorStop(0,'rgba(255,40,30,0)');gr.addColorStop(.5,'rgba(255,70,45,.6)');gr.addColorStop(1,'rgba(255,40,30,0)');g.fillStyle=gr;g.fillRect(30,2,98,6);
-  g.fillStyle='#d8b400';for(let i=0;i<4;i++)g.fillRect(i*5,0,3,8);
+  /* red core texture: bright red, darker braid, a lighter pulse that travels toward the Mayor */
+  const cv=document.createElement('canvas');cv.width=128;cv.height=16;const g=cv.getContext('2d');g.fillStyle='#d8101c';g.fillRect(0,0,128,16);
+  g.strokeStyle='#8e0812';g.lineWidth=4;for(let i=-16;i<144;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+10,16);g.stroke();}
+  const gr=g.createLinearGradient(40,0,104,0);gr.addColorStop(0,'rgba(255,120,80,0)');gr.addColorStop(.5,'rgba(255,170,120,.85)');gr.addColorStop(1,'rgba(255,120,80,0)');g.fillStyle=gr;g.fillRect(40,0,64,16);
   const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;CB.tex=tex;
-  const mat=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});CB.cm=mat;CB.mats.push(mat);
-  const RAD=.13,SEG=5,CH=90;let acc2=0;
-  for(let a=0;a<pts.length-1;a+=CH){const b=Math.min(pts.length-1,a+CH);const P=[],U=[],I=[];let dist=0;
-    for(let i=a;i<=b;i++){const p=pts[i],pn=pts[Math.min(pts.length-1,i+1)],pp=pts[Math.max(0,i-1)];let tx=pn.x-pp.x,ty=pn.y-pp.y,tz=pn.z-pp.z;const tl=hyp(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;
-      let ux=-tz,uy=0,uz=tx;const ul=hyp(ux,uz)||1;ux/=ul;uz/=ul;let vx=ty*uz-tz*uy,vy=tz*ux-tx*uz,vz=tx*uy-ty*ux;const vl=hyp(vx,vy,vz)||1;vx/=vl;vy/=vl;vz/=vl;
-      if(i>a)dist+=hyp(p.x-pts[i-1].x,p.y-pts[i-1].y,p.z-pts[i-1].z);
-      for(let s2=0;s2<=SEG;s2++){const an=s2/SEG*PI*2,ca=Math.cos(an)*RAD,sa=Math.sin(an)*RAD;P.push(p.x+ux*ca+vx*sa,p.y+uy*ca+vy*sa,p.z+uz*ca+vz*sa);U.push((acc2+dist)/7,s2/SEG);}}
-    const rows=b-a+1;for(let i=0;i<rows-1;i++)for(let s2=0;s2<SEG;s2++){const i0=i*(SEG+1)+s2,i1=i0+SEG+1;I.push(i0,i1,i0+1,i0+1,i1,i1+1);}
-    acc2+=dist;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeBoundingSphere();CB.geos.push(G);
-    const m=new THREE.Mesh(G,mat);m.frustumCulled=true;m.name='mayorclues-cable';m.visible=false;scene.add(m);CB.segs.push({m,cx:G.boundingSphere.center.x,cz:G.boundingSphere.center.z,r:G.boundingSphere.radius});}
-  /* ---- the poles: one instanced mesh (trunk, cross-arm, two insulators) ---- */
-  {const B=GB();addBox(B,.26,7.4,.26,0x5a4630,0,3.7,0);addBox(B,1.6,.14,.14,0x4a3a28,0,6.9,0);addBox(B,.1,.2,.1,0xcfd6da,-.5,7.1,0);addBox(B,.1,.2,.1,0xcfd6da,.5,7.1,0);addBox(B,.1,.2,.1,0xcfd6da,0,7.15,0);addBox(B,.36,.1,.36,0x3a2e20,0,7.45,0);
-    const G=finG(B);CB.geos.push(G);const vm=new THREE.MeshLambertMaterial({vertexColors:true});CB.mats.push(vm);const im=new THREE.InstancedMesh(G,vm,Math.max(1,poles.length));const m4=new THREE.Matrix4(),rq=new THREE.Matrix4();
-    poles.forEach((q,i)=>{m4.makeTranslation(q.x,q.base-.25,q.z);rq.makeRotationY(q.yaw);m4.multiply(rq);im.setMatrixAt(i,m4);});im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.name='mayorclues-poles';scene.add(im);CB.poles=im;}
+  const mat=new THREE.MeshBasicMaterial({map:tex,toneMapped:false});CB.cm=mat;CB.mats.push(mat);
+  /* glass: see-through in the middle, bright at the silhouette, one long highlight (a few shader lines on a plain Lambert) */
+  const glass=new THREE.MeshLambertMaterial({color:0xbfe6f4,emissive:0x1c343c,transparent:true,depthWrite:false});
+  glass.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','{vec3 fn=normalize(vNormal);vec3 fv=normalize(vViewPosition);float rim=1.-abs(dot(fn,fv));float hl=pow(max(0.,dot(fn,normalize(vec3(-.3,.8,.52)))),24.);outgoingLight+=vec3(.55,.62,.66)*hl+vec3(.12,.18,.2)*rim*rim;diffuseColor.a=clamp(.06+.62*pow(rim,2.4)+.6*hl,0.,.85);}\n#include <opaque_fragment>');};
+  glass.customProgramCacheKey=()=>'fatcable-glass';CB.mats.push(glass);
+  const steel=new THREE.MeshLambertMaterial({color:0x5c6670,emissive:0x121416});CB.mats.push(steel);
+  const tube=(list,rad,seg,u0)=>{const P=[],Nn=[],U=[],I=[];let dist=u0;
+    for(let j=0;j<list.length;j++){const p=list[j].p,t=list[j].t;let ux=-t[2],uz=t[0];const ul=hyp(ux,uz)||1;ux/=ul;uz/=ul;const vx=t[1]*uz,vy=t[2]*ux-t[0]*uz,vz=-t[1]*ux;const vl=hyp(vx,vy,vz)||1;
+      if(j)dist+=hyp(p.x-list[j-1].p.x,p.y-list[j-1].p.y,p.z-list[j-1].p.z);const rr=list[j].r||rad;
+      for(let s2=0;s2<=seg;s2++){const an=s2/seg*PI*2,ca=Math.cos(an),sa=Math.sin(an);const nx=ux*ca+vx/vl*sa,ny=vy/vl*sa,nz=uz*ca+vz/vl*sa;P.push(p.x+nx*rr,p.y+ny*rr,p.z+nz*rr);Nn.push(nx,ny,nz);U.push(dist/5,s2/seg);}}
+    for(let j=0;j<list.length-1;j++){if(list[j].gap)continue;for(let s2=0;s2<seg;s2++){const i0=j*(seg+1)+s2,i1=i0+seg+1;I.push(i0,i0+1,i1,i0+1,i1+1,i1);}}
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeBoundingSphere();CB.geos.push(G);return {G,dist};};
+  const ringPts=pts.map((p,i)=>{const pn=pts[Math.min(pts.length-1,i+1)],pp=pts[Math.max(0,i-1)];const tx=pn.x-pp.x,ty=pn.y-pp.y,tz=pn.z-pp.z,tl=hyp(tx,ty,tz)||1;return {p,t:[tx/tl,ty/tl,tz/tl]};});
+  const CH=40;let acc2=0;const mk=(G,m,name,order)=>{const o=new THREE.Mesh(G,m);o.name=name;o.visible=false;o.userData.noLOD=true;if(order)o.renderOrder=order;scene.add(o);return o;};
+  for(let a=0;a<pts.length-1;a+=CH){const b=Math.min(pts.length-1,a+CH);const list=ringPts.slice(a,b+1);
+    const core=tube(list,RC,8,acc2),shell=tube(list,RG,12,acc2);acc2=core.dist;
+    /* steel joint collars every second ring (~8 m): short bands round the glass, one merged mesh per stretch */
+    const col=[];for(let i=a;i<b;i+=2){const c=ringPts[i];for(const d of [-.14,.14])col.push({p:{x:c.p.x+c.t[0]*d,y:c.p.y+c.t[1]*d,z:c.p.z+c.t[2]*d},t:c.t,r:RG+.05,gap:d>0});}
+    const rg=tube(col,RG+.05,12,0);
+    const m=mk(core.G,mat,'mayorclues-cable');const gm=mk(shell.G,glass,'mayorclues-cable-glass',3);const cm=mk(rg.G,steel,'mayorclues-cable-collar');
+    CB.segs.push({m,gm,cm,cx:core.G.boundingSphere.center.x,cz:core.G.boundingSphere.center.z,r:core.G.boundingSphere.radius});}
+  /* ---- the pylons: one instanced mesh, only the ones near you are drawn ---- */
+  {const B=GB();const ST_=0x8d979f,DK=0x3a4048,CO=0x9a968c,H=TOP;
+    addBox(B,1.5,.6,1.1,CO,0,.3,0);addBox(B,1.54,.16,1.14,0xf2c200,0,.66,0);
+    const ytop=H-RG-.12;
+    for(const sz of [-.34,.34]){rod(B,-.62,.6,-.34,ytop,.18,ST_,sz);rod(B,.62,.6,.34,ytop,.18,ST_,sz);
+      let y0=.7;for(let k=0;k<3;k++){const y1=y0+(ytop-.8)/3,w0=.62-.28*(y0-.6)/(ytop-.6),w1=.62-.28*(y1-.6)/(ytop-.6);rod(B,-w0,y0,w1,y1,.07,DK,sz);rod(B,w0,y0,-w1,y1,.07,DK,sz);rod(B,-w1,y1,w1,y1,.08,DK,sz);y0=y1;}}
+    for(const x of [-.34,.34]){addBox(B,.14,.14,.82,ST_,x,ytop,0);}
+    addBox(B,1.75,.22,.86,DK,0,ytop+.02,0);
+    for(const sx of [-1,1]){addBox(B,.16,RG*2+.25,.7,ST_,sx*(RG+.16),H-.05,0);}
+    addBox(B,RG*2+.5,.16,.3,DK,0,H+RG+.14,0);addBox(B,.18,.22,.18,0xff3b30,0,H+RG+.33,0);
+    const G=finG(B);CB.geos.push(G);const vm=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x0e1012});CB.mats.push(vm);const im=new THREE.InstancedMesh(G,vm,Math.max(1,poles.length));im.count=0;im.frustumCulled=false;im.userData.noLOD=true;im.name='mayorclues-poles';scene.add(im);CB.poles=im;CB.pkey='';}
+  /* ---- solid where you can walk into it: the pylon feet, and the casing where it comes down low (wall end, junction box) ---- */
+  CB.solid=[];{const L=fcLOWC();if(L){const add=(x,z,y0,y1)=>{const k=Math.floor(x)+','+Math.floor(z),o=L.get(k);CB.solid.push([k,o?o.slice():null]);L.set(k,o?[Math.min(o[0],y0),Math.max(o[1],y1)]:[y0,y1]);};
+    for(const q of poles){const c=Math.cos(q.yaw),s=Math.sin(q.yaw);for(const a of [-.55,0,.55])for(const b of [-.35,.35])add(q.x+c*a+s*b,q.z-s*a+c*b,q.base-.3,q.base+2.6);}
+    for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const n=Math.ceil(hyp(b.x-a.x,b.z-a.z)/.5)||1;for(let k=0;k<=n;k++){const t=k/n,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t),y=lerp(a.y,b.y,t);let h=surfY(x,z);if(h-hm0(x,z)>6)h=hm0(x,z);if(y-RG-h<1.9)add(x,z,h,y+RG);}}}}
+  W.__FATCABLE={pts,segs:CB.segs};
+/*/fatcable*/
   /* ---- the junction box by the converter ---- */
   {const gp=gb;const B=GB();
     addBox(B,.16,.9,.16,0x3a3c42,-.55,.45,-.22);addBox(B,.16,.9,.16,0x3a3c42,.55,.45,-.22);addBox(B,1.5,1.15,.7,0x6e747c,0,1.3,0);addBox(B,1.54,.08,.76,0x4a5058,0,1.9,0);addBox(B,1.52,.06,.72,0xf2c200,0,.78,0);addBox(B,.6,.12,.02,0x14161a,-.35,.95,.36);
@@ -72651,7 +73089,8 @@ function cableBuild(){if(CB.built)return true;const R=cableRoute();if(!R)return 
     const lt=new THREE.CanvasTexture(lc);lt.colorSpace=THREE.SRGBColorSpace;const lm=new THREE.MeshBasicMaterial({map:lt});const lgm=new THREE.PlaneGeometry(.9,.45);CB.geos.push(lgm);CB.mats.push(lm);CB.texs=[lt];const lab=new THREE.Mesh(lgm,lm);lab.position.set(0,1.38,.372);grp.add(lab);
     grp.position.set(bx.x,gp,bx.z);grp.rotation.y=.05;grp.name='mayorclues-box';grp.visible=false;scene.add(grp);CB.boxMesh=grp;}
   CB.built=true;lg('cable built '+Math.round(len)+' m, '+poles.length+' poles, '+CB.segs.length+' segments');return true;}
-function cableDispose(){for(const s of CB.segs){try{scene.remove(s.m);}catch(_){}}for(const o of [CB.poles,CB.boxMesh]){if(o)try{scene.remove(o);if(o.dispose)o.dispose();}catch(_){}}for(const g of CB.geos)g.dispose();for(const m of CB.mats)m.dispose();if(CB.tex)CB.tex.dispose();if(CB.texs)for(const t of CB.texs)t.dispose();
+const fcLOWC=()=>{try{return W.__DET&&W.__DET.LOWC||null;}catch(_){return null;}};
+function cableDispose(){/*fatcable*/{const L=fcLOWC();if(L&&CB.solid){for(let i=CB.solid.length-1;i>=0;i--){const [k,o]=CB.solid[i];if(o)L.set(k,o);else L.delete(k);}}CB.solid=[];}W.__FATCABLE=null;for(const s of CB.segs){try{scene.remove(s.m,s.gm,s.cm);}catch(_){}}for(const o of [CB.poles,CB.boxMesh]){if(o)try{scene.remove(o);if(o.dispose)o.dispose();}catch(_){}}for(const g of CB.geos)g.dispose();for(const m of CB.mats)m.dispose();if(CB.tex)CB.tex.dispose();if(CB.texs)for(const t of CB.texs)t.dispose();
   CB.segs=[];CB.geos=[];CB.mats=[];CB.built=false;CB.poles=CB.boxMesh=null;CB.route=null;CB.tex=null;humStop();}
 function humStop(){const b=CB.hum;if(!b)return;CB.hum=null;try{const a=AC(),t=a?a.currentTime:0;b.hg.gain.cancelScheduledValues(t);b.hg.gain.setTargetAtTime(0,t,.1);setTimeout(()=>{try{b.o1.stop();b.o2.stop();if(b.so.stop)b.so.stop(.1);b.hg.disconnect();}catch(_){}},600);}catch(_){}}
 function humStart(){if(CB.hum||!CB.box)return;try{const a=AC();if(!a)return;const so=out3(CB.box.x,CB.boxY+1.4,CB.box.z,900,{vol:1,ref:2,roll:1.2,max:70,rev:.2,occ:false,prio:1.3});
@@ -72665,21 +73104,22 @@ function qObjective(){const s=CB.step;const p=ply();const dd=(x,z)=>{if(!p)retur
 function qTarget(){if(CB.step===0){const w=exitPt();return w?{x:w.x+w.nx*3,z:w.z+w.nz*3,label:"the Mayor's cable"}:null;}if(CB.step>=1&&CB.step<3&&CB.box)return {x:CB.box.x,z:CB.box.z,label:'the Feda converter'};return null;}
 function questInject(){const Q=W.__QUESTS;if(!Q||!Q.ready||day()<22||day()>24)return false;
   if(!Q.giv.lykta_c)Q.giv.lykta_c={id:'lykta_c',def:{name:'Lykta',cat:'ncc',seed:3,x:1e7,z:1e7,place:'The lantern',ncc:'x'},grp:null,in:false,x:0,z:0,y:0};
-  if(!Q.byId[QID]){const q={id:QID,title:'Follow the cable',giver:'lykta_c',type:'reach',minDay:0,ask:"A thick black cable comes out of the Mayor's wall at the town hall, climbs a pole and runs off along the road. Follow it. See where it ends. (Lykta would rather it was not her.)",wait:'The cable starts at the town hall courtyard.',done:'It all goes to her.',targets:{x:0,z:0,r:30,label:'the cable'},reward:{kr:0},repeatable:false};Q.list.push(q);Q.byId[QID]=q;
+  if(!Q.byId[QID]){const q={id:QID,title:'Follow the cable',giver:'lykta_c',type:'reach',minDay:0,ask:"A thick red cable comes out of the Mayor's wall at the town hall, climbs a pole and runs off along the road. Follow it. See where it ends. (Lykta would rather it was not her.)",wait:'The cable starts at the town hall courtyard.',done:'It all goes to her.',targets:{x:0,z:0,r:30,label:'the cable'},reward:{kr:0},repeatable:false};Q.list.push(q);Q.byId[QID]=q;
     if(!Q.track&&CB.step<3)Q.track=QID;}
   const q=Q.byId[QID];const t=qTarget();if(t){q.targets.x=t.x;q.targets.z=t.z;q.targets.label=t.label;}
   const st=CB.step>=3?'done':'active';if(Q.st[QID]!==st){Q.st[QID]=st;Q._mmT=0;}return true;}
 function stepFromFlags(){return seen('cable_done')?3:seen('cable_conv')?3:seen('cable_near')?2:seen('cable_town')?1:0;}
 const pointBox=()=>{try{const L=W.__LANTERNGUIDE;if(L&&L.point&&CB.box)L.point(CB.box.x,CB.box.z,'the Feda converter');}catch(_){}};
-function cableTick(){if(!started_()){return;}const d=day();const want=MC.enabled&&d>=22&&d<=24&&!warmDone();
+function cableTick(){if(!started_()){return;}const d=day();const want=MC.enabled&&d>=20/*fatcable*/&&d<=24&&!warmDone();
   if(!want){if(CB.on){CB.on=false;cableDispose();const Q=W.__QUESTS;if(Q&&Q.byId&&Q.byId[QID]&&warmDone())Q.st[QID]='done';}return;}
   if(!CB.on){CB.on=true;CB.step=stepFromFlags();}
   if(!W.__INTRO_ON&&!CB.built){if(!cableBuild())return;}
   try{questInject();}catch(e){er('quest',e);}
   const p=ply();if(!p)return;let near=false;
-  for(const s of CB.segs){const dd=hyp(p.x-s.cx,p.z-s.cz);const vis=dd<s.r+600;if(s.m.visible!==vis)s.m.visible=vis;if(dd<s.r+220)near=true;}CB.near=near;
-  if(CB.boxMesh){const db=hyp(p.x-CB.box.x,p.z-CB.box.z);CB.boxMesh.visible=db<700;if(db<75)humStart();else if(db>130)humStop();}
-  if(busy()||W.__INTRO_ON)return;
+  const q_=W.__FATCAM||p;for(const s of CB.segs){const dd=hyp(q_.x-s.cx,q_.z-s.cz);const vis=dd<s.r+600;if(s.m.visible!==vis)s.m.visible=vis;const vg=dd<s.r+320;/*fatcable*/if(s.gm.visible!==vg){s.gm.visible=vg;s.cm.visible=vg;}if(dd<s.r+220)near=true;}CB.near=near;
+  /*fatcable pylons*/if(CB.poles){const k=((q_.x/40)|0)+','+((q_.z/40)|0);if(k!==CB.pkey){CB.pkey=k;const m4=new THREE.Matrix4(),rq=new THREE.Matrix4();let n=0;for(const q of CB.poleList){if(hyp(q_.x-q.x,q_.z-q.z)>650)continue;m4.makeTranslation(q.x,q.base-.15,q.z);rq.makeRotationY(q.yaw);m4.multiply(rq);CB.poles.setMatrixAt(n++,m4);}CB.poles.count=n;CB.poles.instanceMatrix.needsUpdate=true;}}
+  if(CB.boxMesh){const db=hyp(p.x-CB.box.x,p.z-CB.box.z);CB.boxMesh.visible=db<700;/*fatcable*/const lb=CB.boxMesh.children[1];if(lb)lb.visible=d>=22;if(d>=22&&db<75)humStart();else if(db>130||d<22)humStop();}
+  if(busy()||W.__INTRO_ON||d<22/*fatcable*/)return;
   const w=exitPt();
   /*cablefly*/if(CB.step<3&&CB.box&&(p.fly||p.glide||(W.__JET&&W.__JET.on&&!p.onGround)||(p.driving&&p.driving.air))&&hyp(p.x-CB.box.x,p.z-CB.box.z)<70){once('cable_town');once('cable_near');const first=once('cable_conv');CB.step=3;if(first){lyk(CAB_LINES[2],7,'task');lyk(CAB_LINES[3],8,'task');}finishQuest();return;}/*/cablefly*/
   if(CB.step===0&&w&&hyp(p.x-w.x,p.z-w.z)<130&&once('cable_hint')){lyk("They closed the case. Funny. Nobody followed the cable.",6,'task');}
@@ -72704,7 +73144,7 @@ setInterval(()=>{try{if(!MC.enabled)return;
   let best=null,bd=9;
   if(BK.built&&BK.pos){const d=hyp(p.x-BK.pos.x,p.z-BK.pos.z);if(d<3.6&&d<bd){bd=d;best=['Look at the post bike',readBike];}}
   const ps=posterNear(2.4);if(ps){const d=hyp(p.x-ps.x,p.z-ps.z);if(d<bd){bd=d;best=[isStick(ps)?'Read the FOUND! sticker':'Read the poster',()=>readPoster(ps)];}}
-  if(CB.on&&CB.boxMesh&&CB.boxMesh.visible){const d=hyp(p.x-CB.box.x,p.z-CB.box.z);if(d<3.8&&d<bd){bd=d;best=['Read the label',readBox];}}
+  if(CB.on&&day()>=22/*fatcable*/&&CB.boxMesh&&CB.boxMesh.visible){const d=hyp(p.x-CB.box.x,p.z-CB.box.z);if(d<3.8&&d<bd){bd=d;best=['Read the label',readBox];}}
   setPrompt(best?best[0]:'',best?best[1]:null);}catch(e){er('scan',e);}},250);
 setInterval(()=>{try{posterFlutter();}catch(_){}},250);
 /* ============================================================ 4. THE MAYOR SWITCHES OFF (day 24) ============================================================ */
@@ -72868,6 +73308,146 @@ MC.part={bikeBuild:buildBike,bikeDispose:disposeBike,cableBuild,cableDispose,pos
 lg('ready');
 })();}catch(e){window.__MAYORCLUES_ERR=String(e&&e.stack||e);console.warn('mayorclues',e);}
 /* /mayorclues */
+/* cablescene */
+/* THE CABLE CUTSCENE (19 Dec, Marius): once per save from day 20, so the fat cable is noticed. It waits for a quiet moment (never on the balloon ride, the Hush landing, a card or another scene), then 4 shots, about 20 s:
+   the cable leaving the town hall, a red pulse surging through the glass; a flight along it over town; the pulse racing past down the road; a high look toward Feda as the pulse vanishes.
+   Each shot: black, the world streamed round the shot's midpoint until every ring is built, heights measured from the built geometry (roofs, trees, hills, saved builder structures), camera path planned above them, then play.
+   Skip: Esc / gamepad B. Hold Right = 4x. Double-tap Right / Space = next shot. Saved per player when watched or skipped (kv-cablescene-<player>). Debug: window.__CABLESCENE. Off: ?cablescene=0. */
+try{(()=>{
+const W=window,D=document,hyp=Math.hypot,PI=Math.PI;if(W.__CABLESCENE)return;const QS=new URLSearchParams(location.search);if(QS.get('cablescene')==='0')return;
+const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const SC=W.__CABLESCENE={on:false,shot:-1,state:'',why:'',err:null,log:[],trace:[],plans:[],onPlan:null,plays:0};
+const E=e=>{SC.err=String(e&&e.stack||e).slice(0,500);try{console.warn('cablescene',e);}catch(_){}};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smo=t=>{t=cl(t,0,1);return t*t*(3-2*t);};
+const KEY=()=>'kv-cablescene-'+String(W.__PLAYER||'chris').toLowerCase();
+const seenIt=()=>{try{return !!localStorage.getItem(KEY());}catch(_){return false;}};
+const mark=skipped=>{try{localStorage.setItem(KEY(),JSON.stringify({done:1,at:Date.now(),skipped:skipped?1:0}));}catch(_){}};
+const LINE="Now that one's new. And it's wearing a coat.";
+/* ---------- the path ---------- */
+let PT=null,CUM=null,LEN=0;
+function path(){const F=W.__FATCABLE;if(!F||!F.pts||F.pts.length<50)return false;if(PT===F.pts)return true;PT=F.pts;CUM=[0];for(let i=1;i<PT.length;i++)CUM.push(CUM[i-1]+hyp(PT[i].x-PT[i-1].x,PT[i].z-PT[i-1].z));LEN=CUM[CUM.length-1];return true;}
+function at(s){s=cl(s,0,LEN-.01);let a=0,b=CUM.length-1;while(b-a>1){const m=(a+b)>>1;if(CUM[m]<=s)a=m;else b=m;}const t=(s-CUM[a])/((CUM[b]-CUM[a])||1),p=PT[a],q=PT[b];const dx=q.x-p.x,dz=q.z-p.z,L=hyp(dx,dz)||1;return {x:lerp(p.x,q.x,t),y:lerp(p.y,q.y,t),z:lerp(p.z,q.z,t),dx:dx/L,dz:dz/L};}
+const off=(s,side,up)=>{const a=at(s),b=at(s-18),c=at(s+18);let dx=c.x-b.x,dz=c.z-b.z;const L=hyp(dx,dz)||1;dx/=L;dz/=L;side*=MUL;return [a.x-dz*side,a.y+(up||0),a.z+dx*side];};
+let MUL=1;
+const P3=(s,up)=>{const a=at(s);return [a.x,a.y+(up||0),a.z];};
+/* ---------- the four shots: cam(u) and look(u) as ground positions; the height comes from plan() ---------- */
+function shots(){const s3=Math.min(900,LEN*.3),s4=Math.min(1750,LEN*.5);
+  return [
+   {d:4.6,fov:58,mid:40,lift:16,side:1,cam:u=>off(lerp(52,40,u),lerp(30,20,u)),look:u=>P3(lerp(2,30,smo(u)),0),pulse:u=>-6+smo(cl((u-.15)/.85,0,1))*52,sfx:[[.7,'zap']]},
+   {d:6,fov:64,mid:230,lift:13,side:1,cam:u=>off(lerp(20,350,u),11),look:u=>P3(lerp(95,425,u),0),pulse:u=>lerp(62,395,u)+Math.sin(u*PI)*14,sub:[.6,5.0],sfx:[[.2,'zap']]},
+   {d:4.4,fov:52,mid:s3+90,lift:12,side:-1,cam:u=>off(s3+lerp(40,80,u),-34),look:u=>P3(s3+lerp(20,170,smo(u)),0),pulse:u=>s3-40+u*290,sfx:[[1.2,'zap']]},
+   {d:4.8,fov:60,mid:s4+60,lift:34,side:1,cam:u=>off(s4+lerp(0,45,u),lerp(14,8,u),lerp(0,16,u)),look:u=>P3(s4+lerp(160,620,smo(u)),lerp(-4,6,u)),pulse:u=>s4+20+Math.pow(u,1.5)*1700,fade:1,sfx:[[.1,'zap']]}];}
+/* ---------- how high is everything? a 4 m grid of the highest built thing, from the meshes themselves ---------- */
+const CELL=4;
+function heights(box){const H=new Map();const put=(x0,x1,z0,z1,y)=>{if(x1<box.x0||x0>box.x1||z1<box.z0||z0>box.z1)return;for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/CELL);i++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const k=i*100000+j,o=H.get(k);if(o===undefined||y>o)H.set(k,y);}};
+  const v=new THREE.Vector3(),M=new THREE.Matrix4(),IM=new THREE.Matrix4(),bb=new THREE.Box3();scene.updateMatrixWorld();
+  const skip=o=>{const n=o.name||'';if(/^mayorclues-cable|^cablescene/.test(n))return true;const m=Array.isArray(o.material)?o.material[0]:o.material;return !m||m.transparent||m.depthWrite===false||m.visible===false;};
+  const gCap=(x,z)=>{let h=0;try{h=Hm(Math.floor(x)+.5,Math.floor(z)+.5);}catch(_){}return h+110;};
+  scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||skip(o))return;const g=o.geometry,pa=g&&g.attributes&&g.attributes.position;if(!pa)return;
+    if(!g.boundingBox)g.computeBoundingBox();
+    if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,IM);M.multiplyMatrices(o.matrixWorld,IM);bb.copy(g.boundingBox).applyMatrix4(M);if(bb.max.x-bb.min.x>60||bb.max.z-bb.min.z>60||!isFinite(bb.max.y)||bb.max.y>gCap(bb.min.x,bb.min.z))continue;put(bb.min.x,bb.max.x,bb.min.z,bb.max.z,bb.max.y);}return;}
+    bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(bb.max.x<box.x0||bb.min.x>box.x1||bb.max.z<box.z0||bb.min.z>box.z1)return;
+    const ix=g.index,n=ix?ix.count:pa.count,P_=new Float32Array(pa.count*3);for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);P_[i*3]=v.x;P_[i*3+1]=v.y;P_[i*3+2]=v.z;}
+    for(let t=0;t<n;t+=3){const a=(ix?ix.getX(t):t)*3,b=(ix?ix.getX(t+1):t+1)*3,c=(ix?ix.getX(t+2):t+2)*3;const x0=Math.min(P_[a],P_[b],P_[c]),x1=Math.max(P_[a],P_[b],P_[c]),z0=Math.min(P_[a+2],P_[b+2],P_[c+2]),z1=Math.max(P_[a+2],P_[b+2],P_[c+2]),y=Math.max(P_[a+1],P_[b+1],P_[c+1]);
+      if(x1-x0>48||z1-z0>48||y>gCap(x0,z0))continue;put(x0,x1,z0,z1,y);}});
+  return (x,z,r)=>{let m=-1e9;try{m=Hm(Math.floor(x)+.5,Math.floor(z)+.5);}catch(_){}const R=Math.ceil(r/CELL),ci=Math.floor(x/CELL),cj=Math.floor(z/CELL);for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const h=H.get((ci+i)*100000+cj+j);if(h!==undefined&&h>m)m=h;try{const bd=buildingAt(x+i*CELL,z+j*CELL);if(bd&&isFinite(bd.base)&&isFinite(bd.ridgeH))m=Math.max(m,bd.base+bd.ridgeH+1);}catch(_){}}return m;};}
+const NS=120;
+function plan(sh){const t0=performance.now(),L=[],V_=[];for(let i=0;i<=NS;i++)L.push(sh.look(i/NS));
+  /* the same move tried on either side of the cable, close and wide: the one that can stay lowest (nothing tall in the way) wins */
+  for(const k of [1,-1,1.8,-1.8]){MUL=k;const C=[];for(let i=0;i<=NS;i++)C.push(sh.cam(i/NS));MUL=1;V_.push({C,k});}
+  const box={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};for(const p of V_.flatMap(v=>v.C).concat(L)){box.x0=Math.min(box.x0,p[0]-40);box.x1=Math.max(box.x1,p[0]+40);box.z0=Math.min(box.z0,p[2]-40);box.z1=Math.max(box.z1,p[2]+40);}
+  const hh=heights(box);let best=null;
+  for(const v of V_){const C=v.C;const Y=C.map((p,i)=>{const base=Math.max(hh(p[0],p[2],9)+8,p[1]+sh.lift);let y=base;const l=L[i];
+      /* the near part of the line of sight clears roofs and hills (never more than 24 m extra) */
+      for(let k=0;k<8;k++){let bad=false;for(const t of [.08,.16,.26,.4]){if(hh(lerp(p[0],l[0],t),lerp(p[2],l[2],t),2)+1>lerp(y,l[1],t)){bad=true;break;}}if(!bad)break;y+=3;}return y;});
+    /* smooth, and never below what was measured: widest max first, then the average of those maxima */
+    const W_=8,mx=Y.map((_,i)=>{let m=-1e9;for(let j=i-W_;j<=i+W_;j++)m=Math.max(m,Y[cl(j,0,NS)]);return m;});
+    const Z=mx.map((_,i)=>{let s=0;for(let j=i-W_;j<=i+W_;j++)s+=mx[cl(j,0,NS)];return s/(2*W_+1);});
+    let score=0;for(let i=0;i<=NS;i++)score+=Z[i]-C[i][1];score=score/(NS+1)+(Math.abs(v.k)>1?3:0);
+    if(!best||score<best.score)best={score,k:v.k,cam:C.map((p,i)=>[p[0],Z[i],p[2]])};}
+  return {cam:best.cam,look:L,k:best.k,rise:+best.score.toFixed(1),ms:Math.round(performance.now()-t0)};}
+const samp=(A,u)=>{const f=cl(u,0,1)*NS,i=Math.min(NS-1,Math.floor(f)),t=f-i,a=A[i],b=A[i+1];return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];};
+/* ---------- the pulse: a bright surge inside the glass (between the red core and the casing) + a glow at its head ---------- */
+let FX=null;
+function mkFx(){if(FX)return FX;const N=24,S=9,pos=new Float32Array(N*S*3),ix=[];for(let i=0;i<N-1;i++)for(let k=0;k<S-1;k++){const a=i*S+k,b=a+S;ix.push(a,a+1,b,a+1,b+1,b);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(ix);
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffd0b0,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.name='cablescene-pulse';scene.add(m);
+  const c=D.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,1,32,32,31);gr.addColorStop(0,'rgba(255,240,220,1)');gr.addColorStop(.3,'rgba(255,90,60,.7)');gr.addColorStop(1,'rgba(255,20,10,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);const tx=new THREE.CanvasTexture(c);
+  const mk=dt=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,depthTest:dt,toneMapped:false,fog:false}));s.name='cablescene-glow';s.renderOrder=6;scene.add(s);return s;};
+  return FX={m,pos,N,S,head:mk(true),far:mk(false),tx};}
+function pulse(s,cam_,k){const F=mkFx(),{N,S,pos}=F;for(let i=0;i<N;i++){const t=i/(N-1),a=at(s-16*(1-t)),r=.36+.22*Math.sin(t*PI*.5)*(t<.97?1:.3),ux=-a.dz,uz=a.dx;for(let j=0;j<S;j++){const an=j/(S-1)*PI*2;pos[(i*S+j)*3]=a.x+ux*Math.cos(an)*r;pos[(i*S+j)*3+1]=a.y+Math.sin(an)*r;pos[(i*S+j)*3+2]=a.z+uz*Math.cos(an)*r;}}
+  F.m.geometry.attributes.position.needsUpdate=true;const h=at(s),show=s>0&&s<LEN-1&&k>0;F.m.visible=show;F.head.visible=F.far.visible=show;const d=hyp(cam_.x-h.x,cam_.y-h.y,cam_.z-h.z),fl=1+.18*Math.sin(performance.now()*.03);
+  F.head.position.set(h.x,h.y,h.z);F.head.scale.setScalar(5.5*fl*k);F.far.position.set(h.x,h.y,h.z);F.far.scale.setScalar(Math.max(2,d*.02)*fl*k);F.far.material.opacity=cl((d-60)/200,0,.95);}
+function dropFx(){if(!FX)return;for(const o of [FX.m,FX.head,FX.far]){scene.remove(o);o.material.dispose();}FX.m.geometry.dispose();FX.tx.dispose();FX=null;}
+/* ---------- sound: existing files only ---------- */
+const SND={hum:'sfx/crater_el/deep_humming_of_evil_2.mp3',zap:'sfx/meteor_el/Ominous_crackling_m_1-1797326735574.mp3'};const BUF={},LIVE_=new Set();let humG=null;
+function load(){try{if(typeof ac==='undefined'||!ac)return;for(const k in SND){if(BUF[k])continue;BUF[k]=fetch(SND[k]).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?new Promise((ok,no)=>{const q=ac.decodeAudioData(b,ok,no);if(q&&q.catch)q.catch(no);}):null).catch(()=>null);}}catch(e){E(e);}}
+function play(k,vol,loop){try{if(!BUF[k])return;BUF[k].then(b=>{if(!b||!SC.on||typeof master==='undefined'||!master)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=!!loop;g.gain.value=0;g.gain.setTargetAtTime(vol,ac.currentTime,loop?.8:.02);s.connect(g);g.connect(master);s.start();if(!loop)g.gain.setTargetAtTime(0,ac.currentTime+2.2,.4),s.stop(ac.currentTime+4);const o={s,g};LIVE_.add(o);s.onended=()=>LIVE_.delete(o);SC.log.push('sound '+k);});}catch(e){E(e);}}
+function hush(){for(const o of LIVE_){try{o.g.gain.cancelScheduledValues(ac.currentTime);o.g.gain.setTargetAtTime(0,ac.currentTime,.15);o.s.stop(ac.currentTime+.8);}catch(_){}}LIVE_.clear();}
+/* ---------- screen ---------- */
+const css=D.createElement('style');css.textContent=`.cbBar{position:fixed;left:0;right:0;height:10vh;background:#000;z-index:99990;pointer-events:none;display:none}#cbTop{top:0}#cbBot{bottom:0}#cbBlack{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:99988;transition:opacity .35s}
+#cbSub{position:fixed;left:50%;bottom:calc(10vh + 22px);transform:translateX(-50%);z-index:99992;max-width:84vw;text-align:center;font:18px var(--label,Silkscreen,monospace);color:#fff;background:rgba(10,8,16,.72);border-left:4px solid #ffd23f;padding:9px 16px;display:none;pointer-events:none}#cbSub b{color:#ffd23f;margin-right:10px}
+#cbHint{position:fixed;right:18px;bottom:calc(10vh + 8px);z-index:99992;font:11px var(--label,Silkscreen,monospace);color:#ffd9c0;text-shadow:1px 1px 0 #000;display:none;pointer-events:none}
+body.cbCine *{visibility:hidden!important}body.cbCine #view,body.cbCine #glmain,body.cbCine .cbBar,body.cbCine #cbBlack,body.cbCine #cbSub,body.cbCine #cbSub *,body.cbCine #cbHint{visibility:visible!important}
+#cbTest{position:fixed;right:8px;top:45%;z-index:99980;font:bold 11px var(--label,Silkscreen,monospace);padding:7px 10px;background:#6a1010;color:#ffe2d0;border:2px solid #000;cursor:pointer}body.cbCine #cbTest{display:none}`;D.head.appendChild(css);
+const mkEl=(id,c,h)=>{const e=D.createElement('div');e.id=id;if(c)e.className=c;if(h)e.innerHTML=h;D.body.appendChild(e);return e;};
+const UI={top:mkEl('cbTop','cbBar'),bot:mkEl('cbBot','cbBar'),black:mkEl('cbBlack'),sub:mkEl('cbSub',null,'<b>LYKTA</b><span></span>'),hint:mkEl('cbHint')};UI.sub.querySelector('span').textContent=LINE;
+/* ---------- the director ---------- */
+let CUT=null;
+function setCam(pos,look,fov){const CI=W.__CINE,C=CI.cam;C.position.set(pos[0],pos[1],pos[2]);C.up.set(0,1,0);C.lookAt(look[0],look[1],look[2]);if(Math.abs(C.fov-fov)>.01){C.fov=fov;C.updateProjectionMatrix();}C.updateMatrixWorld(true);}
+function segVis(c){W.__FATCAM={x:c[0],z:c[2]};const F=W.__FATCABLE;if(F&&F.segs)for(const s of F.segs){const d=hyp(c[0]-s.cx,c[2]-s.cz),v=d<s.r+1400;s.m.visible=v;s.gm.visible=s.cm.visible=d<s.r+420;}}
+function frame(){const c=CUT;if(!c)return;const now=performance.now(),dt=Math.min(.1,c.last?(now-c.last)/1000:0);c.last=now;const sh=c.S[c.i];
+  W.__CINE.fogFar=2600;W.__CINE.fogNear=500;
+  if(c.phase==='load'){/* black: stream round the shot's midpoint until every ring is there */
+    const m=at(sh.mid);W.__HL_STR={x:m.x,z:m.z};const c0=sh.cam(0);setCam([c0[0],at(sh.mid).y+90,c0[2]],sh.look(0),sh.fov);segVis(c0);if(FX){FX.m.visible=FX.head.visible=FX.far.visible=false;}c.wait+=dt;c.frames++;
+    let ready=false;try{ready=builtR>=Math.min(4,RAD);}catch(_){ready=c.wait>3;}
+    if(c.frames>4&&((ready&&c.wait>.5)||c.wait>15)){const p=plan(sh);c.p=p;SC.plans[c.i]={cam:p.cam,look:p.look,ready,wait:+c.wait.toFixed(1),k:p.k,rise:p.rise,planMs:p.ms};try{if(SC.onPlan)SC.onPlan(c.i,SC.plans[c.i]);}catch(e){E(e);}
+      c.phase='play';c.t=0;c.done=new Set();c.last=0;setCam(p.cam[0],p.look[0],sh.fov);UI.black.style.opacity=0;}
+    return;}
+  const sp=c.fast?4:1;if(c.jump){c.t=sh.d;c.jump=false;}else c.t+=dt*sp;const u=cl(c.t/sh.d,0,1);
+  const pos=samp(c.p.cam,u),look=samp(c.p.look,u);setCam(pos,look,sh.fov);segVis(pos);SC.trace.push([c.i,pos[0],pos[1],pos[2]]);if(SC.trace.length>4000)SC.trace.shift();
+  pulse(sh.pulse(u),W.__CINE.cam.position,sh.fade?cl((1-u)*4,0,1):1);
+  (sh.sfx||[]).forEach((f,k)=>{if(!c.done.has(k)&&c.t>=f[0]){c.done.add(k);if(sp<2)play(f[1],.55);}});
+  if(sh.sub&&c.t>=sh.sub[0]&&!c.subbed){c.subbed=true;c.subT=performance.now();UI.sub.style.display='block';SC.log.push('subtitle shown');}
+  if(c.subbed&&performance.now()-c.subT>5200)UI.sub.style.display='none';
+  UI.hint.textContent=(sp>1?'>> 4x   ':'')+'HOLD \u2192 FAST \u00B7 DOUBLE-TAP \u2192 NEXT \u00B7 ESC SKIP';
+  if(c.t>=sh.d){if(c.i+1>=c.S.length){end(false);return;}c.i++;SC.shot=c.i;c.phase='load';c.wait=0;c.frames=0;c.last=0;UI.black.style.opacity=1;}}
+function start(){try{if(CUT||!W.__CINE||!path())return false;load();
+  const S=shots();CUT={S,i:0,phase:'load',wait:0,frames:0,last:0,t:0,fast:false,jump:false,fov:cam.fov,h0:null,lastR:0};SC.on=true;SC.shot=0;SC.plays++;SC.trace.length=0;SC.plans.length=0;SC.log.length=0;
+  try{for(const k in keys)keys[k]=false;input.x=input.z=0;P.run=false;}catch(_){}
+  try{const T=W.__TOD;if(T&&T.set){CUT.h0=T.h;T.set(12.5);}}catch(_){}
+  D.body.classList.add('cbCine','cineOn');UI.top.style.display=UI.bot.style.display=UI.hint.style.display='block';UI.black.style.transition='none';UI.black.style.opacity=1;requestAnimationFrame(()=>UI.black.style.transition='');
+  CUT.f=W.__CINE.f=()=>{try{frame();}catch(e){E(e);end(true);}};setTimeout(()=>play('hum',.3,true),300);return true;}catch(e){E(e);end(true);return false;}}
+function end(skipped){const c=CUT;if(!c)return;CUT=null;SC.on=false;SC.shot=-1;mark(skipped);hush();dropFx();W.__FATCAM=null;W.__HL_STR=null;
+  const CI=W.__CINE;if(CI){if(CI.f===c.f)CI.f=null;CI.fogFar=0;CI.fogNear=0;}cam.fov=c.fov;cam.up.set(0,1,0);cam.updateProjectionMatrix();
+  try{if(c.h0!=null)W.__TOD.set(c.h0);}catch(_){}try{for(const k in keys)keys[k]=false;input.x=input.z=0;}catch(_){}
+  UI.black.style.transition='none';UI.black.style.opacity=1;UI.sub.style.display=UI.hint.style.display='none';
+  setTimeout(()=>{UI.black.style.transition='opacity .7s';UI.black.style.opacity=0;D.body.classList.remove('cbCine','cineOn');UI.top.style.display=UI.bot.style.display='none';},900);SC.log.push(skipped?'skipped':'watched');}
+SC.start=start;SC.skip=()=>end(true);SC.reset=()=>{try{localStorage.removeItem(KEY());}catch(_){}};SC.seen=seenIt;
+/* keys: while it plays nothing else gets them */
+let lastTap=0;
+addEventListener('keydown',e=>{if(!CUT)return;const k=e.key;if(k==='F5'||k==='F11'||k==='F12'||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopImmediatePropagation();
+  if(k==='Escape'){if(!e.repeat)end(true);return;}
+  if(k==='ArrowRight'||k===' '){if(!e.repeat){const n=performance.now();if(n-lastTap<380&&CUT.phase==='play')CUT.jump=true;lastTap=n;CUT.down=n;}if(k==='ArrowRight'&&e.repeat&&performance.now()-CUT.down>300)CUT.fast=true;if(k==='ArrowRight'&&!e.repeat){const c=CUT;setTimeout(()=>{if(CUT===c&&c.down&&performance.now()-c.down>=330)c.fast=true;},350);}}},true);
+addEventListener('keyup',e=>{if(!CUT)return;e.stopImmediatePropagation();if(e.key==='ArrowRight'){CUT.fast=false;CUT.down=0;}},true);
+setInterval(()=>{if(!CUT||!navigator.getGamepads)return;try{for(const g of navigator.getGamepads())if(g&&g.buttons[1]&&g.buttons[1].pressed){end(true);return;}}catch(_){}},100);
+/* ---------- when ---------- */
+function blocked(){const d=W.__DAY|0;if(d<20||d>24)return 'day';if(typeof started==='undefined'||!started||D.hidden)return 'not playing';if(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__DAYOPEN&&W.__DAYOPEN.on))return 'opening';
+  const ds=W.__DAYSCENE;if(ds&&(ds.on||ds.pending))return 'day scene';if(W.__ITEMGET_ON||W.__CARD_ON)return 'card';
+  const bz=W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder');if(bz&&!(bz==='reindeergift'&&!(W.__REINGIFT&&W.__REINGIFT.cut&&W.__REINGIFT.cut.on)))return 'busy '+bz;
+  if(P.driving||P.fly||P.glide||(W.__BALLOON&&W.__BALLOON.on))return 'moving';if(P.y>120)return 'high up';
+  const hb=W.__HUSHBALLOON;if(hb&&hb.state){const s=hb.state();if(s&&((s.hold&&s.hold.on)||(s.desc&&s.desc.on)))return 'balloon';}
+  const he=W.__HUSHEMERGE;if(he&&he.state&&he.state().on)return 'hush';
+  /* the balloon is down and the Hush has not landed yet: the landing goes first */
+  try{const b=JSON.parse(localStorage.getItem('kv-hushballoon-v1')||'null'),h=JSON.parse(localStorage.getItem('kv-hushlanding-'+String(W.__PLAYER||'chris').toLowerCase())||'{}');if(b&&b.done&&!h.done&&W.__HUSHLANDING)return 'landing first';}catch(_){}
+  const L=W.__LANTERNGUIDE;if(L&&L.state&&L.state().bubble)return 'Lykta talking';if(W.__JOTUN&&W.__JOTUN.state&&W.__JOTUN.state().fight)return 'fight';return '';}
+let since=0;
+setInterval(()=>{try{if(CUT)return;if(seenIt()){SC.why='already seen';return;}const b=blocked();SC.why=b;if(b){since=0;return;}if(!path()){SC.why='no cable yet';return;}load();if(!since){since=performance.now();return;}if(performance.now()-since<7000)return;since=0;start();}catch(e){E(e);}},500);
+try{W.__BUSY&&W.__BUSY.add&&W.__BUSY.add('cablescene','scene',()=>!!CUT);}catch(_){}
+if(LOCAL){const b=D.createElement('button');b.id='cbTest';b.type='button';b.textContent='PLAY CABLE SCENE';b.onclick=e=>{e.stopPropagation();b.blur();if(!start())b.textContent='CABLE NOT BUILT YET (day 20+)';};D.body.appendChild(b);
+  setInterval(()=>{try{const s=(typeof started!=='undefined'&&started&&(W.__DAY|0)>=20)?'':'none';if(b.style.display!==s)b.style.display=s;}catch(_){}},1000);}
+})();}catch(e){window.__CABLESCENE_ERR=String(e&&e.stack||e);console.warn('cablescene',e);}
+/* /cablescene */
 /* mayorpa */
 /* ===== THE MAYOR'S PUBLIC ADDRESS (job mayorpa, 17 Nov 2026). The Mayor is secretly a machine and the big bad; she speaks through the town loudspeakers (the same poles as the sirens: 4 poles 900 m round the tree + the town hall).
    Each announcement = soft two-tone chime -> her line (en-US-JennyNeural, PA-treated with ffmpeg) -> "Warm citizens are happy citizens."  Clips: voice/mayorpa/*.m4a, data: data/mayorpa.json (id, d0,d1 = story-day range, kind, text, file, dur).
@@ -88558,7 +89138,7 @@ function build(){if(grp)return true;const s=findSpot();if(!s)return false;PR.spo
 function solidFix(){if(tableBox&&tableBox.late){const TF=W.__TOPF;const s=PR.spot;const pIn=P.x+.35>tableBox.x0&&P.x-.35<tableBox.x1&&P.z+.35>tableBox.z0&&P.z-.35<tableBox.z1&&P.y<s.f+.78&&P.y+1.8>s.f;if(!pIn&&TF&&TF.boxes1){TF.boxes1.push(tableBox);tableBox.late=false;}}}
 /* ---------- state ---------- */
 const isGot=()=>!!ld().got;
-const wantOn=()=>gateOk()&&!isGot();/* the radio on the table + all the guidance */
+const wantOn=()=>gateOk()&&!isGot()&&(W.__DAY|0)<20/*radiogift*/;/* the radio on the table + all the guidance */
 const hasItem=()=>{try{return INV.slots.some(s=>s&&s.id===ID);}catch(_){return false;}};
 const held=()=>{try{const s=INV.slots[slot];return !!(s&&s.id===ID);}catch(_){return false;}};
 const radioOn=()=>!!ld().on;
@@ -88575,6 +89155,23 @@ function setOn(v,why){const o=ld();o.on=v?1:0;sv(o);PR.lastToggle={on:!!v,why:wh
   try{if(typeof mcSound==='function')mcSound('wood',.5,v?2.4:1.7);}catch(_){}}
 function toggle(why){if(!held()||!started)return false;const v=!radioOn();setOn(v,why||'key');try{toast(v?'PIRATE RADIO ON: static':'PIRATE RADIO OFF');}catch(_){}return true;}
 PR.toggle=toggle;PR.pick=pick;PR.isGot=isGot;PR.radioOn=radioOn;PR.held=held;
+/*radiogift*/
+let gfT=0;
+const owns=()=>{try{const is=e=>e&&e.id===ID;return INV.slots.some(is)||(INV.overflow||[]).some(is)||(INV.bags||[]).some(b=>b&&(b.items||[]).some(is));}catch(_){return false;}};
+function gift(){try{if(typeof started==='undefined'||!started||(W.__DAY|0)<20||!who()||typeof INV==='undefined'||isGot())return;
+  if(owns()){const o=ld();o.got=1;sv(o);return;}
+  /* wait for a quiet moment (no intro, day opening, film, menu), so the card is seen */
+  if(quiet()||(W.__DAYOPEN&&W.__DAYOPEN.on)||W.__ITEMGET_ON||W.__CARD_ON||(W.__BUSY&&W.__BUSY('scene,dead,ui'))){gfT=0;return;}
+  if(!gfT){gfT=performance.now();return;}if(performance.now()-gfT<2500)return;
+  const o=ld();o.got=1;o.gift=1;o.on=0;o.at=Date.now();sv(o);give(ID,1);try{if(typeof saveInv==='function')saveInv();renderHotbar();}catch(_){}
+  PR.gifted=(PR.gifted|0)+1;
+  const hot=INV.slots.findIndex(e=>e&&e.id===ID);
+  const txt=hot>=0&&hot<9?'It is on your hotbar, slot '+(hot+1)+'. Press '+(hot+1)+' to hold it, then R (or click) to switch it on or off.':'It is in your bag (press E). Put it on the hotbar, hold it and press R (or click) to switch it on or off.';
+  try{const IG=W.__ITEMGET;if(IG&&IG.show)IG.show({id:ID,name:'Pirate radio',pre:'You have the ',post:'!',icon:ID,color:COL,desc:txt});else toast('You have the pirate radio. Hold it and press R');}catch(e){E(e);}
+  }catch(e){E(e);}}
+setInterval(()=>{if(!D.hidden)gift();},500);
+PR.gift=()=>({gifted:PR.gifted|0,owns:owns(),flag:ld()});
+/*/radiogift*/
 /* ---------- static: the game's own radio/heksa/static.m4a, looped, one gain, faded ---------- */
 let sBuf=null,sLoad=0,sSrc=null,sGain=null,sWant=0,sOffT=0;
 function sLoadBuf(){if(sBuf||sLoad>2||typeof ac==='undefined'||!ac)return;sLoad++;fetch('radio/heksa/static.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>{const q=ac.decodeAudioData(b,ok,no);if(q&&q.then)q.then(ok,no);})).then(d=>{sBuf=d;PR.static.loaded=true;}).catch(()=>{sLoad=sLoad;});}
@@ -88714,7 +89311,7 @@ function tick(){const t0=performance.now();try{
   if(want&&!grp&&bTry<400){bTry++;build();}
   PR.sh=want&&!!PR.spot;
   /* the table + radio exist only for the right player on the right day; once picked up the radio leaves the table, the table stays */
-  if(grp){const gv=gateOk();if(grp.visible!==gv)grp.visible=gv;if(radioG){const show=!isGot();if(radioG.visible!==show)radioG.visible=show;}solidFix();}
+  if(grp){const gv=gateOk();if(grp.visible!==gv)grp.visible=gv;if(radioG){const show=!isGot()&&(W.__DAY|0)<20/*radiogift*/;if(radioG.visible!==show)radioG.visible=show;}solidFix();}
   mkWorld();beams(PR.sh&&!hiddenWhy());places();guide();paintHeld();
   PR.on=radioOn();
   }catch(e){E(e);}
@@ -88725,6 +89322,323 @@ PR.state=()=>({gate:gateOk(),day:W.__DAY|0,who:who(),got:isGot(),sh:!!PR.sh,spot
   heldPrompt:GUI?GUI.h.classList.contains('on'):false,gps:regd,box:!!tableBox&&!tableBox.late,test:!!tb,static:Object.assign({},PR.static),err:PR.err,cost:{n:PR.cost.n,avg:+(PR.cost.sum/Math.max(1,PR.cost.n)).toFixed(3),max:+PR.cost.max.toFixed(2)}});
 })();}catch(e){window.__PIRATERADIO_ERR=String(e&&e.stack||e);console.warn('pirateradio',e);}
 /* /pirateradio */
+/* hushballoonguide */
+/* ===== DAY 20: SPOON-FEEDING THE GULLESTAD BALLOON (job hushballoonguide, 19 Dec 2026, Marius). GUIDANCE ONLY: the balloon flight, the Hush emergence scene and the burning descent are not touched.
+   WHO / WHEN: a player whose own day (window.__STORY.day() / __DAY, heldday rules) is 20, or 21 while the Hush has not emerged for them (same trigger as the balloon block), until the emergence has begun or happened
+   (kv-hush-v1 'emerged' for the player, __HUSHEMERGE.state().emerged) or the descent is saved done (kv-hushballoon-v1). Test only on localhost: ?hballoon=1 forces the guidance on any day. Off: ?hballoon=0.
+   STEP 1 (on foot, far): warm-orange thick tall light beam over the Gullestad balloon, bobbing arrow + gold "!" at it, top banner THE HUSH IS COMING OUT OF THE CRATER / TAKE THE BALLOON AT GULLESTAD · n KM direction,
+          orange flag (+ gold "!") on the minimap and big map, rim arrow when it is off screen, edge arrow on the screen.
+   STEP 2 (next to the balloon): banner PRESS G TO CLIMB IN + big flashing G key-cap (the balloon block's own G key does the boarding).
+   STEP 3 (aboard): banner HOLD SPACE FOR THE BURNER · STEER WITH WASD · FLY TO THE CRATER, map flag + edge arrow point at the crater.
+   STEP 4 (aboard, within 450 m of the crater): banner HOLD ON.  Gone the moment the emergence scene begins (B.hold / BUSY scene) and for good once it is saved.
+   GPS / search: the existing 'balloon:f<n>' place (Balloon · Gullestad) is used; the GPS pill says "No street route: head straight there" when no street leads to the field.
+   Also: the day-20 downdraft / "cannot fly" Lykta lines near the crater end with "Take the balloon at Gullestad." (changed in the balloon block by the patch).
+   Debug: window.__HUSHBALLOONGUIDE {state(), step(), goto(), reset(), tick()}. Test buttons (localhost only): GO TO THE GULLESTAD BALLOON, RESET HUSH BALLOON. No sound, no voice. ===== */
+try{(()=>{
+const W=window,D=document,hyp=Math.hypot,PI=Math.PI;if(W.__HUSHBALLOONGUIDE)return;
+const QS=new URLSearchParams(location.search);if(QS.get('hballoon')==='0')return;
+const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const FORCE=LOCAL&&QS.get('hballoon')==='1';
+const COL='#ff7a14',HEX=0xff7a14,CORE=0xffe2b0;
+const G=W.__HUSHBALLOONGUIDE={ver:1,err:null,cost:{n:0,sum:0,max:0},stp:0,sh:false};
+const E=e=>{G.err=String(e&&e.stack||e).slice(0,500);try{console.warn('hushballoonguide',e);}catch(_){}};
+const NAMES8=['N','NE','E','SE','S','SW','W','NW'];
+const compass=(dx,dz)=>NAMES8[(Math.round(Math.atan2(dx,-dz)/(PI/4))+8)%8];
+const fmtKm=d=>d<1000?(Math.round(d/10)*10)+' M':(d/1000).toFixed(1)+' KM';
+const fmt2=d=>d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km';
+const hiddenWhy=()=>{try{return !!(W.__BEAMS&&W.__BEAMS.hiddenWhy&&W.__BEAMS.hiddenWhy());}catch(_){return false;}};
+const lg=k=>{try{return localStorage.getItem(k);}catch(_){return null;}};
+const who=()=>W.__PLAYER==='martin'?'martin':'chris';
+const dayNow=()=>{try{const S=W.__STORY;if(S&&S.day){const d=S.day();if(isFinite(d))return d|0;}}catch(_){}return W.__DAY|0;};
+const B=()=>W.__BALLOON;
+const story=()=>{try{const b=B();if(!b||!b.spots||!b.BL)return null;const i=b.spots.findIndex(s=>s[4]==='story');if(i<0)return null;return b.BL.find(x=>x.home===i)||null;}catch(_){return null;}};
+const crater=()=>{const c=W.__CRATER&&W.__CRATER.pos;return c&&isFinite(c.x)?c:{x:-1596,z:-213};};
+const emerged=()=>{try{const HE=W.__HUSHEMERGE;if(HE&&HE.state&&HE.state().emerged)return true;}catch(_){}try{const a=JSON.parse(lg('kv-hush-v1')||'{}')||{};if((a[who()]||{}).emerged)return true;}catch(_){}return false;};
+const descDone=()=>{try{const s=JSON.parse(lg('kv-hushballoon-v1')||'null');return !!(s&&s.done);}catch(_){return false;}};
+function gate(){try{if(typeof started==='undefined'||!started)return false;if(QS.get('hballoon')==='0')return false;
+  const b=story();if(!b||b.wreck||!b.g||(W.__HUSHBALLOON&&W.__HUSHBALLOON.burned))return false;
+  if(!FORCE){const d=dayNow();if(d!==20&&d!==21)return false;}
+  if(emerged()||descDone())return false;return true;}catch(_){return false;}}
+const aboard=()=>{const b=B(),s=story();return !!(b&&s&&b.on&&b.b===s);};
+const busyScene=()=>{try{return !!(W.__BUSY&&W.__BUSY('scene,dead'));}catch(_){return false;}};
+/* the current step: 0 off, 1 far, 2 at the balloon, 3 aboard, 4 aboard near the crater */
+function stepNow(){if(!G.on)return 0;const b=B(),s=story();if(!s)return 0;if(b.hold||b.desc)return 0;
+  if(aboard()){const c=crater();return hyp(s.x-c.x,s.z-c.z)<450?4:3;}
+  const near=b.cand===s;return near?2:1;}
+/* target for beams / arrows / flags: the balloon while on foot, the crater while aboard */
+function target(){const s=story();if(!s)return null;if(G.stp>=3){const c=crater();return {x:c.x,z:c.z,y:Hm(c.x,c.z),crater:true};}return {x:s.x,z:s.z,y:s.y,crater:false};}
+/* ---------- CSS + DOM ---------- */
+let GUI=null;const setT=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
+function mk(){if(GUI)return;const st=D.createElement('style');st.id='hbgCss';
+  st.textContent='#hbgBanner{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top,0px) + 66px));transform:translateX(-50%);z-index:7;display:none;text-align:center;pointer-events:none;width:max-content;max-width:min(560px,52vw);padding:6px 16px 6px;background:rgba(30,12,2,.9);border:3px solid '+COL+';box-shadow:0 0 0 2px #000;color:#fff;font-family:var(--label,Silkscreen,monospace)}'
+   +'#hbgBanner.on{display:block}#hbgBanner .t0{display:none}#hbgBanner .t1{font-size:17px;line-height:1.2;font-weight:700;text-shadow:2px 2px 0 #000}#hbgBanner .t2{font-size:12px;line-height:1.25;color:#ffe9b8;text-shadow:1px 1px 0 #000;margin-top:2px}'
+   +'#hbgKey{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26%);transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:16px;pointer-events:none;background:rgba(30,12,2,.9);border:4px solid #ffd23f;box-shadow:0 0 0 3px #000,0 0 28px #ffd23f;padding:10px 22px 10px 14px;color:#fff;font:700 clamp(18px,2.4vw,28px) var(--label,Silkscreen,monospace);animation:hbgKb .7s ease-in-out infinite}'
+   +'#hbgKey.on{display:flex}#hbgKey b{display:grid;place-items:center;width:62px;height:62px;background:#ffd23f;color:#241606;border:4px solid #000;border-radius:8px;box-shadow:0 6px 0 #8a6a10,0 0 0 3px #fff;font-size:40px}@keyframes hbgKb{0%,100%{opacity:1;transform:translateX(-50%) scale(1)}50%{opacity:.78;transform:translateX(-50%) scale(1.06)}}'
+   +'#hbgEdge{position:fixed;left:0;top:0;z-index:7;display:none;pointer-events:none;width:0;height:0}#hbgEdge.on{display:block}#hbgEdge i{position:absolute;left:-34px;top:-34px;width:68px;height:68px;display:block;animation:hbgEp .8s ease-in-out infinite}#hbgEdge i svg{width:68px;height:68px;filter:drop-shadow(0 0 8px '+COL+')}'
+   +'#hbgEdge span{position:absolute;left:-70px;top:36px;width:140px;text-align:center;font:700 14px var(--label,monospace);color:#fff;text-shadow:2px 2px 0 #000,0 0 6px #000}@keyframes hbgEp{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}';
+  D.head.appendChild(st);
+  const bn=D.createElement('div');bn.id='hbgBanner';bn.innerHTML='<div class="t0"></div><div class="t1"></div><div class="t2"></div>';D.body.appendChild(bn);
+  const ky=D.createElement('div');ky.id='hbgKey';ky.innerHTML='<b>G</b><span>CLIMB INTO THE BALLOON</span>';D.body.appendChild(ky);
+  const ed=D.createElement('div');ed.id='hbgEdge';ed.innerHTML='<i><svg viewBox="-30 -30 60 60"><path d="M0,-24 L22,20 L0,10 L-22,20 Z" fill="'+COL+'" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg></i><span></span>';D.body.appendChild(ed);
+  GUI={b:bn,t0:bn.children[0],t1:bn.children[1],t2:bn.children[2],k:ky,e:ed,ei:ed.querySelector('i'),es:ed.querySelector('span')};
+  try{W.__HUDLAYOUT.register(bn,{priority:71,anchor:'top'});W.__HUDLAYOUT.register(ky,{priority:69,anchor:'bottom'});}catch(_){}}
+function banner(){mk();const show=G.sh&&G.stp>0&&!hiddenWhy()&&!busyScene();
+  if(!show){GUI.b.classList.remove('on');GUI.k.classList.remove('on');return;}
+  const T=target(),d=hyp(T.x-P.x,T.z-P.z);GUI.b.classList.add('on');GUI.k.classList.toggle('on',G.stp===2);
+  setT(GUI.t0,'DAY 20 · THE HUSH');let a='',b='',c='';
+  if(G.stp===1){a='TAKE THE BALLOON AT GULLESTAD · '+fmtKm(d)+' '+compass(T.x-P.x,T.z-P.z);c='the Hush is coming out of the crater · follow the orange beam';}
+  else if(G.stp===2){a='PRESS G TO CLIMB IN';c='the balloon at Gullestad';}
+  else if(G.stp===3){a='HOLD SPACE FOR THE BURNER · STEER WITH WASD';c='fly to the crater · '+fmtKm(d)+' '+compass(T.x-P.x,T.z-P.z);}
+  else{a='HOLD ON';}
+  G.text=c?a+' / '+c:a;setT(GUI.t1,a);setT(GUI.t2,c);GUI.t2.style.display=c?'':'none';}
+function edge(){if(!GUI)return;const e=GUI.e;if(!(G.sh&&G.stp>0)||hiddenWhy()||busyScene()||G.stp===4){e.classList.remove('on');return;}
+  const T=target();if(!T){e.classList.remove('on');return;}const dx=T.x-P.x,dz=T.z-P.z,d=hyp(dx,dz);let rel=Math.atan2(-dx,-dz)-P.yaw;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
+  if(Math.abs(rel)<.55||d<4){e.classList.remove('on');return;}
+  const a=-rel,Wd=innerWidth,Hd=innerHeight;const px=Math.sin(a),py=-Math.cos(a);const sx=Wd*.5+px*(Wd*.5-70),sy=Hd*.5+py*(Hd*.5-130);
+  e.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px)';GUI.ei.style.transform='rotate('+Math.round(a*57.2958)+'deg)';setT(GUI.es,(T.crater?'CRATER ':'BALLOON ')+fmt2(d));e.classList.add('on');}
+setInterval(()=>{try{edge();}catch(_){}},100);
+/* ---------- maps: orange flag + gold "!" on the minimap and the big map, rim arrow when it is out of view ---------- */
+function flag(g,x,y,k,p){g.save();g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#fff';g.globalAlpha=.9-.7*p;g.beginPath();g.arc(x,y,(15+22*p)*k,0,6.283);g.stroke();g.globalAlpha=.9-.7*((p+.5)%1);g.beginPath();g.arc(x,y,(15+22*((p+.5)%1))*k,0,6.283);g.stroke();g.globalAlpha=1;
+  g.fillStyle=COL;g.strokeStyle='#000';g.lineWidth=4;g.beginPath();g.arc(x,y,9*k,0,6.283);g.fill();g.stroke();g.lineWidth=4;g.strokeStyle='#000';g.beginPath();g.moveTo(x,y);g.lineTo(x,y-34*k);g.stroke();g.lineWidth=2;g.strokeStyle='#fff';g.beginPath();g.moveTo(x,y);g.lineTo(x,y-34*k);g.stroke();
+  g.fillStyle=COL;g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.moveTo(x,y-34*k);g.lineTo(x+24*k,y-27*k);g.lineTo(x,y-18*k);g.closePath();g.fill();g.stroke();
+  g.translate(x,y-(34+26)*k-4*Math.sin(p*6.283));g.fillStyle='#ffd23f';g.strokeStyle='#000';g.lineWidth=4;g.beginPath();g.arc(0,0,13*k,0,6.283);g.fill();g.stroke();g.fillStyle='#241606';g.font='bold '+Math.round(20*k)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('!',0,1);g.restore();}
+function rimArrow(g,x,y,ang,k,p){g.save();g.translate(x,y);g.rotate(ang);g.lineJoin='round';const s=(15+4*p)*k;g.fillStyle=COL;g.strokeStyle='#000';g.lineWidth=6;g.beginPath();g.moveTo(s,0);g.lineTo(-s*.7,-s*.8);g.lineTo(-s*.35,0);g.lineTo(-s*.7,s*.8);g.closePath();g.stroke();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.fill();g.restore();}
+function safe(Wd,Hd){let l=18;try{if(typeof BMS!=='undefined'&&BMS.pan)l=Wd*.27;}catch(_){}return {x0:l+40,x1:Wd-46,y0:92,y1:Hd*.76};}
+try{const mg0=mapGen;mapGen=function(g,Wd,Hd,cx,cz,s,big,hov){mg0.apply(this,arguments);
+  if(!G.sh||G.stp<1)return;
+  try{const V=target();if(!V)return;const k=s/MS,t=performance.now(),p=(t/1100)%1;const R=Math.min(Wd,Hd)/2-(big?26:34);const sf=big?safe(Wd,Hd):null;g.save();g.textAlign='center';g.textBaseline='middle';
+    const nm=V.crater?'CRATER':'BALLOON';const dx=(V.x-cx)*k,dz=(V.z-cz)*k;const d=hyp(V.x-P.x,V.z-P.z);let ix;
+    if(big)ix=Wd/2+dx>=sf.x0&&Wd/2+dx<=sf.x1&&Hd/2+dz>=sf.y0+30&&Hd/2+dz<=sf.y1;else ix=hyp(dx,dz)<=R;
+    if(ix){const kk=big?2:1.8,fx=Wd/2+dx,fy=Hd/2+dz;flag(g,fx,fy,kk,p);
+      if(big){g.font='bold 17px Silkscreen,monospace';g.lineWidth=6;g.strokeStyle='#000';g.fillStyle=COL;const lab=(V.crater?'FLY TO THE CRATER · ':'TAKE THE BALLOON · ')+fmt2(d);g.strokeText(lab,fx,fy+34);g.fillText(lab,fx,fy+34);}}
+    else{let rx,ry;const a=Math.atan2(dz,dx);
+      if(big){const mx=(sf.x0+sf.x1)/2,my=(sf.y0+sf.y1)/2,hx=(sf.x1-sf.x0)/2,hy=(sf.y1-sf.y0)/2;const px=Wd/2+dx-mx,py=Hd/2+dz-my;const tt=Math.min(hx/(Math.abs(px)||1e-6),hy/(Math.abs(py)||1e-6),1);rx=mx+px*tt;ry=my+py*tt;
+        const a2=Math.atan2(py,px);rimArrow(g,rx,ry,a2,1.9,p);const ux=Math.cos(a2),uy=Math.sin(a2);g.font='bold 15px Silkscreen,monospace';g.lineWidth=6;g.strokeStyle='#000';g.fillStyle=COL;const l1=nm+' · '+fmt2(d);const tx=Math.max(sf.x0+110,Math.min(sf.x1-110,rx-ux*20)),ty=ry-uy*(uy>0?-40:40);g.strokeText(l1,tx,ty);g.fillText(l1,tx,ty);}
+      else{rx=Wd/2+Math.cos(a)*R;ry=Hd/2+Math.sin(a)*R;rimArrow(g,rx,ry,a,1.9,p);g.font='bold 17px Silkscreen,monospace';g.lineWidth=5;g.strokeStyle='#000';g.fillStyle='#fff';const ux=Math.cos(a),uy=Math.sin(a);const lab=(V.crater?'CRATER ':'BALLOON ')+fmt2(d);const tx=rx-ux*44,ty=ry-uy*34;g.strokeText(lab,tx,ty);g.fillText(lab,tx,ty);}}
+    g.restore();}catch(e){E(e);}};}catch(e){E(e);}
+/* ---------- world: beam (orange, thick, tall), "!" and bobbing arrow ---------- */
+const BH=1400;let bgeo=null,cgeo=null,btex=null,bm=null,wa=null,bangSp=null;
+function mkBeam(){if(!bgeo){bgeo=new THREE.CylinderGeometry(1,1,1,16,1,true);bgeo.translate(0,.5,0);cgeo=new THREE.CylinderGeometry(7,1,1,24,1,true);cgeo.translate(0,.5,0);
+    const c=D.createElement('canvas');c.width=4;c.height=128;const q=c.getContext('2d'),gr=q.createLinearGradient(0,128,0,0);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,4,128);btex=new THREE.CanvasTexture(c);}
+  const mkm=(geo,col,op,add)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:btex,color:col,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.frustumCulled=false;m.renderOrder=add?30:31;m.visible=false;m.name='hushBalloonBeam';Object.assign(m.userData,{keep:true,noHide:1,noTH:1});scene.add(m);return m;};
+  return bm={cone:mkm(cgeo,HEX,.45,true),out:mkm(bgeo,HEX,.5,false),mid:mkm(bgeo,HEX,.65,true),core:mkm(bgeo,CORE,.95,false),r:0,fade:1,op:[.45,.5,.65,.95]};}
+setInterval(()=>{if(!bm||!bm.out.visible)return;const t=performance.now()/1000,k=.86+.14*Math.sin(t*2.6),f=bm.fade;bm.cone.material.opacity=bm.op[0]*k*f;bm.out.material.opacity=bm.op[1]*k*f;bm.mid.material.opacity=bm.op[2]*k*f;bm.core.material.opacity=Math.min(1,bm.op[3]*(.92+.08*k))*f;},100);
+function beams(show){const s=story();if(!show||!s){if(bm&&bm.out.visible)bm.cone.visible=bm.out.visible=bm.mid.visible=bm.core.visible=false;return;}
+  if(!bm)mkBeam();const d=hyp(s.x-P.x,s.z-P.z);const y=s.y+.5;
+  const near=d<40?.12+.88*d/40:1,r=Math.min(70,Math.max(10,d*.03))*near;bm.r=r;bm.fade=Math.min(1,Math.max(.18,(d-5)/30));
+  bm.out.position.set(s.x,y,s.z);bm.out.scale.set(r,BH,r);bm.mid.position.set(s.x,y,s.z);bm.mid.scale.set(r*.55,BH,r*.55);
+  const cr=Math.max(.9,r*.22);bm.core.position.set(s.x,y,s.z);bm.core.scale.set(cr,BH,cr);bm.cone.position.set(s.x,y+90,s.z);bm.cone.scale.set(r*.9,BH-90,r*.9);
+  bm.cone.visible=bm.out.visible=bm.mid.visible=bm.core.visible=true;}
+function mkWorld(){if(wa)return;const cone=new THREE.ConeGeometry(1,2,4);cone.rotateX(PI);cone.translate(0,1,0);
+  const mat=new THREE.MeshBasicMaterial({color:0xffd23f,fog:false,toneMapped:false,depthTest:false}),line=new THREE.MeshBasicMaterial({color:0x000000,fog:false,toneMapped:false,side:THREE.BackSide,depthTest:false});
+  const a=new THREE.Mesh(cone,mat),ol=new THREE.Mesh(cone,line);ol.scale.setScalar(1.16);const g=new THREE.Group();g.add(ol,a);g.visible=false;g.frustumCulled=false;g.name='hushBalloonArrow';Object.assign(g.userData,{keep:true,noHide:1,noTH:1});g.traverse(o=>{o.renderOrder=44;});scene.add(g);wa=g;
+  const c=D.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.font='bold 112px Georgia,serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=14;q.strokeStyle='#241606';q.strokeText('!',64,70);q.fillStyle='#ffd23f';q.fillText('!',64,70);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
+  bangSp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,depthTest:false,fog:false,toneMapped:false}));bangSp.visible=false;bangSp.frustumCulled=false;bangSp.renderOrder=45;bangSp.name='hushBalloonBang';Object.assign(bangSp.userData,{keep:true,noHide:1,noTH:1});scene.add(bangSp);}
+function raf(t){requestAnimationFrame(raf);try{if(!wa)return;const s=story();const show=G.sh&&G.stp>0&&G.stp<3&&s&&!hiddenWhy()&&!busyScene();
+  if(!show){wa.visible=false;bangSp.visible=false;return;}
+  const d=hyp(s.x-P.x,s.z-P.z),sc=Math.min(26,Math.max(.5,d*.14));const bob=Math.sin(t*.0045)*.35*sc;const top=s.y+14;/* above the envelope */
+  wa.position.set(s.x,top+sc*.9+bob,s.z);wa.scale.setScalar(sc*.7);wa.rotation.y=t*.002;wa.visible=d>1.2;
+  const bs=Math.min(30,Math.max(.7,d*.16));bangSp.position.set(s.x,top+sc*2.3+bs*.5+Math.sin(t*.005)*.12*bs,s.z);bangSp.scale.set(bs,bs,1);bangSp.visible=d>1.2;}catch(e){E(e);}}
+requestAnimationFrame(raf);
+/* ---------- the DAY-20 TEST BAR (localhost only): one big button per event, in order. Real hooks only: __HUSHEMERGE, __HUSHBALLOON.dev, __BALLOON, __go ---------- */
+let tb=null,stat=null,lastMsg='';
+const HEm=()=>W.__HUSHEMERGE,HBm=()=>W.__HUSHBALLOON;
+const STAD=[-247,955],SQ=[7,28];
+const sceneOn=()=>{try{return !!(HEm()&&HEm().on);}catch(_){return false;}};
+const descOn=()=>{try{const s=HBm()&&HBm().state&&HBm().state();return !!(s&&s.desc&&s.desc.on);}catch(_){return false;}};
+const holdOn=()=>{try{const s=HBm()&&HBm().state&&HBm().state();return !!(s&&s.hold&&s.hold.on);}catch(_){return false;}};
+const gone=()=>{try{const h=HBm();return !!(h&&h.burned);}catch(_){return false;}};
+const busyMsg=()=>sceneOn()?'the emergence scene is running: press 5 to skip it first':descOn()?'the burning descent is running: press 9 to skip it first':holdOn()?'the balloon is being held over the crater: wait, or press 5':'';
+const leaveBalloon=()=>{try{const b=B();if(b&&b.on&&!b.desc&&!b.hold)b.leave('force');}catch(_){}try{if(P.driving&&typeof exitCar==='function')exitCar();}catch(_){}P.fly=false;};
+function needStory(){const s=story();if(!s){if(gone())throw new Error('the Gullestad balloon is gone (burnt): press 10 RESET DAY 20');throw new Error('the Gullestad balloon is not built yet: wait a few seconds, or press 10 RESET DAY 20');}return s;}
+function gotoBalloon(){const m=busyMsg();if(m)throw new Error(m);const s=needStory();leaveBalloon();
+  const ang=Math.atan2(P.z-s.z,P.x-s.x);const x=s.x+Math.cos(ang)*3.0,z=s.z+Math.sin(ang)*3.0;const yaw=Math.atan2(-(s.x-x),-(s.z-z));
+  W.__go(x,z,yaw,-.15,0);const fix=()=>{try{P.yaw=yaw;P.pitch=-.15;}catch(_){}};for(const ms of[200,700,1500])setTimeout(fix,ms);G.lastGoto={x:+x.toFixed(1),z:+z.toFixed(1)};return 'standing next to the balloon: press G (or button 2)';}
+function boardNow(){const m=busyMsg();if(m)throw new Error(m);const s=needStory();const b=B();if(b.on&&b.b===s)return 'already in the balloon';leaveBalloon();
+  const i=b.BL.indexOf(s);if(hyp(s.x-P.x,s.z-P.z)>3.4)b.tp(i,2.4);
+  /* the real board() needs one frame to see you next to it and not busy: try a few times */
+  let n=0;const tryB=()=>{try{if(b.on)return;const ok=b.board(s);if(!ok&&++n<12)setTimeout(tryB,150);}catch(_){}};setTimeout(tryB,120);return 'climbing in (real board)... then hold SPACE for the burner';}
+function balloonToCrater(){const m=busyMsg();if(m)throw new Error(m);needStory();if(emerged()||descDone())throw new Error('the Hush has already come out for this save: press 10 RESET DAY 20');
+  const d=dayNow();const h=HBm();if(!h||!h.dev||!h.dev.fly)throw new Error('hushballoon dev hook missing');h.dev.fly();
+  return 'balloon moved to ~310 m from the crater with you aboard'+(d===20||d===21?': the real trigger starts the scene by itself':': WARNING day is '+d+', the trigger needs day 20 or 21');}
+function startScene(){const m=busyMsg();if(m)throw new Error(m);const he=HEm();if(!he||!he.start)throw new Error('__HUSHEMERGE missing');leaveBalloon();
+  Promise.resolve(he.start({force:true})).then(ok=>{if(!ok)setStat('scene did not start (busy)','err');}).catch(e=>setStat('scene error: '+e,'err'));return 'emergence scene starting (60 s): Esc or button 5 skips it';}
+function skipScene(){if(!sceneOn()&&!holdOn())throw new Error('no scene is running: press 4 first');if(sceneOn()){HEm().skip();return 'scene skipped'+(holdOn()?' (the burning descent starts by itself)':'');}return 'balloon is still rising to the crater: the scene starts in a moment';}
+function startDescent(){const m=busyMsg();if(m)throw new Error(m);needStory();const h=HBm();if(!h||!h.descent)throw new Error('descent hook missing');const ok=h.descent({});if(!ok)throw new Error('the descent would not start (balloon not built?)');return 'burning descent running: steer with A / D (or the arrows) at each marker';}
+function skipDescent(){if(!descOn())throw new Error('no descent is running: press 6 first');HBm().skip();return 'descent skipped: landed with the average outcome';}
+function hushFlies(){const m=busyMsg();if(m)throw new Error(m);const he=HEm();if(!he||!he.dev||!he.dev.land)throw new Error('__HUSHEMERGE.dev.land missing');try{he.ensureCrater&&he.ensureCrater();}catch(_){}const r=he.dev.land();if(r!==true)throw new Error('could not start: '+r);return 'the Hush is flying to the stadium: press 8 to go and see it';}
+function goStadium(){const m=busyMsg();if(m)throw new Error(m);leaveBalloon();const dx=SQ[0]-STAD[0],dz=SQ[1]-STAD[1],L=hyp(dx,dz),x=STAD[0]+dx/L*70,z=STAD[1]+dz/L*70;const yaw=Math.atan2(-(STAD[0]-x),-(STAD[1]-z));
+  W.__go(x,z,yaw,.05,0);for(const ms of[300,900,1800])setTimeout(()=>{try{P.yaw=yaw;P.pitch=.05;}catch(_){}},ms);let landed=false;try{landed=!!(HEm().state().landed||(W.__HUSH&&W.__HUSH.dir&&W.__HUSH.dir.on));}catch(_){}
+  return 'at the stadium'+(landed?': the Hush is standing there (lamps go out around it)':': nothing there yet: press 7 first (then come back here)');}
+function resetDay(){try{localStorage.removeItem('kv-hushballoon-v1');}catch(_){}try{const a=JSON.parse(lg('kv-hush-v1')||'{}')||{};delete a[who()];localStorage.setItem('kv-hush-v1',JSON.stringify(a));}catch(_){}
+  try{const h=HBm();if(h&&h.dev&&h.dev.reset)h.dev.reset();}catch(_){}try{localStorage.removeItem('kv-hbglykta-v1');}catch(_){}try{sessionStorage.setItem('hbgMsg','reset ok: day 20 is fresh again');}catch(_){}G.resets=(G.resets|0)+1;setTimeout(()=>{try{location.reload();}catch(_){}},200);return 'clearing the saves and reloading...';}
+G.goto=()=>{try{return gotoBalloon();}catch(e){return String(e.message);}};G.reset=resetDay;
+const BTN=[['GO TO THE GULLESTAD BALLOON',gotoBalloon],['BOARD THE BALLOON',boardNow],['TELEPORT BALLOON NEAR THE CRATER',balloonToCrater],['START THE EMERGENCE SCENE NOW',startScene],['SKIP TO THE END OF THE SCENE',skipScene],['START THE BURNING DESCENT',startDescent],['SHOW THE HUSH FLYING TO THE STADIUM',hushFlies],['GO TO THE STADIUM',goStadium],['SKIP THE DESCENT',skipDescent],['RESET DAY 20',resetDay]];
+function setStat(t,k){lastMsg=t;if(stat){stat.textContent=(k==='err'?'ERROR: ':'ok: ')+t;stat.className=k==='err'?'e':'o';}G.lastStatus={t,k:k||'ok'};}
+function run(n){try{const r=BTN[n-1][1]();setStat(r,'ok');G.log=(G.log||[]);G.log.push({n,ok:1,r});}catch(e){setStat(String(e&&e.message||e),'err');(G.log=G.log||[]).push({n,ok:0,r:String(e&&e.message||e)});}}
+G.run=run;
+const STEPN=['none','1 far from the balloon','2 at the balloon','3 in the balloon','4 near the crater'];
+function mkTest(){if(tb||!LOCAL)return;const st=D.createElement('style');st.id='hbgTestCss';
+  st.textContent='#hbgTest{position:fixed;left:10px;top:max(112px,calc(env(safe-area-inset-top,0px) + 104px));z-index:96;width:348px;display:grid;grid-template-columns:1fr 1fr;gap:3px;pointer-events:none;background:rgba(20,8,0,.88);border:2px solid '+COL+';border-radius:6px;padding:5px}#hbgTest>small,#hbgTest>#hbgSt{grid-column:1/3}#hbgTest button{pointer-events:auto;cursor:pointer;font:bold 10px/1.15 var(--label,Silkscreen,monospace);color:#fff;background:#7a3a05;border:2px solid #000;border-radius:4px;padding:5px 4px 5px 20px;text-align:left;position:relative;box-shadow:inset 0 0 0 1px '+COL+'}#hbgTest button i{position:absolute;left:5px;top:50%;transform:translateY(-50%);font-style:normal;color:#ffd23f;font-size:11px}#hbgTest button:hover{background:#a2500a}#hbgTest button.rs{background:#5a1010}#hbgTest small{font:bold 11px var(--label,monospace);color:#ffd23f;text-shadow:1px 1px 0 #000}#hbgTest #hbgSt{font:bold 10px/1.25 var(--label,monospace);padding:3px 5px;border-radius:3px;background:#111;color:#bbb;min-height:26px;word-break:break-word}#hbgTest #hbgSt.o{color:#8dff9a}#hbgTest #hbgSt.e{color:#ff8a70}';
+  D.head.appendChild(st);tb=D.createElement('div');tb.id='hbgTest';tb.innerHTML='<small>DAY 20 TEST · this computer only</small><small id="hbgStep"></small>'+BTN.map((b,i)=>'<button type="button" data-n="'+(i+1)+'"'+(i===9?' class="rs"':'')+'><i>'+(i+1)+'</i>'+b[0]+'</button>').join('')+'<div id="hbgSt">press a button</div>';
+  tb.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-n]');if(!b)return;e.stopPropagation();e.preventDefault();run(+b.dataset.n);try{b.blur();}catch(_){}});
+  stat=tb.querySelector('#hbgSt');G.stepEl=tb.querySelector('#hbgStep');D.body.appendChild(tb);try{W.__HUDLAYOUT.register(tb,{priority:88,anchor:null});}catch(_){}
+  try{const m=sessionStorage.getItem('hbgMsg');if(m){sessionStorage.removeItem('hbgMsg');setStat(m,'ok');}}catch(_){}}
+function paintStep(){if(!G.stepEl)return;let t='STEP: '+STEPN[G.stp||0];if(sceneOn())t='STEP: emergence scene running';else if(descOn())t='STEP: burning descent running';else if(holdOn())t='STEP: balloon held over the crater';else if(emerged())t='STEP: the Hush is out (saved)';const x=t+(G.on?' · guidance ON':' · guidance off');if(G.stepEl.textContent!==x)G.stepEl.textContent=x;}
+/* ---------- 4 Hz housekeeping ---------- */
+function tick(){const t0=performance.now();try{
+  if(typeof started==='undefined'||!started)return;
+  if(LOCAL&&(dayNow()===20||dayNow()===21||FORCE)&&!W.__INTRO_ON){mkTest();paintStep();}
+  G.on=gate();G.stp=stepNow();G.sh=G.on&&G.stp>0;
+  mkWorld();beams(G.sh&&G.stp<3&&!hiddenWhy()&&!busyScene());banner();
+  }catch(e){E(e);}
+  const dt=performance.now()-t0;G.cost.n++;G.cost.sum+=dt;if(dt>G.cost.max)G.cost.max=dt;}
+G.tick=tick;G.step=()=>G.stp;setInterval(()=>{if(!D.hidden)tick();},250);
+G.state=()=>{const s=story(),T=G.sh?target():null;return {on:!!G.on,step:G.stp,day:dayNow(),sh:!!G.sh,balloon:s?{x:+s.x.toFixed(1),y:+s.y.toFixed(1),z:+s.z.toFixed(1),st:s.st}:null,
+  beam:!!(bm&&bm.out.visible),beamR:bm?+bm.r.toFixed(1):0,arrow:!!(wa&&wa.visible),bang:!!(bangSp&&bangSp.visible),banner:GUI?GUI.b.classList.contains('on'):false,t1:GUI?GUI.t1.textContent:'',t2:GUI?GUI.t2.textContent:'',text:G.text||'',key:GUI?GUI.k.classList.contains('on'):false,edge:GUI?GUI.e.classList.contains('on'):false,
+  aboard:aboard(),emerged:emerged(),done:descDone(),target:T&&{x:Math.round(T.x),z:Math.round(T.z),crater:T.crater},test:!!tb,err:G.err,cost:{n:G.cost.n,avg:+(G.cost.sum/Math.max(1,G.cost.n)).toFixed(3),max:+G.cost.max.toFixed(2)}};};
+})();}catch(e){window.__HUSHBALLOONGUIDE_ERR=String(e&&e.stack||e);console.warn('hushballoonguide',e);}
+/* /hushballoonguide */
+/* balloonsong */
+/* ===== BALLOON SONG (19 Dec 2026, Marius): "Downtown" by Petula Clark plays while the player flies ANY hot-air balloon.
+   ONE constant to swap the file: SONG_URL. Remove after the advent: see build/jobs/remove_after_advent.md.
+   Starts with a short fade-in once the balloon has lifted off with the player aboard (phase 'fly', > 1.5 m above the ground); loops (restarts after the 182 s); fades out when the player gets out / lands.
+   Goes through the game's MUSIC bus (so the Music slider, Music on/off and the M key are respected); the game's own background music is ducked (not the sfx) while it plays.
+   Never over a cutscene or the Hush emergence scene (it fades out when the hold over the crater / the scene starts). It CONTINUES (from where it stopped, quieter, under the descent's own fire / crash sfx which are not on the music bus) through the burning descent until the player lands.
+   A missing file fails silently (one attempt, no retry, the balloon works without music). No computer voice. Debug: window.__BALLOONSONG {state(), level()}. ===== */
+try{(()=>{
+const SONG_URL='sfx/balloon/downtown_petula.m4a';
+const W=window,D=document;if(W.__BALLOONSONG)return;
+const QS=new URLSearchParams(location.search);if(QS.get('balloonsong')==='0')return;
+const S=W.__BALLOONSONG={ver:1,url:SONG_URL,playing:false,failed:false,starts:0,stops:0,err:null,level:()=>0,off:false,why:''};
+let el=null,src=null,gn=null,an=null,dk=null,dd=null,stopT=0,okLoad=false,lastB=null;
+const quiet=()=>{try{if(typeof started==='undefined'||!started||D.hidden)return 'idle';if(W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on))return 'intro';if(W.__BUSY&&W.__BUSY('scene,dead'))return 'scene';const c=D.body.classList;if(c.contains('film')||c.contains('cineOn'))return 'film';}catch(_){return 'err';}return '';};
+function want(){const B=W.__BALLOON;if(!B||!B.on||!B.b)return '';
+  if(B.desc){S.off=false;const q=quiet();return q?'':'desc';}/* the burning descent: the song keeps playing, quieter, until the player lands */
+  if(B.hold){S.off=true;return '';}
+  try{const HE=W.__HUSHEMERGE;if(HE&&HE.on){S.off=true;return '';}}catch(_){}
+  if(S.off)return '';
+  if(B.phase!=='fly')return '';const b=B.b;let alt=2;try{alt=b.y-Hm(b.x,b.z);}catch(_){}if(!(alt>1.5)&&!S.playing)return '';
+  const q=quiet();if(q)return '';return 'fly';}
+function chain(){if(el)return true;try{if(typeof ac==='undefined'||!ac)return false;
+  el=new Audio();el.preload='auto';el.loop=true;el.crossOrigin='anonymous';
+  el.addEventListener('error',()=>{S.failed=true;S.why='file missing or unreadable';fadeOut(true);});
+  el.src=SONG_URL;
+  src=ac.createMediaElementSource(el);gn=ac.createGain();gn.gain.value=0;src.connect(gn);
+  let bus=null;try{bus=SMIX.bus('music');}catch(_){}gn.connect(bus||master);
+  an=ac.createAnalyser();an.fftSize=1024;gn.connect(an);dd=new Float32Array(1024);
+  S.level=()=>{if(!S.playing)return 0;an.getFloatTimeDomainData(dd);let q=0;for(let i=0;i<1024;i++)q+=dd[i]*dd[i];return Math.sqrt(q/1024);};
+  return true;}catch(e){S.err=String(e).slice(0,200);S.failed=true;return false;}}
+function duck(on){try{const M=W.__MUS;if(!M||!M.vol||typeof ac==='undefined'||!ac)return;
+  if(!dk){dk=ac.createGain();dk.gain.value=1;M.vol.disconnect();M.vol.connect(dk);let bus=null;try{bus=SMIX.bus('music');}catch(_){}dk.connect(bus||master);}
+  dk.gain.setTargetAtTime(on?.1:1,ac.currentTime,on?.6:1.0);}catch(e){S.err=String(e).slice(0,200);}}
+function start(){if(S.failed||S.playing)return;if(!chain())return;try{if(ac.state==='suspended')ac.resume();}catch(_){}
+  clearTimeout(stopT);const M=W.__MUS;const mOn=!(M&&M.on===false);
+  if(!S.resume){try{el.currentTime=0;}catch(_){}}S.resume=false;const p=el.play();if(p&&p.catch)p.catch(()=>{S.failed=true;S.why='play refused';fadeOut(true);});
+  gn.gain.cancelScheduledValues(ac.currentTime);gn.gain.setTargetAtTime(mOn?(S.mode==='desc'?.5:.9):0,ac.currentTime,.5);duck(true);S.playing=true;S.starts++;}
+function fadeOut(now){if(!S.playing&&!now)return;S.playing=false;S.stops++;try{if(gn){gn.gain.cancelScheduledValues(ac.currentTime);gn.gain.setTargetAtTime(0,ac.currentTime,now?.05:.45);}duck(false);}catch(_){}
+  clearTimeout(stopT);stopT=setTimeout(()=>{try{if(!S.playing&&el)el.pause();}catch(_){}},now?400:2200);}
+function tick(){try{const w=want();const B=W.__BALLOON;S.mode=w;if(!w&&B&&B.on&&(B.hold||S.off))S.resume=true;if(!B||!B.on)S.resume=false;
+  if(B&&!B.on&&S.off&&!(B.hold||B.desc))S.off=false;/* out of the balloon: the next flight may play again */
+  if(B&&B.on&&!el&&!S.failed)chain();/* begin loading as soon as somebody is in the basket */
+  if(w&&!S.playing)start();else if(!w&&S.playing)fadeOut(false);
+  if(S.playing&&gn){const M=W.__MUS;const mOn=!(M&&M.on===false);gn.gain.setTargetAtTime(mOn?(w==='desc'?.5:.9)*S.vd:0,ac.currentTime,.25);}
+  }catch(e){S.err=String(e).slice(0,200);}}
+setInterval(tick,150);
+/* an instant cut when a scene begins (no waiting for the next tick) */
+addEventListener('hush:emerge:start',()=>{S.off=true;try{fadeOut(false);}catch(_){}});
+S.vd=1;S.voiceDuck=v=>{S.vd=v;try{if(gn&&S.playing){const M=W.__MUS;const mOn=!(M&&M.on===false);gn.gain.setTargetAtTime(mOn?(S.mode==='desc'?.5:.9)*v:0,ac.currentTime,.12);}}catch(_){}};
+S.state=()=>({rs:el?el.readyState:null,ns:el?el.networkState:null,buf:el&&el.buffered.length?+el.buffered.end(el.buffered.length-1).toFixed(0):0,ac:typeof ac!=='undefined'&&ac?ac.state:null,mode:S.mode,quiet:quiet(),playing:S.playing,failed:S.failed,why:S.why,starts:S.starts,stops:S.stops,off:S.off,url:SONG_URL,t:el?+el.currentTime.toFixed(1):0,paused:el?el.paused:null,duck:dk?+dk.gain.value.toFixed(2):1,gain:gn?+gn.gain.value.toFixed(2):0,level:+S.level().toFixed(4),err:S.err});
+})();}catch(e){window.__BALLOONSONG_ERR=String(e&&e.stack||e);console.warn('balloonsong',e);}
+/* /balloonsong */
+/* balloonlykta */
+/* ===== LYKTA IN THE BURNING BALLOON (job hushballoonguide, 19 Dec 2026, Marius: "Lykta completely and utterly freaking out with a tts voice, and then be so calm as we land - say something funny").
+   Marius's explicit exception to the no-TTS rule: THESE LINES ONLY (voice/lykta/balloon/*.m4a, made by build/lykta_balloon_voices.py: her Sonia voice, panic = faster + higher + louder; calm = her normal voice).
+   Lines + descent beats + drop-in slots for his own recordings: data/lykta_balloon.json ('use_real': ["p3", ...] = ids whose voice/lykta/balloon/real/<id>.m4a exists and wins).
+   9 panic lines strictly in order (p3 takes the first prompt after p2; only the ground lines p7-p9 may overtake earlier ones when the ground is coming), one per descent beat: first flames, flames spread, first steer prompt, still burning, a missed obstacle (only after a real scrape, else skipped), next prompt, ground coming, very close, last seconds.
+   A line never STARTS while a steering prompt is on screen unless it is a prompt line (3 and 6, which start with the prompt). Subtitles (own caption in Lykta's style) always show, with sound off too.
+   After the landing (2.8 s pause) ONE calm funny line, one of three at random. Skipped descent (Esc / double-tap / pad / button): nothing plays, anything playing is cut at once.
+   Voice goes through the game's voices bus (slider respected); the Downtown song under it is ducked ~6 dB while she speaks (balloonsong S.voiceDuck). Once per player run (kv-hbglykta-v1, cleared by RESET DAY 20).
+   Debug: window.__BALLOONLYKTA {state(), level(), log}. No other TTS anywhere. ===== */
+try{(()=>{
+const W=window,D=document;if(W.__BALLOONLYKTA)return;
+const QS=new URLSearchParams(location.search);if(QS.get('hblykta')==='0')return;
+const K='kv-hbglykta-v1';
+const S=W.__BALLOONLYKTA={ver:1,log:[],err:null,level:()=>0,playing:'',played:[],state0:null};
+const E=e=>{S.err=String(e&&e.stack||e).slice(0,300);try{console.warn('balloonlykta',e);}catch(_){}};
+const who=()=>W.__PLAYER==='martin'?'martin':'chris';
+const used=()=>{try{return !!(JSON.parse(localStorage.getItem(K)||'{}')||{})[who()];}catch(_){return false;}};
+const markUsed=()=>{try{const o=JSON.parse(localStorage.getItem(K)||'{}')||{};o[who()]=1;localStorage.setItem(K,JSON.stringify(o));}catch(_){}};
+const dayNow=()=>{try{const s=W.__STORY;if(s&&s.day){const d=s.day();if(isFinite(d))return d|0;}}catch(_){}return W.__DAY|0;};
+let DATA=null,loading=false;const BUF={};
+const url=l=>(DATA.use_real||[]).indexOf(l.id)>=0?l.real:l.file;
+function load(){if(DATA||loading)return;loading=true;fetch('data/lykta_balloon.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.panic)DATA=j;}).catch(()=>{}).then(()=>{loading=false;});}
+function buf(l){if(BUF[l.id]!==undefined)return BUF[l.id];if(typeof ac==='undefined'||!ac)return null;BUF[l.id]=null;
+  fetch(url(l)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>{const q=ac.decodeAudioData(b,ok,no);if(q&&q.then)q.then(ok,no);})).then(d=>{BUF[l.id]=d;}).catch(()=>{BUF[l.id]=false;});return null;}
+function preload(){if(!DATA)return;for(const l of DATA.panic)buf(l);for(const l of DATA.calm)buf(l);}
+/* ---------- caption (Lykta's style: dark box, gold LYKTA, white text) ---------- */
+let cap=null,capT=0;
+function mkCap(){if(cap)return;const st=D.createElement('style');st.textContent='#hbgLy{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%);z-index:9;display:none;width:max-content;max-width:min(620px,70vw);padding:7px 16px 9px;background:rgba(18,14,8,.92);border:2px solid #8a6a2a;box-shadow:0 0 0 2px #000;color:#fff;text-align:center;pointer-events:none;font-family:var(--label,Silkscreen,monospace)}#hbgLy small{display:block;font-size:10px;letter-spacing:.2em;color:#ffd23f;margin-bottom:2px}#hbgLy span{font-size:19px;line-height:1.25;text-shadow:2px 2px 0 #000}#hbgLy.p span{font-size:21px}';
+  D.head.appendChild(st);cap=D.createElement('div');cap.id='hbgLy';cap.innerHTML='<small>LYKTA</small><span></span>';D.body.appendChild(cap);try{W.__HUDLAYOUT.register(cap,{priority:66,anchor:'bottom'});}catch(_){}}
+function showCap(t,panic,ms){mkCap();cap.querySelector('span').textContent=t;cap.classList.toggle('p',!!panic);cap.style.display='block';clearTimeout(capT);capT=setTimeout(()=>{cap.style.display='none';},ms);}
+function hideCap(){clearTimeout(capT);if(cap)cap.style.display='none';}
+/* ---------- audio ---------- */
+let cur=null,an=null,dd=null;
+function out(){let bus=null;try{bus=SMIX.bus('voices');}catch(_){}return bus||master;}
+function stopNow(){S.playing='';try{if(cur){const c=cur;cur=null;try{c.g.gain.cancelScheduledValues(ac.currentTime);c.g.gain.setTargetAtTime(0,ac.currentTime,.03);}catch(_){}setTimeout(()=>{try{c.s.stop();}catch(_){}try{c.s.disconnect();c.g.disconnect();}catch(_){}},200);}}catch(_){}try{W.__BALLOONSONG&&W.__BALLOONSONG.voiceDuck(1);}catch(_){}S.level=()=>0;}
+function play(l,panic){try{const b=buf(l);const sub=l.text;if(!b||typeof ac==='undefined'||!ac){/* no sound yet: the caption still shows */showCap(sub,panic,Math.max(2200,(l.dur||3)*1000+500));S.played.push(l.id+'(silent)');return (l.dur||3)*1000;}
+  stopNow();if(ac.state==='suspended')ac.resume();const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=panic?1.15:1;s.connect(g);g.connect(out());
+  if(!an){an=ac.createAnalyser();an.fftSize=1024;dd=new Float32Array(1024);}g.connect(an);
+  cur={s,g};S.playing=l.id;s.start();s.onended=()=>{if(cur&&cur.s===s){cur=null;S.playing='';S.level=()=>0;try{W.__BALLOONSONG&&W.__BALLOONSONG.voiceDuck(1);}catch(_){}}};
+  S.level=()=>{if(!cur)return 0;an.getFloatTimeDomainData(dd);let q=0;for(let i=0;i<1024;i++)q+=dd[i]*dd[i];return Math.sqrt(q/1024);};
+  try{W.__BALLOONSONG&&W.__BALLOONSONG.voiceDuck(.5);}catch(_){}
+  showCap(sub,panic,(b.duration)*1000+700);S.played.push(l.id);return b.duration*1000;}catch(e){E(e);return 3000;}}
+/* ---------- the director: reads the descent state 10x a second ---------- */
+const R={on:false,wasOn:false,idx:-1,busyUntil:0,calmAt:0,calmDone:false,skipped:false,lastS:0,lastL:0,started:false,promptSeen:0,calm:null,minGap:0};
+function descState(){try{const h=W.__HUSHBALLOON;const s=h&&h.state&&h.state();return s&&s.desc;}catch(_){return null;}}
+const TRIG=[
+ /*p1*/(d,c)=>d.t>=.05,
+ /*p2*/(d,c)=>c.idx===0&&!c.active,
+ /*p3*/(d,c)=>c.idx>=1&&(c.active||d.t>30),
+ /*p4*/(d,c)=>c.idx>=2&&!c.active,
+ /*p5*/(d,c)=>c.idx>=3&&c.miss>0&&!c.active,
+ /*p6*/(d,c)=>(c.idx>=4||c.miss===0)&&c.idx>=3&&((c.prompts>=3&&c.active)||(c.rem<340&&!c.active)),
+ /*p7*/(d,c)=>c.rem<220&&!c.active,
+ /*p8*/(d,c)=>c.rem<110,
+ /*p9*/(d,c)=>c.rem<45];
+const IS_PROMPT=[0,0,1,0,0,1,0,0,0];
+function tick(){try{if(typeof started==='undefined'||!started)return;
+  const dn=dayNow();const gate=(dn===20||dn===21);const d=descState();
+  if(gate&&!DATA)load();
+  const on=!!(d&&d.on);
+  if(gate&&DATA&&!R.pre&&(W.__BALLOON&&W.__BALLOON.on)){R.pre=true;preload();}/* have the clips ready before the flames */
+  if(on&&!R.wasOn){/* a descent begins */R.idx=-1;R.busyUntil=0;R.calmDone=false;R.skipped=false;R.lastS=d.s||0;R.started=false;R.promptSeen=0;R.minGap=0;R.calm=null;preload();}
+  if(on){R.lastL=d.L;
+    if((d.s||0)-R.lastS>40){R.skipped=true;stopNow();hideCap();}/* a jump = the skip */
+    R.lastS=d.s||0;
+    if(R.skipped||!gate||!DATA||used()&&!R.started){R.wasOn=true;return;}
+    const obs=d.obs||[];const active=obs.some(o=>o.pr&&!o.done);const prompts=obs.filter(o=>o.pr).length;const miss=obs.filter(o=>o.done&&!o.hit).length;
+    const c={active,prompts,miss,rem:(d.L||0)-(d.s||0),idx:R.idx};
+    const now=performance.now();
+    if(now>=R.busyUntil){
+      /* strictly in order; only the last beats (ground coming) may overtake earlier ones when time runs out */
+      let pick=-1;const from=Math.max(R.idx+1,c.rem<45?8:c.rem<110?7:c.rem<220?6:0);for(let i=from;i<TRIG.length;i++){let ok=false;try{ok=TRIG[i](d,c);}catch(_){}if(ok&&(!c.active||IS_PROMPT[i])){pick=i;break;}}
+      if(pick>=0&&buf(DATA.panic[pick])!==null){const l=DATA.panic[pick];const ms=play(l,true);R.idx=pick;R.started=true;R.busyUntil=now+ms+(pick===7?400:900);R.minGap=now+300;markUsed();S.log.push([+(d.t||0).toFixed(1),l.id]);}}
+    R.wasOn=true;return;}
+  if(R.wasOn&&!on){/* the descent ended */R.wasOn=false;
+    if(R.skipped||!R.started||!DATA||!gate){stopNow();hideCap();return;}
+    R.calmAt=performance.now()+2800;R.calmDone=false;R.calm=DATA.calm[(Math.random()*DATA.calm.length)|0];}
+  if(!on&&R.calm&&!R.calmDone&&performance.now()>=R.calmAt){
+    if(W.__BUSY&&W.__BUSY('scene,dead')){return;}
+    R.calmDone=true;stopNow();play(R.calm,false);S.log.push(['calm',R.calm.id]);R.calm=null;}
+  }catch(e){E(e);}}
+setInterval(tick,100);
+/* skip pressed (any way): cut at once. The jump detection above covers Esc / double-tap / pad; this covers the dev button too */
+try{const h=W.__HUSHBALLOON;if(h&&h.skip){const o=h.skip;h.skip=function(){R.skipped=true;stopNow();hideCap();return o.apply(this,arguments);};}}catch(_){}
+S.state=()=>({idx:R.idx,playing:S.playing,played:S.played.slice(),log:S.log.slice(),skipped:R.skipped,started:R.started,calm:R.calm&&R.calm.id,calmDone:R.calmDone,loaded:!!DATA,bufs:Object.keys(BUF).filter(k=>BUF[k]).length,cap:cap?cap.style.display:'none',capText:cap?cap.querySelector('span').textContent:'',err:S.err});
+S.reset=()=>{try{const o=JSON.parse(localStorage.getItem(K)||'{}')||{};delete o[who()];localStorage.setItem(K,JSON.stringify(o));}catch(_){}S.played=[];S.log=[];};
+})();}catch(e){window.__BALLOONLYKTA_ERR=String(e&&e.stack||e);console.warn('balloonlykta',e);}
+/* /balloonlykta */
 /* nissecamps */
 /* ===== NISSE CAMPS MADE OBVIOUS (job nissecamps, 18 Dec 2026). Marius: "you need to make the rød nisser and blå nisser camps very obvious - like on the minimap for day 18".
    Active while the Two-hats quest is in its cave step (day >= 18, W.__NISSEBRIDGE.step()==='caves'): both chiefs still have to be talked to. Off again when the chiefs go to the church.
