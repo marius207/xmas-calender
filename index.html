@@ -1428,7 +1428,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='20 Dec 2026 03:01';
+const VRAW='20 Dec 2026 04:33';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -46328,7 +46328,9 @@ function places(){const WD=W.__WARDENS;if(!WD||!WD.marchPosts)return null;const 
   for(let i=0;i<6;i++){const a=i*Math.PI/3,r=3.5+(i%2)*2.5;H.push([+(hb[0]+Math.cos(a)*r).toFixed(1),+(hb[1]+(i%2)*2).toFixed(1),+(hb[2]+Math.sin(a)*r).toFixed(1),+a.toFixed(2),1]);}
   return H;}
 let STAND=null;/* standing picture before the march begins */
-const busy=()=>{try{return !!(W.__BUSY&&W.__BUSY('scene,dead,ui,phone,builder'));}catch(_){return false;}};
+/* the busy list counts the whole Threshold world (days 5, 17, 21) as an intro scene: that is not a scene, do not wait for it to end */
+const sceneNow=flags=>{const B=W.__BUSY;if(!B)return false;if(!B.active)return !!B(flags);return B.active(flags).some(n=>!(n==='intro'&&W.__THRESH&&W.__THRESH.on&&!W.__INTRO_ON&&!(W.__OPENING&&W.__OPENING.on)&&!(W.__INTROSTORY&&W.__INTROSTORY.state&&W.__INTROSTORY.state().on)));};
+const busy=()=>{try{return sceneNow('scene,dead,ui,phone,builder');}catch(_){return false;}};
 const ready=()=>{try{return typeof started!=='undefined'&&started&&!W.__INTRO_ON&&!(W.__OPENING&&W.__OPENING.on)&&!(W.__DAYOPEN&&W.__DAYOPEN.on)&&!W.__DAYCARD_ON&&!W.__ITEMGET_ON&&!!who();}catch(_){return false;}};
 function begin(H,R){const S={t0:Date.now(),H,R,done:0};save(S);M.S=S;STAND=null;PREP=null;clearM();return S;}
 function tick(){
@@ -46360,6 +46362,53 @@ M.st=()=>{const S=M.S;if(S&&(!PREP||PREP.S.t0!==S.t0))prep(S);const t=S?(Date.no
   return {away:W.__WARDENS_AWAY,started:!!S,done:M.done,t:+t.toFixed(1),n:S?S.H.length:STAND?STAND.length:0,drones:S?S.H.filter(h=>h[4]).length:0,standing:stand,air,inside:inn,end:PREP?Math.round(PREP.end):0,L:PREP?Math.round(PREP.L):0,draws:IM?IM.length:0,visible:!!(GRP&&GRP.visible),err:M.err};};
 })();}catch(e){console.warn('wardenmarch',e);}
 /* /wardenmarch */
+/* lyktafriend */
+/* LYKTA'S FRIENDSHIP LINES (20 Dec 2026, Marius approved the exact wording). Day-gated, each once per save (kv-lyfriend-<player>), only when nobody else is talking; spoken through the
+   lantern guide, so the speech director queues them, the bubble is the subtitle, and the clip is her own voice from voice/lykta_say. window.__LYFRIEND {st(), fire(id), reset()}  ?lyfriend=0 off */
+try{(()=>{
+const W=window,D=document;if(W.__LYFRIEND||/[?&]lyfriend=0/.test(location.search))return;
+const LINES={d20quiet:[20,"It's quiet. I don't mind quiet. Not with company."],d20crash:[20,"If I have to crash with someone, I'm glad it's you."],
+  d21first:[21,"Do you remember the first day? I didn't know if you'd pick me up."],d21close:[21,"Stay close. No, closer. That's for me, not you."],
+  d21hill:[21,"I used to just hang there, you know. Nobody to show things to."],d21walk:[21,"You walk too fast. I like it, though. I get to see everything."],
+  d22hand:[22,"Whatever happens... I'm really glad it was your hand."]};
+const SQ=[-.5,15],F=W.__LYFRIEND={err:null,pend:null,said:[],calm:0,walk:0,still:0,last:-1e9,why:''};
+const er=e=>{F.err=String(e&&e.stack||e);try{console.warn('lyktafriend',e);}catch(_){}};
+const who=()=>String(W.__PLAYER||'').toLowerCase(),KEY=()=>'kv-lyfriend-'+who();
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY())||'{}')||{};}catch(_){return {};}};
+const mark=id=>{try{const o=load();o[id]=1;localStorage.setItem(KEY(),JSON.stringify(o));}catch(_){}};
+const hyp=Math.hypot;
+const balloonBusy=()=>{try{const B=W.__BALLOON;if(B&&B.on)return true;const s=W.__HUSHBALLOON&&W.__HUSHBALLOON.state&&W.__HUSHBALLOON.state();if(s&&((s.desc&&s.desc.on)||(s.hold&&s.hold.on)))return true;const L=W.__BALLOONLYKTA;return !!(L&&L.playing);}catch(_){return false;}};
+/* the busy list counts the whole Threshold world (days 5, 17, 21) as an intro scene: that is not a scene, do not wait for it to end */
+const sceneNow=flags=>{const B=W.__BUSY;if(!B)return false;if(!B.active)return !!B(flags);return B.active(flags).some(n=>!(n==='intro'&&W.__THRESH&&W.__THRESH.on&&!W.__INTRO_ON&&!(W.__OPENING&&W.__OPENING.on)&&!(W.__INTROSTORY&&W.__INTROSTORY.state&&W.__INTROSTORY.state().on)));};
+/* nobody else is talking and nothing is going on */
+function quiet(){try{if(typeof started==='undefined'||!started||D.hidden||W.__PAUSED||W.__INTRO_ON||(W.__OPENING&&W.__OPENING.on)||(W.__DAYOPEN&&W.__DAYOPEN.on)||W.__DAYCARD_ON||W.__ITEMGET_ON||W.__QTE_ON||W.__QTE2_ON||(W.__CINE&&W.__CINE.f))return false;
+  if(sceneNow('scene,dead,ui,phone,builder'))return false;const S=W.__SPEECH;if(S&&((S.busy&&S.busy())||(S.cutscene&&S.cutscene())))return false;
+  const L=W.__LANTERNGUIDE;if(!L||!L.say||(L.talking&&L.talking()))return false;const v=W.__WVOICE;if(v&&!v.paused&&!v.ended)return false;return !balloonBusy();}catch(_){return false;}}
+const crashed=()=>{try{if(W.__HUSHBALLOON&&W.__HUSHBALLOON.burned)return true;const o=JSON.parse(localStorage.getItem('kv-hbglykta-v1')||'{}')||{};return !!o[who()==='martin'?'martin':'chris'];}catch(_){return false;}};
+function hushDist(P){try{const H=W.__HUSH;if(!H||!H.pos||!H.vis)return 1e9;const q=H.pos();if(!q||!isFinite(q.x))return 1e9;return hyp(q.x-P.x,q.z-P.z);}catch(_){return 1e9;}}
+function want(day,P,done){const foot=!P.driving&&!P.fly&&!P.glide;
+  if(day===20){if(!done.d20crash&&crashed())return 'd20crash';
+    if(!done.d20quiet){const M=W.__WMARCH,s=M&&M.S;if(s&&!s.done){const t=(Date.now()-s.t0)/1000;if(t>10&&t<385&&hyp(P.x-SQ[0],P.z-SQ[1])<450)return 'd20quiet';}}}
+  if(day===21){if(!done.d21close&&hushDist(P)<110)return 'd21close';
+    if(!done.d21hill&&foot&&F.still>=4){const d=hyp(P.x-SQ[0],P.z-SQ[1]);if(d>70&&d<1200&&P.y-Hm(SQ[0],SQ[1])>30)return 'd21hill';}
+    if(!done.d21walk&&foot&&F.still>=20)return 'd21walk';
+    if(!done.d21first&&foot&&F.walk>=45&&F.still===0)return 'd21first';}
+  if(day===22&&!done.d22hand&&hushDist(P)<220)return 'd22hand';
+  return null;}
+function speak(id){const t=LINES[id][1];F.pend={id,t,at:performance.now()};W.__LANTERNGUIDE.say(t,{kind:'friend',hold:2.5});}
+let px=null,pz=null;
+setInterval(()=>{try{const P=W.__CINE&&W.__CINE.P;if(!P||!who()||typeof started==='undefined'||!started)return;const day=W.__DAY|0;
+  if(px!==null){const m=hyp(P.x-px,P.z-pz);if(m<.3&&!P.driving&&!P.fly&&!P.glide&&!(W.__CINE&&W.__CINE.f))F.still++;else{F.still=0;if(m<9&&!P.driving&&!P.fly)F.walk++;}}px=P.x;pz=P.z;
+  if(F.pend||day<20||day>22)return;if(!quiet()){F.calm=0;return;}if(++F.calm<(day===20?3:5))return;
+  if(performance.now()-F.last<90000)return;const id=want(day,P,load());if(id)speak(id);}catch(e){er(e);}},1000);
+/* it counts as said only once her bubble is really up */
+setInterval(()=>{try{const p=F.pend;if(!p)return;const L=W.__LANTERNGUIDE,st=L&&L.state&&L.state();
+  if(st&&st.bubble===p.t){mark(p.id);F.said.push(p.id);F.last=performance.now();F.pend=null;F.calm=0;}else if(performance.now()-p.at>200000)F.pend=null;}catch(e){er(e);}},250);
+F.fire=id=>{if(!LINES[id]||load()[id]||F.pend)return false;speak(id);return true;};
+F.reset=()=>{try{localStorage.removeItem(KEY());}catch(_){}F.pend=null;F.said=[];F.last=-1e9;F.calm=F.walk=F.still=0;};
+F.st=()=>({day:W.__DAY|0,done:load(),pend:F.pend&&F.pend.id,said:F.said,quiet:quiet(),calm:F.calm,walk:F.walk,still:F.still,err:F.err});
+})();}catch(e){console.warn('lyktafriend',e);}
+/* /lyktafriend */
 /* verksted */
 /* Marius (27 Oct): the public car workshop (VERKSTED) belongs at AMOT BIL AS on Industrigata in Amot (where it is done in real life), in a real garage with a roller door
    that opens, you DRIVE the car in, and only THAT car can be worked on (no list of every car any more).
