@@ -348,15 +348,14 @@ body:not(.ph).mapMin .topr #map{display:none!important}
 var d=new Date();if(!(d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()>=22))return;
 function show(){if(document.getElementById('nscard'))return;var c=document.createElement('div');c.id='nscard';
 c.style.cssText='position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at 50% 35%,#1b2550 0%,#070a18 60%,#020308 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f6ecd2;text-align:center;cursor:default';
-c.innerHTML='<div style="width:90px;height:90px;margin-bottom:34px;background:radial-gradient(circle,#fffbe8 0%,#ffe9a8 30%,rgba(255,210,120,.35) 55%,rgba(255,200,100,0) 72%);border-radius:50%;box-shadow:0 0 80px 30px rgba(255,220,140,.35);animation:nsg 3.2s ease-in-out infinite"></div>'+
-'<div style="font-size:clamp(28px,4.2vw,54px);letter-spacing:.02em;text-shadow:0 0 18px rgba(255,220,150,.45)">Not yet, chosen one.</div>'+
+c.innerHTML='<svg viewBox="-100 -100 200 200" width="190" height="190" style="margin-bottom:22px;overflow:visible;animation:nsg 3.2s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,225,150,.75)) drop-shadow(0 0 46px rgba(255,210,120,.45))">'+'<defs><radialGradient id="nsc"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff3c8"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>'+'<circle r="46" fill="url(#nsc)" opacity=".55"/>'+'<path d="M0,-96 L9,-11 L96,0 L9,11 L0,96 L-9,11 L-96,0 L-9,-11 Z" fill="#fff6da"/>'+'<path d="M0,-52 L5,-5 L52,0 L5,5 L0,52 L-5,5 L-52,0 L-5,-5 Z" fill="#fffdf2" transform="rotate(45)" opacity=".85"/>'+'<circle r="9" fill="#ffffff"/></svg>'+'<div style="font-size:clamp(28px,4.2vw,54px);letter-spacing:.02em;text-shadow:0 0 18px rgba(255,220,150,.45)">Not yet, chosen one.</div>'+
 '<div style="font-size:clamp(20px,2.6vw,34px);margin-top:18px;opacity:.9;font-style:italic">Patience, dear.</div>'+
 '<div style="font-size:clamp(16px,1.9vw,24px);margin-top:42px;opacity:.85">Love,<br><span style="letter-spacing:.12em">The North Star</span></div>'+
-'<style>@keyframes nsg{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:1}}</style>';
+'<style>@keyframes nsg{0%,100%{transform:scale(1) rotate(0deg);opacity:.92}50%{transform:scale(1.08) rotate(4deg);opacity:1}}</style>';
 document.documentElement.appendChild(c);
 ['keydown','keyup','keypress','mousedown','mouseup','click','pointerdown','wheel','touchstart'].forEach(function(t){window.addEventListener(t,function(e){if(document.getElementById('nscard')){e.stopImmediatePropagation();e.preventDefault();}},true);});
 try{var a=window.AudioContext&&null;}catch(e){}
-setInterval(function(){try{document.querySelectorAll('audio,video').forEach(function(m){m.pause();});}catch(e){}},1000);}
+setInterval(function(){try{document.querySelectorAll('audio,video').forEach(function(m){if(m.id!=='nsvoice')m.pause();});}catch(e){}},1000);var svg=c.querySelector('svg');var said=false;function speak(){if(said)return;said=true;try{var A=new (window.AudioContext||window.webkitAudioContext)();var au=new Audio('voice/northstar/notyet.m4a');au.id='nsvoice';au.crossOrigin='anonymous';var src=A.createMediaElementSource(au);var an=A.createAnalyser();an.fftSize=512;src.connect(an);an.connect(A.destination);var buf=new Uint8Array(an.fftSize);svg.style.animation='none';var lv=0;function tick(){an.getByteTimeDomainData(buf);var sum=0;for(var i=0;i<buf.length;i++){var v=(buf[i]-128)/128;sum+=v*v;}var r=Math.sqrt(sum/buf.length);lv=Math.max(r*6,lv*0.86);var k=Math.min(1,lv);svg.style.transform='scale('+(1+k*0.35)+')';svg.style.filter='drop-shadow(0 0 '+(18+k*40)+'px rgba(255,225,150,'+(0.75+k*0.25)+')) drop-shadow(0 0 '+(46+k*80)+'px rgba(255,210,120,'+(0.45+k*0.4)+'))';if(!au.ended)requestAnimationFrame(tick);else{svg.style.transform='';svg.style.animation='nsg 3.2s ease-in-out infinite';}}A.resume().then(function(){au.play().then(function(){requestAnimationFrame(tick);}).catch(function(){said=false;});});}catch(e){said=false;}}['pointerdown','keydown','touchstart','click'].forEach(function(t){window.addEventListener(t,speak,true);});setTimeout(speak,400);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();setTimeout(show,0);}catch(e){}})();
 </script>, BEFORE the game module: it only reads localStorage and sets a few classes / window numbers
    (nothing heavy, safe for phones); the menu itself is built the first time it is opened. The game bindings (audio buses, haptics, graphics tier ...) live in the settingsmenu module block (settingsmenu_block.js).
@@ -1625,7 +1624,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='22 Dec 2026 00:40';
+const VRAW='22 Dec 2026 00:49';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
