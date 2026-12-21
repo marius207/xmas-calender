@@ -343,7 +343,22 @@ body:not(.ph).mapMin .topr #map{display:none!important}
 </style>
 <style id="kvReadFont">/*readfont*/@font-face{font-family:"Pixelify Sans";font-weight:100 500;src:local("Verdana"),local("Verdana")}@font-face{font-family:"Pixelify Sans";font-weight:600 900;src:local("Verdana Bold"),local("Verdana-Bold")}@font-face{font-family:"Silkscreen";font-weight:100 500;src:local("Verdana"),local("Verdana")}@font-face{font-family:"Silkscreen";font-weight:600 900;src:local("Verdana Bold"),local("Verdana-Bold")}</style>
 <script id="kvSetEarly">/* settingsmenu_early
-   PLAYER SETTINGS MENU (job settingsmenu, 16 Nov 2026). Classic script in <head>, BEFORE the game module: it only reads localStorage and sets a few classes / window numbers
+   PLAYER SETTINGS MENU (job settingsmenu, 16 Nov 2026). Classic script in <head><script>/* nscard: North Star holding card while day 22 is being finished (22 Dec 2026) */
+(function(){try{var q=location.search||'';if(/[?&](dev=1|nscard=0|day=|hushfighttest|cairntest|hidetest)/.test(q))return;
+var d=new Date();if(!(d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()>=22))return;
+function show(){if(document.getElementById('nscard'))return;var c=document.createElement('div');c.id='nscard';
+c.style.cssText='position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at 50% 35%,#1b2550 0%,#070a18 60%,#020308 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f6ecd2;text-align:center;cursor:default';
+c.innerHTML='<div style="width:90px;height:90px;margin-bottom:34px;background:radial-gradient(circle,#fffbe8 0%,#ffe9a8 30%,rgba(255,210,120,.35) 55%,rgba(255,200,100,0) 72%);border-radius:50%;box-shadow:0 0 80px 30px rgba(255,220,140,.35);animation:nsg 3.2s ease-in-out infinite"></div>'+
+'<div style="font-size:clamp(28px,4.2vw,54px);letter-spacing:.02em;text-shadow:0 0 18px rgba(255,220,150,.45)">Not yet, chosen one.</div>'+
+'<div style="font-size:clamp(20px,2.6vw,34px);margin-top:18px;opacity:.9;font-style:italic">Patience, dear.</div>'+
+'<div style="font-size:clamp(16px,1.9vw,24px);margin-top:42px;opacity:.85">Love,<br><span style="letter-spacing:.12em">The North Star</span></div>'+
+'<style>@keyframes nsg{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:1}}</style>';
+document.documentElement.appendChild(c);
+['keydown','keyup','keypress','mousedown','mouseup','click','pointerdown','wheel','touchstart'].forEach(function(t){window.addEventListener(t,function(e){if(document.getElementById('nscard')){e.stopImmediatePropagation();e.preventDefault();}},true);});
+try{var a=window.AudioContext&&null;}catch(e){}
+setInterval(function(){try{document.querySelectorAll('audio,video').forEach(function(m){m.pause();});}catch(e){}},1000);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();setTimeout(show,0);}catch(e){}})();
+</script>, BEFORE the game module: it only reads localStorage and sets a few classes / window numbers
    (nothing heavy, safe for phones); the menu itself is built the first time it is opened. The game bindings (audio buses, haptics, graphics tier ...) live in the settingsmenu module block (settingsmenu_block.js).
    window.__SETTINGS = { get(key), set(key,v), on(key,fn), open(tab), close(), isOpen(), section(id,label,tab), add(target,def), reset(), tabs, isDev(), devFor(host,search), list() }
      get(key)         current value (stored one, else the def's default / its get())
@@ -1610,7 +1625,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='21 Dec 2026 10:07';
+const VRAW='22 Dec 2026 00:40';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};

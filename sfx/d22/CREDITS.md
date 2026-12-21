@@ -1,0 +1,41 @@
+# sfx/d22 credits (sound sourcer, 21 Dec 2026)
+
+Real recordings / real music only, nothing synthesised. Processing: trimmed, loudness-normalised (about -16 LUFS or true peak -1 dB, mono, 64-128 kbps), AAC m4a, loops crossfaded at the seam.
+
+- ice_crack_1.m4a: "Ice cracking" by timbreknight (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/timbreknight/sounds/342546/
+- ice_crack_2.m4a: "Ice cracking" by timbreknight (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/timbreknight/sounds/342546/
+- ice_break_through.m4a: "Ice breaking" by sim2710 (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/sim2710/sounds/377484/
+- ice_crack_long.m4a: "Icy Water - Cracking and Break through" by DogOmlet (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/DogOmlet/sounds/209818/
+- wing_flap_huge_1.m4a: "Huge wing flaps for bird, dragon, dinosaur." by 2create (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/2create/sounds/670509/
+- wing_flap_huge_2.m4a: "Huge wing flaps for bird, dragon, dinosaur." by 2create (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/2create/sounds/670509/
+- wing_flap_huge_3.m4a: "Huge wing flaps for bird, dragon, dinosaur." by 2create (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/2create/sounds/670509/
+- wing_flap_large.m4a: "Large Wings Flapping - Foley.wav" by tothrec2 (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/tothrec2/sounds/596541/
+- wings_giant_loop.m4a: "Giant Wings Flapping.mp3" by shatterstars (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/shatterstars/sounds/572216/
+- stone_smash.m4a: "Rocks.wav" by adamgryu (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/adamgryu/sounds/336023/
+- rockfall_1.m4a: "RockFall1b.wav" by AlanCat (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/AlanCat/sounds/381645/
+- rockfall_2.m4a: "RockFall1b.wav" by AlanCat (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/AlanCat/sounds/381645/
+- rockfall_3.m4a: "RockFall1b.wav" by AlanCat (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/AlanCat/sounds/381645/
+- explosion_rubble.m4a: "Explosion and Rubble/Debris" by deleted_user_1887925 (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/deleted_user_1887925/sounds/132929/
+- bow_release_1.m4a: "Bow_release.wav" by PorkMuncher (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/PorkMuncher/sounds/263675/
+- bow_release_2.m4a: "Bow_release.wav" by PorkMuncher (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/PorkMuncher/sounds/263675/
+- arrow_loose_flyby.m4a: "Arrow Loose and Flyby" by saturdaysoundguy (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/saturdaysoundguy/sounds/394180/
+- arrow_whizz.m4a: "Arrow Flyby" by modusmogulus (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/modusmogulus/sounds/789389/
+- arrow_impact.m4a: "Arrow Impact" by Twisted_Euphoria (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/Twisted_Euphoria/sounds/205938/
+- cable_whip_crack.m4a: "Whip Crack.m4a" by SciFiSounds (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/SciFiSounds/sounds/529925/
+- electric_zap.m4a: "Electrical Shock (Zap).wav" by BigKahuna360 (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/BigKahuna360/sounds/160421/
+- electric_sparks_loop.m4a: "Electric Sparks.wav" by kev_durr (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/kev_durr/sounds/396470/
+- lantern_glass_crack.m4a: "Hard Glass Impact" by deleted_user_3656686 (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/deleted_user_3656686/sounds/418194/
+- lantern_glass_break.m4a: "Breaking a glass bottle" by dasebr (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/dasebr/sounds/212698/
+- lantern_glass_clink.m4a: "Empty Beer Bottles Clinking, Clanking.wav" by Fugeni (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/Fugeni/sounds/416288/
+- power_down_hum.m4a: "Power Down" by peepholecircus (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/peepholecircus/sounds/169994/
+- power_cut.m4a: "Cutting Power" by swag1773 (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/swag1773/sounds/636578/
+- breaker_kill_switch.m4a: "Kill Switch (Large Breaker Switch) .WAV" by EchoCinematics (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/EchoCinematics/sounds/131599/
+- light_click_1.m4a: "Light Switch ON / OFF" by FillSoko (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/FillSoko/sounds/257958/
+- light_click_2.m4a: "Light Switch ON / OFF" by FillSoko (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/FillSoko/sounds/257958/
+- light_click_3.m4a: "Light Switch ON / OFF" by FillSoko (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/FillSoko/sounds/257958/
+- town_hum_loop.m4a: "Power Transformer Waterloo Station London-2.aiff" by kiefspoon (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/kiefspoon/sounds/144559/
+- jet_takeoff.m4a: "Space ship taking off" by jmayoff (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/jmayoff/sounds/256268/
+- rocket_thrust_burst.m4a: "Large Rocket Engine" by Zovex (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/Zovex/sounds/237974/
+- thruster_loop.m4a: "Afterburner sound.wav" by StoneyJ (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/StoneyJ/sounds/104883/
+- wind_eerie_loop.m4a: "Spooky Wind" by PearceWilsonKing (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/PearceWilsonKing/sounds/256607/
+- wind_arctic_loop.m4a: "Wind__Artic__Cold.wav" by cobratronik (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/cobratronik/sounds/117136/

@@ -1,0 +1,12 @@
+# music/d24 credits (sound sourcer, 21 Dec 2026)
+
+Real recordings / real music only, nothing synthesised. Processing: trimmed, loudness-normalised (about -20 LUFS, stereo, 160 kbps), AAC m4a, loops crossfaded at the seam.
+
+- temple_ether_vox_loop.m4a: "Ether Vox" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Source: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ether%20Vox.mp3
+- temple_lasting_hope.m4a: "Lasting Hope" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Source: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lasting%20Hope.mp3
+- cozy_silent_night.m4a: "Silent Night" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Source: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3
+- cozy_silent_night_loop.m4a: "Silent Night" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Source: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3
+- cozy_frost_waltz_loop.m4a: "Frost Waltz" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Source: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Frost%20Waltz.mp3
+- cozy_angels_we_have_heard.m4a: "Angels We Have Heard" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Source: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Angels%20We%20Have%20Heard.mp3
+- reunion_touching_moments_two.m4a: "Touching Moments Two - Higher" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Source: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Touching%20Moments%20Two%20-%20Higher.mp3
+- reunion_dreamer.m4a: "Dreamer" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/. Source: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dreamer.mp3
