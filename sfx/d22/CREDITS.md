@@ -39,3 +39,4 @@ Real recordings / real music only, nothing synthesised. Processing: trimmed, lou
 - thruster_loop.m4a: "Afterburner sound.wav" by StoneyJ (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/StoneyJ/sounds/104883/
 - wind_eerie_loop.m4a: "Spooky Wind" by PearceWilsonKing (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/PearceWilsonKing/sounds/256607/
 - wind_arctic_loop.m4a: "Wind__Artic__Cold.wav" by cobratronik (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/cobratronik/sounds/117136/
+- crowd_cheer_clap.m4a: "cheering and clapping crowd 2" by AlaskaRobotics (freesound.org), CC0 - no credit required, courtesy credit. Source: https://freesound.org/people/AlaskaRobotics/sounds/221567/ (used for the town cheering in the day-22 joy beat, replaces sfx/ninja/crowd_cheer_1)
