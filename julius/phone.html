@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07090f">
+<title>SAVE JULIUS - Morse key</title>
+<style>
+@font-face{font-family:Pix;src:url(fonts/Silkscreen-Regular.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#07090f;color:#d8f5d0;font-family:Pix,monospace;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+button{font-family:Pix,monospace;color:inherit;border:0;touch-action:manipulation}
+.hide{display:none!important}
+#bar{display:flex;gap:8px;align-items:stretch;height:58px;flex:none}
+#oops{width:96px;background:#4a1c1c;border:3px solid #a04040;font-size:18px}
+#mid{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;text-align:center;line-height:1.2;overflow:hidden}
+#mid img{width:40px;height:40px;image-rendering:pixelated;border:2px solid #000;flex:none}
+#badge{font-size:11px;padding:2px 6px;background:#333;display:inline-block;margin-top:2px}
+#badge.on{background:#1f9a2e;color:#fff}
+#send{width:96px;background:#1d6a26;border:3px solid #7dff7a;font-size:20px}
+#send:disabled{opacity:.3}
+#info{flex:none;padding:8px 2px 4px;text-align:center;font-size:15px;line-height:1.35;min-height:64px}
+#info b{color:#ffe27a}
+#guide{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin-top:6px;font-size:14px}
+#guide span{background:#000;border:2px solid #2e6a30;padding:3px 6px;white-space:nowrap}
+#guide span.ok{border-color:#ffe27a;color:#ffe27a}
+#guide span em{font-style:normal;color:#9cf09a;letter-spacing:1px;margin-left:4px}
+#guide span img{width:22px;height:22px;vertical-align:middle;image-rendering:pixelated;margin-right:4px}
+#timer{height:8px;background:#222;flex:none;margin:2px 0}#timer i{display:block;height:100%;width:0;background:#7dff7a}
+#out{flex:none;text-align:center;padding:2px 0 6px}
+#txt{font-size:64px;line-height:1;color:#ffe27a;letter-spacing:6px;min-height:64px;word-break:break-all}
+#txt.big{font-size:110px;min-height:110px}
+#pend{font-size:30px;color:#7dff7a;letter-spacing:4px;min-height:34px}
+#key{flex:1;min-height:150px;border-radius:26px;background:radial-gradient(circle at 50% 40%,#3a1c14,#1a0c08);border:6px solid #6a3a22;box-shadow:0 8px 0 #2a140c,inset 0 0 30px #000;font-size:24px;color:#e8c9a0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;touch-action:none}
+#key.down{transform:translateY(6px);box-shadow:0 2px 0 #2a140c,inset 0 0 30px #000;background:radial-gradient(circle at 50% 40%,#ff9a4a,#a03a10);color:#fff}
+#key small{font-size:12px;opacity:.7}
+#easy{flex:1;display:flex;gap:8px;min-height:150px}
+#easy button{flex:1;font-size:90px;line-height:1;background:radial-gradient(circle at 50% 40%,#3a1c14,#1a0c08);border:6px solid #6a3a22;border-radius:22px;box-shadow:0 8px 0 #2a140c;color:#ffe27a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none}#easy button small{font-size:16px;color:#e8c9a0}#easy button.down{transform:translateY(6px);box-shadow:0 2px 0 #2a140c;background:radial-gradient(circle at 50% 40%,#ff9a4a,#a03a10)}
+#next{background:#1d3a5a!important;border-color:#4f84c4!important;font-size:15px!important}
+#foot{display:flex;gap:8px;flex:none;margin-top:8px;height:44px}
+#foot button{flex:1;font-size:13px;background:#141a24;border:2px solid #2a3444}
+#sent{position:fixed;inset:0;z-index:6;background:#0c3a14f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:22px;text-align:center}
+#sent b{font-size:110px;color:#7dff7a;line-height:1}
+#sheet{position:fixed;inset:0;background:#07090ff4;z-index:5;padding:calc(env(safe-area-inset-top) + 10px) 10px 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-content:start}
+#sheet div{background:#101820;border:1px solid #243;padding:5px 6px;font-size:17px;display:flex;justify-content:space-between}
+#sheet div b{color:#ffe27a}#sheet div span{color:#9cf09a;letter-spacing:2px}
+#drink{position:fixed;inset:0;z-index:9;background:#7a0d14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;animation:fl .3s steps(2) infinite}
+#drink b{font-size:56px;color:#ffe27a;text-shadow:4px 4px 0 #000}
+#drink .cup{font-size:90px;animation:sw .5s steps(2) infinite}
+#drink span{font-size:16px;max-width:300px;line-height:1.5}
+@keyframes fl{50%{background:#a8141e}}@keyframes sw{50%{transform:rotate(-18deg)}}
+#kb{position:fixed;inset:auto 0 0 0;z-index:10;background:#111;padding:10px;display:flex;gap:6px}
+#kb input{flex:1;font:20px Pix,monospace;padding:8px;-webkit-user-select:text;user-select:text}
+#kb button{font-size:16px;padding:0 12px;background:#2c8a34}
+</style>
+</head>
+<body>
+<div id="bar"><button id="oops">OOPS</button><div id="mid"><img id="me" class="hide"><div><div id="title">SAVE JULIUS</div><span id="badge">NOT JOINED</span></div></div><button id="send">SEND</button></div>
+<div id="info"></div>
+<div id="timer"><i></i></div>
+<div id="out"><div id="txt"></div><div id="pend"></div></div>
+<button id="key" class="hide">TAP</button>
+<div id="easy"><button id="dot">&bull;<small>DOT</small></button><button id="dash">&mdash;<small>DASH</small></button></div>
+<div id="foot"><button id="book">HOLD: A-Z</button><button id="next">NEXT LETTER &#9654;</button></div>
+<div id="sheet" class="hide"></div>
+<div id="sent" class="hide"><b>&#10003;</b>SENT<small id="sentwhat" style="font-size:14px;opacity:.7"></small></div>
+<div id="drink" class="hide"><div class="cup" id="cup">&#127866;</div><b id="dtitle">DRINK!</b><span id="dwhy"></span></div>
+<div id="kb" class="hide"><input id="kbi" autocomplete="off" autocapitalize="characters"><button id="kbok">OK</button></div>
+
+<script src="net.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { MORSE, BACK, pretty, NAMES, NICE, COLOR, q } = JN;
+  const ROOM_LETTERS = 'ETIANMSODKRU';                  /* the TV only makes room codes from these */
+  const DRINKS = { B: ['beer', '\u{1F37A}'], G: ['gl\u00f8gg', '\u{1F377}'], S: ['soda', '\u{1F964}'], W: ['water', '\u{1F4A7}'] };
+  /* join steps: code -> name -> drink -> wait/play */
+  let step = 'code', room = '', me = '', drink = '', net = null, lastHost = 0, host = {}, sentId = '', askId = '', deadline = 0;
+  let elems = '', letters = [], gapT = null, gapMs = 1100, quiet = false;
+  const durs = []; let dashMs = 220;                    /* adaptive dot/dash threshold */
+  const S = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  const G = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+
+  /* ---------- screens ---------- */
+  function guide(items) { return '<div id="guide">' + items.map((i) => `<span class="${i.ok ? 'ok' : ''}">${i.img ? `<img src="${i.img}" style="background:${i.bg}">` : ''}${i.t}<em>${i.c || ''}</em></span>`).join('') + '</div>'; }
+  function render() {
+    const typed = letters.map((c) => BACK[c] || '?').join('');
+    const words = step === 'name' ? NAMES.map((n) => n.toUpperCase()) : (step === 'play' && host.ph === 'race' && me) ? [me.toUpperCase()] : null;
+    if (words) { const g = goodLen(typed, words); $('txt').innerHTML = typed.slice(0, g) + (g < typed.length ? `<span style="color:#ff4a3a">${typed.slice(g)}</span>` : ''); }
+    else $('txt').textContent = typed;
+    $('pend').textContent = pretty(elems);
+    $('txt').classList.toggle('big', step === 'play');
+    const inf = $('info');
+    if (step === 'code') {
+      inf.innerHTML = 'Tap the <b>room code</b> from the TV in Morse.' + guide(ROOM_LETTERS.split('').map((L) => ({ t: L, c: pretty(MORSE[L]) })));
+      $('send').disabled = typed.length !== 4;
+    } else if (step === 'name') {
+      const nm = typed;
+      inf.innerHTML = '"Say your name, operator..." Spell it in Morse.' + guide(NAMES.map((n) => ({ t: NICE[n].toUpperCase(), c: '', img: `img/${n}-head.png`, bg: COLOR[n], ok: goodLen(nm, [n.toUpperCase()]) === nm.length && nm.length > 0 })))
+        + guide(nextLetters(nm).map((L) => ({ t: L, c: pretty(MORSE[L]) })));
+      $('send').disabled = !nameGuess(nm);
+    } else if (step === 'drink') {
+      inf.innerHTML = `Hi <b>${NICE[me]}</b>! What are you drinking tonight?` + guide(Object.keys(DRINKS).map((L) => ({ t: DRINKS[L][1] + ' ' + L + ' ' + DRINKS[L][0], c: pretty(MORSE[L]), ok: typed === L })));
+      $('send').disabled = !DRINKS[typed];
+    } else {
+      const asking = host.ph === 'ask' && host.id && host.id !== sentId && Date.now() < deadline + 1500;
+      if (!net || !net.open) inf.innerHTML = 'Connecting...';
+      else if (Date.now() - lastHost > 12000) inf.innerHTML = `Looking for the TV with room <b>${room}</b>...<br><small>Wrong code? Tap OOPS to start again.</small>`;
+      else if (host.ph === 'lobby') inf.innerHTML = 'You are <b>ONLINE</b>. Waiting for the others... practise on the key!';
+      else if (host.ph === 'race') { const W = me.toUpperCase(), done = (host.fin || []).includes(me);
+        inf.innerHTML = done ? '<b>DONE!</b> Look at the TV.' : '<b>NAME RACE!</b> Spell your name, fastest wins!' + guide(W.split('').map((L, i) => ({ t: L, c: pretty(MORSE[L]), ok: typed[i] === L }))); }
+      else if (asking) inf.innerHTML = host.nc ? '<b>NO CONFERRING!</b> Tap your answer.' : 'Look at the TV. <b>Tap your answer.</b>';
+      else if (host.ph === 'end') inf.innerHTML = 'Julius is safe. Thank you, operator.';
+      else inf.innerHTML = 'Listen to Julius...';
+      $('send').disabled = !asking || !typed;
+    }
+    $('oops').textContent = step === 'play' ? 'OOPS' : (typed || elems ? 'OOPS' : (step === 'code' ? 'OOPS' : 'BACK'));
+  }
+  /* names must be spelled in full (M-A-R-I-U-S, C-H-R-I-S, M-A-R-T-I-N): no guessing, no auto-complete */
+  function nameGuess(t) { const i = NAMES.map((n) => n.toUpperCase()).indexOf(t); return i >= 0 ? NAMES[i] : ''; }
+  /* how many typed letters are right so far (for red letters) */
+  function goodLen(t, words) { let best = 0; for (const w of words) { let k = 0; while (k < t.length && t[k] === w[k]) k++; best = Math.max(best, k); } return best; }
+  function nextLetters(t) { const s = new Set(); for (const n of NAMES) { const w = n.toUpperCase(); if (w.startsWith(t) && w.length > t.length) s.add(w[t.length]); } if (!s.size) for (const n of NAMES) s.add(n[0].toUpperCase()); return [...s]; }
+
+  function advance() {
+    const typed = letters.map((c) => BACK[c] || '?').join('');
+    if (step === 'code') { if (typed.length !== 4) return; room = typed; S('jr_room', room); setStep('name'); JN.blip(880, 80); }
+    else if (step === 'name') { const n = nameGuess(typed); if (!n) return; me = n; S('jr_name', me); setStep('drink'); JN.blip(880, 80); setTimeout(() => JN.blip(1100, 120), 110); }
+    else if (step === 'drink') { if (!DRINKS[typed]) return; drink = typed; S('jr_drink', drink); setStep('play'); online(); }
+  }
+  function setStep(s) {
+    step = s; letters = []; elems = '';
+    if (me) { $('me').src = `img/${me}-head.png`; $('me').style.background = COLOR[me]; $('me').classList.remove('hide'); $('title').textContent = NICE[me].toUpperCase() + (drink ? ' ' + DRINKS[drink][1] : ''); }
+    else { $('me').classList.add('hide'); $('title').textContent = 'SAVE JULIUS'; }
+    badge(); render();
+  }
+  function badge() {
+    const b = $('badge'), ok = net && net.open, tv = Date.now() - lastHost < 12000;
+    b.textContent = step !== 'play' ? (step === 'code' ? 'ROOM CODE' : step === 'name' ? 'YOUR NAME' : 'YOUR DRINK') : !ok ? 'OFFLINE' : tv ? 'ONLINE' : 'FINDING TV';
+    b.classList.toggle('on', step === 'play' && ok && tv);
+  }
+
+  /* ---------- relay ---------- */
+  function online() {
+    if (net) net.close();
+    net = JN.connect(me, {
+      onStatus: (s) => { badge(); render(); if (s === 'online') hello(); },
+      onBad: (why) => { if (why === 'other') { me = ''; S('jr_name'); setStep('name'); $('info').innerHTML = 'Another phone joined with that name. Spell YOUR name.'; } },
+      onMsg,
+    });
+  }
+  function hello() { net && net.send('jj', { r: room, dr: drink }); }
+  setInterval(() => { if (step === 'play') { if (net && net.open && Date.now() - lastHost > 5000) hello(); badge(); render(); } }, 2500);
+  function onMsg(k, d) {
+    if (d.r !== room) return;
+    if (k === 'jh') {
+      const first = Date.now() - lastHost > 12000; lastHost = Date.now(); const prev = host; host = d;
+      if (d.id && d.id !== askId) { askId = d.id; letters = []; elems = ''; $('sent').classList.add('hide'); deadline = Date.now() + (d.w || 15) * 1000; }
+      if (d.ph !== 'ask') $('sent').classList.add('hide');
+      if (d.ph === 'race' && prev.ph !== 'race') { letters = []; elems = ''; }
+      quiet = !!d.nc; gapMs = Math.max(1100, d.gap || 0);
+      if (first) JN.blip(1200, 120);
+      badge(); render();
+    } else if (k === 'jd') {
+      const mine = (d.n || []).find((x) => x[0] === me);
+      if (mine) showDrink(mine[1] || 1, d.w || '');
+    } else if (k === 'jw') {          /* TV forgot us (reload): say hello again */
+      hello();
+    }
+  }
+  function showDrink(n, why) {
+    $('dtitle').textContent = n > 1 ? 'DOUBLE SIP!' : 'DRINK!'; $('cup').textContent = drink ? DRINKS[drink][1] : '\u{1F37A}';
+    $('dwhy').textContent = why; $('drink').classList.remove('hide'); $('sent').classList.add('hide');
+    if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+    clearTimeout(showDrink.t); showDrink.t = setTimeout(() => $('drink').classList.add('hide'), 7000);
+  }
+  $('drink').onclick = () => $('drink').classList.add('hide');
+
+  /* ---------- the key ---------- */
+  function raceSend() { if (step === 'play' && (host.ph === 'race' || host.ph === 'lobby') && net) net.send('jl', { r: room, t: letters.map((c) => BACK[c] || '?').join('') }); }
+  function commit() { clearTimeout(gapT); if (elems) { letters.push(elems); elems = ''; raceSend(); if (step === 'name' && nameGuess(letters.map((c) => BACK[c] || '?').join(''))) { render(); setTimeout(advance, 500); return; } if (step === 'drink' && DRINKS[BACK[letters[0]]] && letters.length === 1) { render(); setTimeout(advance, 600); return; } if (step === 'code' && letters.length === 4) { render(); setTimeout(advance, 700); return; } } render(); }
+  function addEl(e) {
+    if (letters.length >= 12) { if (host.ph === 'lobby') letters = []; else return; }
+    elems += e; if (elems.length > 6) elems = elems.slice(0, 6); clearTimeout(gapT); gapT = setTimeout(commit, gapMs); render();
+    if (step === 'play' && net) net.send('jk', { r: room, e });
+  }
+  function learn(ms) {            /* midpoint between median dot and median dash, clamped 150..400 ms */
+    durs.push(ms); if (durs.length > 40) durs.shift();
+    const dots = durs.filter((x) => x < dashMs).sort((a, b) => a - b), dashes = durs.filter((x) => x >= dashMs).sort((a, b) => a - b);
+    if (dots.length >= 3 && dashes.length >= 3) dashMs = Math.max(150, Math.min(400, (dots[dots.length >> 1] + dashes[dashes.length >> 1]) / 2));
+  }
+  let downAt = 0, stopTone = null;
+  const key = $('key');
+  const kd = (e) => { e.preventDefault(); if (downAt) return; JN.audio(); wake(); downAt = performance.now(); clearTimeout(gapT); key.classList.add('down'); stopTone = quiet ? null : JN.tone(660, .22); };
+  const ku = (e) => { if (!downAt) return; e && e.preventDefault(); const ms = performance.now() - downAt; downAt = 0; key.classList.remove('down'); stopTone && stopTone(); learn(ms); addEl(ms < dashMs ? '.' : '-'); };
+  key.addEventListener('pointerdown', kd); key.addEventListener('pointerup', ku); key.addEventListener('pointercancel', ku); key.addEventListener('pointerleave', ku);
+  for (const [id, sym] of [['dot', '.'], ['dash', '-']]) { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); JN.audio(); wake(); b.classList.add('down'); if (!quiet) JN.blip(660, sym === '.' ? 90 : 280, .22); if (navigator.vibrate) navigator.vibrate(sym === '.' ? 40 : 160); addEl(sym); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => b.classList.remove('down')); }
+  $('next').addEventListener('pointerdown', (e) => { e.preventDefault(); if (elems) commit(); });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+  $('oops').onclick = () => {
+    if (elems) elems = ''; else if (letters.length) letters.pop();
+    else if (step === 'name') { setStep('code'); return; } else if (step === 'drink') { me = ''; setStep('name'); return; }
+    else if (step === 'play' && host.ph !== 'ask') { if (confirm('Leave and join again?')) { if (net) net.close(); net = null; me = ''; drink = ''; room = ''; S('jr_name'); S('jr_drink'); setStep('code'); } return; }
+    clearTimeout(gapT); raceSend(); render();
+  };
+  function sendAnswer(auto) {
+    if (step !== 'play') { commit(); advance(); return; }
+    commit();
+    const t = letters.map((c) => BACK[c] || '?').join('');
+    if (!host.id || host.ph !== 'ask' || sentId === host.id) return;
+    if (!t && !auto) return;
+    net && net.send('jm', { r: room, id: host.id, t, ms: Math.round((host.w || 15) * 1000 - (deadline - Date.now())) });
+    sentId = host.id; letters = []; elems = ''; render();
+    if (t) { $('sentwhat').textContent = t; $('sent').classList.remove('hide'); if (navigator.vibrate) navigator.vibrate([40, 40, 40]); }
+  }
+  $('send').onclick = () => sendAnswer(false);
+  /* timer bar + auto-send whatever is there when time runs out */
+  setInterval(() => {
+    const on = step === 'play' && host.ph === 'ask' && host.id !== sentId;
+    const left = deadline - Date.now(), w = (host.w || 15) * 1000;
+    $('timer').firstChild.style.width = on ? Math.max(0, left / w * 100) + '%' : '0';
+    $('timer').firstChild.style.background = left < 3000 ? '#ff5040' : '#7dff7a';
+    if (on && left <= 0) sendAnswer(true);
+  }, 100);
+
+  /* ---------- cheat sheet (hold), easy keys, wake lock, no back-swipe ---------- */
+  const sh = $('sheet'); Object.keys(MORSE).sort((a, b) => (isNaN(a) - isNaN(b)) * -1 || a.localeCompare(b)).forEach((k) => { const d = document.createElement('div'); d.innerHTML = `<b>${k}</b><span>${pretty(MORSE[k])}</span>`; sh.append(d); });
+  $('book').addEventListener('pointerdown', (e) => { e.preventDefault(); sh.classList.remove('hide'); });
+  const hideSheet = () => sh.classList.add('hide'); window.addEventListener('pointerup', hideSheet); window.addEventListener('pointercancel', hideSheet);
+
+  let lock = null; async function wake() { try { if (!lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  history.pushState(null, '', location.href); window.addEventListener('popstate', () => history.pushState(null, '', location.href));
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  /* emergency keyboard: hold the title for 1.5 s */
+  let kbT = null; $('mid').addEventListener('pointerdown', () => { kbT = setTimeout(() => { $('kb').classList.remove('hide'); $('kbi').focus(); }, 1500); });
+  $('mid').addEventListener('pointerup', () => clearTimeout(kbT));
+  $('kbok').onclick = () => { const v = $('kbi').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); $('kbi').value = ''; $('kb').classList.add('hide'); letters = v.split('').map((c) => MORSE[c]).filter(Boolean); elems = ''; if (step === 'play') sendAnswer(false); else advance(); render(); };
+
+  /* ---------- start: QR gives the room; a reload with everything saved rejoins at once ---------- */
+  const qr = (q.get('r') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  room = qr || G('jr_room'); me = G('jr_name'); drink = G('jr_drink');
+  if (qr && qr !== G('jr_room')) { me = ''; drink = ''; }
+  if (room && NAMES.includes(me) && DRINKS[drink]) { setStep('play'); online(); }
+  else if (room && qr) setStep('name');
+  else { room = ''; setStep('code'); }
+  window.__PHONE = { get me() { return me; }, get step() { return step; }, get host() { return host; }, addEl, commit, send: () => sendAnswer(false), type: (s) => { letters = s.toUpperCase().split('').map((c) => MORSE[c]).filter(Boolean); elems = ''; render(); }, advance };
+})();
+</script>
+</body>
+</html>
