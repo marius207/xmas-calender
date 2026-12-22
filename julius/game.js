@@ -158,23 +158,23 @@
     for (const c of H.confettiList) { cx.fillStyle = c.c; cx.fillRect(Math.round(c.x), Math.round(c.y), 2, 2); }
     drawWave(t);
   }
-  /* satellite zoom: pixel Earth, then down onto Julius (3 s per stage) */
+  /* satellite zoom: through the clouds, then down onto Julius (no planet: nothing may hint at day 23/24) */
   let zoom = null;
   function drawZoom(t) {
     const e = (performance.now() - zoom.t0) / 1000 * FAST;
-    if (e < 2.2) {   /* pixel Earth with a blinking target */
-      const r = 70 + e * 20; cx.fillStyle = '#0a1a3a'; cx.beginPath(); cx.arc(W / 2, HH / 2, r, 0, 7); cx.fill();
-      for (let i = 0; i < 260; i++) { const a = i * 2.39996 + e * .3, d = Math.sqrt(i / 260) * r; const x = W / 2 + Math.cos(a) * d, y = HH / 2 + Math.sin(a) * d * .9; if ((Math.sin(i * 12.9898) * 43758.5) % 1 > .35) { cx.fillStyle = y < HH / 2 - r * .6 ? '#e8f0ff' : '#2e7a3a'; cx.fillRect(Math.round(x), Math.round(y), 3, 3); } }
-      if (Math.floor(e * 4) % 2) { cx.strokeStyle = '#ff3030'; cx.strokeRect(W / 2 + 6, HH / 2 - 30, 10, 10); }
-      cx.fillStyle = '#4dff5a'; cx.font = '8px Pix'; cx.fillText('MAYOR SAT-2 // TARGET: DOWNTOWN', 8, 14); cx.fillText('ALT ' + Math.round(36000 - e * 9000) + ' KM', 8, 26);
+    if (e < 2.2) {   /* through the clouds: grey cloud blocks drifting apart over the dark town */
+      cx.drawImage(mapImg, J.x - W * 12.5, J.y - HH * 12.5, W * 25, HH * 25, 0, 0, W, HH); cx.fillStyle = 'rgba(10,14,40,.6)'; cx.fillRect(0, 0, W, HH);
+      for (let i = 0; i < 70; i++) { const r1 = (Math.sin(i * 12.9898) * 43758.5) % 1, r2 = (Math.sin(i * 78.233) * 12345.6) % 1; const side = r1 < .5 ? -1 : 1; const x = W / 2 + (Math.abs(r1) * W - W / 2) + side * e * 60, y = Math.abs(r2) * HH; cx.fillStyle = i % 3 ? '#5a6070' : '#7a8090'; cx.fillRect(Math.round(x), Math.round(y), 40 + (i % 5) * 12, 10 + (i % 4) * 6); }
+      if (Math.floor(e * 4) % 2) { cx.strokeStyle = '#ff3030'; cx.strokeRect(W / 2 - 6, HH / 2 - 6, 12, 12); }
+      cx.fillStyle = '#4dff5a'; cx.font = '8px Pix'; cx.fillText('MAYOR SAT-2 // CAM 4 // LOCKING ON', 8, 14);
       return;
     }
-    const u = Math.min(1, (e - 2.2) / 3), s = Math.pow(0.04, 1 - u) * 1;   /* 0.04 -> 1 */
+    const u = Math.min(1, (e - 2.2) / 3), s = Math.pow(0.04, 1 - u);   /* wide town view -> Julius */
     const vw = W / s, vh = HH / s;
     cx.drawImage(mapImg, J.x - vw / 2, J.y - vh / 2, vw, vh, 0, 0, W, HH);
     cx.fillStyle = `rgba(10,14,40,${.55 * u})`; cx.fillRect(0, 0, W, HH);
     if (Math.floor(t * 4) % 2) { cx.fillStyle = '#ff3030'; cx.fillRect(W / 2 - 2, HH / 2 - 2, 5, 5); }
-    cx.fillStyle = '#4dff5a'; cx.font = '8px Pix'; cx.fillText('ALT ' + Math.max(1, Math.round(27000 * (1 - u))) + ' KM', 8, 14);
+    cx.fillStyle = '#4dff5a'; cx.font = '8px Pix'; cx.fillText('ZOOM x' + Math.round(1 + u * 24), 8, 14);
     for (let y = 0; y < HH; y += 3) { cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(0, y, W, 1); }
     if (u >= 1) zoom.done && zoom.done();
   }
@@ -501,13 +501,13 @@
   const HACK = [
     ['$ ssh julius@mayor-sat-2.downtown.gov', 0], ['connecting.......... [||||||||||] 100%', 0], ['$ sudo bypass warden_firewall --gently', 0],
     ['ACCESS DENIED', 'deny', 'jj_hack1'], ['$ bypass warden_firewall --not-gently', 0], ['decrypting  [||||||    ] 61%', 0], ['decrypting  [||||||||||] 100%', 0],
-    ['$ login mayor  password: ********', 0], ['ACCESS DENIED', 'deny', 'jj_hack2'], ['$ login mayor  password: ************', 0], ['telemetry: orbit 35 786 km / lens: 0.2 m / night mode ON', 0],
+    ['$ login mayor  password: ********', 0], ['ACCESS DENIED', 'deny', 'jj_hack2'], ['$ login mayor  password: ************', 0], ['camera 4: night mode ON / lens 0.2 m', 0],
     ['$ point_camera --at downtown --find julius', 'ok', 'jj_hack3'],
   ];
   async function intro() {
     H.phase = 'intro'; H.unlock && H.unlock(); $('enter').classList.add('hide'); $('lobby').classList.add('hide'); H.music(null); H.setState({ ph: 'wait', id: 'intro' });
     const sat = $('sat'), log = $('satlog'); sat.classList.remove('hide'); log.innerHTML = '';
-    const orb = $('satorbit').getContext('2d'); let oa = 0; const oiv = setInterval(() => { oa += .08; orb.fillStyle = '#020802'; orb.fillRect(0, 0, 120, 120); orb.strokeStyle = '#2a6a2a'; orb.beginPath(); orb.arc(60, 60, 44, 0, 7); orb.stroke(); orb.fillStyle = '#2e7a3a'; orb.fillRect(52, 52, 16, 16); orb.fillStyle = '#4dff5a'; orb.fillRect(Math.round(60 + Math.cos(oa) * 44) - 2, Math.round(60 + Math.sin(oa) * 44) - 2, 5, 5); }, 60);
+    const orb = $('satorbit').getContext('2d'); let oa = 0; const oiv = setInterval(() => { oa += 1; orb.fillStyle = '#020802'; orb.fillRect(0, 0, 120, 120); orb.fillStyle = '#4dff5a'; for (let i = 0; i < 24; i++) { const h = 6 + Math.abs(Math.sin(oa * .2 + i * .7) * Math.sin(oa * .05 + i)) * 70; orb.fillRect(4 + i * 5, 110 - h, 3, h); } orb.fillStyle = '#b6ffb0'; orb.font = '9px Pix'; orb.fillText('SIGNAL', 4, 12); }, 80);
     for (const [txt, cls, line] of HACK) {
       const d = document.createElement('div'); if (cls) d.className = cls; log.append(d);
       for (let i = 0; i <= txt.length; i++) { d.textContent = txt.slice(0, i); if (i % 3 === 0) H.sfx('tick'); await sleep(cls === 'deny' ? 4 : 22); }

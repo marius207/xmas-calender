@@ -108,9 +108,8 @@ window.SCRIPT = [
   { fx: 'cozy' },
   { fx: 'pins' },
   { say: ['jj_fin1', 'jj_fin2', 'jj_fin3', 'jj_fin4'] },
-  { say: 'jj_fin_opt', optional: 'nisse' },
   { say: 'jj_fin_last', everybody: true },
   { stats: true },
 ];
-/* Marius 22 Dec: shack = a shed behind Radhuset, he takes the toaster, Bowlinghallen is the new hideout, nisse tease kept */
-window.OPTIONS = { toaster: true, nisse: true };
+/* Marius 22 Dec: shack = a shed behind Radhuset, he takes the toaster (for breakfast), Bowlinghallen is the new hideout. Nothing here may hint at day 23/24. */
+window.OPTIONS = { toaster: true };
