@@ -99,7 +99,7 @@
     const fx = cam.focus ? cam.focus[0] : J.x, fy = cam.focus ? cam.focus[1] : J.y;
     cam.x += (fx - cam.x) * Math.min(1, dt * 2.5); cam.y += (fy - cam.y) * Math.min(1, dt * 2.5);
     const near = drones.reduce((m, d) => Math.min(m, d.cone ? Math.hypot(d.x - J.x, d.y - J.y) : 999), 999);
-    if (inGame) H.droneLevel(near < 120 ? 0.35 * (1 - near / 120) + 0.05 : 0.04);
+    if (inGame) H.droneLevel((near < 120 ? 0.35 * (1 - near / 120) + 0.05 : 0.04) * (H.quiet ? 0.3 : H.talking ? 0.5 : 1));
   }
   function draw(t) {
     cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#05060c'; cx.fillRect(0, 0, W, HH);
@@ -223,7 +223,7 @@
       const w = (call.w || 15) * 1000;
       vote = { id, call, votes: {}, t0: Date.now(), close: null };
       for (const n of NAMES) cardState(n, '');
-      H.setState({ ph: 'ask', id, deadline: Date.now() + w, nc: call.nc ? 1 : 0, gap: H.gap || 900 });
+      H.setState({ ph: 'ask', id, deadline: Date.now() + w, nc: call.nc ? 1 : 0, gap: H.gap || 900, o: call.kind === 'choice' ? call.opts.map((x) => x.c) : call.kind === 'split' ? null : (call.target ? [call.target] : null) });
       const tb = $('tbar').firstChild; let left = w, lt = performance.now(), beeped = 0;
       const iv = setInterval(() => { const nw = performance.now(); if (!paused) left -= nw - lt; lt = nw; tb.style.width = Math.max(0, left / w * 100) + '%'; const s = Math.ceil(left / 1000); if (s <= 3 && s > 0 && s !== beeped) { beeped = s; H.sfx('tick'); } if (left <= -800) vote.close(); }, 100);
       if (BOTS) for (const n of H.active()) setTimeout(() => botVote(n, call), 800 + Math.random() * Math.min(w - 1500, 5000) / FAST);
@@ -285,7 +285,7 @@
     for (const n of mercied) S[n].mercy++;
     H.drawCards();
     if (real.length) {
-      const why = how === 'split' ? 'No two of you agreed. Everybody sips.' : how === 'silent' ? 'Silence is static. Static drinks.' : how === 'everybody' ? 'Everybody drinks!' : how === 'last' ? 'Last in the name race.' : 'Odd one out: the static tax.';
+      const why = (how === 'split' || how === 'splitcode') ? 'No two of you agreed. Everybody sips.' : how === 'silent' ? 'Silence is static. Static drinks.' : how === 'everybody' ? 'Everybody drinks!' : how === 'last' ? 'Last in the name race.' : 'Odd one out: the static tax.';
       H.drinkMsg(real.map((n) => [n, n2]), why);
       const show = H.showDrink(real, why, n2 > 1);
       if (how === 'minority' || how === 'last' || how === 'genius' || how === 'route') {
@@ -294,7 +294,8 @@
         if (how === 'last') await say('jj_race_last');
         else await say(how === 'genius' ? 'jj_drink11' : how === 'route' ? 'jj_drink5' : pick(['jj_drink1', 'jj_drink2', 'jj_drink3', 'jj_drink4', 'jj_drink6', 'jj_drink7', 'jj_drink8', 'jj_drink9', 'jj_drink10'], recentDrink));
       } else if (how === 'silent') await say('jj_silent');
-      else if (how === 'split') await say(pick(['jj_split1', 'jj_split2', 'jj_split3'], recentDrink));
+      else if (how === 'splitcode') await say('jj_split3');
+      else if (how === 'split') await say(pick(opt.distinct >= 3 ? ['jj_split1', 'jj_split2', 'jj_split3'] : ['jj_split2', 'jj_split3'], recentDrink));
       await show;
     }
     if (mercied.length) { H.sfx('glug'); H.showCheer('JULIUS DRINKS FOR ' + mercied.map((n) => NICE[n].toUpperCase()).join(' + ')); await say(pick(['jj_mercy1', 'jj_mercy2'], recentDrink)); }
@@ -362,7 +363,7 @@
       await reveal(act, votes, act.filter((n) => !bad.includes(n)), bad);
       statVotes(call, act, votes, { v: {} }, null, (n) => o.groups[n]);
       result.ok = !bad.length;
-      if (bad.length) await drinks(bad, bad.length === 1 ? 'minority' : 'split');
+      if (bad.length) await drinks(bad, bad.length === 1 ? 'minority' : 'splitcode');
       else await say(pick(['jj_agree1', 'jj_agree2', 'jj_agree3'], recentDrink));
     } else {
       const t = tally(call, act, votes);
@@ -387,7 +388,7 @@
       else if (drinkers.length) {
         const genius = call.kind === 'signal' && !result.ok && drinkers.length === 1 && t.v[drinkers[0]] === call.target;
         const badRoute = call.kind === 'choice' && drinkers.length === 1 && result.opt && result.opt.good && t.v[drinkers[0]] && (call.opts.find((x) => x.c === t.v[drinkers[0]]) || {}).risk;
-        await drinks(drinkers, genius ? 'genius' : badRoute ? 'route' : t.how, { dbl: call.dbl });
+        await drinks(drinkers, genius ? 'genius' : badRoute ? 'route' : t.how, { dbl: call.dbl, distinct: new Set(Object.values(t.v).filter(Boolean)).size });
       }
       if (t.how === 'static') { result.static = true; if (call.kind !== 'practice') addHeat(1); }
     }
@@ -396,6 +397,7 @@
     if (call.kind === 'choice' && result.opt) {
       const op = result.opt;
       if (op.hide) J.hidden = true;
+      if (level === 3 && !op.react) { H.sfx('tick'); if (op.risk) { await sleep(300); H.sfx('tick'); } await sleep(500); }
       if (op.react) await say(op.react);
       if (op.heal) setHeat(heat - op.heal);
       if (op.risk) addHeat(op.risk);
@@ -475,8 +477,8 @@
         else if (st.stats) { await showStats(); return; }
         else if (st.say) {
           if (st.optional && !window.OPTIONS[st.optional]) { i++; continue; }
-          if (st.quiet) { H.duck(0.08); H.droneLevel(0.3); }
-          await say(st.say);
+          if (st.quiet) H.quiet = true;
+          await say(st.say); H.quiet = false;
           if (st.everybody) await drinks(H.active(), 'everybody');
         }
         i++;
@@ -487,6 +489,7 @@
     }
   }
   async function startGame() {
+    H.music(null);
     $('lobby').classList.add('hide'); $('lobby').classList.remove('racing'); $('hud').classList.remove('hide'); inGame = true; runT0 = Date.now(); team.t0 = Date.now();
     H.phase = 'game'; H.setState({ ph: 'wait', id: 'start' }); H.drawCards(); $('lvname').textContent = 'ON AIR \u00b7 PRACTICE';
     marks.push({ kind: 'shack', x: window.PLACES.shack[0], y: window.PLACES.shack[1], label: 'SHACK', col: '#7dff7a' });
@@ -501,8 +504,8 @@
   const HACK = [
     ['$ ssh julius@mayor-sat-2.downtown.gov', 0], ['connecting.......... [||||||||||] 100%', 0], ['$ sudo bypass warden_firewall --gently', 0],
     ['ACCESS DENIED', 'deny', 'jj_hack1'], ['$ bypass warden_firewall --not-gently', 0], ['decrypting  [||||||    ] 61%', 0], ['decrypting  [||||||||||] 100%', 0],
-    ['$ login mayor  password: ********', 0], ['ACCESS DENIED', 'deny', 'jj_hack2'], ['$ login mayor  password: ************', 0], ['camera 4: night mode ON / lens 0.2 m', 0],
-    ['$ point_camera --at downtown --find julius', 'ok', 'jj_hack3'],
+    ['$ login mayor  password: ********', 0], ['ACCESS DENIED', 'deny', 'jj_hack2'], ['$ login mayor  password: *************', 0, 'jj_hack3'], ['camera 4: night mode ON / lens 0.2 m', 0],
+    ['$ point_camera --at downtown --find julius', 'ok'],
   ];
   async function intro() {
     H.phase = 'intro'; H.unlock && H.unlock(); $('enter').classList.add('hide'); $('lobby').classList.add('hide'); H.music(null); H.setState({ ph: 'wait', id: 'intro' });
@@ -511,11 +514,11 @@
     for (const [txt, cls, line] of HACK) {
       const d = document.createElement('div'); if (cls) d.className = cls; log.append(d);
       for (let i = 0; i <= txt.length; i++) { d.textContent = txt.slice(0, i); if (i % 3 === 0) H.sfx('tick'); await sleep(cls === 'deny' ? 4 : 22); }
-      if (cls === 'deny') { H.flash(); H.playFile('sfx/warden_denied.m4a', 1); await sleep(900); }
+      if (cls === 'deny') { H.flash(); H.playFile('sfx/warden_denied.m4a', 1); await sleep(2400); }
       if (line) await say(line); else await sleep(250);
     }
-    const g = $('satgrant'); g.classList.remove('hide'); H.playFile('sfx/warden_granted.m4a', 1); H.sfx('jingle');
-    await sleep(3200); g.classList.add('hide'); sat.classList.add('hide'); clearInterval(oiv);
+    const g = $('satgrant'); g.classList.remove('hide'); H.playFile('sfx/warden_granted.m4a', 1);
+    await sleep(3200); await sleep(2000); H.sfx('jingle'); g.classList.add('hide'); sat.classList.add('hide'); clearInterval(oiv);
     setTimeout(() => H.showCheer('SAVE JULIUS'), 2400 / FAST);
     await new Promise((res) => { zoom = { t0: performance.now(), done: res }; }); zoom = null;
     await say('jj_who');

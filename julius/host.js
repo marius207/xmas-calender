@@ -45,7 +45,7 @@
   H.state = { ph: 'wait', id: 'title' };
   function push() {
     const s = H.state, d = { ph: s.ph };
-    if (s.id) d.id = s.id; if (s.deadline) d.w = Math.max(1, Math.round((s.deadline - Date.now()) / 1000)); if (s.nc) d.nc = 1; if (s.gap) d.gap = s.gap;
+    if (s.id) d.id = s.id; if (s.deadline) d.w = Math.max(1, Math.round((s.deadline - Date.now()) / 1000)); if (s.nc) d.nc = 1; if (s.gap) d.gap = s.gap; if (s.o) d.o = s.o;
     if (s.ph === 'race') d.fin = H.race ? H.race.fin.map((f) => f.n) : [];
     H.send('jh', d);
   }
@@ -112,7 +112,7 @@
   const VOL = Object.assign({ master: 0.9, music: 0.5, voice: 1, sfx: 0.8 }, (() => { try { return JSON.parse(localStorage.getItem('jh_vol') || '{}'); } catch (e) { return {}; } })());
   H.VOL = VOL; const vM = () => VOL.master * VOL.music, vV = () => VOL.master * VOL.voice, vS = () => VOL.master * VOL.sfx;
   /* music: Spy Glass (Christmas layer) for the lobby, the hack and sneaking; Investigations when it gets tense; Frost Waltz for the finale */
-  const MUSIC = { lobby: 'music/new/spy_glass_xmas.m4a', sneak: 'music/new/spy_glass_xmas.m4a', tense: 'music/new/investigations.m4a', victory: 'music/victory.m4a', cozy: 'music/cozy.m4a' };
+  const MUSIC = { lobby: 'music/new/hidden_agenda.m4a', sneak: 'music/new/spy_glass_xmas.m4a', tense: 'music/new/investigations.m4a', victory: 'music/victory.m4a', cozy: 'music/cozy.m4a' };
   const mus = {}; let musNow = null, duck = 1, duckTarget = 1, musVol = 0.9;
   for (const k in MUSIC) { const f = MUSIC[k]; if (!mus[f]) { const a = new Audio(f); a.loop = k !== 'victory'; a.preload = 'auto'; a.volume = 0; mus[f] = a; } }
   H.music = (k) => { const f = k && MUSIC[k]; if (musNow === f) return; musNow = f; for (const m in mus) if (m !== f) mus[m].fadeOut = true; if (f) { const a = mus[f]; a.fadeOut = false; if (a.paused) { a.currentTime = 0; a.play().catch(() => {}); } } };
@@ -121,7 +121,7 @@
   H.staticLevel = (v) => { statTarget = v; if (v > 0 && stat.paused) stat.play().catch(() => {}); };
   const drone = new Audio('sfx/drone.m4a'); drone.loop = true; drone.volume = 0; let droneTarget = 0;
   H.droneLevel = (v) => { droneTarget = v; if (v > 0 && drone.paused) drone.play().catch(() => {}); };
-  H.duck = (v) => { duckTarget = v; };
+  H.duck = (v) => { duckTarget = v; }; H.duckNow = () => duck;
   setInterval(() => {
     duck += (duckTarget - duck) * 0.2;
     for (const k in mus) { const a = mus[k], tgt = a.fadeOut ? 0 : musVol * duck * vM(); a.volume = Math.max(0, Math.min(1, a.volume + (tgt - a.volume) * 0.15)); if (a.fadeOut && a.volume < 0.01 && !a.paused) a.pause(); }
@@ -148,7 +148,7 @@
     else if (k === 'squeal') { const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(2400, a.currentTime); o.frequency.linearRampToValueAtTime(3800, a.currentTime + 1.5); g.gain.value = .05; o.connect(g).connect(out()); o.start(); o.stop(a.currentTime + 1.6); }
   };
   const PITCH = { marius: 600, chris: 700, martin: 800 };
-  H.tapBeep = (n, e) => { if (!AC) return; note(PITCH[n] || 700, 0, e === '-' ? .22 : .07, 'sine', .06); H.duck(0.5); clearTimeout(H._tb); H._tb = setTimeout(() => H.duck(H.talking ? 0.25 : 1), 400); };
+  H.tapBeep = (n, e) => { if (!AC) return; note(PITCH[n] || 700, 0, e === '-' ? .22 : .07, 'sine', .06); H.duck(Math.min(duckTarget, 0.6)); clearTimeout(H._tb); H._tb = setTimeout(() => H.duck(H.talking ? (H.quiet ? 0.08 : 0.4) : 1), 400); };
 
   /* ---------- Julius speaks: real recording if voice/<id>.m4a exists, else subtitle + radio static and beeps (no computer voices) ---------- */
   const have = {}; let haveList = null;
@@ -158,7 +158,7 @@
     const text = opt.text || window.LINES[id] || id;
     const sub = $('sub'); $('subt').textContent = text; sub.classList.remove('hide'); sub.classList.toggle('fake', !!opt.fake);
     sub.querySelector('b').textContent = opt.who || (opt.fake ? '???:' : 'JULIUS:');
-    H.talking = true; H.duck(0.25); H.waveOn = true;
+    H.talking = true; H.duck(H.quiet ? 0.08 : 0.4); H.waveOn = true;
     let done = false; const fin = () => { if (done) return; done = true; H.talking = false; H.waveOn = false; H.staticLevel(0); H.duck(1); if (!opt.keep) setTimeout(() => { if (!H.talking) sub.classList.add('hide'); }, 600); res(); };
     H.skipLine = fin;
     const fallback = () => { H.staticLevel(0.16); const a = ac(); if (a) { note(1200, 0, .05, 'square', .04); note(1500, .08, .05, 'square', .04); } const w = text.split(/\s+/).length; setTimeout(fin, Math.max(2200, 900 + w * 330) * (opt.slow || 1) / (Number(q.get('fast')) || 1)); };

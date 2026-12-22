@@ -111,7 +111,7 @@ button{font-family:Pix,monospace;color:inherit;border:0;touch-action:manipulatio
       else if (host.ph === 'lobby') inf.innerHTML = 'You are <b>ONLINE</b>. Waiting for the others... practise on the key!';
       else if (host.ph === 'race') { const W = me.toUpperCase(), done = (host.fin || []).includes(me);
         inf.innerHTML = done ? '<b>DONE!</b> Look at the TV.' : '<b>NAME RACE!</b> Spell your name, fastest wins!' + guide(W.split('').map((L, i) => ({ t: L, c: pretty(MORSE[L]), ok: typed[i] === L }))); }
-      else if (asking) inf.innerHTML = host.nc ? '<b>NO CONFERRING!</b> Tap your answer.' : 'Look at the TV. <b>Tap your answer.</b>';
+      else if (asking) inf.innerHTML = (host.nc ? '<b>NO CONFERRING!</b> Tap your answer.' : 'Look at the TV. <b>Tap your answer.</b>') + (host.o ? guide(host.o.map((L) => ({ t: L, c: L.split('').map((ch) => pretty(MORSE[ch] || '')).join(' '), ok: typed === L }))) : '');
       else if (host.ph === 'end') inf.innerHTML = 'Julius is safe. Thank you, operator.';
       else inf.innerHTML = 'Listen to Julius...';
       $('send').disabled = !asking || !typed;
@@ -157,7 +157,7 @@ button{font-family:Pix,monospace;color:inherit;border:0;touch-action:manipulatio
     if (d.r !== room) return;
     if (k === 'jh') {
       const first = Date.now() - lastHost > 12000; lastHost = Date.now(); const prev = host; host = d;
-      if (d.id && d.id !== askId) { askId = d.id; letters = []; elems = ''; $('sent').classList.add('hide'); deadline = Date.now() + (d.w || 15) * 1000; }
+      if (d.id && d.id !== askId) { askId = d.id; if (prev.ph !== 'wait') { letters = []; elems = ''; } $('sent').classList.add('hide'); deadline = Date.now() + (d.w || 15) * 1000; }
       if (d.ph !== 'ask') $('sent').classList.add('hide');
       if (d.ph === 'race' && prev.ph !== 'race') { letters = []; elems = ''; }
       quiet = !!d.nc; gapMs = Math.max(1100, d.gap || 0);

@@ -1664,7 +1664,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='22 Dec 2026 10:50';
+const VRAW='22 Dec 2026 12:44';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -111700,7 +111700,7 @@ const bonePos=(n,v)=>{const b=M.bones[n];return b?wpos(b,v):(v||V3(0,0,0)).copy(
 function groundAt(x,z){let m=1e9;for(const [dx,dz] of [[0,0],[-10,0],[10,0],[0,12],[0,-12],[-22,0],[22,0]]){const hh=H(x+dx,z+dz);if(hh<m)m=hh;}return m;}
 function arenaPos(){return {x:T.arena.x,z:T.arena.z,yaw:Math.atan2(T.arena.face.x-T.arena.x,T.arena.face.z-T.arena.z)};}
 /* place: yaw faces the town; y = ground + extra (hover height compensates the fly clip's own 14 m root lift) */
-function place(extraY){const g=M.grp;if(!g)return;const p=M.pos;g.position.set(p.x,M.y0+(extraY||0),p.z);g.rotation.set(0,p.yaw,M.roll);g.scale.setScalar(SC());}
+function place(extraY){const g=M.grp;if(!g)return;const p=M.pos;g.position.set(p.x,M.y0+(extraY||0),p.z);g.rotation.order='YXZ';g.rotation.set(-(M.pitch||0),p.yaw,M.roll);g.scale.setScalar(SC());if(M.sq&&M.sq!==1)g.scale.y*=M.sq;}
 function show(on){if(!M.grp)return;if(on&&!M.shown){scene.add(M.grp);M.shown=true;}else if(!on&&M.shown){scene.remove(M.grp);M.shown=false;}}
 /* ============================================================ QUICK-TIME PROMPT (same look as the day-21 bow shot): slow motion, a ring closing, one press. A miss just gives another try. ============================================================ */
 const Q={on:false,t0:0,win:2.8,label:'',hit:null,miss:null,wait:0,misses:0};HF.Q=Q;
@@ -111775,6 +111775,17 @@ function ropeTick(){if(!RP.m){const mm=c=>new THREE.MeshBasicMaterial({color:c,f
 /* camera: the player's own view; only a shake on top */
 const CAM={shake:0};
 function shakeCam(a){CAM.shake=Math.max(CAM.shake,a*T.shakeCam);}
+/*f22v2-toolkit*/const F2=HF.f2={on:false,out:null,end:null,camin:0,look:0,jy:0};
+const SLO=HF.slo={hold:0,lo:1,until:0,ramp:.5};
+SLO.stop=ms=>{SLO.hold=Math.max(SLO.hold,performance.now()+ms);};
+SLO.slow=(k,secs,ramp)=>{SLO.lo=k;SLO.until=performance.now()+secs*1000;SLO.ramp=ramp||.5;};
+SLO.k=()=>{if(!F2.on||!CUT.on||CUT.speed>1)return 1;const n=performance.now();if(n<SLO.hold)return 0;if(!SLO.until)return 1;if(n<SLO.until)return SLO.lo;const r=(n-SLO.until)/1000/SLO.ramp;return r>=1?1:SLO.lo+(1-SLO.lo)*smo(r);};
+SLO.reset=()=>{SLO.hold=SLO.until=0;SLO.lo=1;};
+CAM.kf=0;CAM.kv=0;
+function punch(a,kick){shakeCam(a);if(CUT.speed>1)return;CAM.kv-=(kick==null?a*2.2:kick)*22;}
+function F2cam(C,S2,v,dt){const a=CAM.shake;if(a>0){const dist=S2.p.distanceTo(S2.l),amp=a*dist/110,T_=performance.now()/1000,n=(f,p)=>Math.sin(T_*f+p)*.6+Math.sin(T_*f*1.7+p*2.3)*.4;C.position.x+=n(37,0)*amp*.5;C.position.y+=n(41,1.3)*amp*.4;C.position.z+=n(33,2.1)*amp*.5;CAM.shake=Math.max(0,a-dt*Math.max(1.2,a*1.6));}
+  {const h=Math.min(dt,.1),ns=Math.max(1,Math.ceil(h/.008)),sd=h/ns;for(let i=0;i<ns;i++){CAM.kv+=(-180*CAM.kf-16*CAM.kv)*sd;CAM.kf+=CAM.kv*sd;}CAM.kf=Math.max(-14,Math.min(8,CAM.kf));if(Math.abs(CAM.kf)<.01&&Math.abs(CAM.kv)<.05){CAM.kf=CAM.kv=0;}}
+  if(F2.out)F2.out(C.position);const f=Math.max(10,Math.min(90,(v.fov||C.fov)+CAM.kf));if(Math.abs(C.fov-f)>.01){C.fov=f;C.updateProjectionMatrix();}}
 /* ============================================================ WEAK POINTS: crystals (chest, then back) ============================================================ */
 const ptPos=(i,v)=>{if(i<0||!M.pts[i])return null;return wpos(M.pts[i],v||V3(0,0,0));};
 const CR={list:[],glow:null};
@@ -111810,20 +111821,20 @@ function nextShot(){CUT.i++;if(CUT.i>=CUT.shots.length){cutEnd(false);return;}co
 function cutEv(t,late){for(const e of CUT.ev){if(e.done||e.t>t)continue;e.done=true;if(late&&t-e.t>.5)continue;try{e.fn();}catch(x){er(x);}}}
 function camSafe(v){const p=v.p;let hg=H(p.x,p.z)+2.5;try{if(buildingAt(p.x,p.z))hg+=20;}catch(_){}if(p.y<hg)p.y=hg;if(M.grp&&M.shown){const c=bonePos('chest',V3(0,0,0));const dx=p.x-c.x,dz=p.z-c.z,d=hyp(dx,dz)||1,min=4.2*M.grp.scale.x;if(d<min&&p.y<c.y+10*M.grp.scale.x&&v.l.distanceTo(p)>40){p.x=c.x+dx/d*min;p.z=c.z+dz/d*min;}}}
 function cutFrame(c,dt){const s=CUT.shots[CUT.i];if(!s)return;const C=c.cam;
-  const sp=(CUT.fast||IN.pad.ff)?4:1;const step=dt*sp;CUT.t+=step;CUT.T+=step;let jumped=false;
+  const sp=(CUT.fast||IN.pad.ff)?4:1;CUT.speed=sp;const wk=SLO.k();const step=dt*sp*wk;CUT.t+=step;CUT.T+=step;let jumped=false;
   if(CUT.skipTo&&CUT.T<CUT.skipTo){const j=CUT.skipTo-CUT.T;CUT.t+=j;CUT.T+=j;CUT.skipTo=0;jumped=true;}
   cutEv(CUT.t,jumped||sp>1);UI.hint.textContent=(sp>1?'>> 4x   ':'')+'HOLD \u2192 FAST \u00B7 DOUBLE-TAP \u2192 JUMP \u00B7 ESC SKIP';
   M.ts=(s.ts!=null?s.ts:1)*sp;CUT.speed=sp;
-  const v=s.cam(CUT.t,cl(CUT.t/s.d,0,1));if(!CUT.opt.raw)camSafe(v);const S2=CUT.sp;if(S2.i!==CUT.i||jumped){S2.i=CUT.i;S2.p.copy(v.p);S2.l.copy(v.l);}else{const k=1-Math.exp(-dt*7);S2.p.lerp(v.p,k);S2.l.lerp(v.l,k);}
+  const v=s.cam(CUT.t,cl(CUT.t/s.d,0,1));if(!CUT.opt.raw)camSafe(v);if(F2.on&&F2.out)F2.out(v.p);const S2=CUT.sp;if(S2.i!==CUT.i||jumped){S2.i=CUT.i;S2.p.copy(v.p);S2.l.copy(v.l);}else{const k=1-Math.exp(-dt*7);S2.p.lerp(v.p,k);S2.l.lerp(v.l,k);}
   C.position.copy(S2.p);C.up.set(0,1,0);C.lookAt(S2.l);if(v.fov&&Math.abs(C.fov-v.fov)>.01){C.fov=v.fov;C.updateProjectionMatrix();}
-  if(CAM.shake>0){const a=CAM.shake;C.position.x+=(rnd()-.5)*a*.6;C.position.y+=(rnd()-.5)*a*.45;CAM.shake=Math.max(0,a-dt*Math.max(1.2,a*1.6));}
-  if(s.tick)try{s.tick(CUT.t,dt*sp);}catch(e){er(e);}
+  if(F2.on){F2cam(C,S2,v,dt);}else if(CAM.shake>0){const a=CAM.shake;C.position.x+=(rnd()-.5)*a*.6;C.position.y+=(rnd()-.5)*a*.45;CAM.shake=Math.max(0,a-dt*Math.max(1.2,a*1.6));}
+  if(s.tick)try{s.tick(CUT.t,dt*sp*wk);}catch(e){er(e);}
   if(CUT.opt.each)CUT.opt.each();
   if(CUT.log.length<400)CUT.log.push([+CUT.T.toFixed(1),CUT.i,+C.position.x.toFixed(0),+C.position.y.toFixed(0),+C.position.z.toFixed(0)]);
   if(CUT.t>=s.d)nextShot();}
 function cutEnd(skipped){if(!CUT.on)return;try{scoreCut(.8);UI.hint.style.visibility='';glitchOn(false);hfPrompt('');VOXID++;}catch(_){}const CI=W.__CINE;if(skipped){try{CUT.opt.skipState&&CUT.opt.skipState();}catch(e){er(e);}stopSounds();}
   CUT.on=false;HF.cut=null;if(CI&&CI.f===CUT.f)CI.f=null;D.body.classList.remove('hfCine');UI.hint.style.display='none';UI.sub.style.display='none';UI.title.classList.remove('on');UI.title.style.display='none';
-  cam.fov=CUT.fov||cam.fov;cam.updateProjectionMatrix();cam.up.set(0,1,0);M.ts=1;CAM.shake=0;
+  cam.fov=CUT.fov||cam.fov;cam.updateProjectionMatrix();cam.up.set(0,1,0);M.ts=1;CAM.shake=0;CAM.kf=CAM.kv=0;SLO.reset();if(F2.on){F2.on=false;try{F2.end&&F2.end();}catch(_){}}M.pitch=0;M.sq=1;
   try{for(const k in keys)keys[k]=false;input.x=input.z=0;}catch(_){}
   const r=CUT.res;CUT.res=null;try{CUT.opt.after&&CUT.opt.after(skipped);}catch(e){er(e);}if(r)r(!skipped);}
 HF.skip=()=>VID.on?VID.end(true):cutEnd(true);HF.CUT=CUT;
@@ -111992,6 +112003,223 @@ function finale(){O.run='final';HK.st='idle';loadJotun().then(J=>{if(!HF.fight)r
       else{const u=cl((t-a.at)/.55,0,1);if(a.ar){const tg=hp.clone().add(V3(0,9,0));a.ar.position.lerpVectors(a.p0,tg,u);a.ar.lookAt(tg);a.ar.rotateX(Math.PI/2);a.ar.visible=u<1;}
         if(u>=1&&!a.hit){a.hit=1;cue('hit',null,{vol:1.6});playBuf('sfx/d22/arrow_impact.m4a',1.4,1);flash(.5);shakeCam(2);const q=hp;burst(q.x,q.y+8,q.z,14,20,8,.1);}
         if(a.hit&&t-a.at>1.5)AIM.d=0;}}};
+/* fight22v2 */
+/* ===== DAY-22 LAKE FIGHT v2 (FIGHT22_STORYBOARD.md, 22 Dec 2026). Spliced by apply_fight22_v2_01.py INSIDE finale() of the hushfight22 block, just before `const shots=[`.
+   It replaces only the lake standoff (old shots 1..8a + arrow + smash). The town prologue, the "IT IS GONE" shot, skipState, after() and finishFight() stay as they were.
+   Uses finale()'s own closure (J, alt, HV, jp, LC, LG, toLake, jt, ...) and the toolkit the patch adds next to shakeCam (F2, SLO, punch, F2cam).
+   Off switch: ?fight22v2=0 plays the old standoff. ===== */
+const LAKE2=(QS.get('fight22v2')!=='0'&&J)?(()=>{
+  const PI=Math.PI,wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a)),eoc=x=>{x=cl(x,0,1);return 1-Math.pow(1-x,3);},eob=x=>{x=cl(x,0,1);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+  const nz=(T_,f,p)=>Math.sin(T_*f+p)*.6+Math.sin(T_*f*1.7+p*2.3)*.4;
+  const ICE='#cfe8ff',EMBER='#ff8a4a';
+  let JH=70,JR=28,GRAB=2.15,REACH=1.6,KNEE=.7,HIGH=1.3,FL={};
+  const fl=k=>FL[k]?false:(FL[k]=1,true);
+  const ev=(t,fn)=>CUT.ev.push({t,fn,done:false});
+  const sf=(f,g,r)=>playBuf(f,g||1,r||1);
+  const FILES=['sfx/jotun/step_1_wet.m4a','sfx/jotun/step_2_wet.m4a','sfx/jotun/step_3_wet.m4a','sfx/jotun/grunt_2_wet.m4a','sfx/jotun/grunt_3_wet.m4a','sfx/jotun/grunt_5_wet.m4a','sfx/jotun/breath_2_wet.m4a','sfx/jotun/kneel_wet.m4a','sfx/jotun/crack_1_wet.m4a','sfx/jotun/scrape_wet.m4a','sfx/jotun/avalanche_wet.m4a','sfx/jotun/wind_blast.m4a',
+    'sfx/d22/ice_break_through.m4a','sfx/d22/ice_crack_long.m4a','sfx/d22/wing_flap_huge_1.m4a','sfx/d22/wing_flap_huge_2.m4a','sfx/d22/wing_flap_huge_3.m4a','sfx/d22/wing_flap_large.m4a','sfx/d22/bow_release_1.m4a','sfx/d22/arrow_loose_flyby.m4a','sfx/d22/arrow_impact.m4a','voice/jotun/jo_nalillevenn.m4a','voice/jotun/jo_nalillevenn_wet.m4a'];
+  /* ---------- temporaries (no per-frame allocation in the helpers) ---------- */
+  const tA=V3(0,0,0),tB=V3(0,0,0),tC=V3(0,0,0),tD=V3(0,0,0),tE=V3(0,0,0),tF=V3(0,0,0),tG=V3(0,0,0);
+  const DIR=V3(1,0,0),PR=V3(0,0,1),Jst=V3(0,0,0),S0=V3(0,0,0),IMP=V3(0,0,0),AWAY=V3(1,0,0),PJ=V3(0,0,0);
+  /* ---------- Jotun bones ---------- */
+  const jbn={};const jb=n=>{if(!(n in jbn)){jbn[n]=null;J.grp.traverse(o=>{if(!jbn[n]&&o.isBone&&o.name===n)jbn[n]=o;});}return jbn[n];};
+  const jbW=(n,v)=>{const b=jb(n);if(b){b.updateWorldMatrix(true,false);b.getWorldPosition(v);}else v.copy(J.grp.position).add(tG.set(0,JH*.5,0));return v;};
+  const handsMid=v=>{jbW('hand_L',v);jbW('hand_R',tE);return v.add(tE).multiplyScalar(.5);};
+  /* ---------- the fight frame (storyboard 2): a along Jotun->Hush, s metres to the Jotun's right (PR), y above the ice ---------- */
+  const chest=v=>bonePos('chest',v);
+  const lockDir=()=>{const j=J.grp.position;chest(tA);DIR.set(tA.x-j.x,0,tA.z-j.z);if(DIR.lengthSq()<1)DIR.set(1,0,0);DIR.normalize();PR.set(-DIR.z,0,DIR.x);const d_=3.2*JH;if(H(j.x+PR.x*d_,j.z+PR.z*d_)>H(j.x-PR.x*d_,j.z-PR.z*d_)+.5)PR.multiplyScalar(-1);};
+  const FF=(a,s,y)=>{const j=J.grp.position;chest(tF);return V3(j.x+(tF.x-j.x)*a+PR.x*s,LG+y,j.z+(tF.z-j.z)*a+PR.z*s);};
+  /* ---------- poses ---------- */
+  const yawTo=(fx,fz,tx,tz)=>Math.atan2(tx-fx,tz-fz);
+  const jYawH=()=>{const j=J.grp.position;chest(tA);return yawTo(j.x,j.z,tA.x,tA.z);};
+  const jpose=(yaw,lean,roll,dy)=>{F2.jy=yaw;const j=J.grp.position;J.grp.rotation.set(0,yaw,0);if(lean)J.grp.rotateX(lean);if(roll)J.grp.rotateZ(roll);j.y=H(j.x,j.z)+(dy||0);};
+  const hYawJ=(rate,dt,off)=>{const j=J.grp.position;const want=yawTo(M.pos.x,M.pos.z,j.x,j.z)+(off||0);M.pos.yaw=rate&&CUT.speed<=1?M.pos.yaw+wrapA(want-M.pos.yaw)*(1-Math.exp(-dt*rate)):want;};
+  /* put the Hush so that its bone `bn` sits at world point p (spring k; 99 = exact); feet kept above the ice unless free */
+  const hushPut=(bn,p,k,dt,free)=>{if(!M.grp)return;const g=M.grp.position;bonePos(bn,tB);const ox=tB.x-g.x,oy=tB.y-g.y,oz=tB.z-g.z;let tx=p.x-ox,tz=p.z-oz,ta=p.y-oy-M.y0;
+    if(!free){const f1=bonePos('foot_L',tC).y,f2=bonePos('foot_R',tD).y;const lo=LG-1.5-M.y0-(Math.min(f1,f2)-g.y);if(ta<lo)ta=lo;}
+    const e=(k>=99||CUT.speed>1)?1:1-Math.exp(-dt*k);M.pos.x+=(tx-M.pos.x)*e;M.pos.z+=(tz-M.pos.z)*e;alt+=(ta-alt)*e;};
+  /* ---------- clips ---------- */
+  const jact=n=>J.act[n]?J.mix.clipAction(J.act[n]):null;
+  const jplayAt=(n,t0,ts,f)=>{const a=jact(n);if(!a)return null;a.timeScale=1;jplay(n,true,f);a.time=cl(t0,0,J.act[n].duration);a.timeScale=ts==null?1:ts;return a;};
+  const jloop=(n,f,ts)=>{const a=jact(n);if(!a)return;a.timeScale=ts==null?1:ts;jplay(n,false,f);};
+  const hclip=(n,f,loop,ts)=>{const a=swap(n,f,loop);if(a)a.timeScale=ts==null?1:ts;return a;};
+  /* ---------- T4 ice cracks that fade (own copy of iceCrack with a width) + T7 ring + T8 coloured flash ---------- */
+  const crack2=(x,z,n,len,w)=>{w=w||1;const core=[],glow=[];const quad=(arr,ax,az,bx,bz,w0,w1)=>{const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz)||1,px=-dz/l,pz=dx/l,y=LG+.45;arr.push(ax+px*w0,y,az+pz*w0,ax-px*w0,y,az-pz*w0,bx+px*w1,y,bz+pz*w1,ax-px*w0,y,az-pz*w0,bx-px*w1,y,bz-pz*w1,bx+px*w1,y,bz+pz*w1);};
+    const branch=(px,pz,ang,l,ww,depth)=>{const seg=8;for(let k=0;k<seg;k++){const sl=l/seg,w0=ww*(1-k/seg)+.25*w,w1=ww*(1-(k+1)/seg)+.25*w;const nx=px+Math.cos(ang)*sl,nz_=pz+Math.sin(ang)*sl;quad(core,px,pz,nx,nz_,w0,w1);quad(glow,px,pz,nx,nz_,w0*2,w1*2);if(depth<2&&rnd()<.35)branch(nx,nz_,ang+(rnd()<.5?-1:1)*(.5+rnd()*.7),l*.45,ww*.55,depth+1);px=nx;pz=nz_;ang+=(rnd()-.5)*.7;}};
+    for(let i=0;i<n;i++)branch(x,z,rnd()*6.283,len*(.35+.65*rnd()),1.5*w,0);
+    for(const [arr,op,col] of [[glow,.22,0x6fb4ff],[core,.9,0xe6f6ff]]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(arr),3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide,toneMapped:false}));m.frustumCulled=false;m.renderOrder=40;m.userData.f2={b:CUT.T,o:op,core:op>.5};scene.add(m);(O.cracks=O.cracks||[]).push(m);}
+    while(O.cracks.length>30){const m=O.cracks.shift();scene.remove(m);m.geometry.dispose();m.material.dispose();}};
+  const fadeTick=()=>{const C_=O.cracks||[],n_=C_.length;for(let i=0;i<n_;i++){const m=C_[i],u=m.userData.f2;if(!u)continue;const a=Math.max(0,CUT.T-u.b),old=cl((29-(n_-1-i))/8,0,1);m.material.opacity=old*(u.core?u.o*Math.max(.15,Math.exp(-a/4)):u.o*Math.max(.05,Math.exp(-a/2.5)));}};
+  let RG=null;const RQ={on:false,x:0,z:0,R:1,secs:1,t0:0};
+  const ring=(x,z,R,secs)=>{if(!RG){RG=new THREE.Mesh(new THREE.RingGeometry(.9,1,64),new THREE.MeshBasicMaterial({color:0xcfe8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide,toneMapped:false}));RG.rotation.x=-PI/2;RG.frustumCulled=false;RG.renderOrder=41;scene.add(RG);}Object.assign(RQ,{on:true,x,z,R,secs,t0:CUT.T});RG.visible=true;ringTick();};
+  const ringTick=()=>{if(!RG)return;if(!RQ.on){RG.visible=false;return;}const u=cl((CUT.T-RQ.t0)/RQ.secs,0,1),s=Math.max(.01,RQ.R*(1-Math.pow(1-u,3)));RG.position.set(RQ.x,LG+.6,RQ.z);RG.scale.set(s,s,1);RG.material.opacity=.9*Math.pow(1-u,1.5);if(u>=1){RQ.on=false;RG.visible=false;}};
+  const FLBG=UI.flash.style.background;
+  const cflash=(o,col)=>{UI.flash.style.background=col==='#fff'?'':'radial-gradient(circle at 50% 45%,'+col+'f2,'+col+'66 60%,rgba(0,0,0,0))';flash(Math.min(o,col==='#fff'?1:.6));};
+  /* every lake tick: the Jotun's mixer and debris (jt), crack fade, the ring */
+  const EM=[];const emCache=()=>{if(EM.length)return;const seen=new Set();J.grp.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(m&&m.emissive&&m.emissiveIntensity>0&&!seen.has(m)){seen.add(m);EM.push([m,m.emissiveIntensity]);}}});lg('f2v emissive mats '+EM.length);};
+  const emTick=()=>{if(!EM.length)return;jbW('head',tG);const k=cl((cam.position.distanceTo(tG)/JH-1.4)/2,.2,1);for(const [m,b] of EM)m.emissiveIntensity=b*k;};
+  const TK=(t,dt)=>{jt(dt);fadeTick();ringTick();emTick();if(O.fillL&&O.fillL.intensity>0){const dd=cam.position.distanceTo(J.grp.position);O.fillL.intensity=1.15*cl(dd/260,.4,1);if(O.fillH)O.fillH.intensity=.6*cl(dd/260,.5,1);}};
+  const hb_=(k)=>{try{cue('impact',null,{vol:.5,rate:.5});}catch(_){}};
+  /* ---------- T3: keep the camera out of both bodies (runs after camSafe and after the smoothing) ---------- */
+  F2.out=p=>{const j=J.grp.position;if(J.grp.parent){jbW('head',tG);const hy=cl((p.y-j.y)/Math.max(1,tG.y-j.y),0,1);const cx=j.x+(tG.x-j.x)*hy,cz=j.z+(tG.z-j.z)*hy;const dx=p.x-cx,dz=p.z-cz,d=hyp(dx,dz)||1;
+      if(d<JR&&p.y<j.y+JH*1.08){p.x=cx+dx/d*JR;p.z=cz+dz/d*JR;F2.camin++;}}
+    if(M.grp&&M.grp.visible){chest(tG);const d=p.distanceTo(tG),r=70;if(d<r){p.sub(tG).normalize().multiplyScalar(r).add(tG);camin('chest',d);}
+      for(const wn of WB()){bonePos(wn,tG);const d2=p.distanceTo(tG);if(d2<25){if(d2<1e-3)p.y+=25;else p.sub(tG).normalize().multiplyScalar(25).add(tG);camin(wn,d2);}}}};
+  let WBL=null;const WB=()=>{if(!WBL){WBL=['wing_c_L','wing_c_R','wing_b_L','wing_b_R','wing_d_L','wing_d_R'].filter(n=>M.bones&&M.bones[n]);lg('f2v guard wing bones '+WBL.join(','));}return WBL;};
+  const camin=(w,d)=>{F2.camin++;const n_=now();if(!F2.cl||n_-F2.cl>250){F2.cl=n_;lg('CAMIN shot='+CUT.i+' T='+(CUT.T||0).toFixed(1)+' '+w+' d='+d.toFixed(0));}};
+  F2.end=()=>{try{for(const [m,b] of EM)m.emissiveIntensity=b;if(RG){scene.remove(RG);RG.geometry.dispose();RG.material.dispose();RG=null;}UI.flash.style.background=FLBG;M.pitch=0;M.sq=1;for(const n in J.act){const a=jact(n);if(a)a.timeScale=1;}lg('f2v end camGuard='+F2.camin);}catch(e){er(e);}};
+  /* ---------- measure the Jotun and read the clip timings once (T9 unknowns) ---------- */
+  const measure=()=>{try{J.grp.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(J.grp);JH=cl(bb.max.y-bb.min.y,30,220);const hw=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)*.5;JR=cl(hw*.7+4,.28*JH,.55*JH);}catch(e){er(e);}
+    try{const mix=J.mix,g=J.grp;mix.stopAllAction();const loc=n=>g.worldToLocal(jbW(n,V3(0,0,0)));
+      const samp=(n,f,t1)=>{const c=J.act[n];if(!c)return [];const a=mix.clipAction(c);a.reset();a.enabled=true;a.setEffectiveWeight(1);a.timeScale=1;a.play();const out=[];for(let t=0;t<=Math.min(c.duration,t1)+1e-6;t+=.1){a.time=t;mix.update(0);g.updateMatrixWorld(true);out.push([t,f()]);}a.stop();return out;};
+      const gs=samp('cut_grab_shoulder',()=>{const q=loc('hand_R');return [q.y,q.z];},4);let mi=null,mx=null,hi=null;for(const [t,[y,z]] of gs){if(t<.6||t>3.6)continue;if(!mi||y<mi[1])mi=[t,y];if(!hi||y>hi[1])hi=[t,y];if(!mx||z>mx[1])mx=[t,z];}if(mi)GRAB=mi[0];if(hi)HIGH=hi[0];if(mx)REACH=mx[0];
+      const ks=samp('cut_stumble_knee',()=>loc('hips').y,4);if(ks.length){const h0=ks[0][1];let hm=h0;for(const [,y] of ks)hm=Math.min(hm,y);if(h0-hm>.3){for(const [t,y] of ks){if(y<=h0-.85*(h0-hm)){KNEE=cl(t,.3,2.5);break;}}}}
+      mix.stopAllAction();J.cur=null;}catch(e){er(e);}
+    emCache();lg('f2v JH='+JH.toFixed(0)+' JR='+JR.toFixed(0)+' GRAB='+GRAB.toFixed(1)+' REACH='+REACH.toFixed(1)+' HIGH='+HIGH.toFixed(1)+' KNEE='+KNEE.toFixed(1)+' bones '+['hand_L','hand_R','head','chest','hips','shin_L','foot_R'].map(n=>n+(jb(n)?'+':'-')).join(' '));};
+  /* ---------- AIM (F13): your arrow, from your own spot on the shore. press any time; Lykta helps at 3.0 s; ends 0.6 s after the hit ---------- */
+  let pinT=0;
+  const pinTick=(t,dt)=>{pinT+=dt;const e_=smo(pinT/.3);hushPut('chest',tA.set(IMP.x,LG+12,IMP.z),8,dt,true);M.pitch=-1.4;M.roll=e_*(.07*Math.sin(pinT*9.3)+.04*Math.sin(pinT*15.7+1));
+    J.grp.position.x=PJ.x;J.grp.position.z=PJ.z;chest(tB);const toH=yawTo(PJ.x,PJ.z,tB.x,tB.z),toP=yawTo(PJ.x,PJ.z,P.x,P.z);const look=F2.look||0;jpose(toH+wrapA(toP-toH)*.35*look,.2+e_*.035*(.5+.5*Math.sin(pinT*2.4)),e_*.015*Math.sin(pinT*1.3),0);};
+  const AIM2={d:60,on:()=>{FL={};O.aim={fired:0,at:0,ar:null,pr:HLD.press};HLD.press=0;F2.look=1;},
+    cam:(t,k)=>{const a=O.aim||{};const yw=P.yaw||0;const p=V3(P.x+Math.cos(yw)*1.5,P.y+1.7,P.z-Math.sin(yw)*1.5);const b=bodyP();const T_=now()/1000;p.x+=nz(T_,.9,0)*.3;p.y+=nz(T_,.7,1)*.2;if(a.hit){const q=b.clone().addScaledVector(PR,90);q.y+=18;return {p:q,l:b,fov:46};}const f=22-8*smo(t/2.5)+(a.fired?3*smo((t-a.at)/.5):0);return {p,l:b,fov:f};},
+    tick:(t,dt)=>{const a=O.aim;holdNow();pinTick(t,dt);TK(t,dt);if(t>.3&&fl('aimface')){try{P.yaw=Math.atan2(-(M.pos.x-P.x),-(M.pos.z-P.z));}catch(_){}}
+      if(!a.fired){if(t>=.2){const assist=t>2;hfPrompt(assist?'Lykta steadies your aim\u2026':(padOn()?'PRESS \u2715 TO LOOSE YOUR ARROW':'CLICK, SPACE OR E TO LOOSE YOUR ARROW'),assist);}
+        if((t>=.2&&HLD.press>0)||t>3){a.fired=1;a.at=t;HLD.press=0;hfPrompt('');sf('sfx/d22/bow_release_1.m4a',1.3);sf('sfx/d22/arrow_loose_flyby.m4a',1.1);const ar=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,18,6),new THREE.MeshBasicMaterial({color:0xffe7a8,fog:false}));const sk=new THREE.Mesh(new THREE.CylinderGeometry(2.4,.2,70,6,1,true),new THREE.MeshBasicMaterial({color:0xffb060,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false}));sk.position.y=-40;ar.add(sk);group().add(ar);a.ar=ar;a.p0=cam.position.clone().add(V3(0,-3,0));}}
+      else{const u=cl((t-a.at)/.45,0,1);const tg=bodyP();if(a.ar){a.ar.position.lerpVectors(a.p0,tg,u);a.ar.lookAt(tg);a.ar.rotateX(PI/2);a.ar.visible=u<1;}
+        if(u>=1&&!a.hit){a.hit=1;a.ht=t;CUT.sp.i=-1;SLO.stop(80);cflash(.35,EMBER);punch(2,5);sf('sfx/d22/arrow_impact.m4a',1.4);cue('hit',null,{vol:1.6});burst(tg.x,tg.y,tg.z,14,20,8,.6);hclip('flinch',.08,false);M.roll+=.2;rumblePad(.6,160);}
+        if(a.hit&&t-a.ht>.6)AIM2.d=0;}}};
+  /* ===================================================== THE SHOTS ===================================================== */
+  const L=[
+  /* L1 "He stops at the edge" (4.0): wide, low; eased walk; the halt cracks the ice; snow slides off his shoulders */
+  {d:4,on:()=>{FL={};toLake();F2.on=true;F2.camin=0;F2.look=0;M.pitch=0;M.sq=1;for(const f of FILES)aLoad(f);measure();lockDir();cue('rumble',null,{vol:1.5});cue('quake',null,{vol:1});musicStop(1.5);jloop('walk',.1,.4);UI.black.style.transition='none';UI.black.style.opacity='1';O.step=-1;},
+   cam:(t,k)=>{const j=jp(0);return {p:LC3(-150+20*k,-190,46),l:j.clone().lerp(HV(),.3).add(V3(0,38,0)),fov:50};},
+   tick:(t,dt)=>{UI.black.style.transition='none';UI.black.style.opacity=String(1-smo((t-1.7)/1.2));const x=cl(t/3.6,0,1),u=smo(x);J.grp.position.x=LC.x-300+235*u;J.grp.position.z=LC.z;
+     const sp=6*x*(1-x);const wa=jact('walk');if(wa&&t<3.6)wa.timeScale=.35+.75*sp;hushHover(0,t,30);faceJ();jpose(J.grp.rotation.y,0,0,0);
+     if(t<3.5&&((t*1.15)|0)!==O.step){O.step=(t*1.15)|0;sf('sfx/jotun/step_'+(1+(O.step%3))+'_wet.m4a',1.3);punch(.45,0);}
+     if(t>=3.6&&fl('halt')){jloop('idle',.3);const q=J.grp.position;punch(1.2,2);crack2(q.x+30,q.z,26,70,.8);burst(q.x,q.y+.8*JH,q.z,20,8,10,0);sf('sfx/jotun/step_3_wet.m4a',1.5);cue('hit2',null,{vol:1});}
+     TK(t,dt);}},
+  /* L2 "It comes down" (2.6): low behind its left wing; it lands into a hover in front of him */
+  {d:2.6,on:()=>{FL={};jloop('idle',.3);cue('breath',null,{vol:1.4});ev(.2,()=>sf('sfx/d22/wing_flap_huge_1.m4a',1.3));chest(S0);},
+   cam:(t,k)=>{const h=HV();const p=h.clone().add(V3(-150+14*k,-24,-170+10*k));p.y=Math.max(p.y,H(p.x,p.z)+8);return {p,l:bodyP(),fov:50-6*k};},
+   tick:(t,dt)=>{const j=J.grp.position;const u=smo(t/2.4);tA.set(j.x+DIR.x*100,lerp(S0.y,LG+74,u)+2*Math.sin(t*1.7),j.z+DIR.z*100);hushPut('chest',tA,6,dt);hYawJ(4,dt);M.roll=.12*Math.sin(t*1.6);jpose(jYawH(),0,0,0);TK(t,dt);}},
+  /* L3 "Two-shot on a long lens" (3.0): both in profile; his head turns, a foot plants; its wings rise half open */
+  {d:3,on:()=>{FL={};lockDir();hclip('wings_open',.3,false,.6);vox('voice/d22/lykta_circling.m4a','LYKTA','It\u2019s circling. Stay close to me.',2.6,1.2);},
+   cam:(t,k)=>{const l=FF(.5,0,.5*JH);l.y=(jbW('head',tG).y+bodyP().y)/2;const p=FF(.5,3.8*JH,.45*JH);p.sub(l).multiplyScalar(1-.03*smo(k)).add(l);p.y=Math.max(p.y,H(p.x,p.z)+8);return {p,l,fov:30-2*k};},
+   tick:(t,dt)=>{const j=J.grp.position;tA.set(j.x+DIR.x*100,LG+74+2*Math.sin(t*1.7),j.z+DIR.z*100);hushPut('chest',tA,6,dt);hYawJ(4,dt);M.roll=.06*Math.sin(t*1.3);jpose(jYawH()+.5*(1-smo(t/1.6)),0,0,0);
+     if(t>=1.6&&fl('plant')){punch(.8,1.5);sf('sfx/jotun/step_2_wet.m4a',1.4);crack2(j.x+DIR.x*12,j.z+DIR.z*12,5,30,.5);}TK(t,dt);}},
+  /* L4 "Roar and answer" (3.4): over his shoulder it shrieks at the lens; reverse, he roars; both fists hit the ice; the music hits */
+  {d:3.4,on:()=>{FL={};hclip('roar',.12,false);cue('roar',null,{vol:1.6,rate:1.1});},
+   cam:(t,k)=>{if(t<1.5)return {p:FF(-.75,.45*JH,1.0*JH),l:bonePos('head',V3(0,0,0)),fov:40};return {p:FF(.7,-.9*JH,.35*JH),l:jbW('chest',V3(0,0,0)),fov:42};},
+   tick:(t,dt)=>{const j=J.grp.position;tA.set(j.x+DIR.x*100,LG+72,j.z+DIR.z*100);hushPut('chest',tA,6,dt);hYawJ(6,dt);M.roll=0;const st_=t>2.3&&t<2.8?Math.sin((t-2.3)/.5*PI):0;jpose(jYawH(),.3*st_,0,-.06*JH*st_);
+     if(t>=1.5&&fl('roar')){CUT.sp.i=-1;jplay('roar',true,.25);cue('roar2',null,{vol:1.7});}
+     if(t>=2.5&&fl('fists')){SLO.stop(60);punch(2.5,4);cflash(.35,ICE);crack2(j.x+DIR.x*10,j.z+DIR.z*10,16,160,1);ring(j.x,j.z,1.6*JH,.8);burst(j.x+DIR.x*15,LG+4,j.z+DIR.z*15,30,34,14,.05);cue('crash',null,{vol:1.4});sf('sfx/d22/ice_crack_long.m4a',1.2);rumblePad(.8,300);
+       try{W.__JOTUN&&W.__JOTUN.music&&W.__JOTUN.music('fight');}catch(_){}}
+     TK(t,dt);}},
+  /* F1 "The dive" (2.4): it climbs, hangs at the top, then drops onto him; he braces; cut on contact */
+  {d:2.25,on:()=>{FL={};lockDir();hclip('takeoff',.15,false);chest(S0);sf('sfx/d22/wing_flap_huge_2.m4a',1.2);ev(1,()=>cue('roar',null,{vol:1.5,rate:1.2}));ev(1.6,()=>sf('sfx/jotun/wind_blast.m4a',1.2));},
+   cam:(t,k)=>{const p=FF(-.35,-1.1*JH,.2*JH);const u=Math.pow(cl((t-1)/1.4,0,1),2.2);return {p,l:bodyP(),fov:58-12*u};},
+   tick:(t,dt)=>{const j=J.grp.position;
+     if(t<1){const e=eoc(t/.7);tA.set(j.x+DIR.x*lerp(100,260,e),lerp(S0.y,LG+200,e)+(t>.7?2*Math.sin(t*6):0),j.z+DIR.z*lerp(100,260,e));hushPut('chest',tA,t<.7?10:4,dt,true);M.pitch=t>.7?.25*smo((t-.7)/.3):0;if(t>.7)hclip('wings_open',.15,false);}
+     else{if(fl('dive')){hclip('dive',.1,false);chest(S0);}const u=Math.pow(cl((t-1)/1.4,0,1),2.2);handsMid(tB);tA.copy(S0).lerp(tB,u);hushPut('chest',tA,99,dt,true);M.pitch=lerp(.25,-.7,smo((t-1)/.8));M.roll=.15*Math.sin(t*9);}
+     hYawJ(0,dt);jpose(jYawH(),-.10*smo(t/1.2),0,-.04*JH*smo(t/1.2));if(t>=2.05&&fl('grab'))jplayAt('cut_grab_shoulder',REACH-.35,1,.15);TK(t,dt);}},
+  /* F2 "The catch" (1.6 + slow): contact; the shove drags him back 40 m; skid cracks */
+  {d:1.6,on:()=>{FL={};Jst.copy(J.grp.position);SLO.stop(90);SLO.slow(.35,.45,.4);punch(3,6);cflash(.3,ICE);cue('crash',null,{vol:1.8});cue('impact',null,{vol:1});sf('sfx/jotun/grunt_3_wet.m4a',1.5);sf('sfx/d22/wing_flap_huge_2.m4a',1.3);sf('sfx/jotun/scrape_wet.m4a',1.3);rumblePad(1,300);},
+   cam:(t,k)=>{const p=FF(.4,2.4*JH,.3*JH);p.addScaledVector(DIR,-.5*40*(1-Math.exp(-5*t)));return {p,l:handsMid(V3(0,0,0)),fov:40};},
+   tick:(t,dt)=>{const s=40*(1-Math.exp(-5*t));J.grp.position.x=Jst.x-DIR.x*s;J.grp.position.z=Jst.z-DIR.z*s;jpose(jYawH(),-.05-.13*Math.exp(-4*t)*Math.cos(9*t),0,-.04*JH*(1-smo(t/1.2)));
+     handsMid(tA);hushPut('chest',tA,30,dt);hYawJ(0,dt);M.roll=.5*Math.exp(-4*t)*Math.sin(11*t);M.pitch=-.25-.45*Math.exp(-5*t);
+     for(const [k_,tt] of [['s1',.1],['s2',.4],['s3',.75]])if(t>=tt&&fl(k_)){jbW(k_==='s2'?'foot_R':'foot_L',tB);crack2(tB.x,tB.z,3,30,.5);burst(tB.x,LG+2,tB.z,10,14,5,0);}
+     TK(t,dt);}},
+  /* F3 "Wrestle across the ice" (4.2): locked together on a slow S; stomps; the ice rips and both drop */
+  {d:4.2,on:()=>{FL={};Jst.copy(J.grp.position);jloop('shake',.3);hclip('flinch',.15,false);ev(2,()=>hclip('flinch',.15,false));},
+   cam:(t,k)=>{const j=J.grp.position;chest(tF);const cx=(j.x+tF.x)/2,cz=(j.z+tF.z)/2;const ph=Math.atan2(PR.x,PR.z)-.61*smo(k);const T_=now()/1000,dr=6*nz(T_,1.3,0);return {p:V3(cx+Math.sin(ph)*2.2*JH+PR.x*dr,LG+.8*JH,cz+Math.cos(ph)*2.2*JH+PR.z*dr),l:V3(cx,LG+.45*JH,cz),fov:50};},
+   tick:(t,dt)=>{const u=t/4.2,dr=(t>2.4&&t<2.7)?3*Math.sin(PI*(t-2.4)/.3):0;J.grp.position.x=Jst.x+DIR.x*30*smo(u)+PR.x*14*Math.sin(u*PI);J.grp.position.z=Jst.z+DIR.z*30*smo(u)+PR.z*14*Math.sin(u*PI);
+     jpose(jYawH(),.08+.10*Math.sin(2.1*t+1),.12*Math.sin(2.1*t),-dr);handsMid(tA);tA.y-=dr;hushPut('chest',tA,12,dt);hYawJ(0,dt);M.roll=.35*Math.sin(2.1*t+PI);M.pitch=-.2+.15*Math.sin(4.2*t);
+     for(const [k_,tt] of [['st1',.75],['st2',3.7]])if(t>=tt&&fl(k_)){sf('sfx/jotun/step_3_wet.m4a',1.5);punch(1.2,2);jbW('foot_R',tB);crack2(tB.x,tB.z,6,50,.6);}
+     if(t>=2.4&&fl('rip')){const j=J.grp.position;sf('sfx/d22/ice_crack_long.m4a',1.3);crack2(j.x+DIR.x*20,j.z+DIR.z*20,10,300,1.2);punch(1.8,3);cue('quake',null,{vol:1.2});rumblePad(.7,300);}
+     TK(t,dt);}},
+  /* F4 "Head to head" (2.0): long lens at head height; it roars in his face; the last half second nobody moves */
+  {d:2,on:()=>{FL={};hclip('roar',.15,false);cue('roar',null,{vol:1.2,rate:.9});ev(.2,()=>sf('sfx/jotun/breath_2_wet.m4a',1.4));ev(.8,()=>sf('sfx/jotun/grunt_5_wet.m4a',1.4));},
+   cam:(t,k)=>{const l=jbW('head',V3(0,0,0)).lerp(bonePos('head',tC),.5);const p=FF(.5,1.4*JH,0);p.y=l.y;return {p,l,fov:36-3*smo(k)};},
+   tick:(t,dt)=>{const still=t>1.5?0:1;jpose(jYawH(),.06+still*.02*Math.sin(t*5),still*.03*Math.sin(t*3.1),0);handsMid(tA).addScaledVector(DIR,.15*JH);hushPut('chest',tA,12,dt);hYawJ(0,dt);M.roll=still*.06*Math.sin(t*7);M.pitch=-.15;TK(t,dt);}},
+  /* F5 "It breaks free and claws" (2.4): coil, explode off him, hang, claw his chest */
+  {d:2.4,on:()=>{FL={};Jst.copy(J.grp.position);lockDir();hclip('wings_fold',.1,false);F2.p5=FF(-.3,-1.3*JH,.7*JH);},
+   cam:(t,k)=>({p:F2.p5.clone(),l:jbW('climb_arm_upper_R',V3(0,0,0)),fov:40}),
+   tick:(t,dt)=>{const j=J.grp.position;let lean=.08,yo=0;
+     if(t<.3){handsMid(tA);hushPut('chest',tA,12,dt);M.pitch=.3*smo(t/.3);M.roll=-.3*smo(t/.3);if(fl('c0'))chest(S0);}
+     else{if(fl('burst')){chest(S0);hclip('wings_open',.06,false);sf('sfx/d22/wing_flap_huge_3.m4a',1.4);sf('sfx/jotun/wind_blast.m4a',1.2);punch(1.5,2);burst(S0.x,S0.y,S0.z,40,24,10,0);}
+       const e=eoc((t-.3)/.25);tB.copy(S0).addScaledVector(DIR,30*e);tB.y+=20*e;
+       if(t<1){tA.copy(tB);tA.y+=1.5*Math.sin(t*5);hushPut('chest',tA,20,dt,true);M.pitch=lerp(.3,0,smo((t-.3)/.4));M.roll=lerp(-.3,0,smo((t-.3)/.4));}
+       else{jbW('chest',tC).addScaledVector(DIR,.25*JH);const x=(t-1)/.18;tA.copy(tB).lerp(tC,t<1.18?eob(x):1-.3*smo((t-1.18)/1.2));hushPut('chest',tA,99,dt,true);M.roll=t<1.18?.75*smo(x):.75*Math.exp(-6*(t-1.18))*Math.cos(14*(t-1.18));M.pitch=-.3*smo(x);}
+       lean=.08+.15*Math.exp(-4*(t-.3))*Math.cos(7*(t-.3));}
+     if(t>=1.18&&fl('claw')){SLO.stop(70);cflash(.3,EMBER);jbW('climb_arm_upper_R',tC);const dx=(PR.x+0)*.7,dz=PR.z*.7;for(let i=-1;i<=1;i++)burst(tC.x+dx*8*i,tC.y+8*i*.7,tC.z+dz*8*i,12,18,4,1);cue('hit',null,{vol:1.4});sf('sfx/d22/wing_flap_large.m4a',1.2,1.4);sf('sfx/jotun/grunt_2_wet.m4a',1.5);punch(2.2,7);rumblePad(.8,220);}
+     if(t>=1.2){if(fl('fl'))jplay('flinch',true,.15);const s=t-1.2;yo=.35*Math.sin(Math.min(1,s/.15)*PI/2)*Math.exp(-1.6*s);}
+     jpose(jYawH()+yo,lean,0,0);hYawJ(0,dt);TK(t,dt);}},
+  /* F6 "One knee" (2.6): he goes down on one knee; ring and cracks; it circles up behind */
+  {d:2.6,on:()=>{FL={};F2.h0=F2.hm=null;F2.kdy=0;Jst.copy(J.grp.position);F2.kts=cl(KNEE/.8,1,2.2);F2.kn=KNEE/F2.kts;jplayAt('cut_stumble_knee',0,F2.kts,.2);hclip('fly',.3,true);ev(1.6,()=>cue('roar',null,{vol:1.3,rate:1.15}));},
+   cam:(t,k)=>{const dk=4*smo((t-F2.kn)/.4);return {p:V3(Jst.x+DIR.x*.7*JH+PR.x*1.6*JH,LG+.3*JH-dk,Jst.z+DIR.z*.7*JH+PR.z*1.6*JH),l:V3(Jst.x,LG+.38*JH-dk*2,Jst.z),fov:40};},
+   tick:(t,dt)=>{const a=.6+.25*t;const cx=Math.cos(a),sx=Math.sin(a);tA.set(Jst.x+(DIR.x*cx-PR.x*sx)*200,LG+130,Jst.z+(DIR.z*cx-PR.z*sx)*200);hushPut('chest',tA,3,dt,true);hYawJ(2,dt,.6);M.pitch=-.1;M.roll=.2;
+     const jy_=J.grp.position.y;const hl=jbW('hips',tC).y-jy_;if(F2.h0==null)F2.h0=hl;if(t<F2.kn+.5)F2.hm=Math.min(F2.hm==null?hl:F2.hm,hl);const cd=F2.h0-(F2.hm==null?F2.h0:F2.hm);F2.kdy=Math.min(.25*JH,Math.max(0,.25*JH-cd))*smo((t-F2.kn+.35)/.45);
+     jpose(yawTo(J.grp.position.x,J.grp.position.z,Jst.x+DIR.x*200,Jst.z+DIR.z*200),.18*smo((t-F2.kn+.35)/.45),0,-F2.kdy);
+     if(t>=F2.kn+.6&&fl('klog'))lg('f2v knee hips drop clip='+cd.toFixed(1)+' extra='+F2.kdy.toFixed(1)+' total='+(cd+F2.kdy).toFixed(1)+' need='+(.25*JH).toFixed(1));
+     if(t>=F2.kn&&fl('knee')){SLO.stop(60);punch(2.4,4);jbW('shin_L',tB);crack2(tB.x,tB.z,12,90,.9);ring(tB.x,tB.z,.9*JH,.6);burst(tB.x,LG+3,tB.z,40,20,8,0);cue('quake',null,{vol:1.3});sf('sfx/jotun/kneel_wet.m4a',1.5);sf('sfx/jotun/crack_1_wet.m4a',1.3);rumblePad(.8,260);}
+     if(t>=F2.kn+.9&&fl('kh'))jloop('kneel_hold',.35);TK(t,dt);}},
+  /* F7 "He rises" (2.8): hero crane from behind his back; he gets up against the red glow and roars */
+  {d:2.8,on:()=>{FL={};lockDir();jloop('kneel_shake',.3);sf('sfx/jotun/breath_2_wet.m4a',1.5);},
+   cam:(t,k)=>{const e=smo(k);const a=FF(-.6,.2*JH,6),b=FF(-.6,.35*JH,.9*JH);const l=jbW('head',V3(0,0,0));l.y-=.1*JH;return {p:a.lerp(b,e),l,fov:46-6*e};},
+   tick:(t,dt)=>{const j=J.grp.position;tA.set(j.x+DIR.x*220+PR.x*30*Math.sin(t*.8),LG+125+4*Math.sin(t*1.5),j.z+DIR.z*220+PR.z*30*Math.sin(t*.8));hushPut('chest',tA,3,dt,true);hYawJ(3,dt);M.pitch=0;M.roll=.1*Math.sin(t*1.1);
+     if(t>=.8&&fl('up')){const kt=KNEE+.15;jplayAt('cut_stumble_knee',kt,-kt/1.8,.4);}
+     if(t>=2&&fl('roar')){cue('roar2',null,{vol:1.6});punch(1.5,2);}
+     if(t>=2.6&&fl('idle'))jloop('idle',.3);
+     jpose(jYawH(),.12*(1-smo((t-.8)/1.8)),0,-(F2.kdy||0)*(1-smo((t-.8)/1.8)));TK(t,dt);}},
+  /* F8 "Grab the wing" (1.8): it dives again; he sidesteps and catches it by the wing */
+  {d:1.8,on:()=>{FL={};Jst.copy(J.grp.position);bonePos('wing_b_L',S0);hclip('dive',.1,false);jloop('walk',.15,1.2);ev(.3,()=>sf('sfx/jotun/step_1_wet.m4a',1.4));ev(.2,()=>cue('roar',null,{vol:1.2,rate:1.2}));},
+   cam:(t,k)=>{const h=jbW('hand_R',V3(0,0,0));const l=h.clone().lerp(bodyP(),.35);const p=h.clone().addScaledVector(PR,-1.2*JH).addScaledVector(DIR,-.3*JH);p.y+=.2*JH;return {p,l,fov:44};},
+   tick:(t,dt)=>{const e=smo(t/.8);J.grp.position.x=Jst.x-PR.x*15*e;J.grp.position.z=Jst.z-PR.z*15*e;if(t>=.75&&fl('g'))jplayAt('cut_grab_shoulder',REACH-.35,1,.12);
+     jbW('hand_R',tB);
+     if(t<1.1){tA.copy(S0).lerp(tB,Math.pow(t/1.1,2));hushPut('wing_b_L',tA,99,dt,true);const j=J.grp.position;M.pos.yaw+=wrapA(yawTo(j.x,j.z,M.pos.x,M.pos.z)+PI/2-M.pos.yaw)*(1-Math.exp(-dt*6));M.pitch=-.5;M.roll=.1*Math.sin(t*8);}
+     else{if(fl('caught')){SLO.stop(50);cue('hit',null,{vol:1.4});sf('sfx/d22/wing_flap_huge_3.m4a',1.4);cue('roar',null,{vol:1.4,rate:1.25});punch(1.6,3);hclip('flinch',.08,true);rumblePad(.7,200);}
+       const a=jact('cut_grab_shoulder');if(a&&t>1.15)a.timeScale=0;hushPut('wing_b_L',tB,30,dt,true);const s=t-1.1;M.roll=.6*Math.sin(12*s)*Math.exp(-3*s);M.pitch=-.5;}
+     jpose(jYawH(),0,0,0);TK(t,dt);}},
+  /* F9 "The swing" (2.2): wind-up, then about 250 degrees round by the wing; the camera counter-orbits */
+  {d:2.2,on:()=>{FL={};Jst.copy(J.grp.position);S0.set(F2.jy||0,0,0);F2.th=0;ev(.45,()=>sf('sfx/jotun/wind_blast.m4a',1.3));ev(1.25,()=>sf('sfx/jotun/wind_blast.m4a',1.4));ev(.5,()=>sf('sfx/d22/wing_flap_huge_1.m4a',1.3,.8));ev(1.2,()=>cue('roar2',null,{vol:1.4}));ev(.4,()=>cue('rumble',null,{vol:1.2}));},
+   cam:(t,k)=>{const j=J.grp.position;const ph=Math.atan2(PR.x-DIR.x*.5,PR.z-DIR.z*.5)-.52*smo(k);return {p:V3(j.x+Math.sin(ph)*2.6*JH,LG+1.2*JH,j.z+Math.cos(ph)*2.6*JH),l:V3(j.x,LG+.45*JH,j.z).lerp(bodyP(),.35),fov:54};},
+   tick:(t,dt)=>{let th,lean=0,roll=0,x=0;if(t<.4){th=-.55*eoc(t/.4);lean=-.12*smo(t/.4);}else{x=cl((t-.4)/1.5,0,1);const s=x<.85?.9*Math.pow(x/.85,1.8):.9+.1*eoc((x-.85)/.15);th=-.55+4.4*s;lean=-.12*(1-smo(x/.3));roll=-.18*Math.sin(PI*x);}
+     const dth=(th-F2.th)/Math.max(dt,1e-3);F2.th=th;const yaw=S0.x+th;J.grp.position.x=Jst.x;J.grp.position.z=Jst.z;jpose(yaw,lean,roll,0);
+     jbW('hand_R',tB);tB.y+=.35*JH*Math.sin(PI*x);tB.y=Math.max(tB.y,LG+20+.55*JH*Math.sin(PI*x));hushPut('wing_b_L',tB,40,dt,true);M.pos.yaw=yaw+PI/2-.35*cl(dth/4,0,1);M.pitch=-1.15*smo(x/.4);M.roll=.5*Math.sin(14*t);
+     if(t>.4&&((t/.3)|0)!==F2.sn){F2.sn=(t/.3)|0;burst(Jst.x,LG+2,Jst.z,12,20,6,0);}
+     if(t>=1.6&&fl('pb'))punch(1,1);TK(t,dt);}},
+  /* F10 "THE SLAM" (1.8 + slow): over his shoulder and down; freeze, slow motion, the music cuts, a ring across the lake */
+  {d:1.3,on:()=>{FL={};Jst.copy(J.grp.position);S0.set(F2.jy||0,0,0);chest(tE);F2.c0=tE.clone();F2.c0.y=Math.max(F2.c0.y,LG+.9*JH);const fa=S0.x+.35;IMP.set(Jst.x+Math.sin(fa)*.85*JH,LG,Jst.z+Math.cos(fa)*.85*JH);const a=jact('cut_grab_shoulder');if(a)a.timeScale=1;},
+   cam:(t,k)=>{const o=.175*smo((t-.35)/.95),c=Math.cos(o),s_=Math.sin(o),ox=-PR.x*1.8*JH,oz=-PR.z*1.8*JH;const p=V3(IMP.x+ox*c-oz*s_,LG+7,IMP.z+ox*s_+oz*c),l=V3(IMP.x,LG+.15*JH,IMP.z);p.sub(l).multiplyScalar(1-.06*smo(k)).add(l);return {p,l,fov:40};},
+   tick:(t,dt)=>{const u=cl(t/.35,0,1);J.grp.position.x=Jst.x;J.grp.position.z=Jst.z;const lean=t<.35?.45*u*u:.45+.08*Math.exp(-5*(t-.35))*Math.cos(14*(t-.35));jpose(S0.x+.35*smo(u),lean,0,0);
+     if(t<.35){tA.copy(F2.c0).lerp(tB.set(IMP.x,LG+14,IMP.z),u*u*u);tA.y+=Math.sin(PI*u)*.15*JH*(1-u);hushPut('chest',tA,99,dt,true);M.pitch=lerp(-1.15,-1.4,u);}
+     else{hushPut('chest',tA.set(IMP.x,LG+12,IMP.z),25,dt,true);const q=t-.35;M.pitch=-1.4;M.sq=q<.35?1-.12*Math.exp(-6*q)*Math.cos(18*q):1;M.roll=.1*Math.exp(-4*q)*Math.sin(11*q);}
+     if(t>=.35&&fl('hit')){SLO.stop(110);SLO.slow(.22,1.1,.6);try{W.__JOTUN&&W.__JOTUN.music&&W.__JOTUN.music(false);}catch(_){}cflash(.55,ICE);punch(4,9);crack2(IMP.x,IMP.z,34,260,1.1);ring(IMP.x,IMP.z,2.4*JH,.9);
+       burst(IMP.x,LG+4,IMP.z,60,30,10,.05);burst(IMP.x,LG+10,IMP.z,40,16,14,0);cue('crash',null,{vol:1.8});sf('sfx/d22/ice_break_through.m4a',1.4);cue('quake',null,{vol:1.5});cue('hit',null,{vol:1.3});sf('sfx/jotun/avalanche_wet.m4a',.8);rumblePad(1,500);}
+     if(t>=.5&&fl('ring2'))crack2(IMP.x,IMP.z,18,90,.7);
+     TK(t,dt);}},
+  /* F11 "Snow settles" (2.4): crane up and back over the cracked lake; it lies stunned; he walks in; a heartbeat */
+  {d:2.4,on:()=>{FL={};Jst.copy(J.grp.position);M.sq=1;hclip('stand_breathe',.4,true);AWAY.set(IMP.x-Jst.x,0,IMP.z-Jst.z);if(AWAY.lengthSq()<1)AWAY.copy(DIR);AWAY.normalize();PJ.set(IMP.x-AWAY.x*.3*JH,LG,IMP.z-AWAY.z*.3*JH);jloop('walk',.3,.6);for(let i=0;i<3;i++)ev(.2+i*.8,hb_);ev(1.5,()=>{sf('sfx/d22/wing_flap_large.m4a',.5);M.roll+=.15;});},
+   cam:(t,k)=>{const e=smo(k);const p=V3(IMP.x+AWAY.x*lerp(1.6,2.2,e)*JH,LG+lerp(.6,1.6,e)*JH,IMP.z+AWAY.z*lerp(1.6,2.2,e)*JH);const j=J.grp.position;return {p,l:V3((j.x+IMP.x)/2,LG+.25*JH,(j.z+IMP.z)/2),fov:50};},
+   tick:(t,dt)=>{const e=smo(t/2.2);J.grp.position.x=lerp(Jst.x,PJ.x,e);J.grp.position.z=lerp(Jst.z,PJ.z,e);jpose(yawTo(J.grp.position.x,J.grp.position.z,IMP.x,IMP.z),.05,0,0);
+     for(const [k_,tt,f] of [['w1',.6,'step_2_wet'],['w2',1.6,'step_3_wet']])if(t>=tt&&fl(k_)){sf('sfx/jotun/'+f+'.m4a',1.4);punch(.8,1);}
+     if(t>=2.2&&fl('st'))jloop('idle',.3);hushPut('chest',tA.set(IMP.x,LG+12,IMP.z),8,dt,true);M.pitch=-1.4;M.roll=lerp(.25,.1,smo(t/2))+(M.roll>.3?0:0);TK(t,dt);}},
+  /* F12 "The pin: Now, little one!" (3.0): high three-quarter from its side, down past it into his face; the line, dry and wet together */
+  {d:3,on:()=>{FL={};pinT=0;F2.look=0;J.grp.position.x=PJ.x;J.grp.position.z=PJ.z;jloop(J.act.kneel2_hold?'kneel2_hold':'kneel_hold',.5);hclip('flinch',.2,true);cue('breath',null,{vol:1.2});lockDir();for(let i=0;i<4;i++)ev(.1+i*.8,hb_);
+     ev(.5,()=>{F2.look=1;snSub('JOTUN','Now, little one!');sf('voice/jotun/jo_nalillevenn.m4a',1.25);sf('voice/jotun/jo_nalillevenn_wet.m4a',.55);vduck(.3,2.2);setTimeout(()=>{if(F2.on)snSub();},3200);});ev(2.6,()=>snSub());},
+   cam:(t,k)=>{const l=jbW('head',V3(0,0,0)).lerp(chest(tC),.3);return {p:FF(1.5,.8*JH,.45*JH),l,fov:44};},
+   tick:(t,dt)=>{pinTick(t,dt);TK(t,dt);}},
+  /* F13 your arrow */
+  AIM2,
+  /* F14 "The smash" (2.6 + slow): low wide; wind-up, strike at 1.4; the only full-white frame */
+  {d:2.6,on:()=>{FL={};O.hit=0;F2.look=0;jplayAt('cut_grab_shoulder',Math.max(0,HIGH-1.3),1,.25);hclip('flinch',.1,false);},
+   cam:(t,k)=>{const l=FF(.55,0,.35*JH),p=FF(.55,-1.8*JH,.25*JH);p.sub(l).multiplyScalar(1+.15*smo((t-1.4)/1.2)).add(l);return {p,l,fov:50};},
+   tick:(t,dt)=>{J.grp.position.x=PJ.x;J.grp.position.z=PJ.z;const wind=-.3*smo(t/1.2),u=cl((t-1.22)/.18,0,1),st=u*u,sett=t>1.4?.08*Math.exp(-(t-1.4)*5)*Math.cos((t-1.4)*14):0;jpose(yawTo(PJ.x,PJ.z,IMP.x,IMP.z),wind+(.5-wind)*st+sett,0,0);
+     if(!O.hit){hushPut('chest',tA.set(IMP.x,LG+12,IMP.z),8,dt,true);M.pitch=-1.4;M.roll=.05*Math.sin(t*9);}
+     if(t>=1.4&&!O.hit){O.hit=1;const c=bodyP();smash();cflash(.8,'#fff');SLO.stop(120);SLO.slow(.3,.9,.5);punch(4,8);ring(c.x,c.z,2*JH,.8);crack2(M.pos.x,M.pos.z,40,300,1);cue('hit',null,{vol:1.5});alt=0;M.pitch=0;}
+     TK(t,dt);}}];
+  return L;})():null;
+/* /fight22v2 */
   const shots=[
     /* the light breaks out of its head, over the town */
     {d:4,ts:.6,on:()=>{crystalSound();flash(1);cue('roar',null,{vol:1.4});cue('rise',null,{vol:1.4});title('','',10);},cam:(t,k)=>({p:orbit(230-40*k,.02,.9+.4*k,bodyP()),l:bodyP(),fov:54}),tick:(t,dt)=>{M.roll=.25*smo(t/3);shakeCam(.4);if(rnd()<dt*20){const h=bonePos('head',V3(0,0,0));burst(h.x,h.y,h.z,8,30,4,1);}}},
@@ -111999,6 +112227,7 @@ function finale(){O.run='final';HK.st='idle';loadJotun().then(J=>{if(!HF.fight)r
     {d:10,ts:1,on:()=>{flash(.8);cloud=lampCloud({x:0,z:0});HF.dark={x:0,z:0,r:0};cue('wind',null,{vol:1});},cam:(t,k)=>({p:V3(260-80*k,300-60*k,560-200*k),l:V3(-60,55,-60),fov:62}),tick:(t)=>{const r=(cloud?cloud.max:1500)*smo(t/8.5);if(HF.dark)HF.dark.r=r;if(cloud){let n=0;while(n<cloud.ds.length&&cloud.ds[n]<=r)n++;cloud.geo.setDrawRange(0,n);if(((t*2)|0)!==O.blip){O.blip=(t*2)|0;cue('ok',null,{vol:.5,rate:.8+t*.08});}}}},
     /* the beaten Hush rises and flies off over the roofs, north-west, towards the frozen lake */
     {d:3.6,ts:1,on:()=>{HF.dark=null;if(cloud)cloud.m.visible=false;toArena();M.roll=.3;alt=60;swap('fly',.2,true);M.onFin=null;cue('rise',null,{vol:1.3});},cam:(t,k)=>({p:v(60,150,40),l:bodyP(),fov:58}),tick:(t,dt)=>{const u=t/3.6;alt=60+240*u*u;M.pos.x=A.x-260*u*u;M.pos.z=A.z+520*u*u;M.pos.yaw=Math.atan2(-260,520);jt(dt);}},
+    /*f22v2-lake*/...(LAKE2||[
     /* ---------- THE FROZEN LAKE (storyboard standoff_lake.png, panel by panel) ---------- */
     /* 1 THE JOTUN STOPS: wide, low; the ice groans, he halts dead short of it, one low drum; snow falls off his shoulders */
     {d:4.6,ts:.7,on:()=>{toLake();cue('rumble',null,{vol:1.5});cue('quake',null,{vol:1});musicStop(1.5);try{W.__JOTUN&&W.__JOTUN.music&&W.__JOTUN.music('fight');}catch(_){}jplay('walk');UI.black.style.transition='none';UI.black.style.opacity='1';O.step=-1;},cam:(t,k)=>{const j=jp(0);return {p:LC3(-150+20*k,-190,46),l:j.clone().lerp(HV(),.3).add(V3(0,38,0)),fov:50};},tick:(t,dt)=>{UI.black.style.transition='none';UI.black.style.opacity=String(1-smo((t-1.7)/1.2));const u=smo(t/4.2);jotunAt(-300+235*u,0);hushHover(0,t,30);faceJ();jt(dt);if(t>3.9&&!O.halt){O.halt=1;cue('impact',null,{vol:1.6});shakeCam(1.8);iceCrack(J.grp.position.x+40,J.grp.position.z,26,70);const q=J.grp.position;burst(q.x,q.y+40,q.z,26,10,10,.1);}else if(t<3.9&&((t*1.1)|0)!==O.step){O.step=(t*1.1)|0;cue('impact',null,{vol:1.1});shakeCam(.9);}}},
@@ -112019,7 +112248,8 @@ function finale(){O.run='final';HK.st='idle';loadJotun().then(J=>{if(!HF.fight)r
     /* 8b YOUR ARROW: click / hold E / SPACE / pad, and it helps itself after 12 s so nobody is ever stuck */
     AIM,
     /* 8 THE SMASH: he slams it into the ice, the lake splits, the Hush shatters like embers */
-    {d:6,ts:.7,on:()=>{O.hit=0;jplay('cut_grab_shoulder',true);swap('flinch',.1);},cam:(t,k)=>{const h=HV(),j=jp(0);return {p:h.clone().lerp(j,.5).add(V3(Math.sin(k*1.6)*-95,34-12*k,-90+40*k)),l:h.clone().lerp(j,.5).add(V3(0,24,0)),fov:56};},tick:(t,dt)=>{const j=J.grp.position;if(t<2.3){M.pos.yaw=Math.atan2(j.x-M.pos.x,j.z-M.pos.z);}if(J){const wind_=-.3*smo((t-.6)/1.4),u_=cl((t-2)/.22,0,1),st_=u_*u_,sett_=t>2.22?.08*Math.exp(-(t-2.22)*5)*Math.cos((t-2.22)*14):0;const lean=wind_+(.5-wind_)*st_+sett_;/*r22k S4*/J.grp.rotation.set(0,Math.atan2(M.pos.x-j.x,M.pos.z-j.z),0);J.grp.rotateX(lean);}if(t>=2.15&&!O.hit){O.hit=1;alt=0;smash();iceCrack(M.pos.x,M.pos.z,40,300);cue('hit',null,{vol:1.5});}jt(dt);}},
+    {d:6,ts:.7,on:()=>{O.hit=0;jplay('cut_grab_shoulder',true);swap('flinch',.1);},cam:(t,k)=>{const h=HV(),j=jp(0);return {p:h.clone().lerp(j,.5).add(V3(Math.sin(k*1.6)*-95,34-12*k,-90+40*k)),l:h.clone().lerp(j,.5).add(V3(0,24,0)),fov:56};},tick:(t,dt)=>{const j=J.grp.position;if(t<2.3){M.pos.yaw=Math.atan2(j.x-M.pos.x,j.z-M.pos.z);}if(J){const wind_=-.3*smo((t-.6)/1.4),u_=cl((t-2)/.22,0,1),st_=u_*u_,sett_=t>2.22?.08*Math.exp(-(t-2.22)*5)*Math.cos((t-2.22)*14):0;const lean=wind_+(.5-wind_)*st_+sett_;/*r22k S4*/J.grp.rotation.set(0,Math.atan2(M.pos.x-j.x,M.pos.z-j.z),0);J.grp.rotateX(lean);}if(t>=2.15&&!O.hit){O.hit=1;alt=0;smash();iceCrack(M.pos.x,M.pos.z,40,300);cue('hit',null,{vol:1.5});}jt(dt);}}
+    ]),
     {d:5,ts:.7,on:()=>{if(!O.hit){O.hit=1;smash();}if(J){jplay('idle');}cue('rise',null,{vol:1.5});title('IT IS GONE','',4000);},cam:(t,k)=>({p:v(-90-60*k,150+70*k,60+70*k),l:v(0,0,30),fov:60}),tick:(t,dt)=>{jt(dt);if(rnd()<dt*40){const h=v((rnd()-.5)*50,(rnd()-.5)*50,10+rnd()*90);burst(h.x,h.y,h.z,8,34,5,1);}}}];
   if(!J)shots.splice(3,10);
   if(O.sk&&J){/* test link: begin right at the Jotun's arrival, with the Hush standing in the arena */shots.splice(0,3);}
@@ -112496,11 +112726,11 @@ function main(dt){const n=now();
   if(n-(HF.chk||0)>250){HF.chk=n;check();musicTick();}
   padRead();darkTick(n);
   const mine=HF.fight||CUT.on||!!HF.pending||(!!S_().beaten&&dayNow()>=22);W.__HUSHTAKEN=mine&&!(W.__HILL&&W.__HILL.on);if(W.__HUSHTAKEN)hideOld();
-  if(!M.grp)return;fxStep(dt);ropeTick();qTick();
+  if(!M.grp)return;fxStep(dt*SLO.k());ropeTick();qTick();
   if(!M.shown){markersTick(false);return;}
   M.ts=Q.on?.22:1;
   if(!HF.landAlt){const air=HF.fight&&S_().stage==='wings';if(air&&M.curName!=='fly'){swap('fly',.3,true);}place(air?T.wing.alt-14*SC():0);}else place(HF.landAlt());
-  M.mixer.update(dt*(CUT.on&&CUT.speed?CUT.speed:M.ts));M.grp.updateMatrixWorld(true);
+  M.mixer.update(dt*(CUT.on&&CUT.speed?CUT.speed*SLO.k():M.ts));M.grp.updateMatrixWorld(true);
   if(HF.fight){stageTick(dt,n);if(HF.fight&&!CUT.on){hazardTick(n);hudTick(n);nowTick();
       const st=S_().stage;if(!Q.on&&(st==='chest'||st==='back'||st==='cling')&&(HK.st==='idle'||HK.st==='fall')&&n>(HK.noGrab||0)){const i=curPt(),p=ptPos(i);if(p&&eyeP().distanceTo(p)<=T.strike.reach)grab(i);}
       if(n-(HF.swT||0)>400){HF.swT=n;swordOn();}}
