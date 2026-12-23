@@ -1664,7 +1664,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='23 Dec 2026 07:16';
+const VRAW='23 Dec 2026 10:37';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -99137,7 +99137,7 @@ function bigSubs(on){try{if(!D.getElementById('m23capcss')){const c=D.createElem
 const QS_={on:false,dyn:null,fl:null};
 const gradeHook=()=>{try{const G=W.__gradeU;if(G&&G.dark&&!G.dark.__m23){let v=G.dark.value;Object.defineProperty(G.dark,'value',{configurable:true,get(){return QS_.on?0:v;},set(x){v=x;}});G.dark.__m23=1;}}catch(e){er('grade hook',e);}};gradeHook();
 function qualOn(on){try{gradeHook();if(on===QS_.on)return;QS_.on=on;const DR_=W.__DYNRES,FL=W.__FILMLOOK;
-  if(on){if(DR_){QS_.dyn=DR_.on;if(DR_.on)DR_.on=false;}if(FL&&FL.pass){QS_.fl=FL.pass.enabled;FL.pass.enabled=false;}}
+  if(on){/* PERF (23 Dec, measured): forcing full resolution in cutscenes dropped them to 22-36 fps at 1920x1080 and every toggle resized the render targets (200+ ms hitch); dynamic resolution now stays on in scenes, only grain/sepia are lifted */if(FL&&FL.pass){QS_.fl=FL.pass.enabled;FL.pass.enabled=false;}}
   else{if(DR_&&QS_.dyn)DR_.on=true;if(FL&&FL.pass&&QS_.fl!==null)FL.pass.enabled=QS_.fl;QS_.dyn=null;QS_.fl=null;}}catch(e){er('qual',e);}}
 function scene_(sc,tries){bigSubs(true);cutHud(true);qualOn(true);try{if(M.needDur&&sc.dur&&sc.name!=='mayor23-recap'&&sc.dur<M.needDur+.6){sc.dur=M.needDur+.6;}}catch(_){}M.needDur=0;const d=DRG();if(!d||!d.playScene){lg('no director');return Promise.resolve(false);}M.inScene=true;const t0=performance.now();tries=tries||0;
   const orig_=sc,run_=Object.assign({},sc,{marks:(sc.marks||[]).slice(),caps:(sc.caps||[]).filter(c=>!c.card)});
@@ -99322,24 +99322,157 @@ setInterval(()=>{try{const T=W.__TOD;if(!T||!T.set||day()!==23)return;const on=!
     /* the first-minutes key strip offers 'Y Lykta': on the 23rd she is taken */
     if(day()===23){const kh=D.getElementById('kvKeyHint');if(kh&&/Lykta/.test(kh.innerHTML))kh.innerHTML=kh.innerHTML.replace(/\s*·\s*<b>Y<\/b>\s*Lykta/,'');}
     /* the weather chip's '(forced)' tag is a dev word: not on the 23rd */
-    if(day()===23){const tw=D.createTreeWalker(D.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/\(forced\)/.test(n.nodeValue)?1:3});let n_;while((n_=tw.nextNode()))n_.nodeValue=n_.nodeValue.replace(/\s*\(forced\)/,'');}
+    if(day()===23&&((M.fScan=(M.fScan|0)+1)%10===0)){const tw=D.createTreeWalker(D.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/\(forced\)/.test(n.nodeValue)?1:3});let n_;while((n_=tw.nextNode()))n_.nodeValue=n_.nodeValue.replace(/\s*\(forced\)/,'');}
     if(day()===23&&!isDone()){const H=W.__HUD;if(H&&H.prompt&&!H.prompt.__m23){const p0=H.prompt;const f=function(k,txt){if(/decorate/i.test(String(txt||'')))return;return p0.apply(this,arguments);};Object.assign(f,p0);f.__m23=1;H.prompt=f;}}
     const S=W.__STAR;if(S&&S.say&&!S.say.__m23){const s0=S.say;const f=function(){if(W.__ITEMGET_ON&&day()===23)return;return s0.apply(this,arguments);};Object.assign(f,s0);f.__m23=1;S.say=f;}}catch(_){}},1000);}catch(e){er('hudcss',e);}})();
 
 /* ALLIES ON SCREEN (fix list #10/#11): Kari at her van, Olav with the crowd at the tree, and both of them (with Gertrud) at the Feda lever.
    Built with the game's own people kit (same look as every townsperson); they only exist on the 23rd and are hidden outside their moments. */
 const NPCS={};
+/* Kari and Julius Jingle: their real looks (made 19 Dec, build/diag/kari_julius_preview.html, picture build/diag/kari_julius.png), ported 1:1 onto the game's own people kit */
+function kjLooks(kit){if(KJ.f)return KJ.f;
+const add=(parent,fn,x=0,y=0,z=0)=>{const m=kit.Mg();fn(m);const me=kit.mkMesh(m);me.position.set(x,y,z);parent.add(me);return me;};
+
+/* ---------- specs ---------- */
+const KARI={name:'kari_new',label:'Kari',build:'stocky',skin:0xf0c8a8,eye:0x5a3418,mouth:0xc0485a,brow:0x3a2414,
+  hair:{s:'bun',c:0x5a3418},top:{type:'sweater',c:0xf29ac0,c2:0xf29ac0,c3:0xf29ac0},legs:{c:0xd63d87,shoe:0x4a2a1a,cuff:0xa8235f,boot:true}};
+const JULIUS={name:'julius',label:'Julius Jingle',age:'old',build:'normal',skin:0x6e4028,eye:0x2a160a,brow:0x9a9a9e,mouth:0x4a2420,stoop:-.05,
+  hair:{s:'none',c:0xa8a8ac},beard:{s:'moustache',c:0xc4c4c8},top:{type:'sweater',c:0x1f7a3a,c2:0x145a28,c3:0x1f7a3a},legs:{c:0x3a3a44,shoe:0xc8202a}};
+
+/* ---- knitted Downtown FM jumper: one texture cell = one stitch ---- */
+const GRN='#1b7438',CR='#f6ecd2',RED='#c9202c',GLD='#f2bd3c',ST=.00815;
+function knit(CW,CH,paint){const P=8,g=Array.from({length:CH},()=>Array(CW).fill(GRN));
+  const set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<CW&&y<CH)g[y][x]=c;};
+  const rows=(y,n,c)=>{for(let j=0;j<n;j++)for(let x=0;x<CW;x++)set(x,y+j,c);};
+  const stamp=(x,y,pat,c)=>pat.split(' ').forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='.')set(x+i,y+j,v==='r'?RED:v==='g'?GRN:v==='y'?GLD:c);}));
+  const rep=(y,w,gap,pats,c)=>{const n=Math.max(1,Math.floor((CW+gap)/(w+gap))),x0=Math.floor((CW-(n*(w+gap)-gap))/2);for(let i=0;i<n;i++)stamp(x0+i*(w+gap),y,pats[i%pats.length],c);};
+  const zig=(y,c,amp)=>{for(let x=0;x<CW;x++){const t=Math.abs((x+Math.floor(amp))%(2*amp)-amp);set(x,y+t,c);set(x,y+t+1,c);}};
+  paint({set,rows,stamp,rep,zig,CW,CH});
+  const cv=document.createElement('canvas');cv.width=CW*P;cv.height=CH*P;const c=cv.getContext('2d');
+  for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const X=x*P,Y=y*P;c.fillStyle=g[y][x];c.fillRect(X,Y,P,P);
+    /* the two legs of a knit V, lit above, shadowed between */
+    for(const s of[0,1]){const q=(a,b)=>[X+(s?P-a:a),Y+b];c.fillStyle='rgba(255,255,255,.10)';c.beginPath();c.moveTo(...q(.6,0));c.lineTo(...q(3.6,3.4));c.lineTo(...q(3.6,7.4));c.lineTo(...q(.6,4));c.fill();
+      c.fillStyle='rgba(0,0,0,.30)';c.beginPath();c.moveTo(...q(0,3.6));c.lineTo(...q(3.8,8));c.lineTo(...q(0,8));c.fill();}
+    c.fillStyle='rgba(0,0,0,.28)';c.fillRect(X+3.5,Y,1,4);}
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;return new THREE.MeshLambertMaterial({map:t});}
+const FLAKE='...x... .x.x.x. ..xxx.. xxx.xxx ..xxx.. .x.x.x. ...x...';
+const TREE='....y.... ....x.... ...xxx... ..xxrxx.. ...xxx... ..xxxxx.. .xrxxxrx. ...xxx... ..xxxxx.. .xxrxxxx. xxxxxxrxx ....r.... ....r....';
+const DEER='x..x......... .xx.......... ..x.......... .xxx......... rxxx......... ..xx........x ...xxxxxxxxx. ...xxxxxxxxx. ...xxxxxxxx.. ...x.x...x.x. ...x.x...x.x. ..x..x..x..x. ..x.....x....';
+const FNT={D:'11110 10001 10001 10001 10001 10001 11110',O:'01110 10001 10001 10001 10001 10001 01110',W:'10001 10001 10001 10101 10101 11011 10001',N:'10001 11001 11001 10101 10011 10011 10001',T:'11111 00100 00100 00100 00100 00100 00100',F:'11111 10000 10000 11110 10000 10000 10000',M:'10001 11011 10101 10101 10001 10001 10001','9':'01110 10001 10001 01111 00001 00010 01100'};
+function word(k_,str,y,c,k){const{set,CW}=k_,adv=ch=>ch==='.'?2:ch===' '?3:6;const w=[...str].reduce((a,ch)=>a+adv(ch)*k,0)-k;let x=Math.floor((CW-w)/2);
+  for(const ch of str){const dot=(px,py)=>{for(let i=0;i<k;i++)for(let j=0;j<k;j++)set(px+i,py+j,c);};
+    if(ch==='.')dot(x,y+6*k);else if(ch!==' ')FNT[ch].split(' ').forEach((row,ry)=>[...row].forEach((v,rx)=>{if(v==='1')dot(x+rx*k,y+ry*k);}));x+=adv(ch)*k;}}
+const chestTop=k=>{k.rows(0,1,CR);k.zig(1,RED,2);};
+const chestMat=front=>knit(69,58,k=>{chestTop(k);
+  if(front){const{set}=k,cx=34;
+    for(let y=11;y<=26;y++){const h=1+(y-11)*.4;for(const d of[0,1]){set(cx-h+d,y,CR);set(cx+h-d,y,CR);}}
+    for(const y of[16,22]){const h=1+(y-11)*.4;for(let x=-h;x<=h;x++){set(cx+x,y,CR);}}
+    for(let x=-1;x<=1;x++)for(let y=8;y<=10;y++)set(cx+x,y,RED);
+    for(const[rad,c]of[[6,GLD],[11,RED],[16,GLD]])for(let a=-.5;a<=.5;a+=.025)for(const s of[-1,1])for(const d of[0,.8])set(cx+s*Math.cos(a)*(rad+d),11+Math.sin(a)*(rad+d),c);
+    for(const x of[4,58]){k.stamp(x,8,FLAKE,CR);k.stamp(x,19,FLAKE,CR);}
+    word(k,'DOWNTOWN FM',29,CR,1);word(k,'99.9',39,CR,2);
+    for(const x of[1,59]){k.stamp(x,39,TREE,CR);}
+  }else{k.rep(9,7,4,[FLAKE],CR);k.rep(24,9,3,[TREE],CR);k.rep(43,7,4,[FLAKE],CR);}
+  k.zig(54,RED,2);k.rows(57,1,CR);});
+const hipMat=()=>knit(76,42,k=>{k.rows(0,1,CR);k.rows(1,11,RED);k.rep(3,7,3,[FLAKE],CR);k.rows(12,1,CR);
+  k.rep(16,13,4,[DEER,'....'+TREE.split(' ')[0]+' '+TREE.split(' ').slice(1).map(r=>'..'+r+'..').join(' ')],CR);
+  k.zig(31,CR,3);k.zig(32,RED,3);for(let x=0;x<k.CW;x++)for(let y=37;y<42;y++)k.set(x,y,(x%4<2)?RED:'#8c121c');});
+const armMat=()=>knit(24,64,k=>{k.rows(9,1,CR);k.rows(10,11,RED);k.rep(12,7,5,[FLAKE],CR);k.rows(21,1,CR);k.zig(25,CR,3);
+  k.rows(33,1,RED);k.rep(36,9,3,[TREE],CR);k.rows(50,1,RED);k.zig(53,RED,2);k.zig(57,CR,2);});
+const ribMat=(w,h,a,b)=>knit(w,h,k=>{for(let x=0;x<w;x++)for(let y=0;y<h;y++)k.set(x,y,(x%4<2)?a:b);});
+function jumper(R){const box=(p,w,h,d,y,mats)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(0,y,0);p.add(m);return m;};
+  const six=(side,front)=>[side,side,side,side,front,side];
+  const cs=chestMat(false);box(R.body,.575,.47,.392,1.265,six(cs,chestMat(true)));
+  const hm=hipMat();box(R.body,.632,.342,.412,.86,[hm,hm,ribMat(76,4,GRN,'#12552a'),hm,hm,hm]);
+  const col=ribMat(64,18,RED,'#8c121c');box(R.body,.52,.15,.42,1.57,col);
+  const am=armMat(),cf=ribMat(24,8,RED,'#8c121c');R.arms.forEach(a=>{box(a,.202,.5,.202,-.245,am);box(a,.21,.07,.21,-.52,cf);});}
+
+/* ---- Kari's knitted jumper: same stitches, pink, bottles (no brands) ---- */
+const PNK='#f29ac0',DPK='#a8235f',BPAL={k:'#3a1020',w:'#7a1230',g:'#1b7438',y:'#e8a813',b:'#6e3812',c:'#fff6e0',r:'#c9202c',a:'#d9841c',s:'#8fb4c8'};
+const WINE=['...rrr...','...rrr...','...www...','...www...','...www...','...www...','..wwwww..','.wwwwwww.','wwwwwwwww','wwwwwwwww','wcccccccw','wccwcwccw','wcccwcccw','wccccgccw','wcccccccw','wwwwwwwww','wwwwwwwww','wwwwwwwww','wwwwwwwww','.wwwwwww.'];
+const AQUA=['.........','...kkk...','...kkk...','...aaa...','...aaa...','..aaaaa..','.aaaaaaa.','aaaaaaaaa','aaaaaaaaa','acccccca a','accgggcca','acgggggca','accgggcca','accccccca','aaaaaaaaa','aaaaaaaaa','aaaaaaaaa','aaaaaaaaa','aaaaaaaaa','.aaaaaaa.'].map(r=>r.replace(' ',''));
+const BEER=['.........','.........','...yyy...','...yyy...','...bbb...','...bbb...','...bbb...','..bbbbb..','.bbbbbbb.','bbbbbbbbb','byyyyyyyb','byycccyyb','byycccyyb','byyyyyyyb','bbbbbbbbb','bbbbbbbbb','bbbbbbbbb','bbbbbbbbb','bbbbbbbbb','.bbbbbbb.'];
+const CHAMP=['...yyy...','..yyyyy..','...yyy...','...yyy...','...yyy...','...ggg...','..ggggg..','.ggggggg.','ggggggggg','ggggggggg','ggggggggg','gyyyyyyyg','gyycccyyg','gyycccyyg','gyyyyyyyg','ggggggggg','ggggggggg','ggggggggg','ggggggggg','.ggggggg.'];
+const BOTS=[WINE,AQUA,BEER,CHAMP];
+const bottle=(k,x,y,p)=>p.forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='.')k.set(x+i,y+j,BPAL[v]);}));
+function bottleBand(k,y,n,gap,first){const x0=Math.floor((k.CW-(n*9+(n-1)*gap))/2);k.rows(y,1,DPK);k.rows(y+1,24,CR);k.rows(y+25,1,DPK);for(let i=0;i<n;i++)bottle(k,x0+i*(9+gap),y+3,BOTS[(i+first)%4]);}
+function kariJumper(R){const box=(p,w,h,d,y,mats)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(0,y,0);p.add(m);return m;};
+  const chest=knit(82,58,k=>{k.rows(0,58,PNK);k.rows(0,1,CR);k.zig(1,DPK,2);k.rep(5,7,4,[FLAKE],CR);bottleBand(k,13,4,7,0);k.rep(42,7,4,[FLAKE],CR);k.zig(51,CR,2);k.zig(53,DPK,2);});
+  box(R.body,.668,.47,.448,1.265,chest);
+  box(R.body,.54,.14,.46,1.565,ribMat(66,17,PNK,DPK));
+  const arm=knit(27,64,k=>{k.rows(0,64,PNK);k.zig(4,DPK,2);k.rep(11,7,4,[FLAKE],CR);bottleBand(k,21,2,3,2);k.rep(49,7,4,[FLAKE],CR);k.zig(58,DPK,2);});
+  const cf=ribMat(28,8,PNK,DPK);R.arms.forEach(a=>{box(a,.222,.5,.222,-.245,arm);box(a,.232,.075,.232,-.52,cf);});}
+
+function makeKari(){const g=kit.makePerson(KARI),R=g.userData.R,PINK=0xd63d87,DK=0xa8235f;
+  /* knitted bottle jumper, then low-bib pink work overalls */
+  kariJumper(R);
+  add(R.body,m=>{const w=.678,d=.458,hw=.62*1.16+.02,hd=.466;
+    m.box(hw,.4,hd,0,.82,0,PINK);m.box(w,.055,d+.008,0,1.035,0,DK);
+    m.box(.3,.08,.02,0,1.09,d/2+.008,PINK);
+    for(const s of[-1,1]){m.box(.04,.47,.018,s*.3,1.285,d/2+.012,PINK);m.box(.05,.018,d+.04,s*.3,1.515,0,PINK);m.box(.04,.47,.018,s*.3,1.285,-d/2-.012,PINK);m.box(.05,.05,.02,s*.3,1.09,d/2+.026,0xf2c14a);
+      m.box(.14,.14,.02,s*.18,.84,hd/2+.006,DK);}
+    m.box(.22,.18,.02,0,.86,hd/2+.006,DK);});
+  /* big fake eyelashes + lips + earrings */
+  add(R.head,m=>{const K=0x0a0608;
+    for(const s of[-1,1]){m.box(.096,.018,.035,s*.082,.301,.183,K);
+      for(let i=0;i<5;i++){const t=i-1.4,x=s*(.082+(i-2)*.022),len=.04+i*.008;m.box(.012,len,.012,x+s*t*.006,.305+len*.42,.2+i*.001,K,.55,0,-s*t*.2);}
+      m.box(.05,.012,.02,s*.14,.305,.184,K,0,0,s*.55);
+      for(let i=0;i<2;i++)m.box(.007,.022,.008,s*(.1+i*.022),.232,.176,K,0,0,s*(.35+i*.25));
+      m.box(.02,.02,.02,s*.212,.15,0,0xf2c14a);}
+    m.box(.1,.02,.022,0,.082,.167,0xc0485a);m.box(.075,.018,.022,0,.064,.167,0xd05a6a);});
+  /* parcel with red ribbon, held in both arms */
+  R.arms.forEach((a,i)=>{const s=i?1:-1;a.rotation.set(-.38,0,-s*.1);});
+  add(R.body,m=>{const R_=0xc8102e;m.box(.44,.27,.26,0,0,0,0xb98a52);m.box(.45,.04,.27,0,.12,0,0xa87a44);
+    m.box(.05,.278,.268,0,0,0,R_);m.box(.448,.05,.268,0,-.005,0,R_);
+    for(const s of[-1,1]){m.box(.11,.045,.07,s*.065,.17,.02,R_,0,0,s*.5);m.box(.03,.11,.015,s*.045,-.06,.14,R_,0,0,s*.4);}m.box(.05,.05,.06,0,.155,.02,0x9a0a22);},0,.83,.39);
+  g.scale.setScalar(.91);return g;}
+
+function makeJulius(){const g=kit.makePerson(JULIUS),R=g.userData.R;
+  add(R.head,m=>{const G=[0xaeaeb4,0xb6b6bc,0xa6a6ac];
+    /* grey afro: a tight ball of small blocks round the skull, face left open */
+    let n=0;for(let ix=-4;ix<=4;ix++)for(let iy=0;iy<=8;iy++)for(let iz=-4;iz<=3;iz++){
+      const x=ix*.063,y=.18+iy*.058,z=iz*.063,e=(x/.27)**2+((y-.36)/.26)**2+((z+.04)/.25)**2;
+      if(e>1.05||e<.5)continue;if(z>.07&&y<.43)continue;if(y<.3&&z>-.05)continue;
+      n++;m.box(.078,.076,.078,x,y,z,G[(n*5)%3],(n%5)*.05-.1,(n%7)*.06-.18,(n%3)*.06-.06);}
+    m.box(.37,.1,.32,0,.43,-.01,G[0]);m.box(.36,.3,.12,0,.26,-.14,G[0]);
+    /* bigger moustache */
+    m.box(.19,.055,.05,0,.125,.185,0xd0d0d6);for(const s of[-1,1])m.box(.07,.04,.04,s*.11,.098,.183,0xd0d0d6,0,0,-s*.5);
+    /* gold round glasses */
+    const Au=0xf0bc3a,r=.058,z=.198;for(const s of[-1,1]){for(let i=0;i<12;i++){const a=i/12*Math.PI*2;m.box(.034,.013,.013,s*.082+Math.cos(a)*r,.268+Math.sin(a)*r,z,Au,0,0,a+Math.PI/2);}
+      m.box(.014,.014,.21,s*.185,.282,.095,Au);m.box(.05,.012,.012,s*.16,.282,z,Au);}
+    m.box(.05,.012,.012,0,.29,z,Au);
+    /* headphones over the afro */
+    const B=0x17171c;for(const s of[-1,1]){m.box(.09,.19,.16,s*.295,.22,-.02,B);m.box(.025,.11,.1,s*.35,.22,-.02,0xc8302a);m.box(.04,.15,.13,s*.245,.22,-.02,0x3a3a42);}
+    for(let i=0;i<=16;i++){const a=i/16*Math.PI;m.box(.075,.035,.065,Math.cos(a)*.305,.3+Math.sin(a)*.34,-.02,B,0,0,a+Math.PI/2);}});
+  jumper(R);
+  /* red slippers */
+  R.legs.forEach(l=>add(l,m=>{m.box(.265,.13,.4,0,-.795,.065,0xd0202a);m.box(.22,.07,.12,0,-.77,.25,0xd0202a);m.box(.25,.04,.2,0,-.72,-.02,0xf2eee0);m.box(.275,.03,.41,0,-.865,.065,0x5a1216);m.box(.06,.06,.06,0,-.72,.24,0xf2eee0);}));
+  /* silver toaster on the right hand, other arm relaxed */
+  R.arms[1].rotation.set(-.95,0,.2);R.arms[0].rotation.set(-.05,0,-.06);
+  add(R.body,m=>{const S=0xc9ced6,D=0x2a2a30;m.box(.34,.22,.2,0,0,0,S);m.box(.3,.04,.18,0,.125,0,0xe4e8ee);for(const z of[-.038,.038])m.box(.23,.012,.03,0,.148,z,D);
+    m.box(.36,.04,.21,0,-.12,0,D);m.box(.03,.13,.012,.115,0,.104,D);m.box(.055,.03,.045,.115,.04,.12,D);m.cyl(.022,.02,-.09,-.05,.108,D,Math.PI/2);m.box(.14,.02,.006,-.05,.05,.103,0xffffff);
+    m.box(.09,.09,.03,-.04,.19,-.038,0xd8a25a);},.53,1.2,.48);
+  return g;}
+
+
+KJ.f={makeKari,makeJulius};return KJ.f;}
+const KJ={f:null};
+
+
 const NPC_SPEC={
  kari:{label:'Kari',build:'normal',skin:0xf0c8a8,hair:{s:'ponytail',c:0x4a2a18},top:{type:'parka',c:0x2f7a4a,c2:0x1e5232,c3:0xe9dec2},legs:{c:0x2a2e3a,shoe:0x3a2a1a,boot:true},scarf:{c:0xe6b81c,c2:0x2f7a4a},gloves:0x2a2a30},
  olav:{label:'Olav',age:'old',build:'normal',skin:0xe8b896,hair:{s:'short',c:0x9a968e},brow:0x8a8680,hat:{s:'flat',c:0x3a3026},top:{type:'coat',c:0x4a3626,c2:0x34261a,c3:0xd8c8a8},legs:{c:0x2a2a2e,shoe:0x15151a},scarf:{c:0x7a1d2e,c2:0x4a3626}}};
-function npc(key){if(NPCS[key])return NPCS[key];try{const K=W.__NP&&W.__NP.kit;if(!K||!K.makePerson)return null;const g=K.makePerson(NPC_SPEC[key],{quality:'high'});g.traverse(o=>{o.userData.keep=true;o.userData.noLOD=true;o.frustumCulled=false;});g.visible=false;scene.add(g);NPCS[key]=g;return g;}catch(e){er('npc '+key,e);return null;}}
+function npc(key){if(NPCS[key])return NPCS[key];try{const K=W.__NP&&W.__NP.kit;if(!K||!K.makePerson)return null;let g=null;
+  /* Kari and Julius: their real looks (19 Dec), never a stand-in */try{if(key==='kari'||key==='julius'){const L=kjLooks(K);g=key==='kari'?L.makeKari():L.makeJulius();}}catch(e){er('kj '+key,e);}
+  /* Olav: the town's own bench Olav ('Visit the lonely'), W.__WORK.person('library',65) at .94 (audit 23 Dec) */try{if(key==='olav'&&W.__WORK&&W.__WORK.person){g=W.__WORK.person('library',65);if(g)g.scale.multiplyScalar(.94);}}catch(e){er('olav',e);}
+  /* never a stand-in: no real look -> no figure */if(!g){lg('npc '+key+': no real look, skipped');return null;}g.traverse(o=>{o.userData.keep=true;o.userData.noLOD=true;o.frustumCulled=false;});g.visible=false;scene.add(g);NPCS[key]=g;return g;}catch(e){er('npc '+key,e);return null;}}
 function npcAt(key,x,z,face,y){const g=npc(key);if(!g)return null;g.visible=true;g.position.set(x,y===undefined?groundAt(x,z):y,z);g.rotation.y=face||0;return g;}
 function npcHide(){for(const k in NPCS)if(NPCS[k])NPCS[k].visible=false;}
 setInterval(()=>{try{if(day()!==23){npcHide();return;}
   /* at the lever: Kari and Olav stand by the rope from the moment you reach Feda until the finale has played */
   if((M.st==='unplug'||(M.st==='beat'&&M.fin))&&typeof LEV!=='undefined'&&LEV.gx!==undefined){const a=Math.atan2(LEV.ax-LEV.gx,LEV.az-LEV.gz);
     npcAt('kari',LEV.gx+Math.cos(a)*2.2,LEV.gz-Math.sin(a)*2.2,a);npcAt('olav',LEV.gx-Math.cos(a)*2.4,LEV.gz+Math.sin(a)*2.4,a);}
-  else if(!M.inScene)npcHide();}catch(e){er('npcs',e);}},500);
+  else if(!M.inScene){for(const k of ['kari','olav'])if(NPCS[k])NPCS[k].visible=false;}}catch(e){er('npcs',e);}},500);
 
 /* TOWER GPS GUARD (23 Dec, same rule as day 24): an opened-but-unseen star tower plays its arrival after the start click and then points the GPS at itself and at the
    next unlit tower (Wolf's Jaw), pulling the player away from the Mayor. On the 23rd, until she is down, a tower GPS start the player did not ask for (no click/key in the
@@ -99498,7 +99631,7 @@ const BEATS={
    const fx=POS.x+ax*2.2,fz=POS.z+az*2.2;   /* her foot */
    return scene_({name:'mayor23-kari',dur:13.6,caps:ln.caps,marks:ln.marks.concat([{t:.4,fn:()=>flicker()},{t:.2,fn:()=>{sfx('van_drive',.9);}},{t:2.6,fn:()=>{sfx('van_horn',1);}},{t:3.6,fn:()=>{shake(.6);WK.userData.state.stag=1;fxRing(ex,groundAt(ex,ez),ez,1.2);sfx('metal_crash_rattle',.9);}},{t:7.6,fn:()=>{sfx(pick(['cat_hiss_1','cat_hiss_2']),.8);}}]),
      upd(t){const k=cl(t/3.6,0,1),x=lerp(sx,ex,1-Math.pow(1-k,2)),z=lerp(sz,ez,1-Math.pow(1-k,2));const g=groundAt(x,z);v.position.set(x,g,z);
-       if(t>3.9){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);const dv=hyp(fx-ex,fz-ez)||1,kx=ex+(fx-ex)/dv*3.2,kz=ez+(fz-ez)/dv*3.2;/* Kari steps out in front of her van, toward the Mayor's foot */npcAt('kari',kx,kz,Math.atan2(fx-kx,fz-kz));AL.kL2=shl(1,0xffd2a0,14,1.4);AL.kL2.position.set(kx+sxn*4,groundAt(kx,kz)+5,kz+szn*4);AL.kL2.intensity=7;}
+       if(t>3.9){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);const dv=hyp(fx-ex,fz-ez)||1,kx=ex+(fx-ex)/dv*3.2,kz=ez+(fz-ez)/dv*3.2;/* Kari climbs out of her van's side door and steps toward the Mayor's foot (Marius 23 Dec) */const ku=sm(cl((t-3.9)/1.5,0,1)),dx0=ex+sxn*1.3,dz0=ez+szn*1.3,qx=lerp(dx0,kx,ku),qz=lerp(dz0,kz,ku);const kg_=Math.min(1,(t-3.9)/.35);const KG=npcAt('kari',qx,qz,ku<.05?Math.atan2(sxn,szn):Math.atan2(fx-qx,fz-qz),groundAt(qx,qz)+(1-kg_)*.5);try{const K=W.__NP&&W.__NP.kit;if(KG&&K&&K.animate)K.animate(KG,t,ku<1&&ku>0?'walk':'idle',1);}catch(_){}AL.kL2=shl(1,0xffd2a0,14,1.4);AL.kL2.position.set(kx+sxn*4,groundAt(kx,kz)+5,kz+szn*4);AL.kL2.intensity=7;}
        /* the pets run from the van to her foot; Snoball sits on it */
        (AL.pets||[]).forEach((q,i)=>{const o=q.o;const kk=cl((t-4-i*.25)/2.2,0,1);o.visible=t>4;const tx=i===2?fx:fx+Math.sin(i*2.1)*3,tz=i===2?fz:fz+Math.cos(i*2.1)*3;const px=lerp(ex,tx,kk),pz=lerp(ez,tz,kk);
          o.position.set(px,groundAt(px,pz)+(i===2&&kk>=1?.3:Math.abs(Math.sin(t*14+i))*.25*(1-kk)),pz);o.rotation.y=kk<1?Math.atan2(tx-ex,tz-ez):(i===2?Math.atan2(-ax,-az):t*.5+i);});
@@ -99574,10 +99707,22 @@ const BEATS={
          if(FCw){const o=FCw.wide;camTo(POS.x+o[0]*.9,POS.y+o[1]*.8,POS.z+o[2]*.9,lerp(mx_,lx_,.45),lerp(my_,ly_,.45),lerp(mz_,lz_,.45),52);}else camTo(LEV.ax+fx*30,gy+14,LEV.az+fz*30,lerp(mx_,lx_,.5),lerp(my_,ly_,.5),lerp(mz_,lz_,.5),50);}}}).then(r=>{M.meshCam=false;if(AL.fedaK)AL.fedaK.intensity=0;AL.fedaA=undefined;return r;});}
 };
 const once_={};const at=(k,cond)=>{if(once_[k]||!cond)return false;once_[k]=1;return true;};
+/* JULIUS IN PERSON (canon 22 Dec): the friends saved him in 'Save Julius', so on the 23rd he walks up to you and says his line to your face, then heads off to his sirens.
+   His real 19-Dec look (grey afro, red headphones, gold glasses, DOWNTOWN FM jumper, red slippers, toaster). If the director is busy, the line plays as before. */
+function julMeet(){try{if(M.inScene||P.driving){say('jj_meet',6);return;}const J=npc('julius');if(!J){say('jj_meet',6);return;}
+  const yaw=P.yaw,fx=-Math.sin(yaw),fz=-Math.cos(yaw),px=P.x,pz=P.z,pg=groundAt(px,pz),sx=px+fx*8,sz=pz+fz*8,ex=px+fx*1.9,ez=pz+fz*1.9;const me=meFig();
+  const d=Math.max(7,(vdur('jj_meet')||5)+2.6);const ln=lines([[1.6,'jj_meet']]);
+  const K=W.__NP&&W.__NP.kit;
+  return scene_({name:'mayor23-julius',dur:d,fadeIn:.3,fadeOut:.5,caps:ln.caps,marks:ln.marks,
+    upd(t){const k=sm(Math.min(1,t/2.2)),jx=lerp(sx,ex,k),jz=lerp(sz,ez,k);npcAt('julius',jx,jz,Math.atan2(px-jx,pz-jz));try{if(K&&K.animate)K.animate(J,t,k<1?'walk':'idle',1);}catch(_){}
+      if(me){me.visible=true;me.position.set(px,pg,pz);me.rotation.y=Math.atan2(jx-px,jz-pz);}
+      const mx=(px+jx)/2,mz=(pz+jz)/2,nx=fz,nz=-fx,kl=shl(0,0xffd8b0,12,1.4);kl.position.set(mx+nx*2.5,pg+3,mz+nz*2.5);kl.intensity=8;M.meshCam=true;
+      /* the two-shot: side-on, at eye height, both faces in frame */camTo(mx+nx*lerp(5,4,sm(t/d)),pg+1.65,mz+nz*lerp(5,4,sm(t/d)),mx,pg+1.5,mz,lerp(44,40,sm(t/d)));}}).then(r=>{
+    try{if(me)me.visible=false;}catch(_){}/* he heads off toward the sirens */let w=0;const iv=setInterval(()=>{try{w+=.05;const g=NPCS.julius;if(!g||w>3){clearInterval(iv);if(g)g.visible=false;return;}g.position.x+=Math.sin(g.rotation.y+PI)*.15;g.position.z+=Math.cos(g.rotation.y+PI)*.15;g.rotation.y=Math.atan2(-fx,-fz)+PI;if(K&&K.animate)K.animate(g,w*3,'walk',1);}catch(_){clearInterval(iv);}},50);return r;});}catch(e){er('julMeet',e);say('jj_meet',6);}}
 function treeMake(){const b=WALKER.makeBuilder(THREE,{white:{u:0,v:0}});b.box(.8,2,.8,0,1,0,0x5a3a20);for(let i=0;i<4;i++)b.taper(.2+.1*(3-i),3.2-i*.6,2.4,0,2.6+i*1.7,0,0x1f6a34);b.box(.7,.7,.7,0,9.6,0,0xffd23c);
   const m=new THREE.Mesh(b.build(),new THREE.MeshLambertMaterial({vertexColors:true}));m.visible=false;m.userData.noLOD=true;scene.add(m);return m;}
 function comic(t,dt){const k=M.stop;
-  if(k===0&&at('jjmeet',t>1.6))say('jj_meet',6);/* Marius's own take (23 Dec) replaced the megaphone-sting fallback */
+  if(k===0&&at('jjmeet',t>1.6))julMeet();/* canon (Marius 22 Dec): saved in Save Julius, Julius shows up in person and says it face to face */
   if(k===1){if(at('g3',t>.8))say('ge3c',3.6);if(at('g4',t>9))say('ge4',3.6);AL.gl=(AL.gl||0)+dt;if(AL.gl>3.2&&AL.gert&&AL.gert.visible){AL.gl=0;const wy=((W.__CHOME&&W.__CHOME.env&&W.__CHOME.env.B)||17)+2;
       throwAt([527.9,wy,-715.4],[P.x,groundAt(P.x,P.z)+.6,P.z],1.2,5,()=>{try{const a=[['ammo_38',6],['ammo_rifle',4],['ammo_12',4]][(rnd()*3)|0];if(typeof give==='function'&&typeof IT!=='undefined'&&IT[a[0]]){give(a[0],a[1]);try{renderHotbar();}catch(_){}}}catch(_){}});}
 }
@@ -99658,7 +99803,7 @@ function meFig(){if(PFIG)return PFIG;
   /* 23 Dec (Marius): the player's OWN body in every day-23 scene: a clone of the game's third-person player model ('martin' = whoever plays, with their face, clothes, wings) */
   try{if(typeof martin!=='undefined'&&martin&&martin.isObject3D){const ud=martin.userData;martin.userData={};PFIG=martin.clone(true);martin.userData=ud;PFIG.userData={keep:true,own:true};
     PFIG.traverse(o=>{o.userData.keep=true;o.userData.noLOD=true;o.frustumCulled=false;});PFIG.visible=false;PFIG.position.set(0,-999,0);scene.add(PFIG);M.figOwn=1;return PFIG;}}catch(e){er('fig own',e);PFIG=null;}
-  try{const K=W.__NP&&W.__NP.kit;if(!K)return null;const sp=K.named(who())||K.named('chris');if(!sp)return null;PFIG=K.makePerson(sp,{quality:'high'});let fm=null;PFIG.traverse(o=>{o.userData.keep=true;o.userData.noLOD=true;
+  try{if(true)return null;/* (audit 23 Dec) no stand-in fallback for the player's body */const K=W.__NP&&W.__NP.kit;if(!K)return null;const sp=K.named(who())||K.named('chris');if(!sp)return null;PFIG=K.makePerson(sp,{quality:'high'});let fm=null;PFIG.traverse(o=>{o.userData.keep=true;o.userData.noLOD=true;
     /* own material with a small warm lift: in the dark day-23 town the stand-in read as a black shape in the grief shots */if(o.isMesh&&o.material&&o.material.isMeshLambertMaterial){if(!fm){fm=o.material.clone();fm.emissive=new THREE.Color(0x2a2016);}o.material=fm;}});M.figMat=fm;PFIG.visible=false;scene.add(PFIG);}catch(e){er('fig',e);}return PFIG;}
 function lanternMake(){if(lantern)return lantern;
   /* Lykta's lantern, light gone (23 Dec): dark iron frame, real glass you can see through, a faint ember deep inside: it reads as HER lantern, never a black box */
@@ -100080,10 +100225,10 @@ function recap(){ui();const st=D.createElement('style');st.textContent='#m23pv{p
       else if(cur.live==='mayorEyes'){/* her white eyes switch on */wkMake();if(!GAG.recapWk){GAG.recapWk=1;POS.x=37;POS.z=-30;POS.yaw=Math.atan2(7-37,22+30);POS.rise=1;wkPlace();}faceW(_w);const fx=Math.sin(POS.yaw),fz=Math.cos(POS.yaw);camTo(_w.x+fx*5,_w.y+.2,_w.z+fz*5,_w.x,_w.y+.25,_w.z,28);}
       else if(cur.live==='streets'){/* the streets go black on the thumps, like an office closing */lampsOff=k>.9;camTo(-20,H(-14,9)+6,30,-14,H(-14,9)+3,-10,58);}
       else if(cur.live==='chest'){const x=lt.x,z=lt.z,g=H(x,z);if(me){me.visible=true;me.position.set(x,g,z);me.rotation.y=PI*.25;}let cy=g+1.25;try{const hd=me&&me.userData&&me.userData.R&&me.userData.R.head;if(hd){me.updateMatrixWorld(true);hd.getWorldPosition(_w);cy=_w.y-.55;}}catch(_){}   /* chest height of the real figure: at 1.25 m the lantern sat in front of the face */
-        L_.visible=true;L_.position.set(x+Math.sin(PI*.25)*.36,cy,z+Math.cos(PI*.25)*.36);camTo(x+Math.sin(PI*.25)*2.3+.5,cy+.35,z+Math.cos(PI*.25)*2.3,L_.position.x,cy+.15,L_.position.z,42);
+        L_.visible=false;/* no lantern prop anywhere on day 23 (Marius) */L_.position.set(x+Math.sin(PI*.25)*.36,cy,z+Math.cos(PI*.25)*.36);camTo(x+Math.sin(PI*.25)*2.3+.5,cy+.35,z+Math.cos(PI*.25)*2.3,L_.position.x,cy+.15,L_.position.z,42);
         RIM.position.set(x-Math.sin(PI*.25)*.5,g+1.9,z-Math.cos(PI*.25)*.5);RIM.intensity=7;KEY.position.set(x+Math.sin(PI*.25)*2.4+.8,g+1.8,z+Math.cos(PI*.25)*2.4);KEY.intensity=6;}
       else if(cur.live==='kneel'||cur.live==='face'||cur.live==='chest'){const x=lt.x,z=lt.z,g=H(x,z),yaw=PI*.25,fx=Math.sin(yaw),fz=Math.cos(yaw),sx_=Math.cos(yaw),sz_=-Math.sin(yaw);const kneel=cur.live==='kneel',dy=kneel?-.55:0;
-        if(me){me.visible=true;me.position.set(x,g+dy,z);me.rotation.y=yaw;}L_.visible=true;const ly=g+dy+(cur.live==='chest'?1.25:1.0);L_.position.set(x+fx*.34,ly,z+fz*.34);
+        if(me){me.visible=true;me.position.set(x,g+dy,z);me.rotation.y=yaw;}L_.visible=false;const ly=g+dy+(cur.live==='chest'?1.25:1.0);L_.position.set(x+fx*.34,ly,z+fz*.34);
         const face=g+dy+1.55;KEY.position.set(x+fx*2.2+sx_*1.1,face+.6,z+fz*2.2+sz_*1.1);KEY.intensity=9;RIM.position.set(x-fx*.9-sx_*.6,face+.6,z-fz*.9-sz_*.6);RIM.intensity=6;
         M.rcLook={shot:cur.live,t:+t.toFixed(2),at:[x,face-.05,z],g,dy,lt:[lt.x,lt.z]};   /* for the occluder probe in the test */
         if(kneel){const kk=sm(k/3);camTo(x+fx*lerp(2.2,1.7,kk)+sx_*.5,g+dy+1.2,z+fz*lerp(2.2,1.7,kk)+sz_*.5,x+fx*.15,g+dy+1.2,z+fz*.15,lerp(44,38,kk));}
