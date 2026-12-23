@@ -1664,7 +1664,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='23 Dec 2026 02:23';
+const VRAW='23 Dec 2026 05:55';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -98715,10 +98715,10 @@ const BOX0={x:-5458,z:3743};
 const WMON=QS.get('worldmood')!=='0';   /* the town mood of the 23rd (WORLD_STATE_FINAL.md day 23): empty streets, no cars, no bus, dead lamps, no town music, fog; off: ?worldmood=0 */
 const ORDER=[2,3,0,1,4,5,6,7,8,9];   /* which cable arm is pulled down next (front ones first) */
 const LROW=o=>Object.assign({},o,{day:23,title:'The Mayor',kind:'story',
-  text:'The Mayor has climbed into her machine. Lykta is dark, so it is up to you and the whole town. Fight her across town and stop her before she reaches the Feda power station.',
+  text:'The Mayor has climbed into her machine. The Mayor has Lykta. It\u2019s up to you and the whole town. Fight her across town, follow her to the Feda power station and pull her plug.',
   hint:'Follow the red marker and the beam. At every stop a friend pins one of her cable arms down: shoot or cut the glowing plug.',
   target:{x:STOPS[0].x,z:STOPS[0].z,name:'The town hall square'},done_when:{type:'flag',flag:'__CF3_D23'},
-  done:'The cable is dead, her towers are rubble and the town is quiet. Everyone thinks she is gone. Tomorrow is Christmas Eve.',chip:'Stop the Mayor'});
+  done:'The cable is dead, her towers are rubble and the town is quiet. Tomorrow is Christmas Eve.',chip:'Stop the Mayor'});
 try{const orig=W.fetch;W.fetch=function(u){const url=String(u&&u.url||u),lt=/data\/lantern_days\.json/.test(url),op=/data\/day_openers\.json/.test(url),r=orig.apply(this,arguments);
   if(/data\/mayorpa\.json/.test(url))return r.then(res=>!res.ok?res:res.clone().json().then(j=>{try{for(const l of (j.lines||[]))if(l&&l.id==='m36'){l.d0=99;l.d1=99;}M.patched.push('mayorpa');}catch(_){}return new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});}).catch(()=>res));
   if(/data\/gertrud_lines\.json/.test(url))return r.then(res=>!res.ok?res:res.clone().json().then(j=>{try{const g=j.gifts&&j.gifts['23'];if(g){g.title='For after';g.note='Cocoa, for after. The nuts are for throwing.\n- Gertrud';}M.patched.push('gertrud_lines');}catch(e){er('gl',e);}return new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});}).catch(()=>res));
@@ -98820,7 +98820,7 @@ const L={
  recap_previously:['','Previously on Downtown...'],
  recap_takesplace:['','The following takes place on the 23rd of December. Events do not occur in real time.'],
  clang:['GERTRUD','Put them down.'],
- stall:['','*Her beam locks on. The Night Wing stalls... and the stars catch you and throw you back up.*'],
+ stall:['','*Her beam locks on. You stall... and the stars catch you and throw you back up.*'],
  jotdown:['','*She clubs the Jotun straight through the churchyard wall.*'],
  jotup:['THE JOTUN','Unnskyld meg. (Excuse me.)']
 };
@@ -98861,18 +98861,24 @@ function ui(){if(capEl)return;const st=D.createElement('style');st.textContent=
  try{const HL=W.__HUDLAYOUT;if(HL&&HL.register){HL.register(b,{priority:60,anchor:'top'});HL.register(capEl,{priority:55,anchor:'bottom'});HL.register(h,{priority:56,anchor:'bottom'});}}catch(e){er('hud',e);}}
 function say(id,hold){try{ui();const l=L[id];if(!l)return;capEl.innerHTML=(lineWho(l)?'<b>'+lineWho(l)+'</b>':'')+l[1];capEl.classList.add('on');capT=performance.now()+(hold||lineDur(id))*1000;const a=voice(id);if(a)a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration))capT=Math.max(capT,performance.now()+a.duration*1000+400);});lg('say '+id);}catch(e){er('say',e);}}
 function hint(html,k){ui();const h=M.hintEl;if(!html){if(h.style.display!=='none')h.style.display='none';return;}h.style.display='block';const s=html+(k!==undefined?'<i><u style="width:'+(cl(k,0,1)*100)+'%"></u></i>':'');if(h.innerHTML!==s)h.innerHTML=s;}
-function lines(list){const caps=[],marks=[];for(const [t,id] of list){const l=L[id];if(!l)continue;caps.push({t,len:lineDur(id),who:lineWho(l),text:l[1]});marks.push({t,fn:ff=>{if(!ff)voice(id);}});}return {caps,marks};}
+/* 23 Dec (fix list #4): the real takes are longer than the stand-ins the timings were made for. VDUR = real take lengths (s), filled at build time from voice/d23.
+   A line never starts before the previous one has finished (+0.3 s), and its caption lasts as long as the take. Scenes that end too early are lengthened by scene_ (M.needDur). */
+const VDUR={"clang": 4.0, "gag_ge": 3.4, "gag_jj": 4.1, "gag_ka": 4.3, "gag_ni": 1.32, "gag_ni2": 1.75, "gag_st": 6.31, "gag_tp": 4.7, "ge1": 2.76, "ge2": 11.6, "ge2c": 5.6, "ge3": 5.7, "ge3c": 5.1, "ge4": 5.7, "ge5": 5.3, "ge5c": 6.53, "jj1": 8.5, "jj1b": 6.21, "jj1c": 5.5, "jj1d": 8.68, "jj1e": 6.44, "jj2": 6.37, "jj2b": 8.1, "jj2c": 6.62, "jj3": 5.6, "jj3b": 6.61, "jj3c": 6.58, "jj4": 8.8, "jj4b": 7.69, "jj4c": 6.51, "jj4d": 7.64, "jj4e": 4.2, "jj5": 7.4, "jj5c": 9.57, "jj6": 3.9, "jj_meet": 9.59, "jo1": 3.6, "jo2": 2.8, "jotup": 1.7, "ka1": 6.77, "ka2": 7.69, "ka2c": 8.42, "ka3": 6.59, "ka5": 4.1, "ka6": 3.1, "ka7": 7.21, "mayor_collect": 5.1, "my1": 6.2, "my10c": 3.9, "my11": 3.5, "my1c": 6.6, "my2": 3.8, "my3": 3.6, "my3c": 6.0, "my4": 2.69, "my4b": 3.4, "my4c": 5.2, "my5": 5.8, "my5c": 4.7, "my6": 3.1, "my7": 4.18, "my7c": 4.7, "my8": 4.1, "my8c": 4.7, "myc1": 5.3, "myc2": 5.3, "myc3": 6.3, "myc4": 5.6, "myc5": 5.0, "myc6": 5.1, "myc7": 4.8, "myc8": 7.1, "ni1": 4.1, "ni2": 5.0, "ni3": 4.3, "ni4": 3.5, "ni4c": 5.2, "ni5": 4.6, "ni6": 4.7, "ns1": 10.28, "ns1b": 10.56, "ns1b.standin": 4.86, "ns1c": 9.42, "ns1c.standin": 5.63, "ns2": 8.97, "ns2.standin": 4.1, "pa1": 5.6, "pa2": 7.7, "pa3": 7.1, "pa4": 7.2, "pa5": 7.5, "pa6": 6.0, "pv1": 2.6, "pv2": 2.01, "pv3": 2.43, "pv4": 2.65, "pv5": 4.1, "recap_l1": 1.21, "recap_l2": 1.7, "recap_l3": 2.14, "recap_previously": 3.1, "recap_takesplace": 8.78, "recap_takesplace.prev_fate": 8.51, "refuse": 4.5, "staywithme_chris": 3.33, "staywithme_chris.standin": 4.9, "staywithme_marius": 3.9, "staywithme_marius.standin": 4.74, "staywithme_martin": 3.9, "staywithme_martin.standin": 4.95, "tp1": 7.1, "tp2": 6.66, "tp3c": 6.34, "tp4": 2.25, "wewon_chris": 3.4, "wewon_marius": 3.3, "wewon_martin": 3.6, "youpulled_chris": 1.19, "youpulled_marius": 1.11, "youpulled_martin": 1.11};
+const vdur=id=>{try{const v=voiceId(id);const d=VDUR[v];return d&&VIDX&&VIDX[v]?d:0;}catch(_){return 0;}};
+function lines(list){const caps=[],marks=[];let free=0;for(const [t0,id] of list){const l=L[id];if(!l)continue;const d=vdur(id);const t=Math.max(t0,free);free=t+(d?d+.3:0);
+  caps.push({t,len:Math.max(lineDur(id),d?d+.2:0),who:lineWho(l),text:l[1]});marks.push({t,fn:ff=>{if(!ff)voice(id);}});}
+  M.needDur=Math.max(M.needDur||0,free);return {caps,marks};}
 /* the dark lantern: one tiny warm flicker when an ally joins (screen edge only, no eyes) */
 /* Lykta's theme (sfx/hill/cathedral.mp3) only as tiny echoes: she is dark today. Never for the Mayor or the fight. */
 let LYB=null,lyBusy=false;function lyLoad(){if(LYB||lyBusy||typeof ac==='undefined'||!ac)return;lyBusy=true;fetch('sfx/hill/cathedral.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{LYB=b;}).catch(()=>{}).finally(()=>{lyBusy=false;});}
-function lyEcho(off,len,vol,file){try{if(file){const now=performance.now();if(file.indexOf('0_62')>=0){if(now<(M.lyCd||0))return;M.lyCd=now+20000;M.dipT=now+3000;duck(false);}
+function lyEcho(off,len,vol,file){if(day()===23)return;try{if(file){const now=performance.now();if(file.indexOf('0_62')>=0){if(now<(M.lyCd||0))return;M.lyCd=now+20000;M.dipT=now+3000;duck(false);}
     const a=new Audio(file);a.currentTime=off;a.volume=0;a.play().catch(()=>{});let t=0;const iv=setInterval(()=>{t+=.05;a.volume=cl(vol*Math.min(t/.3,1,(len-t)/1.2),0,1);if(t>=len){clearInterval(iv);a.pause();}},50);M.lyEcho=(M.lyEcho|0)+1;return;}
   lyLoad();if(!LYB||typeof master==='undefined'||!master)return;const t=ac.currentTime,s_=ac.createBufferSource();s_.buffer=LYB;const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.6,len*.3));
   g.gain.setValueAtTime(vol,t+len*.6);g.gain.linearRampToValueAtTime(.0001,t+len);s_.connect(g);g.connect(master);s_.start(t,off,len+.1);M.lyEcho=(M.lyEcho|0)+1;}catch(_){}}
 /* controller rumble on the big hits (guarded; short pulses) */
 function rumble(ms,strong,weak){try{const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;const a=p.vibrationActuator;if(a&&a.playEffect){a.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak===undefined?strong*.6:weak}).catch(()=>{});M.rumble=(M.rumble|0)+1;}
   else if(p.hapticActuators&&p.hapticActuators[0]&&p.hapticActuators[0].pulse){p.hapticActuators[0].pulse(strong,ms).catch(()=>{});M.rumble=(M.rumble|0)+1;}}}catch(_){}}
-function flicker(){try{ui();lyEcho(24,2.5,.25,'sfx/hill/cuts/cathedral_0_62.m4a');const f=M.flEl;M.flick++;f.style.opacity='1';setTimeout(()=>{f.style.opacity='.35';},90);setTimeout(()=>{f.style.opacity='.8';},160);setTimeout(()=>{f.style.opacity='0';},300);}catch(_){}}
+function flicker(){if(day()===23){M.flick++;try{sfx('panel_sting',.35);}catch(_){}return;}try{ui();lyEcho(24,2.5,.25,'sfx/hill/cuts/cathedral_0_62.m4a');const f=M.flEl;M.flick++;f.style.opacity='1';setTimeout(()=>{f.style.opacity='.35';},90);setTimeout(()=>{f.style.opacity='.8';},160);setTimeout(()=>{f.style.opacity='0';},300);}catch(_){}}
 
 /* ------------------------------------------------------------------ walker in the world */
 let WK=null;const POS={x:STOPS[0].x,z:STOPS[0].z,yaw:PI,rise:1,y:0};
@@ -98962,7 +98968,7 @@ function allyPos(k){try{if(k===1)return {x:527.9,z:-715.6};if(k===2&&AL.van&&AL.
 function wsCut(how){if(!WS.on||WS.lost)return;WS.lost=true;const c=WS.c;wsClose();loseArm(c,how);hint('');M.wsHow=how;
   if(how==='assist')say('assist',3);M.lostN=(M.lostN|0)+1;tipWorld(c,_w);const gx=_w.x,gy=_w.y,gz=_w.z;const GAGL={0:['gag_jj'],1:['gag_ge'],2:['gag_ka'],3:['gag_tp'],4:['gag_ni','gag_ni2'],5:['gag_jo']}[M.stop];M.gagDone=M.gagDone||{};
   if(GAGL&&how!=='assist'&&!M.gagDone[M.stop]){M.gagDone[M.stop]=1;M.dipT=performance.now()+1800;setTimeout(()=>{if(ATK.ph===1||P.driving)return;say(GAGL[0],3);if(GAGL[1])setTimeout(()=>say(GAGL[1],2.4),1300);
-      const al=allyPos(M.stop);gagCam('ally',2.6,()=>{if(al){/* the ally in the foreground, her arm beyond */const dx=al.x-gx,dz=al.z-gz,dl=hyp(dx,dz)||1,ag=groundAt(al.x,al.z);camTo(al.x+dx/dl*7,ag+2.2,al.z+dz/dl*7,lerp(al.x,gx,.6),lerp(ag+1.5,gy,.6),lerp(al.z,gz,.6),48);}
+      const al=allyPos(M.stop);if(day()===23)M.gagAllyCut=(M.gagAllyCut|0)+1;else gagCam('ally',2.6,()=>{if(al){/* the ally in the foreground, her arm beyond */const dx=al.x-gx,dz=al.z-gz,dl=hyp(dx,dz)||1,ag=groundAt(al.x,al.z);camTo(al.x+dx/dl*7,ag+2.2,al.z+dz/dl*7,lerp(al.x,gx,.6),lerp(ag+1.5,gy,.6),lerp(al.z,gz,.6),48);}
         else{const dx=gx-POS.x,dz=gz-POS.z,dl=hyp(dx,dz)||1;camTo(gx+dx/dl*14,Math.max(gy,groundAt(gx,gz)+2)+3,gz+dz/dl*14,gx,gy,gz,44);}});},1200);}
   else{const re={0:'jj2b',1:'ge5c',4:'ni5'}[M.stop];if(re&&how!=='assist'){M.dipT=performance.now()+1200;setTimeout(()=>say(re,3),800);}}
   if(M.stop===0)setTimeout(()=>say('myc1',4),3800);else if(M.stop===2)setTimeout(()=>say('myc2',4),2600);else if(M.stop===4&&M.arms<=4)setTimeout(()=>say('myc8',4.4),3800);
@@ -99024,7 +99030,7 @@ function marker(){try{const PL=W.__PLACES;if(!PL||!PL.put)return;const on=day()=
 (W.__BEAMSRC=W.__BEAMSRC||{}).mayor23=()=>{try{if(day()!==23||isDone()||M.st==='off'||M.st==='done'||M.st==='flight')return null;const p=markPos();return {x:p.x,z:p.z,y:groundAt(p.x,p.z),col:0xff3020};}catch(_){return null;}};
 W.__D23={done:()=>isDone(),chip:()=>{if(isDone())return 'The Mayor is down. Her towers are rubble.';if(M.st==='avail'||M.st==='off')return 'The Mayor is rising over the town hall: go to the square';
   /* NO key names in the chip: with a controller the game swaps key names for button glyphs in the HUD, the chip writer puts the text back, and the two ping-pong forever (froze the page at the lever, 22 Dec). Key hints live in #m23hint. */
-  if(M.st==='unplug')return 'FEDA: pull the giant lever, everyone is coming to help';if(M.st==='flight')return 'Night Wing: cut her red lines, shoot her drones';
+  if(M.st==='unplug')return 'FEDA: pull the giant lever, everyone is coming to help';if(M.st==='flight')return (M.jetMode?'Jetpack':'Night Wing')+': cut her red lines, shoot her drones';
   return 'Stop the Mayor ('+M.arms+' arms left): '+(M.stop+1)+'/8 '+STOPS[Math.max(0,M.stop)].name;}};
 
 /* ------------------------------------------------------------------ music: one fight track, nothing else on top while it plays */
@@ -99082,7 +99088,7 @@ function orbit(t,dur,cx,cy,cz,r,h,a0,a1,ly,fov){const k=sm(t/dur),a=lerp(a0,a1,k
 const busyWhy=()=>{try{const o=[];for(const k of ['__QTE2_ON','__INTRO_ON','__ITEMGET_ON','__METEOR_ON','__MAIL_ON','__DAYCARD_ON','__WFIN_ON','__DAYOPEN_ON'])if(W[k])o.push(k);if(W.__OPENING&&W.__OPENING.on)o.push('opening');if(W.__CINE&&W.__CINE.f&&!W.__DRAGON_ON)o.push('cine.f');if(D.body.classList.contains('film'))o.push('film');return o.join(',');}catch(_){return '?';}};
 /* every day-23 cutscene (and the recap) shows ONLY the picture + the scene's own overlays: all HUD, bulletins, quest lists, pop-ups hidden (visibility, so nothing reflows).
    Kept: the renderer canvas, the director (#drScene: captions, card, fade, skip hint), the recap overlay, black boxes, our captions + lantern flicker; the elements on the way to them stay too, but their other children are hidden. Off: ?m23cut=0 */
-const CUTKEEP=['drScene','m23pv','m23blk','m23cap','m23flick','m23card','m23skip'];let cutOn=false;
+const CUTKEEP=['drScene','m23pv','m23blk','m23cap','m23flick','m23card','m23skip','d23Lock','nscard23'];let cutOn=false;
 function cutHud(on){try{if(QS.get('m23cut')==='0')return;if(!D.getElementById('m23cutcss')){const c=D.createElement('style');c.id='m23cutcss';
     c.textContent='body.m23cut #jtTop,body.m23cut #jtBot,body.m23cut #jtArrow,body.m23cut #inv,body.m23cut #rnBox{display:none!important}body.m23cut>*:not([data-m23path]):not([data-m23keep]):not(script):not(style),body.m23cut [data-m23path]>*:not([data-m23path]):not([data-m23keep]):not(script):not(style){visibility:hidden!important}';D.head.appendChild(c);}
   if(on){D.querySelectorAll('[data-m23path],[data-m23keep]').forEach(e=>{e.removeAttribute('data-m23path');e.removeAttribute('data-m23keep');});
@@ -99117,6 +99123,8 @@ setInterval(()=>{try{if(!skipOn()){SKP.down=0;SKP.pad=0;if(SKP.el)SKP.el.style.o
   let held=0;try{if(W.__HOLDIN&&W.__HOLDIN.skipK)held=+W.__HOLDIN.skipK()||0;}catch(_){}const t0=SKP.down||SKP.pad;if(t0)held=Math.max(held,(performance.now()-t0)/1000);
   const e=skipEl();e.style.opacity=held>0?'1':'0';e.querySelector('.r').setAttribute('stroke-dashoffset',String(119.4*(1-Math.min(1,held))));
   if(held>=1){SKP.down=0;SKP.pad=0;e.style.opacity='0';const b=D.querySelector('#drScene .skip');if(b)b.click();lg('skip (held)');}}catch(_){}},40);
+/* a subtitle never outlives its line (23 Dec: 'We won, Lykta' stayed on through free roam): a watchdog hides #m23cap once its time is up, in every state */
+setInterval(()=>{try{if(capEl&&capEl.classList.contains('on')&&performance.now()>capT+250)capEl.classList.remove('on');}catch(_){}},250);
 function sceneNoCam(sc){lg('scene '+sc.name+' without camera ('+busyWhy()+')');M.noCam=(M.noCam|0)+1;const caps=sc.caps||[];for(const c of caps)if(!c.card)setTimeout(()=>{ui();capEl.innerHTML='<b>'+(c.who||'')+'</b>'+c.text;capEl.classList.add('on');capT=performance.now()+(c.len||3)*1000;},c.t*1000);
   for(const m of (sc.marks||[]))setTimeout(()=>{try{m.fn(false);}catch(_){}},m.t*1000);const t0=performance.now();let last=t0;const iv=setInterval(()=>{const n=performance.now(),t=(n-t0)/1000,dt=(n-last)/1000;last=n;try{if(sc.upd)sc.upd(Math.min(t,sc.dur||5),dt,C_());}catch(_){}if(t>=(sc.dur||5))clearInterval(iv);},33);
   return new Promise(ok=>setTimeout(()=>{clearInterval(iv);try{sc.end&&sc.end(true);}catch(_){}ok(false);},(sc.dur||5)*1000+50));}
@@ -99124,14 +99132,21 @@ function bigSubs(on){try{if(!D.getElementById('m23capcss')){const c=D.createElem
     /* act / story cards: one full black frame over everything (no side panel), a face with a real C ('ACT II' read 'AOT II') */
     +'body.m23big #drScene .card{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:60!important;padding:0 8vw!important}'
     +'body.m23big #drScene .card b{font:700 clamp(30px,5.4vw,64px)/1.15 Georgia,\'Times New Roman\',serif!important;letter-spacing:.06em!important}body.m23big #drScene .card i{font:clamp(15px,2vw,24px)/1.4 Georgia,serif!important}';D.head.appendChild(c);}D.body.classList.toggle('m23big',on);}catch(_){}}
-function scene_(sc,tries){bigSubs(true);cutHud(true);const d=DRG();if(!d||!d.playScene){lg('no director');return Promise.resolve(false);}M.inScene=true;const t0=performance.now();tries=tries||0;
+/* CUTSCENE QUALITY (Marius 23 Dec: 'shocking'): while a day-23 scene runs, full resolution (dynamic-resolution off, its state restored after), no film grain/vignette/LUT
+   from the film-look pass (the player's own choice comes back after), and the day-22/23 'dark' grade (grey-sepia wash + vignette) held to a light touch. Nothing is saved. */
+const QS_={on:false,dyn:null,fl:null};
+const gradeHook=()=>{try{const G=W.__gradeU;if(G&&G.dark&&!G.dark.__m23){let v=G.dark.value;Object.defineProperty(G.dark,'value',{configurable:true,get(){return QS_.on?0:v;},set(x){v=x;}});G.dark.__m23=1;}}catch(e){er('grade hook',e);}};gradeHook();
+function qualOn(on){try{gradeHook();if(on===QS_.on)return;QS_.on=on;const DR_=W.__DYNRES,FL=W.__FILMLOOK;
+  if(on){if(DR_){QS_.dyn=DR_.on;if(DR_.on)DR_.on=false;}if(FL&&FL.pass){QS_.fl=FL.pass.enabled;FL.pass.enabled=false;}}
+  else{if(DR_&&QS_.dyn)DR_.on=true;if(FL&&FL.pass&&QS_.fl!==null)FL.pass.enabled=QS_.fl;QS_.dyn=null;QS_.fl=null;}}catch(e){er('qual',e);}}
+function scene_(sc,tries){bigSubs(true);cutHud(true);qualOn(true);try{if(M.needDur&&sc.dur&&sc.name!=='mayor23-recap'&&sc.dur<M.needDur+.6){sc.dur=M.needDur+.6;}}catch(_){}M.needDur=0;const d=DRG();if(!d||!d.playScene){lg('no director');return Promise.resolve(false);}M.inScene=true;const t0=performance.now();tries=tries||0;
   const orig_=sc,run_=Object.assign({},sc,{marks:(sc.marks||[]).slice(),caps:(sc.caps||[]).filter(c=>!c.card)});
   for(const c of (sc.caps||[]))if(c.card)run_.marks.push({t:c.t,fn:ff=>{if(!ff)cardShow(c.text,c.sub,c.len);}});run_.marks.sort((a,b)=>a.t-b.t);
   /* the forced day-23 fog turned close shots into grey soup: 3x further for the scene (the director clears fogFar on exit) */
   const i0=sc.init;run_.init=function(){try{D.exitPointerLock&&D.exitPointerLock();}catch(_){}setTimeout(()=>{try{const h=D.querySelector('#drScene .hint');if(h)h.textContent=(W.__PAD_ACTIVE?'HOLD \u25B6 4x \u00B7 HOLD \u25CB TO SKIP':'HOLD RIGHT 4x \u00B7 HOLD ESC TO SKIP');}catch(_){}},60);try{const C=W.__CINE;if(C&&scene.fog&&isFinite(scene.fog.far)&&QS.get('m23fog')!=='0'){C.fogFar=Math.max(scene.fog.far*3,900);C.fogNear=Math.max((scene.fog.near||0)*3,140);}}catch(_){}if(i0)return i0.apply(this,arguments);};
   let gaveUp=false;const guard=new Promise(ok=>setTimeout(()=>{if(!W.__DRAGON_ON&&M.inScene&&!gaveUp){gaveUp=true;run_.dur=.01;run_.marks.length=0;run_.caps.length=0;run_.upd=()=>{};run_.end=null;ok('nocam');}},10000));
-  return Promise.race([d.playScene(run_),guard]).then(r=>{bigSubs(false);/* the HUD comes back only once the director has fully let go (a sample caught the trail arrow on the last frame) */const hb=()=>{if(W.__DRAGON_ON&&!M.inScene&&(M.hbN=(M.hbN|0)+1)<40){setTimeout(hb,50);return;}M.hbN=0;if(!M.inScene)cutHud(false);};setTimeout(hb,0);shlOff();cardOff();if(r==='nocam'){return sceneNoCam(orig_).then(x=>{M.inScene=false;return x;});}gaveUp=true;M.inScene=false;const ms=performance.now()-t0;lg('scene '+sc.name+' '+r+' '+Math.round(ms)+'ms');
-    if(!r&&tries<4){return new Promise(ok=>setTimeout(ok,1500)).then(()=>scene_(sc,tries+1));}if(!r)M.sceneRefused=(M.sceneRefused|0)+1;return r;},e=>{M.inScene=false;cutHud(false);er('scene',e);return false;});}
+  return Promise.race([d.playScene(run_),guard]).then(r=>{bigSubs(false);qualOn(false);M.meshCam=false;/* the HUD comes back only once the director has fully let go (a sample caught the trail arrow on the last frame) */const hb=()=>{if(W.__DRAGON_ON&&!M.inScene&&(M.hbN=(M.hbN|0)+1)<40){setTimeout(hb,50);return;}M.hbN=0;if(!M.inScene)cutHud(false);};setTimeout(hb,0);shlOff();cardOff();if(r==='nocam'){return sceneNoCam(orig_).then(x=>{M.inScene=false;return x;});}gaveUp=true;M.inScene=false;const ms=performance.now()-t0;lg('scene '+sc.name+' '+r+' '+Math.round(ms)+'ms');
+    if(!r&&tries<4){return new Promise(ok=>setTimeout(ok,1500)).then(()=>scene_(sc,tries+1));}if(!r)M.sceneRefused=(M.sceneRefused|0)+1;return r;},e=>{M.inScene=false;cutHud(false);qualOn(false);er('scene',e);return false;});}
 const actCard=(t,n,a,b)=>({t,len:2.6,card:true,text:'ACT '+n+' \u00B7 '+a,sub:b});
 function gertShow(on){try{if(!on){chrShow('gert',false);return;}const base=(W.__CHOME&&W.__CHOME.env&&W.__CHOME.env.B)||17;chrLoad('gert','models/gertrud.glb',1).then(ok=>{if(!ok)return;chrShow('gert',true,527.9,-715.7,0,base+.1);chrPlay('gert','laugh',.2,true);AL.gert=CHR.gert.grp;});}catch(e){er('gert',e);}}
 function gertGive(){try{if(typeof give!=='function'||typeof INV==='undefined')return;const GUNS=[['gun_pistol','ammo_38',18],['gun_rifle','ammo_rifle',12],['gun_shotgun','ammo_12',10]];
@@ -99240,17 +99255,25 @@ function skyFree(){try{if(SKY.mesh){scene.remove(SKY.mesh);SKY.mesh.geometry.dis
   SKY.tg.forEach(t=>{t.glow.visible=false;});SKY.drones.forEach(d=>{d.g.visible=false;});SKY.bolts.forEach(b=>{b.s.visible=false;});}catch(e){er('skyfree',e);}}
 /* starlight bolts: click / R2; aim assist onto the best target in front, cut a line when one is close */
 function viewDir(out){try{C_().cam.getWorldDirection(out);}catch(_){out.set(Math.sin(P.yaw||0),0,Math.cos(P.yaw||0));}return out;}
+/* JETPACK for the sky part (Marius 23 Dec: the Night Wing is horrible through the day-23 sky): if you have the jetpack, the sky is flown with it (unlimited fuel
+   for the chase); the Night Wing is only the fallback for a player without one. Cutting reach is twice as forgiving on the jetpack. */
+const JETP=()=>W.__JET;
+function jetOk(){const J=JETP();if(!J||!J.set)return false;try{if(J.worn&&J.worn())return true;}catch(_){}try{if(W.__ELY9&&W.__ELY9.jetOk&&W.__ELY9.jetOk())return true;}catch(_){}try{if(typeof INV!=='undefined'&&INV&&JSON.stringify(INV).includes('"jetpack"'))return true;}catch(_){}return false;}
+const airOK=()=>!!P.driving||!!M.jetMode;
+const reachK=()=>P.driving?1:2;
+function jetStart(){try{const J=JETP();if(P.driving){try{exitCar();}catch(_){}}J.fuel=J.max;J.set(true);M.jetMode=1;const g=groundAt(P.x,P.z);P.y=Math.max(P.y,g+30);P.vy=0;P.vx=P.vz=0;
+  try{toast('JETPACK: hold Space to climb, steer after her. Cut her red lines!');}catch(_){}lg('sky: jetpack');return true;}catch(e){er('jetStart',e);return false;}}
 function skyFire(){if(M.st!=='flight'||M.inScene)return;const px=P.x,py=P.y,pz=P.z;
   /* a red line within reach: cut it (Shears) */
-  let bc=null,bd=1e9,bx=0,by=0,bz=0;for(const c of SKY.cabs){if(c.dead)continue;if(hyp(c.mid[0]-px,c.mid[2]-pz)>c.tot/2+14)continue;for(const q of c.pts){const d=hyp(q[0]-px,q[1]-py,q[2]-pz);if(d<bd){bd=d;bc=c;bx=q[0];by=q[1];bz=q[2];}}}
-  if(bc&&bd<11){cutSky(bc,bx,by,bz);return;}
+  let bc=null,bd=1e9,bx=0,by=0,bz=0;for(const c of SKY.cabs){if(c.dead)continue;if(hyp(c.mid[0]-px,c.mid[2]-pz)>c.tot/2+14*reachK())continue;for(const q of c.pts){const d=hyp(q[0]-px,q[1]-py,q[2]-pz);if(d<bd){bd=d;bc=c;bx=q[0];by=q[1];bz=q[2];}}}
+  if(bc&&bd<11*reachK()){cutSky(bc,bx,by,bz);return;}
   viewDir(_v);let best=null,bs=Math.cos(.5);const cand=[];
   for(const t of SKY.tg)if(t.alive)cand.push(t);for(const d of SKY.drones)if(d.alive)cand.push(d);if(SKY.plug&&SKY.plug.alive)cand.push(SKY.plug);
   for(const t of cand){const dx=t.x-px,dy=t.y-py,dz=t.z-pz,d=hyp(dx,dy,dz);if(d>240)continue;const c=(dx*_v.x+dy*_v.y+dz*_v.z)/(d||1);if(c>bs){bs=c;best=t;}}
   if(!best){let bd2=36;for(const d of SKY.drones){if(!d.alive)continue;const dd=hyp(d.x-px,d.y-py,d.z-pz);if(dd<bd2){bd2=dd;best=d;}}}   /* drones hover at your shoulder, often outside the aim cone */
   let b=SKY.bolts.find(q=>!q.on);if(!b){if(SKY.bolts.length>=8)return;b={s:glowSprite(new THREE.Color(3,2.6,1.4))};b.s.scale.setScalar(2.6);SKY.bolts.push(b);}
   b.on=true;b.t=0;b.x=px+_v.x*3;b.y=py+_v.y*3+1;b.z=pz+_v.z*3;b.dx=_v.x;b.dy=_v.y;b.dz=_v.z;b.tg=best;b.s.visible=true;M.sky.bolts++;pop();}
-function skyMark(){try{if(M.st!=='flight'||!P.driving){if(SKY.mk)SKY.mk.visible=false;return;}viewDir(_v);let best=null,bs=Math.cos(.5);const px=P.x,py=P.y,pz=P.z;
+function skyMark(){try{if(M.st!=='flight'||!airOK()){if(SKY.mk)SKY.mk.visible=false;return;}viewDir(_v);let best=null,bs=Math.cos(.5);const px=P.x,py=P.y,pz=P.z;
   const cand=[];for(const t of SKY.tg)if(t.alive)cand.push(t);for(const d of SKY.drones)if(d.alive)cand.push(d);if(SKY.plug&&SKY.plug.alive)cand.push(SKY.plug);
   for(const t of cand){const dx=t.x-px,dy=t.y-py,dz=t.z-pz,d=hyp(dx,dy,dz);if(d>240)continue;const c=(dx*_v.x+dy*_v.y+dz*_v.z)/(d||1);if(c>bs){bs=c;best=t;}}
   if(!SKY.mk){SKY.mk=glowSprite(new THREE.Color(.6,2.4,2.8),.8);}SKY.mk.visible=!!best;if(best){SKY.mk.position.set(best.x,best.y,best.z);SKY.mk.scale.setScalar(6+Math.sin(performance.now()/90)*1.2);}}catch(_){}}
@@ -99268,9 +99291,9 @@ function skyStep(dt){if(!SKY.built)return;skyAnim();skyMark();
   SKY.plugT+=dt;if(WK&&(!SKY.plug||!SKY.plug.alive)&&SKY.plugT>14){SKY.plugT=0;const c=ORDER.find(i=>!WK.isGone(i));if(c!==undefined&&M.arms>1){SKY.plug={k:'plug',c,alive:true,x:0,y:0,z:0};if(!SKY.pg){SKY.pg=glowSprite(new THREE.Color(3,2.2,.8));}}}
   if(SKY.plug&&SKY.plug.alive&&WK){tipWorld(SKY.plug.c,_w);SKY.plug.x=_w.x;SKY.plug.y=_w.y;SKY.plug.z=_w.z;SKY.pg.visible=true;SKY.pg.position.copy(_w);SKY.pg.scale.setScalar(6+Math.sin(performance.now()/120));}else if(SKY.pg)SKY.pg.visible=false;
   /* a line within reach: show the cut prompt */
-  let near=false;if(M.st==='flight')for(const c of SKY.cabs){if(c.dead)continue;if(hyp(c.mid[0]-P.x,c.mid[2]-P.z)>c.tot/2+12)continue;for(const q of c.pts)if(hyp(q[0]-P.x,q[1]-P.y,q[2]-P.z)<11){near=true;break;}if(near)break;}
+  let near=false;if(M.st==='flight')for(const c of SKY.cabs){if(c.dead)continue;if(hyp(c.mid[0]-P.x,c.mid[2]-P.z)>c.tot/2+12*reachK())continue;for(const q of c.pts)if(hyp(q[0]-P.x,q[1]-P.y,q[2]-P.z)<11*reachK()){near=true;break;}if(near)break;}
   if(M.st==='flight')hint(near?'CUT! (click / R1 / R2)':'Cut her red lines (fly close) \u00B7 shoot drones, relays, plugs (click / R1 / R2)');}
-addEventListener('mousedown',e=>{try{if(e.button===0&&M.st==='flight'&&P.driving)skyFire();}catch(er_){er('fire',er_);}},true);
+addEventListener('mousedown',e=>{try{if(e.button===0&&M.st==='flight'&&airOK())skyFire();}catch(er_){er('fire',er_);}},true);
 /* controller: R2 or Cross/A = cut / shoot (auto-aim), Square/X held = the Hold-E bars */
 /* in the Night Wing (a vehicle) Square is USE = get out (22 Dec: pressing it to fire threw you off the wing) and Cross climbs: flight fires on R1, R2 still fires on a fresh press */
 let padPrev=false;function padAct(){try{const pads=navigator.getGamepads?navigator.getGamepads():[];let on=false;const fl=M.st==='flight';for(const p of pads)if(p&&p.buttons&&((p.buttons[7]&&p.buttons[7].pressed)||(!fl&&p.buttons[0]&&p.buttons[0].pressed)||(fl&&p.buttons[5]&&p.buttons[5].pressed)))on=true;const edge=on&&!padPrev;padPrev=on;return edge;}catch(_){return false;}}
@@ -99287,6 +99310,42 @@ function camsOff(){try{const MC=W.__MAYORCAMS;if(!MC||!MC.list)return;for(const 
 let lampsOff=false;
 (()=>{try{const prev=W.__HLAMP;W.__HLAMP=(x,z)=>{if(lampsOff)return 0;if(WMON&&day()===23&&!isDone()&&!M.lampsBack)return 0;return prev?prev(x,z):1;};}catch(e){er('lamp',e);}})();
 try{const T=W.__TYRANNY;if(T&&T.build&&!T.__m23){T.__m23=1;const b0=T.build;T.build=function(){const r=b0.apply(this,arguments);try{if(day()>=23&&isDone())setTimeout(()=>deadCables(),50);}catch(_){}return r;};}}catch(e){er('tyr wrap',e);}
+
+/* EVENING on the 23rd (fix list #8): while the battle is on, the game clock is held at 18:30 (sky, lamps, HUD clock); it runs again once she is down */
+setInterval(()=>{try{const T=W.__TOD;if(!T||!T.set||day()!==23)return;const on=!isDone()&&M.st!=='off'||M.inScene&&!isDone();
+  if(on){if(Math.abs(((T.h%24)+24)%24-18.5)>.3)T.set(18.5);if(!T.paused&&T.pause){T.pause(true);M.todHeld=1;}}else if(M.todHeld&&T.pause){T.pause(false);M.todHeld=0;}}catch(e){er('evening',e);}},1500);
+
+/* HUD on the 23rd (fix list #7): no cable-cutter board / ranking, no Jotun hunt tracker or 'back to the trail' arrow, no tree-decorating prompt during the battle;
+   no star / trail pop-ups over the keepsake card */
+(()=>{try{const st=D.createElement('style');st.id='m23hudcss';st.textContent='body.m23day #crBoard,body.m23day #jtTop,body.m23day #jtBot,body.m23day #jtArrow,body.m23day #ccCount,body.m23jet #nwChip{display:none!important}';D.head.appendChild(st);
+  setInterval(()=>{try{D.body.classList.toggle('m23day',day()===23);D.body.classList.toggle('m23jet',day()===23&&jetOk());
+    /* the first-minutes key strip offers 'Y Lykta': on the 23rd she is taken */
+    if(day()===23){const kh=D.getElementById('kvKeyHint');if(kh&&/Lykta/.test(kh.innerHTML))kh.innerHTML=kh.innerHTML.replace(/\s*·\s*<b>Y<\/b>\s*Lykta/,'');}
+    /* the weather chip's '(forced)' tag is a dev word: not on the 23rd */
+    if(day()===23){const tw=D.createTreeWalker(D.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/\(forced\)/.test(n.nodeValue)?1:3});let n_;while((n_=tw.nextNode()))n_.nodeValue=n_.nodeValue.replace(/\s*\(forced\)/,'');}
+    if(day()===23&&!isDone()){const H=W.__HUD;if(H&&H.prompt&&!H.prompt.__m23){const p0=H.prompt;const f=function(k,txt){if(/decorate/i.test(String(txt||'')))return;return p0.apply(this,arguments);};Object.assign(f,p0);f.__m23=1;H.prompt=f;}}
+    const S=W.__STAR;if(S&&S.say&&!S.say.__m23){const s0=S.say;const f=function(){if(W.__ITEMGET_ON&&day()===23)return;return s0.apply(this,arguments);};Object.assign(f,s0);f.__m23=1;S.say=f;}}catch(_){}},1000);}catch(e){er('hudcss',e);}})();
+
+/* ALLIES ON SCREEN (fix list #10/#11): Kari at her van, Olav with the crowd at the tree, and both of them (with Gertrud) at the Feda lever.
+   Built with the game's own people kit (same look as every townsperson); they only exist on the 23rd and are hidden outside their moments. */
+const NPCS={};
+const NPC_SPEC={
+ kari:{label:'Kari',build:'normal',skin:0xf0c8a8,hair:{s:'ponytail',c:0x4a2a18},top:{type:'parka',c:0x2f7a4a,c2:0x1e5232,c3:0xe9dec2},legs:{c:0x2a2e3a,shoe:0x3a2a1a,boot:true},scarf:{c:0xe6b81c,c2:0x2f7a4a},gloves:0x2a2a30},
+ olav:{label:'Olav',age:'old',build:'normal',skin:0xe8b896,hair:{s:'short',c:0x9a968e},brow:0x8a8680,hat:{s:'flat',c:0x3a3026},top:{type:'coat',c:0x4a3626,c2:0x34261a,c3:0xd8c8a8},legs:{c:0x2a2a2e,shoe:0x15151a},scarf:{c:0x7a1d2e,c2:0x4a3626}}};
+function npc(key){if(NPCS[key])return NPCS[key];try{const K=W.__NP&&W.__NP.kit;if(!K||!K.makePerson)return null;const g=K.makePerson(NPC_SPEC[key],{quality:'high'});g.traverse(o=>{o.userData.keep=true;o.userData.noLOD=true;o.frustumCulled=false;});g.visible=false;scene.add(g);NPCS[key]=g;return g;}catch(e){er('npc '+key,e);return null;}}
+function npcAt(key,x,z,face,y){const g=npc(key);if(!g)return null;g.visible=true;g.position.set(x,y===undefined?groundAt(x,z):y,z);g.rotation.y=face||0;return g;}
+function npcHide(){for(const k in NPCS)if(NPCS[k])NPCS[k].visible=false;}
+setInterval(()=>{try{if(day()!==23){npcHide();return;}
+  /* at the lever: Kari and Olav stand by the rope from the moment you reach Feda until the finale has played */
+  if((M.st==='unplug'||(M.st==='beat'&&M.fin))&&typeof LEV!=='undefined'&&LEV.gx!==undefined){const a=Math.atan2(LEV.ax-LEV.gx,LEV.az-LEV.gz);
+    npcAt('kari',LEV.gx+Math.cos(a)*2.2,LEV.gz-Math.sin(a)*2.2,a);npcAt('olav',LEV.gx-Math.cos(a)*2.4,LEV.gz+Math.sin(a)*2.4,a);}
+  else if(!M.inScene)npcHide();}catch(e){er('npcs',e);}},500);
+
+/* TOWER GPS GUARD (23 Dec, same rule as day 24): an opened-but-unseen star tower plays its arrival after the start click and then points the GPS at itself and at the
+   next unlit tower (Wolf's Jaw), pulling the player away from the Mayor. On the 23rd, until she is down, a tower GPS start the player did not ask for (no click/key in the
+   last seconds) is refused; if one was allowed, the day-23 route comes back 20 s later. */
+setInterval(()=>{try{const G=W.__GPS;if(!G||!G.start||G.start.__d23)return;const o=G.start;const f=function(r){try{const id=String(r&&(r.id||r)||'');
+  if(day()===23&&!isDone()&&/^tw\d+$/.test(id)){if(!(navigator.userActivation&&navigator.userActivation.isActive)){lg('gps refused '+id);return false;}lg('gps allowed '+id);setTimeout(()=>{try{if(day()===23&&!isDone())gpsOn='';}catch(_){}},20000);}}catch(_){}return o.apply(this,arguments);};Object.assign(f,o);f.__d23=1;G.start=f;}catch(e){er('gpsguard',e);}},1000);
 
 /* ------------------------------------------------------------------ LYKTA IS GONE on the 23rd (canon, Marius 23 Dec): the Mayor snatched her on the 22nd.
    The day-22 block kept her 'dark, mute, beside you' through the 23rd; on the 23rd she is NOT beside you at all. Her guide lantern (LG) is made invisible through a
@@ -99426,23 +99485,31 @@ const BEATS={
  gertrud(){gertShow(true);const ln=lines([[.8,'ge1'],[5.8,'ge2c']]);const wx=527.9,wy=((W.__CHOME&&W.__CHOME.env&&W.__CHOME.env.B)||17)+2,wz=-715.6;const PX=P.x,PZ=P.z,PG=groundAt(PX,PZ);
    return scene_({name:'mayor23-gertrud',dur:9.5,caps:ln.caps,marks:ln.marks.concat([{t:.6,fn:()=>flicker()},{t:2.4,fn:()=>{const m=AL.crate||(AL.crate=trolleyMake());m.scale.setScalar(.8);throwAt([wx,wy,wz+1],[PX,PG+.5,PZ],1.5,5,()=>{m.visible=false;},m);}},{t:2.6,fn:()=>gertGive(),commit:true}]),
      upd(t){AL.gLight=shl(0,0xffc080,10);AL.gLight.position.set(wx,wy+.6,wz-1.2);AL.gLight.intensity=t<5.2?14:0;
-       if(t<2.4)camTo(wx+.4,wy+.4,wz+4,wx,wy+.3,wz,45);
-       else if(t<5.2){/* over the player's shoulder, looking up at the window: the crate falls into frame */const dx=PX-wx,dz=PZ-wz,dl=hyp(dx,dz)||1;camTo(PX+dx/dl*2.2+.6-dz/dl*1.5,PG+1.8,PZ+dz/dl*2.2+dx/dl*1.5,wx,wy-.4,wz+1,60);}
-       else orbit(t-5.2,4.3,POS.x,POS.y,POS.z,60,14,.6,.2,18,55);}});},
+       const dx=PX-wx,dz=PZ-wz,dl=hyp(dx,dz)||1,ux=0,uz=1/* the window faces +z (outside the flat's z=-715 wall) */,base_=((W.__CHOME&&W.__CHOME.env&&W.__CHOME.env.B)||17),gb=base_+1.4;
+       /* fix list #5: Gertrud steps OUT onto her balcony (1 m in front of the window, facing you) so the camera can never lose her behind glass or wall */
+       if(AL.gertY===undefined){/* the balcony floor: first surface below the window, found by a ray (the flat's floor height B is not the balcony) */AL.gertY=wy-.9;try{const gx=wx+ux*1.8,gz=wz+uz*1.8;const L_=meshesNear(gx,wy,gz,10);_ro.set(gx,wy+3,gz);_rd.set(0,-1,0);_rc.set(_ro,_rd);_rc.near=0;_rc.far=12;const h=_rc.intersectObjects(L_,false).filter(q=>q.point.y>base_-.5)[0];if(h)AL.gertY=h.point.y;}catch(_){}}
+       const gY=AL.gertY,hx=wx+ux*1.8,hz=wz+uz*1.8;try{if(CHR.gert&&CHR.gert.grp)chrShow('gert',true,hx,hz,Math.atan2(ux,uz),gY);}catch(_){}
+       {const kl=shl(0,0xffd2a0,14,1.3);kl.position.set(hx+.8,gY+3,hz+3.5);kl.intensity=10;}
+       if(false){}/* (the low shots under the balcony lost her behind its floor: the scene holds the wide below, where she and her balcony read) */
+       else if(true){M.meshCam=true;/* the whole scene: on the line from her window to you, ~14 m out: you in the foreground, her window above, the crate falls into frame */const r=Math.min(dl+2.5,14);camTo(wx+ux*r-uz*1.6,PG+2.2,wz+uz*r+ux*1.6,wx,wy-.2,wz,52);}
+       else if(false){M.meshCam=false;/* 'Young lady!': Gertrud on her balcony, closer, the Mayor's arm reaching past behind her */const k=sm((t-5.2)/4.3);const sg2=groundAt(hx+3,hz+9);camAbs(hx+lerp(3,2.4,k),sg2+1.7,hz+lerp(9,7.5,k),hx,gY+1.3,hz,lerp(38,33,k));}}}).then(r=>{M.meshCam=false;AL.gertY=undefined;return r;});},
  kari(){const v=vanMake();petsMake();const ax=Math.sin(POS.yaw+PI*.6),az=Math.cos(POS.yaw+PI*.6);const sx=POS.x+ax*90,sz=POS.z+az*90,ex=POS.x+ax*5,ez=POS.z+az*5;
    v.visible=true;v.rotation.y=Math.atan2(ex-sx,ez-sz);const mine=adopted();AL.mine=mine;const ln=lines([[.6,'ka7'],[3.2,'ka1'],[5.8,'jj6'],[7.6,'ka6'],[9.8,mine.length?'ka5':'my3c']]);
    const fx=POS.x+ax*2.2,fz=POS.z+az*2.2;   /* her foot */
    return scene_({name:'mayor23-kari',dur:13.6,caps:ln.caps,marks:ln.marks.concat([{t:.4,fn:()=>flicker()},{t:.2,fn:()=>{sfx('van_drive',.9);}},{t:2.6,fn:()=>{sfx('van_horn',1);}},{t:3.6,fn:()=>{shake(.6);WK.userData.state.stag=1;fxRing(ex,groundAt(ex,ez),ez,1.2);sfx('metal_crash_rattle',.9);}},{t:7.6,fn:()=>{sfx(pick(['cat_hiss_1','cat_hiss_2']),.8);}}]),
      upd(t){const k=cl(t/3.6,0,1),x=lerp(sx,ex,1-Math.pow(1-k,2)),z=lerp(sz,ez,1-Math.pow(1-k,2));const g=groundAt(x,z);v.position.set(x,g,z);
+       if(t>3.9){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);const kx=ex+sxn*2.4,kz=ez+szn*2.4;npcAt('kari',kx,kz,Math.atan2(POS.x-kx,POS.z-kz));AL.kL2=shl(1,0xffd2a0,14,1.4);AL.kL2.position.set(kx+sxn*4,groundAt(kx,kz)+5,kz+szn*4);AL.kL2.intensity=7;}
        /* the pets run from the van to her foot; Snoball sits on it */
        (AL.pets||[]).forEach((q,i)=>{const o=q.o;const kk=cl((t-4-i*.25)/2.2,0,1);o.visible=t>4;const tx=i===2?fx:fx+Math.sin(i*2.1)*3,tz=i===2?fz:fz+Math.cos(i*2.1)*3;const px=lerp(ex,tx,kk),pz=lerp(ez,tz,kk);
          o.position.set(px,groundAt(px,pz)+(i===2&&kk>=1?.3:Math.abs(Math.sin(t*14+i))*.25*(1-kk)),pz);o.rotation.y=kk<1?Math.atan2(tx-ex,tz-ez):(i===2?Math.atan2(-ax,-az):t*.5+i);});
-       if(t<2.4)camTo(x-ax*14+az*8,g+3,z-az*14-ax*8,x,g+2,z,58);
+       if(t<2.4||true){M.meshCam=false;const kk2=sm((t-2.4)/9);camTo(x-ax*lerp(14,11,kk2)+az*8,g+3,z-az*lerp(14,11,kk2)-ax*8,x,g+1.8,z,lerp(58,50,kk2));}
        else if(false){/* (dropped: the lens sat against the van) low beside her foot, down the van's lane */camTo(ex+az*7-ax*3,groundAt(ex,ez)+1.2,ez-ax*7-az*3,lerp(sx,ex,.85),groundAt(ex,ez)+1.5,lerp(sz,ez,.85),50);}
        else if(false){/* the whole van, the pets jumping out (10 m, fov 40) */const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);camTo(ex+sxn*10,groundAt(ex,ez)+2.4,ez+szn*10,ex,groundAt(ex,ez)+1.4,ez,40);}
        else if(false){/* one beat: Live Laugh Love on the van door */const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);camTo(ex+sxn*4.5,groundAt(ex,ez)+2.1,ez+szn*4.5,ex,groundAt(ex,ez)+2.1,ez,45);}
        else{/* the wide: Kari's van, the pets at her foot (Snoball on it), the cable above; 24 m out, 7 m up, on the clear side */M.meshCam=true;const mx=lerp(ex,fx,.5),mz=lerp(ez,fz,.5),cg=groundAt(mx,mz);
-         if(AL.kariA===undefined){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);AL.kariA=pickDir('kari',mx,cg,mz,30,9,3,Math.atan2(sxn,szn));}const kk=sm((t-2.4)/11);camTo(mx+Math.sin(AL.kariA)*lerp(30,24,kk),cg+lerp(9,7,kk),mz+Math.cos(AL.kariA)*lerp(30,24,kk),mx,cg+lerp(2.5,4,kk),mz,48);
+         if(AL.kariA===undefined){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);AL.kariA=pickDir('kari',mx,cg,mz,30,9,3,Math.atan2(sxn,szn));}const kk=sm((t-2.4)/11);if(t>3.9){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y),kx=ex+sxn*2.4,kz=ez+szn*2.4,kg=groundAt(kx,kz),qa=Math.atan2(kx-fx,kz-fz);
+           /* Kari and her babies, 8 m out on the far side from the Mayor's foot, at her height: she reads, the foot and cable loom behind */M.meshCam=false;camAbs(kx+sxn*lerp(8,6.5,kk)+szn*1.5,kg+2.1,kz+szn*lerp(8,6.5,kk)-sxn*1.5,lerp(kx,fx,.2),kg+1.5,lerp(kz,fz,.2),48);}
+         else camTo(mx+Math.sin(AL.kariA)*lerp(30,24,kk),cg+lerp(9,7,kk),mz+Math.cos(AL.kariA)*lerp(30,24,kk),mx,cg+lerp(2.5,4,kk),mz,48);
          AL.kL=shl(0,0xffc890,40,1);AL.kL.position.set(mx+Math.sin(AL.kariA)*8,cg+9,mz+Math.cos(AL.kariA)*8);AL.kL.intensity=30;}}}).then(r=>{M.meshCam=false;AL.kariA=undefined;delete SHOTPICK.kari;setTimeout(()=>{say(AL.mine&&AL.mine.length?'ka3':'ka2c',3);setTimeout(()=>sfx('cat_hiss_2',.5),2600);},400);return r;});},
  coop(){const S=STOPS[3];const cx=S.x+Math.sin(POS.yaw)*34,cz=S.z+Math.cos(POS.yaw)*34;crowdMake(cx,cz);AL.troll=AL.troll||[trolleyMake(),trolleyMake(),trolleyMake()];AL.throwing=1;
    if(!AL.warm){AL.warm=glowSprite(new THREE.Color(1.6,1.1,.6),.55);AL.warm.scale.setScalar(16);}AL.warm.visible=true;AL.warm.scale.setScalar(10);AL.warm.position.set(cx,groundAt(cx,cz),cz);
@@ -99450,7 +99517,8 @@ const BEATS={
    const throw_=(tro)=>{if(!AL.crowd||!AL.crowd.length)return;const who_=AL.crowd[(rnd()*AL.crowd.length)|0],p=who_.position;try{who_.rotation.x=-.25;setTimeout(()=>{who_.rotation.x=.18;},250);setTimeout(()=>{who_.rotation.x=.06;},380);setTimeout(()=>{who_.rotation.x=0;},520);}catch(_){}const m=tro?AL.troll.find(q=>!q.visible):null;throwAt([p.x,p.y+1.8,p.z],bodyPt(14),tro?1.6:1.1,tro?9:6,()=>{if(m)m.visible=false;if(WK)WK.userData.state.stag=Math.min(1,WK.userData.state.stag+.3);},m||null);};
    return scene_({name:'mayor23-coop',dur:10.5,caps:ln.caps,marks:ln.marks.concat([{t:.4,fn:()=>flicker()},{t:1.5,fn:()=>throw_(false)},{t:3,fn:()=>throw_(true)},{t:4.5,fn:()=>throw_(false)},
        {t:3.8,fn:()=>{const p=AL.crowd&&AL.crowd[0]?AL.crowd[0].position:{x:cx,y:groundAt(cx,cz),z:cz};AL.tree=AL.tree||treeMake();const tm=AL.tree;tm.scale.setScalar(1.4);throwAt([p.x,p.y+2,p.z],bodyPt(18),1.8,12,()=>{tm.visible=false;fxShards(POS.x,POS.y+18,POS.z,6,18);fxFlash(POS.x,POS.y+18,POS.z,2);shake(.5);if(WK)WK.userData.state.stag=1;M.dipT=performance.now()+1200;setTimeout(()=>say('my4b',3),750);},tm);}}]),
-     upd(t){if(t<6.2)orbit(t,6.2,cx,groundAt(cx,cz),cz,11,2.2,-.9,-.5,4,50);else orbit(t-6.2,4.3,POS.x,POS.y,POS.z,42,6,-.6,-.4,14,56);}});},
+     upd(t){{const gx=groundAt(cx,cz);npcAt('olav',cx+1.4,cz-1.2,Math.atan2(POS.x-cx,POS.z-cz));const L1=shl(1,0xffc890,24,1);L1.position.set(cx,gx+5,cz+2);L1.intensity=t<6.2?30:0;}
+       if(t<6.2)orbit(t,6.2,cx,groundAt(cx,cz),cz,11,2.2,-.9,-.5,4,50);else orbit(t-6.2,4.3,POS.x,POS.y,POS.z,42,6,-.6,-.4,14,56);}});},
  nisse(){nisseMake();AL.nisT=-4.6;const ln=lines([[1.4,'ni1'],[4.6,'ni2'],[8,'ni3'],[11.2,'ni4c']]);const a0=POS.yaw+.4;
    return scene_({name:'mayor23-nisse',dur:14.1,caps:[Object.assign(actCard(.1,'II','CHURCH','Brute force'),{len:2})].concat(ln.caps),marks:ln.marks.concat([{t:1.4,fn:()=>flicker()}]),
      upd(t,dt){AL.nisT+=dt;nisseStep();const cx=POS.x+Math.sin(POS.yaw)*30,cz=POS.z+Math.cos(POS.yaw)*30,cg=groundAt(cx,cz);
@@ -99464,7 +99532,7 @@ const BEATS={
        {t:4.2,fn:()=>{rumble(500,1,.8);chrPlay('jot','cut_collapse',.2);chrShow('jot',true,bx,bz,Math.atan2(POS.x-bx,POS.z-bz));shake(.9);fxRing(bx,bg,bz,2.4);fxShards(bx,bg+2,bz,8,30);sfx('sfx/d22/stone_smash.m4a',.9);sfx('rockfall',.6);}},
        {t:8.2,fn:()=>{chrPlay('jot','stand_up',.4);}},{t:10.4,fn:()=>{rumble(700,.8,.8);chrShow('jot',true,jx,jz,Math.atan2(POS.x-jx,POS.z-jz));chrPlay('jot','kneel_shake',.4,true);shake(.6);WK.userData.state.stag=1;}},
        {t:12.6,fn:()=>{chrPlay('jot','kneel_hold',.3,true);fxRing(POS.x,POS.y,POS.z,1.6);}}]),
-     upd(t){if(WK)WK.userData.state.stag=t>1.5&&t<4.2||t>10.4?.8:WK.userData.state.stag;
+     upd(t){M.meshCam=true;if(WK)WK.userData.state.stag=t>1.5&&t<4.2||t>10.4?.8:WK.userData.state.stag;
        if(t>=3.55&&t<4.2)swingAt((t-3.55)/.65,.2);
        {const J=CHR.jot&&CHR.jot.grp;if(J&&J.parent){if(t>=4.2&&t<4.75){const u=(t-4.2)/.55,k=1-Math.pow(1-u,3);const x=lerp(jx,bx,k),z=lerp(jz,bz,k);J.position.set(x,groundAt(x,z)+Math.sin(k*PI)*4,z);J.rotation.z=.6*Math.sin(k*PI);}
          else if(t>=4.75&&t<9.4){J.rotation.z=0;}else if(t>=9.4&&t<10.4){const u=sm(t-9.4),x=lerp(bx,jx,u),z=lerp(bz,jz,u);J.position.set(x,groundAt(x,z)+Math.abs(Math.sin(u*PI*3))*.4,z);J.rotation.y=Math.atan2(jx-bx,jz-bz);J.rotation.z=0;}}}
@@ -99479,11 +99547,12 @@ const BEATS={
          else if(t<9.4){/* the stone hand grips the wall: 6 m, a little above */camTo(bx+sxn*sd*6+ux*2,bg+2+2,bz+szn*sd*6+uz*2,bx,bg+2.5,bz,42);}
          else orbit(t-9.4,5.6,(POS.x+jx)/2,POS.y,(POS.z+jz)/2,70,14,a+1.2,a+1.05,16,50);}}},7.6,8.2).then(r=>{if(AL.chFill)AL.chFill.intensity=0;if(AL.chRim)AL.chRim.intensity=0;AL.chSide=undefined;return r;});});},
  cable(){const ln=lines([[3,'jj3c'],[6.4,'ns1c'],[8.4,'ns1b']]);starsMake();starsOn=1;const cg=groundAt(-77,-135);
-   return scene_({name:'mayor23-cable',dur:13,caps:[actCard(.1,'III','SKY','Wonder')].concat(ln.caps),marks:ln.marks.concat([{t:7.8,fn:()=>flicker()},{t:9,fn:()=>{blindT=1.6;}},{t:10.4,fn:()=>{try{AL.nwc=W.__NW&&W.__NW.spawn();}catch(_){}}}]),
-     upd(t,dt){starsStep(dt);if(t<9)orbit(t,9,POS.x,POS.y,POS.z,48,10,2.6,2.2,18,58);
+   return scene_({name:'mayor23-cable',dur:13,caps:[actCard(.1,'III','SKY','Wonder')].concat(ln.caps),marks:ln.marks.concat([{t:7.8,fn:()=>flicker()},{t:9,fn:()=>{blindT=1.6;}},{t:10.4,fn:()=>{if(jetOk())return;/* jetpack day: no Night Wing take-off */try{AL.nwc=W.__NW&&W.__NW.spawn();}catch(_){}}}]),
+     upd(t,dt){starsStep(dt);M.meshCam=true;/* framing fix: her face against the stars, the little lights gathering round it (was an orbit that drifted onto empty sky) */
+       if(t<9||jetOk()){faceW(_w);const a=POS.yaw+.9+t*.03,r=lerp(46,34,sm(t/13));camTo(_w.x+Math.sin(a)*r,_w.y-9,_w.z+Math.cos(a)*r,_w.x,_w.y+2,_w.z,52);}
        else if(t<10.5){faceW(_w);const fx=Math.sin(POS.yaw),fz=Math.cos(POS.yaw);camTo(_w.x+fx*22,_w.y-2,_w.z+fz*22,_w.x,_w.y,_w.z,48);}
        else{/* the take-off from the church roof: 12 m from the craft, low, looking up, lit, one red line crossing the frame */const c=AL.nwc,k=t-10.5,cy=cg+22+k*k*9;if(c&&c.m){c.m.position.set(-77,cy,-135);c.m.rotation.set(-.4,0,0);}
-         AL.nwLight=shl(0,0xbcd4ff,30);AL.nwLight.position.set(-77+3,cy+3,-135+3);AL.nwLight.intensity=t<12.9?40:0;camTo(-77+8,cg+20,-135+9,-77,cy+1.5,-135,45);}}}).then(r=>{if(AL.nwLight)AL.nwLight.intensity=0;return r;}).then(r=>{skyBuild();if(nightWing()){try{const c=P.driving;c.air=true;c.y=Math.max(c.y,groundAt(c.x,c.z)+32);c.v=30;c.vy=2;c.pitch=-.1;}catch(_){}}return r;});},
+         AL.nwLight=shl(0,0xbcd4ff,30);AL.nwLight.position.set(-77+3,cy+3,-135+3);AL.nwLight.intensity=t<12.9?40:0;camTo(-77+8,cg+20,-135+9,-77,cy+1.5,-135,45);}}}).then(r=>{M.meshCam=false;if(AL.nwLight)AL.nwLight.intensity=0;return r;}).then(r=>{skyBuild();if(jetOk()&&jetStart()){}else if(nightWing()){try{const c=P.driving;c.air=true;c.y=Math.max(c.y,groundAt(c.x,c.z)+32);c.v=30;c.vy=2;c.pitch=-.1;}catch(_){}}return r;});},
  feda(){const B=BOX();leverMake();let kv='';try{kv=localStorage.getItem('kv-kvsign-choice')||'';}catch(_){}const ln=lines([[.5,'my5'],[4.2,'jj4e'],[7,kv==='yes'?'jj4d':'jj4c']]);
    return scene_({name:'mayor23-feda',dur:11.5,caps:ln.caps,marks:ln.marks,endPos:{x:LEV.gx+4,z:LEV.gz+6,yaw:Math.atan2(-(LEV.ax-LEV.gx),-(LEV.az-LEV.gz))},
      upd(t){const gy=groundAt(LEV.ax,LEV.az),yaw=LEV.g.rotation.y,fx=Math.sin(yaw),fz=Math.cos(yaw);
@@ -99492,7 +99561,9 @@ const BEATS={
        else if(t<5){AL.fedaK.intensity=0;if(AL.fedaA===undefined){let best=0,bs=-1;for(let i=0;i<8;i++){const a=i*PI/4,sc_=airScore(POS.x,groundAt(POS.x,POS.z)+12,POS.z,Math.sin(a),Math.cos(a),70);if(sc_>bs){bs=sc_;best=a;}}AL.fedaA=best;}
          orbit(t-2,3,POS.x,POS.y,POS.z,70,12,AL.fedaA+.25,AL.fedaA-.1,18,55);}
        else{/* the lever is the hero: low, ~25 m, looking up, the sparks are the key light */AL.fedaK.position.set(LEV.ax+fx*6,gy+12,LEV.az+fz*6);AL.fedaK.intensity=28+Math.sin(t*30)*8;if(rnd()<.08)sparks(LEV.ax,gy+9,LEV.az,1);
-         camTo(LEV.ax+fx*25,gy+2,LEV.az+fz*25,LEV.ax,gy+16,LEV.az,35);}}}).then(r=>{if(AL.fedaK)AL.fedaK.intensity=0;AL.fedaA=undefined;return r;});}
+         /* (23 Dec) reframed: her and the lever together, from high on the station side (the hand-picked wide), not two posts */faceW(_w);const FCw=finCam();M.meshCam=true;
+         const lx_=LEV.ax,ly_=gy+9,lz_=LEV.az,mx_=(POS.x+_w.x)/2,my_=(POS.y+_w.y)/2,mz_=(POS.z+_w.z)/2;
+         if(FCw){const o=FCw.wide;camTo(POS.x+o[0]*.9,POS.y+o[1]*.8,POS.z+o[2]*.9,lerp(mx_,lx_,.45),lerp(my_,ly_,.45),lerp(mz_,lz_,.45),52);}else camTo(LEV.ax+fx*30,gy+14,LEV.az+fz*30,lerp(mx_,lx_,.5),lerp(my_,ly_,.5),lerp(mz_,lz_,.5),50);}}}).then(r=>{M.meshCam=false;if(AL.fedaK)AL.fedaK.intensity=0;AL.fedaA=undefined;return r;});}
 };
 const once_={};const at=(k,cond)=>{if(once_[k]||!cond)return false;once_[k]=1;return true;};
 function treeMake(){const b=WALKER.makeBuilder(THREE,{white:{u:0,v:0}});b.box(.8,2,.8,0,1,0,0x5a3a20);for(let i=0;i<4;i++)b.taper(.2+.1*(3-i),3.2-i*.6,2.4,0,2.6+i*1.7,0,0x1f6a34);b.box(.7,.7,.7,0,9.6,0,0xffd23c);
@@ -99525,8 +99596,11 @@ function lpHas(){try{return INV.slots.some(q=>q&&q.id===LP.id)||(INV.overflow||[
 function lpDoor(){try{const H=typeof CHRISH!=='undefined'&&CHRISH;if(!H)return null;const hw=Math.max(H.w||H.sx||10,H.d||H.sz||10)/2;return {x:H.c[0],z:H.c[1],y:H.base,hw};}catch(_){return null;}}
 function lpAtDoor(){const d=lpDoor();if(!d||P.driving||P.fly)return false;const r=hyp(P.x-d.x,P.z-d.z);let gy=groundAt(P.x,P.z);try{if(typeof spawnY==='function')gy=Math.max(gy,spawnY(P.x,P.z)-.5);}catch(_){}return r<d.hw+7&&P.y<gy+3;}   /* on the ground around the house (not on its roof) */
 function lpGive(){try{if(lpSave().given)return;lpDef();if(typeof give!=='function'||typeof IT==='undefined'||!IT[LP.id])return;give(LP.id,1);try{saveInv();renderHotbar();}catch(_){}lpPut({given:1});
-    const o={id:LP.id,name:'The Mayor\u2019s Last Plug',pre:'You got ',post:'!',icon:LP.id,color:'#c0141c',desc:'Pulled from her last arm. It used to take. Now it gives. Plug it in at your own front door (E).'};const IG=W.__ITEMGET;
+    const o={id:LP.id,name:'The Mayor\u2019s Last Plug',pre:'You got ',post:'!',icon:(IT[LP.id]&&IT[LP.id].ic)||'battery',color:'#c0141c',desc:'Pulled from her last arm. It used to take. Now it gives. Plug it in at your own front door (E).'};const IG=W.__ITEMGET;
     try{if(typeof IG==='function')IG(o);else if(IG&&IG.show)IG.show(o);else toast('You got The Mayor\u2019s Last Plug! Plug it in at your own front door (E).');}catch(_){}
+    try{const shut=()=>{/* the card's first dismiss only finishes its typing: keep dismissing until it is really gone */let n=0;const go=()=>{try{const G=W.__ITEMGET;if(W.__ITEMGET_ON&&G&&G.dismiss&&n++<8){G.dismiss();setTimeout(go,350);}}catch(_){}};go();cleanup();};let seen=false;const onK=e=>{if(!W.__ITEMGET_ON){if(seen)cleanup();return;}if(e.type==='click'||e.code==='Enter'||e.code==='KeyE'||e.code==='Space'){e.stopImmediatePropagation();e.preventDefault();shut();}};
+      const pv=setInterval(()=>{try{if(W.__ITEMGET_ON&&!seen){seen=true;clearTimeout(to);to=setTimeout(shut,6000);}if(!W.__ITEMGET_ON){if(seen)cleanup();return;}for(const g of (navigator.getGamepads?navigator.getGamepads():[]))if(g&&g.buttons&&g.buttons[0]&&g.buttons[0].pressed)shut();}catch(_){}},80);let to=setTimeout(shut,15000);/* re-armed to 6 s once the card is actually up */
+      function cleanup(){clearInterval(pv);clearTimeout(to);removeEventListener('keydown',onK,true);removeEventListener('click',onK,true);}setTimeout(()=>{addEventListener('keydown',onK,true);addEventListener('click',onK,true);},400);}catch(_){}
     const d=lpDoor();if(d&&W.__PLACES&&W.__PLACES.put){W.__PLACES.put('d23plug',{name:'Plug it in: your front door',short:'Plug',kind:'Day 23',cat:'svc',gl:'!',x:d.x,z:d.z,map:true,major:true});}lg('lastplug given');}catch(e){er('lpgive',e);}}
 function lpLights(on){try{const d=lpDoor();if(!d)return;if(!LP.lights){LP.lights=[];const H=CHRISH;const w=(H.w||H.sx||12)/2+.4,dd=(H.d||H.sz||10)/2+.4,y=d.y+(H.eaveH||5)-.3;
       for(let i=0;i<28;i++){const side=i%4,f=((i/4)|0)/7-.5;const x=d.x+(side===0?w:side===1?-w:f*2*w),z=d.z+(side===2?dd:side===3?-dd:f*2*dd);const g=glowSprite(new THREE.Color(2.6,1.7,.8),.95);g.scale.setScalar(1.3);g.position.set(x,y,z);LP.lights.push(g);}}
@@ -99552,35 +99626,48 @@ setInterval(()=>{try{const s_=lpSave();if(s_.plugged){const d=lpDoor();if(d)lpLi
 const realDay=()=>{try{return (W.__REALDAY|0)||day();}catch(_){return day();}};
 const lock23Off=()=>QS.get('lock23')==='0'||(TEST&&QS.get('lock23')!=='1');
 let L23=null;
-function endCard(kind){if(L23||lock23Off())return;try{D.exitPointerLock&&D.exitPointerLock();}catch(_){}
+function endCard(kind){if(L23||lock23Off())return;try{D.exitPointerLock&&D.exitPointerLock();}catch(_){}try{cutHud(false);bigSubs(false);blackT(0);if(capEl)capEl.classList.remove('on');}catch(_){}/* never an invisible card: nothing may hide it */
   const box=D.createElement('div');box.id=kind==='ns'?'nscard23':'d23Lock';
   if(kind==='ns'){box.style.cssText='position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at 50% 35%,#1b2550 0%,#070a18 60%,#020308 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f6ecd2;text-align:center;cursor:default;opacity:0;transition:opacity 1.5s';
     box.innerHTML='<div style="font-size:clamp(70px,9vw,130px);line-height:1;margin-bottom:26px;color:#fff6da;text-shadow:0 0 24px rgba(255,225,150,.8),0 0 60px rgba(255,210,120,.5)">\u2726</div><div style="font-size:clamp(28px,4.2vw,54px);text-shadow:0 0 18px rgba(255,220,150,.45)">Almost, chosen one.</div><div style="font-size:clamp(20px,2.6vw,34px);margin-top:18px;opacity:.9;font-style:italic">The last door is not open yet.</div><div style="font-size:clamp(16px,1.9vw,24px);margin-top:42px;opacity:.85">Love,<br><span style="letter-spacing:.12em">The North Star</span></div>';}
   else{box.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff1e6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:max(20px,2vw)/1.8 var(--label,Silkscreen,monospace);cursor:default;opacity:0;transition:opacity 1.5s';
-    box.innerHTML='<div>Come back tomorrow. It is Christmas Eve.</div><div style="margin-top:1.4em;font-size:.8em;letter-spacing:.14em;opacity:.8">The town is dark, but it is yours again.</div><div style="margin-top:3em;font-size:.55em;opacity:.55">THE 24TH OPENS AT MIDNIGHT</div>';}
+    box.innerHTML='<div>Come back tomorrow for Christmas Eve.</div><div style="margin-top:1.4em;font-size:.8em;letter-spacing:.14em;opacity:.8">The town is dark, but it is yours again.</div><div style="margin-top:3em;font-size:.55em;opacity:.55">THE 24TH OPENS AT MIDNIGHT</div>';}
   D.body.appendChild(box);requestAnimationFrame(()=>{box.style.opacity='1';});L23={kind,box};M.lock23=kind;
   const kill=e=>{if(e.type==='keydown'&&((e.metaKey||e.ctrlKey)&&/^[rR]$/.test(e.key)||e.key==='F5'||/^F(11|12)$/.test(e.key)))return;e.stopImmediatePropagation();e.preventDefault();};
   for(const t of ['keydown','keyup','keypress','mousedown','mouseup','click','dblclick','wheel','contextmenu','pointerdown','touchstart'])addEventListener(t,kill,true);
+  /* no blind walking behind the card on a gamepad */try{if(kind==='end'&&navigator.getGamepads){const g0=navigator.getGamepads.bind(navigator);navigator.getGamepads=()=>L23?[]:g0();}}catch(_){}
   try{musicOff(1);}catch(_){}try{if(W.SMIX&&SMIX.mute)SMIX.mute('music');}catch(_){}lg('end card '+kind);}
-setInterval(()=>{try{if(L23||lock23Off())return;const rd=realDay();
+setInterval(()=>{try{if(L23&&L23.kind==='end'){const n=new Date();if(n.getMonth()===11&&n.getDate()>=24&&!M.reloading){M.reloading=1;location.reload();}return;}if(L23||lock23Off())return;const rd=realDay();
     /* A: finished on the 23rd -> shut until midnight (after the finale, the keepsake card and a breath) */
-    if(day()===23&&isDone()&&rd<24&&!M.inScene&&!W.__ITEMGET_ON){M.doneSeen=M.doneSeen||performance.now();if(performance.now()-M.doneSeen>9000)endCard('end');}
+    /* (23 Dec) free roam stays until the keepsake is plugged in (then 9 s) or 3 minutes after its card closed */
+    if(day()===23&&isDone()&&rd<24&&!M.inScene&&!W.__ITEMGET_ON){M.doneSeen=M.doneSeen||performance.now();if(performance.now()-M.doneSeen>(lpSave().plugged?(M.plugSeen=M.plugSeen||performance.now(),performance.now()-M.plugSeen>9000?0:1e9):180000))endCard('end');}
     /* B: the 24th or later, the 23rd finished, and this page has no day 24 */
     if(rd>=24&&isDone()&&W.__D24===undefined&&D.readyState==='complete'&&performance.now()>4000)endCard('ns');}catch(_){}},500);
 
 /* ------------------------------------------------------------------ the finale: power down, blackout, towers to ruins, the hollow win */
 let lantern=null,PFIG=null;
-function meFig(){if(PFIG)return PFIG;try{const K=W.__NP&&W.__NP.kit;if(!K)return null;const sp=K.named(who())||K.named('chris');if(!sp)return null;PFIG=K.makePerson(sp,{quality:'high'});let fm=null;PFIG.traverse(o=>{o.userData.keep=true;o.userData.noLOD=true;
+function meFig(){if(PFIG)return PFIG;
+  /* 23 Dec (Marius): the player's OWN body in every day-23 scene: a clone of the game's third-person player model ('martin' = whoever plays, with their face, clothes, wings) */
+  try{if(typeof martin!=='undefined'&&martin&&martin.isObject3D){const ud=martin.userData;martin.userData={};PFIG=martin.clone(true);martin.userData=ud;PFIG.userData={keep:true,own:true};
+    PFIG.traverse(o=>{o.userData.keep=true;o.userData.noLOD=true;o.frustumCulled=false;});PFIG.visible=false;PFIG.position.set(0,-999,0);scene.add(PFIG);M.figOwn=1;return PFIG;}}catch(e){er('fig own',e);PFIG=null;}
+  try{const K=W.__NP&&W.__NP.kit;if(!K)return null;const sp=K.named(who())||K.named('chris');if(!sp)return null;PFIG=K.makePerson(sp,{quality:'high'});let fm=null;PFIG.traverse(o=>{o.userData.keep=true;o.userData.noLOD=true;
     /* own material with a small warm lift: in the dark day-23 town the stand-in read as a black shape in the grief shots */if(o.isMesh&&o.material&&o.material.isMeshLambertMaterial){if(!fm){fm=o.material.clone();fm.emissive=new THREE.Color(0x2a2016);}o.material=fm;}});M.figMat=fm;PFIG.visible=false;scene.add(PFIG);}catch(e){er('fig',e);}return PFIG;}
-function lanternMake(){if(lantern)return lantern;const b=WALKER.makeBuilder(THREE,{white:{u:0,v:0}});b.box(.34,.04,.34,0,.42,0,0x1a1a1e);b.box(.34,.04,.34,0,0,0,0x1a1a1e);for(const [x,z] of [[-.15,-.15],[.15,-.15],[-.15,.15],[.15,.15]])b.box(.04,.42,.04,x,.21,z,0x22232a);
-  b.box(.26,.36,.26,0,.21,0,0x2a3038);b.box(.06,.12,.06,0,.5,0,0x1a1a1e);lantern=new THREE.Mesh(b.build(),new THREE.MeshLambertMaterial({vertexColors:true}));lantern.visible=false;lantern.userData.keep=true;scene.add(lantern);return lantern;}
+function lanternMake(){if(lantern)return lantern;
+  /* Lykta's lantern, light gone (23 Dec): dark iron frame, real glass you can see through, a faint ember deep inside: it reads as HER lantern, never a black box */
+  const g=new THREE.Group(),iron=new THREE.MeshLambertMaterial({color:0x3b3f48,emissive:0x0c0d10}),glass=new THREE.MeshPhongMaterial({color:0x9fc0d6,specular:0xffffff,shininess:90,transparent:true,opacity:.32,depthWrite:false});
+  const bx=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q;};
+  bx(.36,.045,.36,0,.44,0,iron);bx(.36,.045,.36,0,0,0,iron);for(const [x,z] of [[-.16,-.16],[.16,-.16],[-.16,.16],[.16,.16]])bx(.04,.44,.04,x,.22,z,iron);
+  bx(.29,.38,.29,0,.22,0,glass);bx(.07,.1,.07,0,.52,0,iron);const ring=new THREE.Mesh(new THREE.TorusGeometry(.07,.015,6,12),iron);ring.position.set(0,.6,0);g.add(ring);
+  const ember=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xff7a30}));ember.position.set(0,.12,0);g.add(ember);
+  try{const gs=glowSprite(new THREE.Color(.9,.35,.08));gs.scale.setScalar(.35);gs.position.set(0,.13,0);gs.material.opacity=.55;g.add(gs);}catch(_){}
+  g.traverse(o=>{o.userData.keep=true;});lantern=g;lantern.visible=false;lantern.userData.keep=true;scene.add(lantern);return lantern;}
 function blackT(k){ui();M.blk.style.opacity=String(cl(k,0,1));}
 /* the ally thank-yous under the cheer: lower thirds, two at a time (subtitles; the Jotun's is his Norwegian voice) */
 function thanks(){try{let e=D.getElementById('m23ty');if(!e){e=D.createElement('div');e.id='m23ty';e.style.cssText='position:fixed;left:6vw;top:12vh;z-index:2147482000;pointer-events:none;font:600 clamp(14px,1.6vw,20px)/1.45 Georgia,serif;color:#f3ead6;text-shadow:0 1px 4px #000';D.body.appendChild(e);}
   e.setAttribute('data-m23keep','1');const nm=PNAME();const T=[['JULIUS','Downtown FM thanks you. I am Downtown FM.'],['GERTRUD','Julekake tomorrow, everyone. Even you, big fellow.'],['KARI','Good babies! Treats for everyone! ...Not you, Olav.'],['OLAV','Thanks, '+nm+'! I\u2019ll put the tree back. Probably.'],
     ['GAMMEL-R\u00D8D / MOR BL\u00C5','Red hats thank you. / Blue hats thank you more.'],['THE JOTUN','*a slow, deep nod* (Thank you, little one.)'],['THE NORTH STAR','Well flown, '+nm+'.']];
-  const show=i=>{if(i>=T.length){e.innerHTML='';return;}const a=T[i],b=null;e.innerHTML=[a,b].filter(Boolean).map(q=>'<div><b style="color:#ffd27a;font-size:.8em;letter-spacing:.12em">'+q[0]+'</b> \u00B7 '+q[1]+'</div>').join('');
-    if(a[0]==='THE JOTUN'||(b&&b[0]==='THE JOTUN'))voice('ty_jotun');setTimeout(()=>show(i+1),520);};show(0);setTimeout(()=>{e.innerHTML='';},3700);}catch(e_){er('thanks',e_);}}
+  const show=i=>{if(i>=T.length){e.innerHTML='';return;}const a=T[i],b=T[i+1]||null;e.innerHTML=[a,b].filter(Boolean).map(q=>'<div><b style="color:#ffd27a;font-size:.8em;letter-spacing:.12em">'+q[0]+'</b> \u00B7 '+q[1]+'</div>').join('');
+    if(a[0]==='THE JOTUN'||(b&&b[0]==='THE JOTUN'))voice('ty_jotun');setTimeout(()=>show(i+2),1700);};show(0);setTimeout(()=>{e.innerHTML='';},7000);}catch(e_){er('thanks',e_);}}
 /* the town's red cables go dark in a ring that grows out from (cx,cz); vertex-colour darken like the shears do */
 function townWave(cx,cz,k){try{const T=W.__TYRANNY;if(!T||!T.cabs||!T.meshes)return;M.twDone=M.twDone||new Set();const R_=k*520;for(const c of T.cabs){if(!c||M.twDone.has(c)||!c.pts||!c.pts.length)continue;const p=c.pts[(c.pts.length/2)|0];if(hyp(p[0]-cx,p[2]-cz)>R_)continue;M.twDone.add(c);
   const m=T.meshes[c.cell],ca=m&&m.geometry&&m.geometry.attributes.color;if(!ca||c.eTint||c.v0===undefined||!c.S)continue;const n=c.pts.length*c.S*3,o=c.v0*3;for(let q=0;q<n&&o+q<ca.array.length;q++)ca.array[o+q]*=.05;ca.needsUpdate=true;}
@@ -99599,13 +99686,13 @@ function finale(){if(M.fin)return;M.fin=1;musicOff(1.2);M.st='beat';hint('');con
    marks:ln.marks.concat([
     {t:.3,fn:()=>{sfx('cable_unplug',1);}},{t:1.4,fn:()=>{shake(.4);sparks(B.x,by+1.5,B.z,1.5);sfx('breaker_kill_switch',1);}},{t:3.2,fn:()=>{sfx('power_down',1);}},{t:4.5,fn:()=>{sfx('power_cut',.9);}},{t:12.1,fn:()=>{M.dipT=performance.now()+500;sfx('x24_whoosh_burst',.45);}},{t:12.6,fn:()=>{sfx('explosion_big',.8);sfx('metal_crash_rattle',.9);}},
     {t:17.6,fn:()=>{sfx('tower_collapse_1',1);rumble(900,.9,.7);}},{t:24.6,fn:()=>{sfx('tower_collapse_2',1);rumble(900,.9,.7);}},{t:31.4,fn:()=>{sfx('crowd_cheer_big',.9);}},/* no echo under 'We won': the line ends in silence */
-    {t:3,fn:()=>{lampsOff=true;}},{t:31.2,fn:ff=>{if(!ff)thanks();}},{t:34.5,fn:ff=>{if(!ff)sfx('metal_creak_2',.6);}},
+    {t:3,fn:()=>{lampsOff=true;}},{t:33.4,fn:ff=>{if(!ff)thanks();}}/* after jj5c (29 s + its ~4 s take), two names a card (fix list #12) */,{t:34.5,fn:ff=>{if(!ff)sfx('metal_creak_2',.6);}},
     {t:17.4,fn:()=>{deadCables();camsOff();},commit:true},
     {t:14,fn:()=>{try{const K=W.__KVSIGN;if(K&&K.light&&K.built){let n=9;const iv=setInterval(()=>{try{K.light(--n);if(n<=0)clearInterval(iv);}catch(_){clearInterval(iv);}},380);}}catch(_){}}},
     {t:44.5,fn:()=>{M.lampsBack=1;ruinsFinal();rebuildSite('sq');rebuildSite('ar');if(WK){WK.userData.state.power=0;WK.userData.state.fall=1;WK.userData.state.twitch=0;}save({done:1,at:Date.now(),stage:8});lampsOff=false;M.st='done';
        try{if(W.__STORY&&W.__STORY.once&&W.__STORY.once('mayor23_down')&&W.__SPIRIT&&W.__SPIRIT.add)W.__SPIRIT.add(10,'Stopped the Mayor','mayor');}catch(_){}},commit:true}]),
    endPos:{x:LEV.gx+6||B.x+14,z:LEV.gz+6||B.z+16,yaw:0},
-   upd(t,dt){const st=WK&&WK.userData.state;blackT(0);
+   upd(t,dt){const st=WK&&WK.userData.state;blackT(0);M.meshCam=t<34.4;/* fix list #6: the fixed finale cameras are mesh-checked too (lift / swing round if a wall is at the lens) */
     /* a cold top light on her silhouette for every shot of her body (panel item 5; as in the camera-pick page) */if(t<34.4){faceW(_w);const r_=shl(1,0x9ab8ff,90,1);r_.position.set((POS.x+_w.x)/2,(POS.y+_w.y)/2+30,(POS.z+_w.z)/2);r_.intensity=70;}
     const FC=finCam();try{if(t>28&&W.__CINE)W.__CINE.fogFar=6000;}catch(_){}
     if(t>13.6&&t<15.2&&sq)try{streamChunks(sq.x,sq.z,60);}catch(_){}
@@ -99614,11 +99701,11 @@ function finale(){if(M.fin)return;M.fin=1;musicOff(1.2);M.st='beat';hint('');con
     const GA=1.55,gx_=Math.sin(GA),gz_=Math.cos(GA);
     if(AL.finSide===undefined){let best=-1,bs=-1;for(let i=0;i<8;i++){const a=i*PI/4,sc_=airScore(POS.x,groundAt(POS.x,POS.z)+10,POS.z,Math.sin(a),Math.cos(a),44);if(sc_>bs){bs=sc_;best=a;}}AL.finSide=best;}
     const FA=AL.finSide,fax=Math.sin(FA),faz=Math.cos(FA);const gP=groundAt(POS.x,POS.z);
-    if(t<3){/* the clunk: her, lit from above, the station dying behind her */faceW(_w);if(FC){const o=FC.wide,k=sm(t/3);camAbs(POS.x+o[0]*lerp(1.08,1,k),POS.y+o[1],POS.z+o[2]*lerp(1.08,1,k),(POS.x+_w.x)/2,(POS.y+_w.y)/2+3,(POS.z+_w.z)/2,45);}else{const gy=groundAt(B.x,B.z);camTo(B.x+fax*85,gy+38,B.z+faz*85,B.x,gy+6,B.z,55);}}
+    if(t<3){/* the clunk: her, lit from above, the station dying behind her */faceW(_w);if(FC){const o=FC.wide,k=sm(t/3);camTo(POS.x+o[0]*lerp(1.08,1,k),POS.y+o[1],POS.z+o[2]*lerp(1.08,1,k),(POS.x+_w.x)/2,(POS.y+_w.y)/2+3,(POS.z+_w.z)/2,45);}else{const gy=groundAt(B.x,B.z);camTo(B.x+fax*85,gy+38,B.z+faz*85,B.x,gy+6,B.z,55);}}
     else if(t<10.4){if(st){const k=cl((t-3.5)/3,0,1);st.power=Math.pow(1-k,2);st.fall=0;}deadCables(cl((t-3)/9,0,.999));
-      /* low hero angle under her for 'Warm... citizens... are...': 9 m from her feet, looking up at the dying face (direction with nothing in between) */faceW(_w);if(FC){const o=FC.hero,k=sm((t-3)/7.4);camAbs(POS.x+o[0]*lerp(1,.9,k),POS.y+o[1],POS.z+o[2]*lerp(1,.9,k),_w.x,_w.y,_w.z,lerp(50,44,k));}else{const ha=pickDir('hero',POS.x,gP,POS.z,9,1.4,_w.y-gP,FA),hx=Math.sin(ha),hz=Math.cos(ha);const g0=groundAt(POS.x+hx*9,POS.z+hz*9);camTo(POS.x+hx*9,g0+1.4,POS.z+hz*9,_w.x,_w.y,_w.z,52);}}
+      /* low hero angle under her for 'Warm... citizens... are...': 9 m from her feet, looking up at the dying face (direction with nothing in between) */faceW(_w);if(FC){const o=FC.hero,k=sm((t-3)/7.4);camTo(POS.x+o[0]*lerp(1,.9,k),POS.y+o[1],POS.z+o[2]*lerp(1,.9,k),_w.x,_w.y,_w.z,lerp(50,44,k));}else{const ha=pickDir('hero',POS.x,gP,POS.z,9,1.4,_w.y-gP,FA),hx=Math.sin(ha),hz=Math.cos(ha);const g0=groundAt(POS.x+hx*9,POS.z+hz*9);camTo(POS.x+hx*9,g0+1.4,POS.z+hz*9,_w.x,_w.y,_w.z,52);}}
     else if(t<14.4){if(st){st.power=0;const u=cl((t-10.6)/2.2,0,1.6);st.fall=u<.8?Math.pow(u/.8,2):1+.06*Math.sin((u-.8)*30)*Math.exp(-(u-.8)*12);}deadCables(cl((t-3)/9,0,.999));
-      /* the topple, wide and clear: 40 m out, 12 m up, nothing in front; the crash lands in frame */faceW(_w);const mx_=(POS.x+_w.x)/2,my_=(POS.y+_w.y)/2,mz_=(POS.z+_w.z)/2;if(FC){const o=FC.wide;camAbs(POS.x+o[0],POS.y+o[1],POS.z+o[2],mx_,my_,mz_,45);}else{const ta=pickDir('topple',POS.x,POS.y,POS.z,40,12,8,FA);camTo(POS.x+Math.sin(ta)*40,POS.y+12,POS.z+Math.cos(ta)*40,POS.x,POS.y+lerp(14,4,sm((t-10.6)/2.4)),POS.z,45);}if(t>12.6&&t<12.8)fxRing(POS.x,POS.y,POS.z,2.6);if(t>12.6&&t<13.4)shake(.8);}
+      /* the topple, wide and clear: 40 m out, 12 m up, nothing in front; the crash lands in frame */faceW(_w);const mx_=(POS.x+_w.x)/2,my_=(POS.y+_w.y)/2,mz_=(POS.z+_w.z)/2;if(FC){const o=FC.wide;camTo(POS.x+o[0],POS.y+o[1],POS.z+o[2],mx_,my_,mz_,45);}else{const ta=pickDir('topple',POS.x,POS.y,POS.z,40,12,8,FA);camTo(POS.x+Math.sin(ta)*40,POS.y+12,POS.z+Math.cos(ta)*40,POS.x,POS.y+lerp(14,4,sm((t-10.6)/2.4)),POS.z,45);}if(t>12.6&&t<12.8)fxRing(POS.x,POS.y,POS.z,2.6);if(t>12.6&&t<13.4)shake(.8);}
     else if(t<17.4&&sq){/* 'her power is gone' as a picture: high over town, every red cable going dark in a wave out from the square */const gy=groundAt(sq.x,sq.z),k=sm((t-14.4)/3);
       if(!AL.townA){AL.townA=pickDir('town',sq.x,gy,sq.z,140,70,0,Math.atan2(POS.x-sq.x,POS.z-sq.z));}const a_=AL.townA;camTo(sq.x+Math.sin(a_)*lerp(150,135,k),gy+lerp(80,70,k),sq.z+Math.cos(a_)*lerp(150,135,k),sq.x-Math.sin(a_)*40,gy,sq.z-Math.cos(a_)*40,55);townWave(sq.x,sq.z,cl((t-14.7)/2.4,0,1));}
     else if(t<21.6){if(sq){if(!cutSq){cutSq=true;RU.sq=null;}if(t>17.4)crumble('sq',17.6,t);const gy=groundAt(sq.x,sq.z);orbit(t-17.4,4.2,sq.x,gy,sq.z,120,22,.4,.2,lerp(30,10,sm((t-17.4)/3.4)),58);}}
@@ -99627,18 +99714,18 @@ function finale(){if(M.fin)return;M.fin=1;musicOff(1.2);M.st='beat';hint('');con
       _w.set(0,21,1.4);LEV.arm.localToWorld(_w);const gy_=groundAt(_w.x,_w.z);const ly_=Math.max(gy_+1.2,_w.y-1.2);L_.position.set(_w.x,ly_,_w.z);L_.rotation.z=Math.sin(t*2)*.08;
       const la=Math.atan2((LEV.gx||_w.x+1)-_w.x,(LEV.gz||_w.z)-_w.z)/* from the open Feda pad side, where you stand: never inside the lever box */,k=sm((t-34.4)/2);M.meshCam=true;AL.wonKey=shl(0,0xa8c4ff,10,1.2);AL.wonKey.position.set(_w.x+Math.sin(la)*2,ly_+1.5,_w.z+Math.cos(la)*2);AL.wonKey.intensity=16;
       camTo(_w.x+Math.sin(la)*lerp(5,3,k),ly_+.6,_w.z+Math.cos(la)*lerp(5,3,k),_w.x,ly_,_w.z,lerp(40,32,k));M.meshCam=false;}
-    else if(t<34.4){/* 'She is DOWN!': the collapsed body, clear, 40 m out, 12 m up */faceW(_w);if(FC){const o=FC.down,k=sm((t-28.8)/5.6);camAbs(POS.x+o[0]*lerp(1,.85,k),POS.y+o[1],POS.z+o[2]*lerp(1,.85,k),_w.x,_w.y,_w.z,lerp(46,38,k));}else{const da=pickDir('down',POS.x,POS.y,POS.z,40,12,3,FA+.6);camTo(POS.x+Math.sin(da)*40,POS.y+12,POS.z+Math.cos(da)*40,POS.x,POS.y+3,POS.z,45);}}
+    else if(t<34.4){/* 'She is DOWN!': the collapsed body, clear, 40 m out, 12 m up */faceW(_w);if(FC){const o=FC.down,k=sm((t-28.8)/5.6);camTo(POS.x+o[0]*lerp(1,.85,k),POS.y+o[1],POS.z+o[2]*lerp(1,.85,k),_w.x,_w.y,_w.z,lerp(46,38,k));}else{const da=pickDir('down',POS.x,POS.y,POS.z,40,12,3,FA+.6);camTo(POS.x+Math.sin(da)*40,POS.y+12,POS.z+Math.cos(da)*40,POS.x,POS.y+3,POS.z,45);}}
     else if(t<40.6){/* 'We won, Lykta' (from 36.4; the lantern beat before it): you, on the open Feda pad, the dead lantern in your hand; cold key, warm rim from the dead station, no fog */
       if(AL.wonA===undefined){const px=LEV.gx+4.5,pz=LEV.gz+4.5;let best=0,bs=-1;for(let i=0;i<8;i++){const a=i*PI/4,sc_=airScore(px,groundAt(px,pz)+1.6,pz,Math.sin(a),Math.cos(a),6);if(sc_>bs){bs=sc_;best=a;}}AL.wonA=best;AL.wonP=[px,pz];}
       const m=me();const lx=AL.wonP[0],lz=AL.wonP[1],ly=groundAt(lx,lz),ca=AL.wonA,cx_=Math.sin(ca),cz_=Math.cos(ca);
-      if(m){m.visible=true;m.position.set(lx,ly,lz);m.rotation.y=ca+.55;m.scale.setScalar(1);}const L_=lanternMake();L_.visible=true;const fy=m?m.rotation.y:ca;L_.position.set(lx+Math.sin(fy+.9)*.42,ly+.9,lz+Math.cos(fy+.9)*.42);
+      if(m){m.visible=true;m.position.set(lx,ly,lz);m.rotation.y=ca+.55;m.scale.setScalar(1);}/* 23 Dec canon: the Mayor has Lykta: no lantern in your hand, the lines speak to her absence */const L_=lanternMake();L_.visible=false;const fy=m?m.rotation.y:ca;L_.position.set(lx+Math.sin(fy+.9)*.42,ly+.9,lz+Math.cos(fy+.9)*.42);
       AL.wonKey=shl(0,0xffc890,16,1.1);AL.wonRim=shl(1,0xff9a50,22,1.1);
       AL.wonKey.position.set(lx+cx_*3+cz_*1.2,ly+2.4,lz+cz_*3-cx_*1.2);AL.wonKey.intensity=18;AL.wonRim.position.set(lx-cx_*3,ly+2.2,lz-cz_*3);AL.wonRim.intensity=14;try{if(W.__CINE)W.__CINE.fogFar=9000;}catch(_){}
-      if(t<36.4){/* 'You pulled too.': close on the dead lantern in your hand, a slow push-in, one creak */const k=sm((t-34.4)/2),Lp=L_.position;camTo(Lp.x+cx_*lerp(3.6,2.8,k),Lp.y+.6,Lp.z+cz_*lerp(3.6,2.8,k),Lp.x,Lp.y+.2,Lp.z,lerp(40,34,k));}
+      if(t<36.4){/* 'You pulled too.': close on you, alone on the pad, a slow push-in, one creak */const k=sm((t-34.4)/2);camTo(lx+cx_*lerp(3.2,2.4,k),ly+1.7,lz+cz_*lerp(3.2,2.4,k),lx,ly+1.5,lz,lerp(40,34,k));}
       else{const k=sm((t-36.4)/4);camTo(lx+cx_*lerp(3.2,2.6,k),ly+1.6,lz+cz_*lerp(3.2,2.6,k),lx,ly+1.35,lz,lerp(40,36,k));}}
     else{if(lantern)lantern.visible=false;if(PFIG)PFIG.visible=false;if(AL.wonKey){AL.wonKey.intensity=0;AL.wonRim.intensity=0;}if(st)st.twitch=t>42.2&&t<43.4?Math.abs(Math.sin((t-42.2)*7))*.9:0;
       /* the last shot: one red cable against the sky, low, looking up; the fade comes after the twitch */tipWorld(0,_w);const gx=_w.x,gy_=_w.y,gz=_w.z,g0=groundAt(gx+fax*5,gz+faz*5);camTo(gx+fax*5,Math.min(g0+.8,gy_-.5),gz+faz*5,gx,gy_+.6,gz,30);if(t>44)blackT(cl((t-44)/1.5,0,1));}
-    pump(t>15&&t<30?2:1);}}).then(()=>{blackT(0);for(const k in SHOTPICK)delete SHOTPICK[k];AL.finSide=undefined;AL.wonA=undefined;AL.townA=undefined;if(AL.wonKey){AL.wonKey.intensity=0;AL.wonRim.intensity=0;}lampsOff=false;M.st='done';starsOn=0;if(lantern)lantern.visible=false;if(PFIG)PFIG.visible=false;musicOff(2.5);try{const a=new Audio('music/d23/end_despair_and_triumph.m4a');a.volume=.45;a.play().catch(()=>{});}catch(_){}bar();marker();hint('');try{toast('The Mayor is down. Her towers are rubble.');}catch(_){}lg('finale done');setTimeout(lpGive,2600);});}
+    pump(t>15&&t<30?2:1);}}).then(()=>{blackT(1);try{if(capEl)capEl.classList.remove('on');capT=0;}catch(_){}{const t0=performance.now();const iv=setInterval(()=>{if(W.__ITEMGET_ON||performance.now()-t0>4500){clearInterval(iv);blackT(0);}},100);}for(const k in SHOTPICK)delete SHOTPICK[k];AL.finSide=undefined;AL.wonA=undefined;AL.townA=undefined;M.meshCam=false;if(AL.wonKey){AL.wonKey.intensity=0;AL.wonRim.intensity=0;}lampsOff=false;M.st='done';starsOn=0;if(lantern)lantern.visible=false;if(PFIG)PFIG.visible=false;musicOff(2.5);try{const a=new Audio('music/d23/end_despair_and_triumph.m4a');a.volume=.45;a.play().catch(()=>{});}catch(_){}bar();marker();hint('');try{toast('The Mayor is down. Her towers are rubble.');}catch(_){}lg('finale done');setTimeout(lpGive,900);});}
 
 
 /* ------------------------------------------------------------------ her attacks: one new one per act (TOWN cable whips, CHURCH streetlight clubs, SKY siren beam) */
@@ -99663,7 +99750,7 @@ function atkStep(dt){if(BONUS.on&&BONUS.g){if(performance.now()>BONUS.until||M.i
       else{if(!ATK.aimDone){ATK.aimDone=1;M.blk.style.opacity='0';M.tint=false;}_w.set(P.x-POS.x,P.y-cy,P.z-POS.z).normalize();const k=Math.min(1,(ATK.aim-1.5)/1.2);_v.lerp(_w,k).normalize();}}ATK.beam.lookAt(POS.x-_v.x,cy-_v.y,POS.z-_v.z);
     const dx=P.x-POS.x,dy=P.y-cy,dz=P.z-POS.z,d=hyp(dx,dy,dz)||1,c=(dx*_v.x+dy*_v.y+dz*_v.z)/d;const inB=c>Math.cos(.1)&&d<240;M.inBeam=inB;
     if(inB){const car=P.driving;try{if(car){for(const f of ['vx','vy','vz','speed','spd','v'])if(typeof car[f]==='number')car[f]*=Math.pow(.25,dt);}else{P.vx*=.9;P.vz*=.9;}}catch(_){}M.beamT=(M.beamT||0)+dt;}
-    ui();if(inB!==!!M.tint){M.tint=inB;M.blk.style.background=inB?'#600':'#000';M.blk.style.opacity=inB?'.22':'0';if(inB&&!M.beamSaid){M.beamSaid=1;hint('Her siren beam slows the Night Wing: fly out of the red!');}}return;}
+    ui();if(inB!==!!M.tint){M.tint=inB;M.blk.style.background=inB?'#600':'#000';M.blk.style.opacity=inB?'.22':'0';if(inB&&!M.beamSaid){M.beamSaid=1;hint('Her siren beam slows you down: fly out of the red!');}}return;}
   const walking=M.st==='walk'&&act==='whip';if(!(M.st==='fight'||M.st==='wait'||walking)||P.driving)return;const dP=hyp(P.x-POS.x,P.z-POS.z);if(dP>48&&ATK.ph===0)return;
   ATK.t+=dt;
   if(ATK.ph===0){ATK.cd-=dt;if(ATK.cd>0)return;ATK.ph=1;ATK.t=0;ATK.kind=act;
@@ -99765,9 +99852,9 @@ function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);la
      if(M.stop===2&&AL.pets&&WS.on){AL.pets.forEach((q,i)=>{const o=q.o;o.visible=true;const k=.35+i*.12;o.position.set(lerp(WS.x,WS.px,k)+Math.sin(fightT*14+i)*.3,0,lerp(WS.z,WS.pz,k));o.position.y=groundAt(o.position.x,o.position.z)+Math.abs(Math.sin(fightT*8+i))*.25;o.rotation.y=Math.atan2(WS.x-o.position.x,WS.z-o.position.z);const sq=1+.08*Math.sin(fightT*16+i);o.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));});}
      if(M.stop===5&&AL.jxz&&W.__JOTUN&&!AL.jotOff&&fightT>.1){/* the Jotun's thumb on the cable, then he goes */}
      if(WS.on&&fightT>STAGE_T){lg('assist stop '+M.stop);wsCut('assist');}}
-   else if(M.st==='flight'){flightT+=dt;M.paDone=M.paDone||{};if(flightT>5&&!M.paDone.pa6){M.paDone.pa6=1;sfx('clock24_beep',.5);setTimeout(()=>sfx('clock24_beep',.5),380);setTimeout(()=>say('pa6',4),900);}const f=FC();st.speed=2.4;skyStep(dt);starsStep(dt);SKY.slow=Math.max(0,SKY.slow-dt);
+   else if(M.st==='flight'){flightT+=dt;M.paDone=M.paDone||{};if(flightT>5&&!M.paDone.pa6){M.paDone.pa6=1;sfx('clock24_beep',.5);setTimeout(()=>sfx('clock24_beep',.5),380);setTimeout(()=>say('pa6',4),900);}const f=FC();st.speed=2.4;if(M.jetMode){try{const J=JETP();if(J){J.fuel=J.max;if(!J.on&&!P.driving)J.set(true);}}catch(_){}}skyStep(dt);starsStep(dt);SKY.slow=Math.max(0,SKY.slow-dt);
      if(f&&f.pts&&f.pts.length>10){const pr=cableProject(P.x,P.z);if(pr)pathIdx=Math.max(pathIdx,pr.i);const pts=f.pts;if(M.wi===undefined)M.wi=pathIdx;const goalI=Math.min(pts.length-1,pathIdx+24);
-       const sp=(P.driving?52:18)*dt/4*(SKY.slow>0?.35:1);M.wi=Math.min(pts.length-1,Math.max(M.wi+sp,Math.min(goalI,M.wi+sp*2.5)));M.skyProg=M.wi/pts.length;if(((flightT*4)|0)!==M.barQ){M.barQ=(flightT*4)|0;try{bar();}catch(_){}}const i0=Math.floor(M.wi),q=pts[i0],q2=pts[Math.min(pts.length-1,i0+3)];
+       if(M.jetMode){const J=JETP();if(J){J.fuel=J.max;if(!J.on&&!P.driving)J.set(true);}}const sp=(airOK()?52:18)*dt/4*(SKY.slow>0?.35:1);M.wi=Math.min(pts.length-1,Math.max(M.wi+sp,Math.min(goalI,M.wi+sp*2.5)));M.skyProg=M.wi/pts.length;if(((flightT*4)|0)!==M.barQ){M.barQ=(flightT*4)|0;try{bar();}catch(_){}}const i0=Math.floor(M.wi),q=pts[i0],q2=pts[Math.min(pts.length-1,i0+3)];
        {const f_=M.wi-i0,b_=pts[Math.min(pts.length-1,i0+1)],tx=lerp(q.x,b_.x,f_)+8,tz=lerp(q.z,b_.z,f_),e=1-Math.exp(-12*dt);if(M.flyInit!==M.stop){M.flyInit=M.stop;POS.x=tx;POS.z=tz;}else{POS.x+=(tx-POS.x)*e;POS.z+=(tz-POS.z)*e;}
         let dy=Math.atan2(q2.x-q.x,q2.z-q.z)-POS.yaw;dy=((dy+PI)%(2*PI)+2*PI)%(2*PI)-PI;POS.yaw+=dy*(1-Math.exp(-4*dt));}if(((flightT/9)|0)!==lastPh){lastPh=(flightT/9)|0;blindT=1.6;if(lastPh===1)say('my8c',3.4);if(lastPh===2)say('ns2',4);if(lastPh===4)say('jj3b',4);}
        if(M.wi>=pts.length-60||flightT>(FAST?12:75))toFeda();}
@@ -99899,7 +99986,7 @@ function createTitleCard(x, W, H, opts) {
       const fade = t > T.bedCut ? Math.max(.3, 1 - (t - T.bedCut) / .5) : 1; timeLine(t, fade);
       if (t >= T.beeps[0] - .05) { let sc = 1, sx = 0; if (t >= T.slam && t < T.slam + .35) { const k = (t - T.slam) / .35; sc = 1 + .08 * (1 - k) * (1 - k); sx = Math.sin(t * 90) * 14 * K * (1 - k); }
         x.setTransform(sc, 0, 0, sc, W / 2 * (1 - sc) + sx, H / 2 * (1 - sc)); const bl = T.beeps.some(b => t >= b && t < b + .12);
-        const drop = t > T.slam + .2 ? Math.min(1, (t - T.slam - .2) / (T.cut - T.slam - .2)) : 0; lineDraw('06:00:00', 4, .36, 70, 108, 22, t, 0, 0, 0, bl, drop, 0); x.setTransform(1, 0, 0, 1, 0, 0); }
+        const drop = t > T.slam + .2 ? Math.min(1, (t - T.slam - .2) / (T.cut - T.slam - .2)) : 0; lineDraw('18:00:00', 4, .36, 70, 108, 22, t, 0, 0, 0, bl, drop, 0); x.setTransform(1, 0, 0, 1, 0, 0); }
     }
     x.restore(); }
   return { draw, T, cues, LINE, LINE2 };
@@ -99916,7 +100003,7 @@ function recap(){ui();const st=D.createElement('style');st.textContent='#m23pv{p
   const H=(x,z)=>groundAt(x,z);const AR={x:-247,z:955},CR={x:890,z:1370},lt={x:850,z:1335};
   const play_=(u,v,dl,stopAt)=>{setTimeout(()=>{try{if(M.cueLog)M.cueLog.push([Date.now(),u,v,1,stopAt||0]);const a=new Audio(u);a.volume=cl(v,0,1);a.play().catch(()=>{});M.recapA=(M.recapA||[]);M.recapA.push(a);if(stopAt)setTimeout(()=>{try{a.pause();}catch(_){}},stopAt*1000);}catch(_){}},(dl||0)*1000);};
   /* the script: RECAP_SCRIPTS_23_24.md, day 23, opened by 4 clock beats (Marius). All shots are LIVE (posed models / the town); black boxes are only the split-screen frames */
-  const O=4.2;   /* the clock lead-in before 'Previously on Downtown...' */
+  const O=2.4;   /* (23 Dec: 4.2 -> 2.4, Marius found the opening slow) the clock lead-in before 'Previously on Downtown...' */
   const SH=[
     {t:0,black:true,clock:true,pv:''},
     {t:O,black:true,clock:true,pv:'PREVIOUSLY ON DOWNTOWN...'},
@@ -99945,13 +100032,13 @@ function recap(){ui();const st=D.createElement('style');st.textContent='#m23pv{p
   SH.forEach(x=>{if(x.t<O+.1||x.title)return;marks.push({t:x.t,fn:ff=>{if(ff)return;if(x.thump)for(let i=0;i<x.thump;i++)setTimeout(()=>pulse(.45),i*400);
     if(x.snd)play_(x.snd[0],x.snd[1],x.snd[2]||.05,x.snd[3]);if(x.snd2)play_(x.snd2[0],x.snd2[1],x.snd2[2],x.snd2[3]);if(x.thumpEnd)setTimeout(()=>sfx('r24classic_hit',.6),(x.thumpEnd-x.t)*1000);}});});
   marks.push({t:O+21.5,fn:ff=>{if(ff||typeof createTitleCard!=='function')return;try{const cv=el.querySelector('.ttl');cv.width=innerWidth;cv.height=innerHeight;TCx=cv.getContext('2d');TCARD=createTitleCard(TCx,cv.width,cv.height,{digits:String(day()===24?24:23)});
-    for(const c of TCARD.cues)setTimeout(()=>{if(c[3]==='voice'){if(voiceOK(c[0],c[0],'NARRATOR'))play_('voice/d23/'+c[0]+'.m4a',c[2],0);}else sfx(c[0],c[2]);},c[1]*1000);}catch(e){er('card',e);}}});
+    for(const c of TCARD.cues)setTimeout(()=>{if(!recapOn)return;/* fix list #26: nothing of the card plays after a skip */if(c[3]==='voice'){if(voiceOK(c[0],c[0],'NARRATOR'))play_('voice/d23/'+c[0]+'.m4a',c[2],0);}else sfx(c[0],c[2]);},c[1]*1000);}catch(e){er('card',e);}}});
   const GLC=D.getElementById('glmain')||D.querySelector('canvas.m23main')||D.querySelector('canvas');const prevAR=scene.onAfterRender;let recapOn=false;
   scene.onAfterRender=function(){try{if(prevAR)prevAR.apply(this,arguments);}catch(_){}if(!recapOn||!GLC)return;for(let i=1;i<=4;i++){const c=PCROP[i];if(!c)continue;const cv_=PC[i-1],bw=cv_.parentNode.clientWidth|0,bh=cv_.parentNode.clientHeight|0;if(!bw||!bh)continue;
     if(cv_.width!==bw){cv_.width=bw;cv_.height=bh;}cv_.style.width='100%';cv_.style.height='100%';try{const gw=GLC.width,gh=GLC.height;cv_.getContext('2d').drawImage(GLC,c[0]*gw,c[1]*gh,c[2]*gw,c[3]*gh,0,0,bw,bh);}catch(_){}}};
   /* soft key + rim light for the grief shots (made in the black lead-in, intensity 0 outside them, gone in the black title card) */
   const KEY=shl(0,0xffd2a0,9,1.6),RIM=shl(1,0x9ab8ff,9,1.6);
-  const T0={h:5,m:59,s:52};let clkT=0,warm=false;
+  const T0={h:17,m:59,s:52};/* 23 Dec (Marius): day 23 is an EVENING (Julius: 'Good evening', 'Tonight'): the recap counts down to 18:00 */let clkT=0,warm=false;
   const ready=Promise.all([chrLoad('hush','models/hush.glb',5),chrLoad('jot','models/jotun_v3.glb',1.5*.55),chrLoad('lyk','models/lykta_b.glb?v=1',1.3)]).catch(()=>{});petsMake();['clock24_beep','r24classic_hit','r24classic_pulse','clock24_tick'].concat(typeof X24!=='undefined'?['x24_card']:[]).forEach(n=>sfx(n,0));
   return ready.then(()=>scene_({name:'mayor23-recap',dur:O+21.5+(typeof X24!=='undefined'?X24.card_len+.4:17.7),fadeIn:0,fadeOut:.6,caps:ln.caps.concat(subs),marks,
     init(){el.style.display='block';recapOn=true;M.recapClock=[];},end(){recapOn=false;scene.onAfterRender=prevAR||null;shlOff();el.style.display='none';VS.forEach(v=>{try{v.pause();}catch(_){}});(M.recapA||[]).forEach(a=>{try{a.pause();}catch(_){}});el.remove();st.remove();if(lantern)lantern.visible=false;chrShow('hush',false);chrShow('jot',false);chrShow('lyk',false);if(GAG.tugc)GAG.tugc.visible=false;lampsOff=false;if(GAG.recapWk){GAG.recapWk=0;wkFree();}try{if(PFIG)PFIG.visible=false;}catch(_){}},
@@ -99961,7 +100048,7 @@ function recap(){ui();const st=D.createElement('style');st.textContent='#m23pv{p
       else if(cur.title){const W_=innerWidth,H_=innerHeight;if(cv.width!==W_){cv.width=W_;cv.height=H_;}const c2=cv.getContext('2d');c2.clearRect(0,0,W_,H_);const tt=t-(O+21.5),u=Math.min(W_,H_*1.6)/1000;const dis=Math.max(0,(tt-6.6)/1.2);
         segLine(c2,String(day()===24?24:23),W_/2,H_*.2,90*u,150*u,26*u,tt,.6,'',false,dis);segLine(c2,'DOWNTOWN',W_/2,H_*.44,52*u,80*u,20*u,tt,1.6,'',false,dis);segLine(c2,'ADVENTURE',W_/2,H_*.6,42*u,64*u,16*u,tt,2.7,'',tt>2.9&&tt<3.6,dis);
         /* the flare sweeping across a line as it locks */for(const [lk,y] of [[.9,.25],[2,.48]]){const fk=(tt-lk)/.6;if(fk>0&&fk<1){const gx=W_*(.2+fk*.6),gr=c2.createRadialGradient(gx,H_*y,0,gx,H_*y,W_*.25);gr.addColorStop(0,'rgba(255,170,60,.55)');gr.addColorStop(1,'rgba(255,120,20,0)');c2.fillStyle=gr;c2.fillRect(0,H_*(y-.15),W_,H_*.3);}}
-        const TXT='THE FOLLOWING TAKES PLACE BETWEEN 6 AM AND THE END OF THE MAYOR’S OPENING HOURS. EVENTS DO NOT OCCUR IN REAL TIME.';const nk=Math.max(0,Math.min(TXT.length,Math.floor((tt-3.9)*34)));let o='';for(let i=0;i<TXT.length;i++){o+=i<nk?TXT[i]:(i<nk+6&&tt>3.9?'ABCDEFGHKMNRSTUVWXZ'[(i*7+Math.floor(tt*20))%19]:' ');}tl.textContent=o;tl.style.opacity=dis>0?String(1-dis):'1';}
+        const TXT='THE FOLLOWING TAKES PLACE ON THE 23RD OF DECEMBER. EVENTS DO NOT OCCUR IN REAL TIME.';const nk=Math.max(0,Math.min(TXT.length,Math.floor((tt-3.9)*34)));let o='';for(let i=0;i<TXT.length;i++){o+=i<nk?TXT[i]:(i<nk+6&&tt>3.9?'ABCDEFGHKMNRSTUVWXZ'[(i*7+Math.floor(tt*20))%19]:' ');}tl.textContent=o;tl.style.opacity=dis>0?String(1-dis):'1';}
       else{if(cv.width)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);tl.textContent='';}
       const ck=$('.clk');if(cur.clock){const tot=T0.h*3600+T0.m*60+T0.s+Math.min(5,Math.floor(t+.7));const hh=(tot/3600|0)%24,mm=(tot/60|0)%60,ss=tot%60|0;
         const wc=false;ck.innerHTML=String(hh).padStart(2,'0')+'<b class="'+(wc?'warm':'')+'">:</b>'+String(mm).padStart(2,'0')+'<b class="'+(wc?'warm':'')+'">:</b>'+String(ss).padStart(2,'0');ck.style.display='block';ck.style.fontSize=cur.end?'96px':'64px';}else ck.style.display='none';
@@ -99998,7 +100085,7 @@ function recap(){ui();const st=D.createElement('style');st.textContent='#m23pv{p
       else camTo(0,H(0,0)+200,300,0,0,0,50);}}));}
 function morning(){const m=meFig();const x=P.x,z=P.z,gy=groundAt(x,z),fy=P.yaw||0;const ln=lines([[1.4,'staywithme']]);
   scene_({name:'mayor23-morning',dur:7.5,fadeIn:.8,fadeOut:.9,caps:ln.caps,marks:ln.marks.concat([{t:7.4,fn:()=>{save({morning:1});M.mPend=0;if(lantern)lantern.visible=false;if(PFIG)PFIG.visible=false;},commit:true}]),
-    upd(t){const L_=lanternMake();L_.visible=true;const k=sm((t-.4)/1.4);if(m){m.visible=true;m.position.set(x,P.y-1.6>gy-1?P.y-1.6:gy,z);m.rotation.y=fy+PI;}
+    upd(t){const L_=lanternMake();L_.visible=false;/* 23 Dec canon: no lantern, she is with the Mayor */const k=sm((t-.4)/1.4);if(m){m.visible=true;m.position.set(x,P.y-1.6>gy-1?P.y-1.6:gy,z);m.rotation.y=fy+PI;}
       const by=(m?m.position.y:gy);L_.position.set(x+Math.sin(fy+PI)*.42,by+lerp(.35,1.15,k),z+Math.cos(fy+PI)*.42);
       const ca=fy+PI+.9,pk=lerp(2.3,2.07,sm(t/7.5));camTo(x+Math.sin(ca)*pk,by+1.55,z+Math.cos(ca)*pk,L_.position.x,L_.position.y+.25,L_.position.z,38);}}).then(r=>{if(!r){save({morning:1});}M.mPend=0;});}
 /* #7 the stall and the fall: a 5 s scene (was a red/white/black overlay): behind the wing looking up her beam, the stall and tumble, the stars catch you and throw you up past her face, one arm torn off in frame, then Feda */
@@ -100013,7 +100100,7 @@ function toFeda(){if(M.st!=='flight')return;M.st='beat';hint('');say('stall',3.2
 /* the day-10 Wardens converter cinematic starts when you first cross its line near Feda: our teleport there crossed it on saves that never saw it and took the camera
    from the Feda scene (22 Dec). Its own off switch __WARDENS_AWAY is held on the 23rd from the sky act until the battle is over (runtime only, nothing saved). */
 let wardHeld=false;setInterval(()=>{try{const want=day()===23&&(M.stop>=6&&!isDone()||M.inScene&&M.stop>=6);if(want&&!wardHeld){wardHeld=true;M.wardPrev=W.__WARDENS_AWAY;W.__WARDENS_AWAY=true;}else if(!want&&wardHeld){wardHeld=false;W.__WARDENS_AWAY=M.wardPrev;}}catch(_){}},300);
-function toFeda2(){const S=STOPS[7],B=BOX();blackT(1);M.blk.style.transition='opacity .6s';
+function toFeda2(){const S=STOPS[7],B=BOX();if(M.jetMode){try{const J=JETP();if(J&&J.set)J.set(false);}catch(_){}M.jetMode=0;}blackT(1);M.blk.style.transition='opacity .6s';
   setTimeout(()=>{try{if(P.driving)exitCar();}catch(_){}try{const x=B.x+40,z=B.z+30;if(W.__go)W.__go(x,z,Math.atan2(-(B.x-x),-(B.z-z)),-.05,0);}catch(e){er('tofeda',e);}POS.x=S.x;POS.z=S.z;POS.yaw=Math.atan2(B.x-S.x,B.z-S.z);wkPlace();skyFree();
     setTimeout(()=>{blackT(0);setTimeout(()=>{M.blk.style.transition='';},700);startFight(7);},1200);},700);lg('to feda');}
 setInterval(()=>{try{if(!(day()>=23&&isDone())||M.fin)return;const S=STOPS[7];const near=hyp(P.x-S.x,P.z-S.z)<700;if(near&&!WK){wkMake();POS.x=S.x;POS.z=S.z;POS.rise=1;POS.yaw=Math.atan2(BOX().x-S.x,BOX().z-S.z);const s=WK.userData.state;s.power=0;s.fall=1;WK.update(.016);wkPlace();for(let i=0;i<10;i++)WK.lose(i,i%3===0?0:1);}
@@ -100030,7 +100117,10 @@ M.state=()=>({keyF:M.keyF|0,pad:M.pad|0,rumble:M.rumble|0,grab:M.grab?+M.grab.t.
   ms:+(M.ms/Math.max(1,M.frames)).toFixed(3),max:+M.max.toFixed(1),walker:WK?WK.userData.stats():null,err:M.err,sitev:!!M.sitev,patched:M.patched,lev:LEV.g?{p:+LEV.p.toFixed(2),joined:LEV.joined,gx:+LEV.gx.toFixed(1),gz:+LEV.gz.toFixed(1)}:null});
 M.dev={free:()=>{wsClose();wkFree();M.st='off';},place:(x,z,yaw)=>{wkMake();M.st='hold';POS.x=x;POS.z=z;POS.yaw=yaw===undefined?POS.yaw:yaw;POS.rise=1;wsClose();wkPlace();},look:(px,py,pz,lx,ly,lz,fov,dur)=>scene_({name:'m23look',dur:dur||2.5,fadeIn:0,fadeOut:0,upd(){camTo(px,py,pz,lx,ly,lz,fov||55);}}),stage:i=>{M.fin=0;M.st='avail';setStop(i);if(i>0){const pv=STOPS[i-1];POS.x=pv.x;POS.z=pv.z;POS.rise=1;wkMake();armsSync();M.st='walk';}},cut:()=>wsCut('dev'),finale:()=>finale(),toFeda:()=>{M.st='flight';toFeda();},
   fire:()=>skyFire(),skyCutNearest:()=>{let b=null,bd=1e9;for(const c of SKY.cabs){if(c.dead)continue;const d=hyp(c.mid[0]-P.x,c.mid[2]-P.z);if(d<bd){bd=d;b=c;}}if(b)cutSky(b,b.mid[0],b.mid[1],b.mid[2]);return b&&b.id;},
-  lpGive:()=>{lpGive();return lpHas();},ground:(x,z)=>groundAt(x,z),light:(i,hex,dist,x,y,z,int)=>{const l=shl(i,hex,dist,1);l.position.set(x,y,z);l.intensity=int;return true;},wkSet:(o)=>{if(!WK)wkMake();Object.assign(WK.userData.state,o||{});return true;},where:()=>{try{const w=faceW(new THREE.Vector3());return {pos:[POS.x,POS.y,POS.z],yaw:POS.yaw,face:[w.x,w.y,w.z],box:BOX(),lev:[LEV.ax,LEV.az],gx:LEV.gx,gz:LEV.gz};}catch(e){return String(e);}},stopAt7:()=>{const S=STOPS[7];POS.x=S.x;POS.z=S.z;POS.yaw=Math.atan2(BOX().x-S.x,BOX().z-S.z);if(!WK)wkMake();wkPlace();leverMake();return [POS.x,POS.z];},lpState:()=>({sy:(typeof spawnY==='function')?+spawnY(P.x,P.z).toFixed(1):null,has:lpHas(),save:lpSave(),door:lpDoor(),at:lpAtDoor(),p:[+P.x.toFixed(1),+P.y.toFixed(1),+P.z.toFixed(1)],g:+groundAt(P.x,P.z).toFixed(1),drv:!!P.driving,started:typeof started!=='undefined'&&!!started,lights:LP.lights?LP.lights.filter(g=>g.visible).length:0}),skyLines:()=>SKY.cabs.slice(0,40).map(c=>({id:c.id,mid:c.mid.map(v=>+v.toFixed(1)),dead:c.dead})),skyTargets:()=>SKY.tg.map(t=>({x:+t.x.toFixed(1),y:+t.y.toFixed(1),z:+t.z.toFixed(1),alive:t.alive})),
+  lpGive:()=>{lpGive();return lpHas();},ground:(x,z)=>groundAt(x,z),npcState:()=>{const o={};for(const k of ['kari','olav']){const g=NPCS[k];o[k]=g?{vis:g.visible,parent:!!g.parent,pos:[+g.position.x.toFixed(1),+g.position.y.toFixed(1),+g.position.z.toFixed(1)],kids:g.children.length}:null;}try{o.kit=!!(W.__NP&&W.__NP.kit&&W.__NP.kit.makePerson);const t=npc('kari');o.made=!!t;}catch(e){o.e=String(e);}return o;},fight:(i)=>{try{const S=STOPS[i];POS.x=S.x;POS.z=S.z;POS.rise=1;wkMake();armsSync();wkPlace();try{W.__go(S.x+40,S.z+30,0,-.05,0);}catch(_){}startFight(i);return STOPS.map(q=>q.id);}catch(e){return String(e);}},beat:(k)=>{try{const b=BEATS[k];if(!b)return 'no beat';M.st='beat';const r=b();return r&&r.then?r.then(x=>(M.st='fight',String(x))):'ran';}catch(e){return String(e);}},gertProbe:()=>{try{const o=CHR.gert&&CHR.gert.grp;return {B:(W.__CHOME&&W.__CHOME.env&&W.__CHOME.env.B)||null,pos:o?[o.position.x,o.position.y,o.position.z]:null,vis:o?!!o.parent:false,gt:[16,18,20,22,24].map(r=>{try{return +W.__gt(528.6,-714.6,r).toFixed(2);}catch(_){return null;}})};}catch(e){return String(e);}},skyStart:()=>{try{skyBuild();M.st='flight';flightT=0;pathIdx=0;M.wi=undefined;starsOn=1;const j=jetOk()&&jetStart();return {jet:!!j,mode:M.jetMode|0};}catch(e){return String(e);}},
+  jet:()=>{const J=W.__JET;return {on:!!(J&&J.on),fuel:J?Math.round(J.fuel):null,mode:M.jetMode|0,p:[+P.x.toFixed(1),+P.y.toFixed(1),+P.z.toFixed(1)],yaw:+P.yaw.toFixed(3),st:M.st,cut:M.sky.cut,prog:+(M.skyProg||0).toFixed(3)};},
+  nearCab:()=>{let b=null,bd=1e9,bq=null;for(const c of SKY.cabs){if(c.dead)continue;for(const q of c.pts){const d=hyp(q[0]-P.x,q[1]-P.y,q[2]-P.z);if(d<bd){bd=d;b=c;bq=q;}}}return b?{d:+bd.toFixed(1),q:bq.map(v=>+v.toFixed(1)),live:SKY.cabs.filter(c=>!c.dead).length}:null;},
+  face:(x,z)=>{P.yaw=Math.atan2(-(x-P.x),-(z-P.z));return P.yaw;},light:(i,hex,dist,x,y,z,int)=>{const l=shl(i,hex,dist,1);l.position.set(x,y,z);l.intensity=int;return true;},wkSet:(o)=>{if(!WK)wkMake();Object.assign(WK.userData.state,o||{});return true;},where:()=>{try{const w=faceW(new THREE.Vector3());return {pos:[POS.x,POS.y,POS.z],yaw:POS.yaw,face:[w.x,w.y,w.z],box:BOX(),lev:[LEV.ax,LEV.az],gx:LEV.gx,gz:LEV.gz};}catch(e){return String(e);}},stopAt7:()=>{const S=STOPS[7];POS.x=S.x;POS.z=S.z;POS.yaw=Math.atan2(BOX().x-S.x,BOX().z-S.z);if(!WK)wkMake();wkPlace();leverMake();return [POS.x,POS.z];},lpState:()=>({sy:(typeof spawnY==='function')?+spawnY(P.x,P.z).toFixed(1):null,has:lpHas(),save:lpSave(),door:lpDoor(),at:lpAtDoor(),p:[+P.x.toFixed(1),+P.y.toFixed(1),+P.z.toFixed(1)],g:+groundAt(P.x,P.z).toFixed(1),drv:!!P.driving,started:typeof started!=='undefined'&&!!started,lights:LP.lights?LP.lights.filter(g=>g.visible).length:0}),skyLines:()=>SKY.cabs.slice(0,40).map(c=>({id:c.id,mid:c.mid.map(v=>+v.toFixed(1)),dead:c.dead})),skyTargets:()=>SKY.tg.map(t=>({x:+t.x.toFixed(1),y:+t.y.toFixed(1),z:+t.z.toFixed(1),alive:t.alive})),
   ruins:()=>{ruinsFinal();rebuildSite('sq');rebuildSite('ar');deadCables();camsOff();},pump:n=>pump(n||99),reset:()=>{localStorage.removeItem(KEY());RU.sq=RU.ar=null;rebuildSite('sq');rebuildSite('ar');},say,flicker,
   tp:k=>{const p=k==='box'?BOX():k==='mayor'?POS:k==='lever'?{x:LEV.gx,z:LEV.gz}:STOPS[k|0];W.__go(p.x+4,p.z+6,0,-.1,0);},pos:POS,AL,WS,LEV,SKY,walker:()=>WK,keyE:v=>{keyE=!!v;}};
 })();}catch(e){window.__MAYOR23_ERR=String(e&&e.stack||e);console.warn('mayor23',e);}
