@@ -1664,7 +1664,7 @@ window.__devEff=eff;
 const isPhone=()=>eff()==='phone';
 const sync=()=>{try{document.body.classList.toggle('ph',isPhone());}catch(e){}};
 /* version label: the deploy script replaces the placeholder below; an unreplaced build shows DEV BUILD */
-const VRAW='23 Dec 2026 05:55';
+const VRAW='23 Dec 2026 07:16';
 const VER=(VRAW.indexOf('__BUILD'+'_')===0)?'DEV BUILD':VRAW;
 window.__VERSION=VER;
 const pill=()=>{const b=document.createElement('button');b.type='button';b.className='verpill';b.textContent=VER;b.title='Tap to copy';b.setAttribute('aria-label','Game version '+VER);b.addEventListener('click',e=>{e.stopPropagation();try{navigator.clipboard&&navigator.clipboard.writeText(VER);}catch(_){}});return b;};
@@ -99498,11 +99498,19 @@ const BEATS={
    const fx=POS.x+ax*2.2,fz=POS.z+az*2.2;   /* her foot */
    return scene_({name:'mayor23-kari',dur:13.6,caps:ln.caps,marks:ln.marks.concat([{t:.4,fn:()=>flicker()},{t:.2,fn:()=>{sfx('van_drive',.9);}},{t:2.6,fn:()=>{sfx('van_horn',1);}},{t:3.6,fn:()=>{shake(.6);WK.userData.state.stag=1;fxRing(ex,groundAt(ex,ez),ez,1.2);sfx('metal_crash_rattle',.9);}},{t:7.6,fn:()=>{sfx(pick(['cat_hiss_1','cat_hiss_2']),.8);}}]),
      upd(t){const k=cl(t/3.6,0,1),x=lerp(sx,ex,1-Math.pow(1-k,2)),z=lerp(sz,ez,1-Math.pow(1-k,2));const g=groundAt(x,z);v.position.set(x,g,z);
-       if(t>3.9){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);const kx=ex+sxn*2.4,kz=ez+szn*2.4;npcAt('kari',kx,kz,Math.atan2(POS.x-kx,POS.z-kz));AL.kL2=shl(1,0xffd2a0,14,1.4);AL.kL2.position.set(kx+sxn*4,groundAt(kx,kz)+5,kz+szn*4);AL.kL2.intensity=7;}
+       if(t>3.9){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);const dv=hyp(fx-ex,fz-ez)||1,kx=ex+(fx-ex)/dv*3.2,kz=ez+(fz-ez)/dv*3.2;/* Kari steps out in front of her van, toward the Mayor's foot */npcAt('kari',kx,kz,Math.atan2(fx-kx,fz-kz));AL.kL2=shl(1,0xffd2a0,14,1.4);AL.kL2.position.set(kx+sxn*4,groundAt(kx,kz)+5,kz+szn*4);AL.kL2.intensity=7;}
        /* the pets run from the van to her foot; Snoball sits on it */
        (AL.pets||[]).forEach((q,i)=>{const o=q.o;const kk=cl((t-4-i*.25)/2.2,0,1);o.visible=t>4;const tx=i===2?fx:fx+Math.sin(i*2.1)*3,tz=i===2?fz:fz+Math.cos(i*2.1)*3;const px=lerp(ex,tx,kk),pz=lerp(ez,tz,kk);
          o.position.set(px,groundAt(px,pz)+(i===2&&kk>=1?.3:Math.abs(Math.sin(t*14+i))*.25*(1-kk)),pz);o.rotation.y=kk<1?Math.atan2(tx-ex,tz-ez):(i===2?Math.atan2(-ax,-az):t*.5+i);});
-       if(t<2.4||true){M.meshCam=false;const kk2=sm((t-2.4)/9);camTo(x-ax*lerp(14,11,kk2)+az*8,g+3,z-az*lerp(14,11,kk2)-ax*8,x,g+1.8,z,lerp(58,50,kk2));}
+       if(t<3.9){M.meshCam=false;camTo(x-ax*14+az*8,g+3,z-az*14-ax*8,x,g+1.8,z,58);}
+       else if(true){/* (follow-up 23 Dec) once the van stops: Kari at her van, the pets running to the Mayor's foot, all three in one frame:
+         the camera stands square to the Kari -> foot line, 10 m out, at a person's height, on the side with open air; a soft key on Kari and the pets */
+         M.meshCam=false;const dv=hyp(fx-ex,fz-ez)||1,kx=ex+(fx-ex)/dv*3.2,kz=ez+(fz-ez)/dv*3.2,dx_=fx-kx,dz_=fz-kz,dl_=hyp(dx_,dz_)||1,nx=-dz_/dl_,nz=dx_/dl_;
+         if(AL.kSide===undefined){const mx_=(kx+fx)/2,mz_=(kz+fz)/2,mg=groundAt(mx_,mz_);AL.kSide=airScore(mx_,mg+2,mz_,nx,nz,10)>=airScore(mx_,mg+2,mz_,-nx,-nz,10)?1:-1;}
+         /* in a real day her foot stands close: the lens goes on Kari's side of the foot (out along foot -> Kari, then square), so Kari is in front and the foot looms behind */
+         const sd=AL.kSide,ux_=-dx_/dl_,uz_=-dz_/dl_,kg=groundAt(kx,kz),kk3=sm((t-3.9)/9),cx=kx+ux_*lerp(5,4,kk3)+nx*sd*lerp(5,4,kk3),cz=kz+uz_*lerp(5,4,kk3)+nz*sd*lerp(5,4,kk3);
+         camAbs(cx,kg+1.7,cz,kx-ux_*1.5,kg+1.3,kz-uz_*1.5,lerp(50,44,kk3));const mx_=kx,mz_=kz,mg=kg;
+         const kl=shl(1,0xffd8b0,16,1.3);kl.position.set(mx_+nx*sd*4,mg+4,mz_+nz*sd*4);kl.intensity=9;}
        else if(false){/* (dropped: the lens sat against the van) low beside her foot, down the van's lane */camTo(ex+az*7-ax*3,groundAt(ex,ez)+1.2,ez-ax*7-az*3,lerp(sx,ex,.85),groundAt(ex,ez)+1.5,lerp(sz,ez,.85),50);}
        else if(false){/* the whole van, the pets jumping out (10 m, fov 40) */const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);camTo(ex+sxn*10,groundAt(ex,ez)+2.4,ez+szn*10,ex,groundAt(ex,ez)+1.4,ez,40);}
        else if(false){/* one beat: Live Laugh Love on the van door */const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);camTo(ex+sxn*4.5,groundAt(ex,ez)+2.1,ez+szn*4.5,ex,groundAt(ex,ez)+2.1,ez,45);}
@@ -99510,7 +99518,7 @@ const BEATS={
          if(AL.kariA===undefined){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y);AL.kariA=pickDir('kari',mx,cg,mz,30,9,3,Math.atan2(sxn,szn));}const kk=sm((t-2.4)/11);if(t>3.9){const sxn=Math.cos(v.rotation.y),szn=-Math.sin(v.rotation.y),kx=ex+sxn*2.4,kz=ez+szn*2.4,kg=groundAt(kx,kz),qa=Math.atan2(kx-fx,kz-fz);
            /* Kari and her babies, 8 m out on the far side from the Mayor's foot, at her height: she reads, the foot and cable loom behind */M.meshCam=false;camAbs(kx+sxn*lerp(8,6.5,kk)+szn*1.5,kg+2.1,kz+szn*lerp(8,6.5,kk)-sxn*1.5,lerp(kx,fx,.2),kg+1.5,lerp(kz,fz,.2),48);}
          else camTo(mx+Math.sin(AL.kariA)*lerp(30,24,kk),cg+lerp(9,7,kk),mz+Math.cos(AL.kariA)*lerp(30,24,kk),mx,cg+lerp(2.5,4,kk),mz,48);
-         AL.kL=shl(0,0xffc890,40,1);AL.kL.position.set(mx+Math.sin(AL.kariA)*8,cg+9,mz+Math.cos(AL.kariA)*8);AL.kL.intensity=30;}}}).then(r=>{M.meshCam=false;AL.kariA=undefined;delete SHOTPICK.kari;setTimeout(()=>{say(AL.mine&&AL.mine.length?'ka3':'ka2c',3);setTimeout(()=>sfx('cat_hiss_2',.5),2600);},400);return r;});},
+         AL.kL=shl(0,0xffc890,40,1);AL.kL.position.set(mx+Math.sin(AL.kariA)*8,cg+9,mz+Math.cos(AL.kariA)*8);AL.kL.intensity=30;}}}).then(r=>{M.meshCam=false;AL.kariA=undefined;AL.kSide=undefined;delete SHOTPICK.kari;setTimeout(()=>{say(AL.mine&&AL.mine.length?'ka3':'ka2c',3);setTimeout(()=>sfx('cat_hiss_2',.5),2600);},400);return r;});},
  coop(){const S=STOPS[3];const cx=S.x+Math.sin(POS.yaw)*34,cz=S.z+Math.cos(POS.yaw)*34;crowdMake(cx,cz);AL.troll=AL.troll||[trolleyMake(),trolleyMake(),trolleyMake()];AL.throwing=1;
    if(!AL.warm){AL.warm=glowSprite(new THREE.Color(1.6,1.1,.6),.55);AL.warm.scale.setScalar(16);}AL.warm.visible=true;AL.warm.scale.setScalar(10);AL.warm.position.set(cx,groundAt(cx,cz),cz);
    const ln=lines([[.6,'tp1'],[3.6,'tp2'],[6.4,'my4c']]);sfx('crowd_jeer_2',.45);setTimeout(()=>sfx('crowd_boo_loop',.3),6200);once_.tree=1;once_.t2=1;
